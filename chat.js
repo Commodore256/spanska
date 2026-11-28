@@ -637,6 +637,15 @@ const chatUI = (() => {
     show, close, draw, send: sendText,
     // Ett nytt ämne: ny chatt (med rubrik), och skicka text direkt om den finns
     newChat,
+    // Sparar en färdig konversation (t.ex. från provets "varför blev det fel?") som en vanlig chatt och öppnar den
+    importChat({ title, msgs }) {
+      if (!msgs?.length) return null;
+      const id = createChat(title, msgs);
+      hideList();
+      if (!open) show(); else draw();
+      toast("💬 Sparad bland dina chattar");
+      return id;
+    },
     // Text från en bild i en ny chatt, som du sedan frågar om
     context(text) {
       newChat({ title: "📷 Text från bild", text: "📷 Text från bild:\n\n" + text, kind: "ocr", autoTitle: true });

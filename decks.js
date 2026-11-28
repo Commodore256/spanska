@@ -49,7 +49,8 @@ const KL_SVG = {
   plus: "M12 5v14 M5 12h14",
   check: "M5 12.5l4.5 4.5L19 7",
   arrow: "M5 12h14 M13 5l7 7-7 7",
-  inbox: "M22 12h-6l-2 3h-4l-2-3H2 M5.5 5h13L22 12v7a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-7z"
+  inbox: "M22 12h-6l-2 3h-4l-2-3H2 M5.5 5h13L22 12v7a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-7z",
+  exam: "M9 2h6v4H9z M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3 M8.5 14.5l2.5 2.5 4.5-5"
 };
 const KL_ICONS = ["book", "bookopen", "pen", "bulb", "scale", "landmark", "briefcase", "chart", "coins", "globe", "speech", "type",
   "flask", "target", "star", "flame", "rocket", "palette", "music", "calendar", "layers", "graduation", "map", "heart", "code"];

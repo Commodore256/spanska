@@ -15,6 +15,17 @@ gör en commit och pushar till GitHub. Versionen syns uppe i appens titelrad.
 Stäng och öppna appen på enheterna för att få den nya versionen.
 
 ## Funktioner
+- **📝 Provläge** (startsidan och varje kortlek/underkortlek, logik i `exam.js`): AI:n skriver ett prov som ser ut som
+  ett digitalt skolprov (Exam.net). Välj längd (kort ≈ 15 min, mellan ≈ 30 min, långt ≈ 55 min) och innehåll –
+  språk: blandat / grammatik / ordförråd; ämnen: blandat / begrepp / resonemang & case. Provet har delar som på riktiga
+  prov (t.ex. faktafrågor, resonemang, case, läsförståelse, skriva) och poäng per nivå, (E/C/A). Från startsidan bygger
+  provet på Mina kort (bocka i för att ta med kort som bara finns i kortlekarna), från en kortlek på lekens kort med
+  underlekar. Under provet är appen låst tills provet är inlämnat – även om appen laddas om fortsätter provet där du var.
+  Flerval, para ihop, lucktexter, kortsvar och beräkningar rättas direkt; AI:n rättar skrivsvaren, sätter betyg A–F
+  efter betygsgränserna, skriver en kommentar till varje fel och en analys med det du behöver öva mer på.
+  Tryck på en kommentar för en tillfällig chatt om just den frågan (💾 sparar den som en vanlig chatt).
+  "Öva på det du missade" öppnar korten som de felaktiga frågorna byggde på. Resultatlistan synkas; hela proven
+  (med dina svar) sparas på enheten där du skrev dem. Workern behöver lägena `examGen` och `examGrade`.
 - **🧠 Smart pluggande** (Öva-menyn, logik i `smart.js`): det mest effektiva sättet att lära sig korten, byggt på
   inlärningsforskning. Appen läser igenom korten och ritar en **kunskapskarta**: kort som andra kort bygger på
   (t.ex. "kostnad" i förklaringen av "täckningsbidrag", eller "gato" i "Tengo un gato") lärs in först, och de stora
@@ -84,6 +95,7 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
 | `words.js` | De inbyggda glosorna – lägg till fler lekar här |
 | `smart.js` | Smart pluggande: minnesmodellen (FSRS), kunskapskartan och övningen |
 | `notes.js` / `chat.js` | Notes med flikar och chattarna med AI:n |
+| `exam.js` | Provläget: provet, låsningen, rättningen och resultatet |
 | `manifest.json` | Gör den installerbar, helskärm, ikon |
 | `sw.js` | Offline-stöd (cachen följer versionsnumret) |
 | `version.js` | Versionsnumret – räknas upp av `publicera.bat` |

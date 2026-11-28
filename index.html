@@ -96,6 +96,11 @@
       <div class="practice-row home-practice">
         <button id="btnHomePractice" class="kd-btn play btn-practice go-blue"><span class="kd-btn-icon" data-ic="play"></span><span class="kd-btn-text"><b>Öva</b><small id="homePracticeSub">Alla dina kort</small></span><span class="kd-btn-go" data-ic="arrow"></span></button>
       </div>
+      <button id="btnHomeExam" class="pv-home" type="button">
+        <span class="pv-home-ic"><svg class="pv-ic" viewBox="0 0 64 64" aria-hidden="true"><rect x="11" y="6" width="35" height="47" rx="6" fill="#fff" stroke="#495057" stroke-width="3"/><path d="M18 17h21 M18 25h21 M18 33h13" stroke="#adb5bd" stroke-width="3" stroke-linecap="round"/><path class="pv-ic-check" d="M18 42l5 5 9-10" stroke="#2f9e44" stroke-width="4.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><g class="pv-ic-pen"><path d="M44 51l10-26 6.2 2.4-10 26-6.2 2z" fill="#f59f00" stroke="#495057" stroke-width="2.4" stroke-linejoin="round"/><path d="M44 51l-1 6.4 5.2-4.1z" fill="#495057"/><path d="M53.2 27.3l6.2 2.4" stroke="#e03131" stroke-width="3.4"/></g></svg></span>
+        <span class="pm-adv-text"><b>Provläge</b><small>Testa dig som på ett riktigt prov – AI:n skriver provet, rättar och sätter betyg</small></span>
+        <span class="pm-adv-go">▶</span>
+      </button>
       <button id="btnMyCards" class="deck-btn mine">
         <b>📒 Mina kort</b>
         <span id="myCardsInfo" class="muted"></span>
@@ -377,6 +382,7 @@
       </div>
       <div class="kd-actions">
         <button id="kdPractice" class="kd-btn play"><span class="kd-btn-icon" data-ic="play"></span><span><b>Öva kortleken</b><small></small></span></button>
+        <button id="kdExam" class="kd-btn exam"><span class="kd-btn-icon" data-ic="exam"></span><span><b>Provläge</b><small>Ett prov på lekens kort</small></span></button>
         <button id="kdImport" class="kd-btn import"><span class="kd-btn-icon" data-ic="download"></span><span><b>Importera kort från Mina kort</b><small>Välj kort med plusknappen</small></span></button>
         <button id="kdNewSub" class="kd-btn sub"><span class="kd-btn-icon" data-ic="plus"></span><span><b>Ny underkortlek</b><small>Med egen typ, färg och ikon</small></span></button>
         <button id="kdEdit" class="kd-btn edit"><span class="kd-btn-icon" data-ic="pen"></span><span><b>Ändra leken</b><small>Namn, typ, färg – eller ta bort</small></span></button>
@@ -967,6 +973,155 @@
     </section>
   </template>
 
+  <!-- 📝 Provläge: inställningar -->
+  <template id="tpl-exam-setup">
+    <section class="pv">
+      <div id="exHero" class="pv-hero">
+        <span class="kl-blob b1"></span><span class="kl-blob b2"></span><span class="kl-blob b3"></span>
+        <span id="exIcon" class="pv-hero-icon"></span>
+        <div class="pv-hero-text"><small id="exKicker" class="pv-kicker">PROVLÄGE</small><h2 id="exTitle"></h2>
+          <p>Testa dig som på ett riktigt prov. AI:n skriver provet utifrån dina kort, rättar det och sätter betyg.</p></div>
+      </div>
+      <div class="pv-card pv-scope">
+        <span class="pv-scope-ic">📚</span>
+        <div><small>Provet bygger på</small><b id="exScope"></b></div>
+      </div>
+      <label id="exDeckOnlyRow" class="pv-check hidden"><input id="exDeckOnly" type="checkbox">
+        <span><b>Ta med kort som bara finns i kortlekarna</b> <small id="exDeckOnlyN"></small></span></label>
+      <h3 class="pv-h">Hur långt prov?</h3>
+      <div id="exLens" class="pv-opts"></div>
+      <h3 class="pv-h">Vad ska provet testa?</h3>
+      <div id="exFocus" class="pv-opts"></div>
+      <div class="setting-row pv-timer">
+        <span class="setting-text"><b>⏱ Tidsgräns</b><small class="muted">Provet lämnas in automatiskt när tiden är slut</small></span>
+        <label class="switch"><input id="exTimed" type="checkbox" role="switch" aria-label="Tidsgräns"><span class="slider"></span></label>
+      </div>
+      <ul class="pv-rules">
+        <li><span>🔒</span>Under provet är appen låst – du kommer inte till något annat förrän du har lämnat in.</li>
+        <li><span>💾</span>Svaren sparas hela tiden, även om appen stängs.</li>
+        <li><span>🤖</span>AI:n rättar, sätter betyg A–F och berättar vad du behöver öva mer på.</li>
+      </ul>
+      <p id="exNoAi" class="pv-noai hidden">🤖 Provläget behöver AI:n – logga in eller fyll i AI-koppling under ⚙ Inställningar.</p>
+      <button id="exStart" class="pv-start" type="button"><span class="pv-start-ic">📝</span><span class="pv-start-tx"><b>Skriv provet</b><small id="exStartSub"></small></span></button>
+      <h3 id="exHistHead" class="pv-h hidden">Tidigare prov</h3>
+      <div id="exHist" class="pv-hist"></div>
+    </section>
+  </template>
+
+  <!-- 📝 Provläge: AI:n skriver provet -->
+  <template id="tpl-exam-gen">
+    <section class="exg">
+      <div id="exgBox" class="exg-box">
+        <div class="exg-paper"><span id="exgIcon"></span><i></i><i></i><i></i><i></i></div>
+        <h2 id="exgHead">Provet skrivs…</h2>
+        <div id="exgBusy">
+          <ul id="exgSteps" class="exg-steps"></ul>
+          <p class="muted small"><span id="exgWait"></span> <b id="exgTime" class="exg-time"></b></p>
+        </div>
+        <div id="exgErr" class="exg-err hidden"><b>Provet kunde inte skrivas</b><p id="exgErrText"></p><button id="exgRetry" class="btn good" type="button">Försök igen</button></div>
+        <button id="exgCancel" class="btn ghost" type="button">Avbryt</button>
+      </div>
+    </section>
+  </template>
+
+  <!-- 📝 Provläge: provets framsida -->
+  <template id="tpl-exam-cover">
+    <section class="exc">
+      <div id="excPaper" class="exc-paper">
+        <div class="exc-top"><span id="excIcon" class="exc-icon"></span><div><small class="pv-kicker">PROV</small><h2 id="excTitle"></h2><p id="excMeta" class="muted"></p></div></div>
+        <div id="excFacts" class="exc-facts"></div>
+        <p id="excLevels" class="muted small center"></p>
+        <p id="excIntro" class="exc-intro"></p>
+        <h3>Provets delar</h3>
+        <ol id="excParts" class="exc-parts"></ol>
+        <h3>Betygsgränser</h3>
+        <div id="excLimits" class="exc-limits"></div>
+        <p class="exc-legend muted">p = poäng totalt · C/A = varav poäng på C- eller A-nivå · A = varav A-poäng</p>
+        <h3>Så går provet till</h3>
+        <ul class="pv-rules small">
+          <li><span>🔒</span>När du startar är appen låst tills du har lämnat in provet – chatten och anteckningarna är stängda.</li>
+          <li><span>💾</span>Svaren sparas hela tiden. Stängs appen fortsätter provet där du var.</li>
+          <li><span>🚩</span>Markera frågor du vill titta på igen. I översikten ser du vad som är obesvarat.</li>
+          <li><span>👀</span>Lämnar du provfönstret syns det i resultatet, som på ett riktigt prov.</li>
+        </ul>
+        <div class="exc-go">
+          <button id="excStart" class="pv-start" type="button"><span class="pv-start-ic">▶</span><span class="pv-start-tx"><b>Starta provet</b><small id="excStartSub"></small></span></button>
+          <button id="excCancel" class="btn ghost" type="button">🗑️ Släng provet</button>
+        </div>
+      </div>
+    </section>
+  </template>
+
+  <!-- 📝 Provläge: själva provet (låst) -->
+  <template id="tpl-exam-run">
+    <section class="exr">
+      <header class="exr-bar">
+        <span class="exr-logo">📝</span>
+        <div class="exr-title"><b id="exrTitle"></b><small id="exrMeta"></small></div>
+        <span id="exrTimer" class="exr-timer">⏱</span>
+        <button id="exrSubmit" class="exr-submit" type="button">Lämna in</button>
+      </header>
+      <div class="exr-progress"><i id="exrProg"></i></div>
+      <div id="exrWarn" class="exr-warn hidden"></div>
+      <div class="exr-main">
+        <nav id="exrNav" class="exr-nav" aria-label="Frågor"></nav>
+        <div class="exr-page">
+          <div class="exr-status"><span id="exrCount"></span><span id="exrSaved" class="exr-saved">✓ Sparat</span></div>
+          <div id="exrQ"></div>
+          <div id="exrAccents" class="exr-accents hidden"></div>
+          <div class="exr-foot">
+            <button id="exrPrev" class="exr-nb" type="button" aria-label="Föregående fråga">←<span class="exr-nb-t"> Föregående</span></button>
+            <button id="exrFlag" class="exr-nb flag" type="button">🚩 Markera</button>
+            <button id="exrNext" class="exr-nb next" type="button">Nästa →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </template>
+
+  <!-- 📝 Provläge: rättning -->
+  <template id="tpl-exam-grading">
+    <section class="exg">
+      <div id="exgrBox" class="exg-box">
+        <div id="exgrFig" class="exgr-fig"><span class="exgr-pen">🖍️</span></div>
+        <h2>Provet är inlämnat ✓</h2>
+        <p id="exgrAuto" class="muted"></p>
+        <div class="exgr-bar"><i></i></div>
+      </div>
+    </section>
+  </template>
+
+  <!-- 📝 Provläge: resultat -->
+  <template id="tpl-exam-result">
+    <section class="exs">
+      <div id="exsHero" class="exs-hero">
+        <span class="kl-blob b1"></span><span class="kl-blob b2"></span>
+        <div id="exsGrade" class="exs-grade">–</div>
+        <div class="exs-hero-text">
+          <small class="pv-kicker">PROVRESULTAT</small>
+          <h2 id="exsTitle"></h2>
+          <p id="exsMeta"></p>
+          <b id="exsScore" class="exs-score"></b>
+          <div class="exs-bar"><i id="exsBar"></i></div>
+          <small id="exsPct"></small>
+        </div>
+        <div id="exsFig" class="exs-fig"></div>
+      </div>
+      <div id="exsNotes" class="exs-notes hidden"></div>
+      <div id="exsAnalysis" class="exs-analysis"></div>
+      <button id="exsPractice" class="kd-btn play exs-practice" type="button"><span class="kd-btn-icon" data-ic="target"></span><span><b>Öva på det du missade</b><small></small></span></button>
+      <h3 class="pv-h">Poäng per del</h3>
+      <div id="exsParts" class="exs-parts"></div>
+      <h3 class="pv-h">Betygsgränser</h3>
+      <div id="exsLimits" class="exc-limits"></div>
+      <p class="exc-legend muted">p = poäng totalt · C/A = varav poäng på C- eller A-nivå · A = varav A-poäng</p>
+      <div class="exs-listhead"><h3 class="pv-h">Genomgång</h3>
+        <div id="exsFilter" class="exs-filter"><button class="on" data-mode="all" type="button">Alla</button><button data-mode="wrong" type="button">Bara fel</button></div></div>
+      <div id="exsList" class="exs-list"></div>
+      <div class="row"><button id="exsNew" class="btn good" type="button">📝 Nytt prov</button><button id="exsBack" class="btn ghost" type="button">Tillbaka</button></div>
+    </section>
+  </template>
+
   <template id="tpl-done">
     <section class="done">
       <div class="big">🎉</div>
@@ -994,5 +1149,6 @@
   <script src="plan.js"></script>
   <script src="notes.js"></script>
   <script src="smart.js"></script>
+  <script src="exam.js"></script>
 </body>
 </html>
