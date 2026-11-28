@@ -1,10 +1,13 @@
 // =====================================================================
-//  Chatta med Lía – AI-hjälp med skolarbetet, alltid nere till höger
+//  Chatta med maskoten – AI-hjälp med skolarbetet, alltid nere till höger
 // =====================================================================
-// Varje konfig har sin egen chatthistorik (sparas och synkas med kontot via lsKey("chat")).
-// Laddas sist. Behöver aiConfig/aiHeaders/aiCfgPayload/fetchJson från app.js.
+// Som i Gemini: varje ämne får en egen chatt. ☰ visar dina chattar (fäst, byt namn, ta bort, sök),
+// ✎ startar en ny. Chattarna hör till konfigen och synkas med kontot via lsKey("chats").
+// Vilken chatt som är öppen sparas bara på enheten (lsKey("chatCur")).
+// Laddas efter app.js. Behöver aiConfig/aiHeaders/aiCfgPayload/fetchJson därifrån.
 
-const CHAT_MAX = 80;   // så många meddelanden sparas per konfig
+const CHAT_MAX = 80;      // så många meddelanden sparas per chatt
+const CHATS_MAX = 60;     // så många chattar sparas per konfig (fästa chattar tas aldrig bort)
 const CHAT_SUGGEST = [
   { icon: "📝", title: "Sammanfatta", text: "Sammanfatta den här texten i en kort punktlista:\n\n" },
   { icon: "💡", title: "Förklara ett begrepp", text: "Förklara begreppet " },
@@ -21,9 +24,61 @@ const CHAT_FOLLOW = [
   { icon: "➕", title: "Förklara mer", text: "Förklara mer." }
 ];
 
-function chatLoad() { return load(lsKey("chat"), []) || []; }
-function chatSave(list) { save(lsKey("chat"), list.slice(-CHAT_MAX)); }
 function chatId() { return "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function chatNewId() { return "ch" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+// En rubrik direkt från första frågan, tills AI:n hunnit hitta på en bättre
+function chatAutoTitle(msgs) {
+  const first = (msgs || []).find(m => m.role === "user" && m.kind !== "ocr");
+  if (!first) return (msgs || []).some(m => m.kind === "ocr") ? "📷 Text från bild" : "Ny chatt";
+  let t = String(first.text).replace(/^(sammanfatta den här texten[^:]*:|skriv om det här med enklare ord:|förklara begreppet|förhör mig med \d+ frågor om|förhör mig om)\s*/i, "")
+    .replace(/\s+/g, " ").trim();
+  if (!t) t = String(first.text).replace(/\s+/g, " ").trim();
+  t = t.charAt(0).toUpperCase() + t.slice(1);
+  return t.length > 42 ? t.slice(0, 41).replace(/\s+\S*$/, "") + "…" : t;
+}
+// Alla chattar i en konfig. Den gamla enda chatten (lsKey("chat")) blir den första.
+function chatsLoad(cfgId = activeId) {
+  const key = keyFor(cfgId, "chats");
+  let list = load(key, null);
+  if (!Array.isArray(list)) {
+    list = [];
+    const old = load(keyFor(cfgId, "chat"), []) || [];
+    if (Array.isArray(old) && old.length) {
+      // Samma id på alla enheter, så att chatten inte blir dubbel när enheterna synkar
+      list.push({ id: "legacy", title: chatAutoTitle(old), auto: true, pinned: false, created: old[0].at || Date.now(), at: old[old.length - 1].at || Date.now(), msgs: old.slice(-CHAT_MAX) });
+    }
+    save(key, list);
+  }
+  return list.filter(c => c && c.id && Array.isArray(c.msgs));
+}
+function chatsSave(list, cfgId = activeId) {
+  // Blir det för många tas de äldsta bort (aldrig fästa)
+  if (list.length > CHATS_MAX) {
+    const drop = list.filter(c => !c.pinned).sort((a, b) => (a.at || 0) - (b.at || 0)).slice(0, list.length - CHATS_MAX).map(c => c.id);
+    list = list.filter(c => !drop.includes(c.id));
+  }
+  save(keyFor(cfgId, "chats"), list);
+}
+// Ändrar en chatt utifrån det som är sparat just nu
+function chatMutate(cfgId, id, fn) {
+  const list = chatsLoad(cfgId), c = list.find(x => x.id === id);
+  if (!c) return null;
+  if (fn(c) === false) return c;
+  c.msgs = c.msgs.slice(-CHAT_MAX);
+  chatsSave(list, cfgId);
+  return c;
+}
+// Vilken chatt som är öppen. Första gången på en enhet öppnas den senaste chatten.
+function chatCurId(cfgId = activeId) {
+  const v = load(keyFor(cfgId, "chatCur"), undefined);
+  if (v === "new") return null;
+  if (v === undefined || v === null) {
+    const last = chatsLoad(cfgId).filter(c => c.msgs.length).sort((a, b) => (b.at || 0) - (a.at || 0))[0];
+    return last ? last.id : null;
+  }
+  return v;
+}
+function chatSetCur(id, cfgId = activeId) { save(keyFor(cfgId, "chatCur"), id || "new"); }
 
 // Ugglans huvud (med hatt och glasögon om hon har på sig sådana) – till knappen och chattens rubrik
 function owlHead(mood = "idle", cls = "") {
@@ -72,6 +127,27 @@ async function aiChat(messages, c = cfg()) {
     body: JSON.stringify({ mode: "chat", messages, cfg: aiCfgPayload(c), name: mName() })
   }, 60000);
 }
+// AI:n hittar på en kort rubrik till chatten (som i Gemini)
+async function aiChatTitle(text) {
+  const ai = aiConfig();
+  return fetchJson(ai.url.replace(/\/+$/, ""), {
+    method: "POST", headers: aiHeaders(ai), body: JSON.stringify({ mode: "title", text })
+  }, 20000);
+}
+// "14:32", "Igår", "mån", "3 nov"
+function chatWhen(ts) {
+  const d = new Date(ts), now = new Date(), day = 86400000;
+  const d0 = new Date(now); d0.setHours(0, 0, 0, 0);
+  if (ts >= d0.getTime()) return d.toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" });
+  if (ts >= d0.getTime() - day) return "Igår";
+  if (ts >= d0.getTime() - 6 * day) return ["sön", "mån", "tis", "ons", "tors", "fre", "lör"][d.getDay()];
+  return d.getDate() + " " + ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "aug", "sep", "okt", "nov", "dec"][d.getMonth()];
+}
+function chatGroup(ts) {
+  const d0 = new Date(); d0.setHours(0, 0, 0, 0);
+  const t = d0.getTime(), day = 86400000;
+  return ts >= t ? "Idag" : ts >= t - day ? "Igår" : ts >= t - 6 * day ? "Senaste veckan" : ts >= t - 30 * day ? "Senaste månaden" : "Äldre";
+}
 
 // ---------- Knappen och rutan ----------
 const chatUI = (() => {
@@ -89,23 +165,36 @@ const chatUI = (() => {
   panel.innerHTML = `
     <div class="chat-head">
       <span class="chat-head-blob b1"></span><span class="chat-head-blob b2"></span>
+      <button class="chat-hbtn chat-listbtn" type="button" title="Dina chattar" aria-label="Visa dina chattar" aria-expanded="false">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16 M4 12h16 M4 18h10"/></svg><span class="chat-listn"></span></button>
       <span class="chat-avatar"></span>
       <div class="chat-head-text"><b>Fråga ${mNameHtml()}</b><small class="chat-sub"></small></div>
-      <button class="chat-hbtn chat-clear" type="button" title="Rensa chatten för den här konfigen" aria-label="Rensa chatten">
-        <svg viewBox="0 0 24 24"><path d="M3 6h18 M8 6V4h8v2 M6 6l1 14h10l1-14 M10 10v7 M14 10v7"/></svg></button>
+      <button class="chat-hbtn chat-new" type="button" title="Ny chatt" aria-label="Starta en ny chatt">
+        <svg viewBox="0 0 24 24"><path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6 M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z"/></svg></button>
       <button class="chat-hbtn chat-close" type="button" title="Stäng" aria-label="Stäng chatten">
         <svg viewBox="0 0 24 24"><path d="M6 6l12 12 M18 6L6 18"/></svg></button>
     </div>
-    <div class="chat-msgs" aria-live="polite"></div>
-    <div class="chat-chips"></div>
-    <form class="chat-form" autocomplete="off">
-      <button class="chat-cam" type="button" title="Läs av en bild (foto av boken eller anteckningar)" aria-label="Bild">
-        <svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z M12 10.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7z"/></svg></button>
-      <input class="chat-file" type="file" accept="image/*" multiple hidden>
-      <textarea class="chat-input" rows="1" placeholder="Skriv till ${mNameHtml()}…" aria-label="Meddelande"></textarea>
-      <button class="chat-send" type="submit" title="Skicka" aria-label="Skicka">
-        <svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z M11.5 13.5L20 4"/></svg></button>
-    </form>`;
+    <div class="chat-body">
+      <div class="chat-msgs" aria-live="polite"></div>
+      <div class="chat-chips"></div>
+      <form class="chat-form" autocomplete="off">
+        <button class="chat-cam" type="button" title="Läs av en bild (foto av boken eller anteckningar)" aria-label="Bild">
+          <svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z M12 10.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7z"/></svg></button>
+        <input class="chat-file" type="file" accept="image/*" multiple hidden>
+        <textarea class="chat-input" rows="1" placeholder="Skriv till ${mNameHtml()}…" aria-label="Meddelande"></textarea>
+        <button class="chat-send" type="submit" title="Skicka" aria-label="Skicka">
+          <svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z M11.5 13.5L20 4"/></svg></button>
+      </form>
+      <div class="chat-drawer-bg"></div>
+      <aside class="chat-drawer" aria-label="Dina chattar">
+        <div class="cd-top">
+          <button class="cd-new" type="button"><svg viewBox="0 0 24 24"><path d="M12 5v14 M5 12h14"/></svg><span>Ny chatt</span></button>
+          <label class="cd-search"><svg viewBox="0 0 24 24"><path d="M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13z M15.5 15.5L20 20"/></svg>
+            <input type="search" placeholder="Sök i dina chattar…" aria-label="Sök i chattar"></label>
+        </div>
+        <div class="cd-list"></div>
+      </aside>
+    </div>`;
   document.body.append(fab, panel);
 
   // Dra i kanterna för att ändra storlek, som ett fönster i Windows. Rutan sitter fast nere till höger,
@@ -144,10 +233,17 @@ const chatUI = (() => {
   const msgsEl = panel.querySelector(".chat-msgs"), input = panel.querySelector(".chat-input");
   const form = panel.querySelector(".chat-form"), sendBtn = panel.querySelector(".chat-send");
   const chips = panel.querySelector(".chat-chips"), sub = panel.querySelector(".chat-sub"), avatar = panel.querySelector(".chat-avatar");
-  let open = false, busy = false, shownFor = null;
+  const drawer = panel.querySelector(".chat-drawer"), drawerBg = panel.querySelector(".chat-drawer-bg"), listEl = panel.querySelector(".cd-list");
+  const search = panel.querySelector(".cd-search input"), listBtn = panel.querySelector(".chat-listbtn");
+  let open = false, busy = null, menu = null;   // busy = { cfg, id } medan AI:n skriver
 
   // Tangenttryck i chatten ska inte styra övningen bakom (t.ex. mellanslag som vänder ett flashcard)
   panel.addEventListener("keydown", e => e.stopPropagation());
+
+  // ---------- Vilken chatt är öppen? ----------
+  function cur() { const id = chatCurId(); return id ? chatsLoad().find(c => c.id === id) || null : null; }
+  function curMsgs() { return cur()?.msgs || []; }
+  function isBusyHere() { return !!busy && busy.cfg === activeId && busy.id === chatCurId(); }
 
   function setAvatar(mood) { avatar.replaceChildren(owlHead(mood, "head-owl")); }
 
@@ -183,7 +279,7 @@ const chatUI = (() => {
     if (m.error) {
       const retry = el("button", "chat-retry", "↻ Försök igen");
       retry.type = "button";
-      retry.onclick = () => { const list = chatLoad().filter(x => x.id !== m.id); chatSave(list); draw(); ask(); };
+      retry.onclick = () => { const id = chatCurId(); chatMutate(activeId, id, c => { c.msgs = c.msgs.filter(x => x.id !== m.id); }); draw(); ask(id); };
       b.append(retry);
     }
     return row;
@@ -192,7 +288,7 @@ const chatUI = (() => {
     const c = cfg(), w = el("div", "chat-welcome");
     w.append(owlHead("wave", "welcome-owl"));
     w.append(el("b", "", `Hej! Jag är ${mName()} 🦉`));
-    w.append(el("p", "", `Fråga mig vad som helst om skolarbetet. Den här chatten hör till ${c.name} – varje konfig har sin egen.`));
+    w.append(el("p", "", `Fråga mig vad som helst om skolarbetet. Ett nytt ämne? Starta en ny chatt med ✎ – dina tidigare chattar i ${c.name} hittar du under ☰.`));
     const grid = el("div", "chat-suggest");
     CHAT_SUGGEST.forEach((s, i) => {
       const b = el("button", "chat-sug");
@@ -202,6 +298,19 @@ const chatUI = (() => {
       grid.append(b);
     });
     w.append(grid);
+    // Fortsätt där du var
+    const recent = chatsLoad().filter(x => x.msgs.length).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 3);
+    if (recent.length) {
+      const r = el("div", "chat-recent");
+      r.append(el("small", "", "Fortsätt där du var:"));
+      for (const x of recent) {
+        const b = el("button", "chat-recent-btn"); b.type = "button";
+        b.append(el("span", "", (x.pinned ? "📌 " : "💬 ") + x.title), el("small", "", chatWhen(x.at || x.created)));
+        b.onclick = () => openChat(x.id);
+        r.append(b);
+      }
+      w.append(r);
+    }
     return w;
   }
   function drawChips(list) {
@@ -217,9 +326,10 @@ const chatUI = (() => {
     }
   }
   function draw() {
-    const c = cfg(), list = chatLoad();
-    shownFor = activeId;
-    sub.textContent = `${c.icon || ""} ${c.name} · egen chatt per konfig`;
+    const c = cfg(), chat = cur(), list = chat?.msgs || [];
+    const hasIcon = chat && /^\p{Extended_Pictographic}/u.test(chat.title);
+    sub.textContent = chat ? (chat.pinned ? "📌 " : hasIcon ? "" : "💬 ") + chat.title : `✨ Ny chatt · ${c.icon || ""} ${c.name}`;
+    sub.title = chat ? chat.title : "";
     if (typeof klPaint === "function") klPaint(panel, cfgColor(c));
     msgsEl.innerHTML = "";
     if (!aiEnabled()) {
@@ -228,7 +338,7 @@ const chatUI = (() => {
       msgsEl.append(w);
     } else if (!list.length) msgsEl.append(welcome());
     else list.forEach(m => msgsEl.append(bubbleEl(m)));
-    if (busy) msgsEl.append(typingEl());
+    if (isBusyHere()) msgsEl.append(typingEl());
     drawChips(list);
     const n = mName();
     input.placeholder = list.length ? `Skriv till ${n}… t.ex. ”sammanfatta”` : `Skriv till ${n}…`;
@@ -236,8 +346,14 @@ const chatUI = (() => {
     panel.setAttribute("aria-label", "Chatt med " + n);
     fab.title = `Fråga ${n} – AI-hjälp med skolarbetet`;
     fab.setAttribute("aria-label", "Öppna chatten med " + n);
-    panel.querySelector(".chat-clear").disabled = !list.length;
+    const all = chatsLoad().filter(x => x.msgs.length);
+    panel.querySelector(".chat-listn").textContent = all.length ? String(all.length) : "";
+    panel.querySelector(".chat-listn").classList.toggle("dot", all.some(x => x.unread));
+    panel.querySelector(".chat-new").disabled = !list.length && !chat;
+    sendBtn.disabled = !!busy;
+    if (chat?.unread) chatMutate(activeId, chat.id, x => { if (!x.unread) return false; x.unread = false; });
     scrollDown();
+    if (drawer.classList.contains("open")) drawList();
   }
   function typingEl() {
     const row = el("div", "chat-row ai typing");
@@ -250,46 +366,203 @@ const chatUI = (() => {
   function scrollDown() { requestAnimationFrame(() => { msgsEl.scrollTop = msgsEl.scrollHeight; }); }
   function autosize() { input.style.height = "auto"; input.style.height = Math.min(140, input.scrollHeight) + "px"; }
 
-  async function ask() {
-    const list = chatLoad();
-    if (!list.length || busy) return;
-    busy = true; sendBtn.disabled = true;
+  // ---------- Chattlistan (☰) ----------
+  function drawList() {
+    closeMenu();
+    const q = searchNorm(search.value.trim());
+    const all = chatsLoad().filter(x => x.msgs.length).sort((a, b) => (b.at || 0) - (a.at || 0));
+    const hits = q ? all.filter(x => searchNorm(x.title).includes(q) || x.msgs.some(m => searchNorm(m.text || "").includes(q))) : all;
+    listEl.innerHTML = "";
+    if (!all.length) { listEl.append(el("p", "cd-empty", "Inga chattar än. Skriv en fråga så hamnar chatten här – ett nytt ämne blir en ny chatt.")); return; }
+    if (!hits.length) { listEl.append(el("p", "cd-empty", `Inga chattar med ”${search.value.trim()}”.`)); return; }
+    const groups = new Map();
+    for (const x of hits) {
+      const g = x.pinned ? "📌 Fästa" : chatGroup(x.at || x.created || 0);
+      if (!groups.has(g)) groups.set(g, []);
+      groups.get(g).push(x);
+    }
+    const order = ["📌 Fästa", "Idag", "Igår", "Senaste veckan", "Senaste månaden", "Äldre"];
+    const curId = chatCurId();
+    let i = 0;
+    for (const g of order) {
+      if (!groups.has(g)) continue;
+      listEl.append(el("small", "cd-group", g));
+      for (const x of groups.get(g)) {
+        const row = el("div", "cd-row" + (x.id === curId ? " on" : "") + (x.unread ? " unread" : ""));
+        row.style.setProperty("--i", i++);
+        row.dataset.id = x.id;
+        const openB = el("button", "cd-open"); openB.type = "button";
+        const last = [...x.msgs].reverse().find(m => !m.error);
+        const prev = last ? (last.role === "user" ? "Du: " : "") + String(last.text).replace(/^📷 Text från bild:\s*/, "📷 ").replace(/[*`#]/g, "").replace(/\s+/g, " ").slice(0, 70) : "";
+        const top = el("span", "cd-t");
+        top.append(el("span", "cd-title", x.title), el("span", "cd-time", chatWhen(x.at || x.created || Date.now())));
+        openB.append(top, el("span", "cd-p", prev));
+        openB.onclick = () => openChat(x.id);
+        openB.ondblclick = e => { e.preventDefault(); rename(x.id); };
+        const more = el("button", "cd-more", "⋮"); more.type = "button";
+        more.title = "Fäst, byt namn eller ta bort"; more.setAttribute("aria-label", `Alternativ för ${x.title}`);
+        more.onclick = e => { e.stopPropagation(); openMenu(x, more); };
+        row.append(openB, more);
+        listEl.append(row);
+      }
+    }
+  }
+  function showList() {
+    drawer.classList.add("open"); drawerBg.classList.add("open"); listBtn.setAttribute("aria-expanded", "true");
+    search.value = "";
+    drawList();
+    if (!matchMedia("(pointer: coarse)").matches) setTimeout(() => search.focus(), 200);
+  }
+  function hideList() { closeMenu(); drawer.classList.remove("open"); drawerBg.classList.remove("open"); listBtn.setAttribute("aria-expanded", "false"); }
+  listBtn.onclick = () => drawer.classList.contains("open") ? hideList() : showList();
+  drawerBg.onclick = hideList;
+  search.oninput = drawList;
+  search.onkeydown = e => { if (e.key === "Escape") { e.preventDefault(); if (search.value) { search.value = ""; drawList(); } else hideList(); } };
+
+  function openChat(id) {
+    chatSetCur(id);
+    hideList();
+    draw();
+    playClass(msgsEl, "view-enter");
+    if (!matchMedia("(pointer: coarse)").matches) setTimeout(() => input.focus(), 150);
+  }
+  function newChat(opts = {}) {
+    // En ny chatt sparas först när du skriver något i den (som i Gemini)
+    chatSetCur(null);
+    hideList();
+    if (opts.text) {
+      if (!aiEnabled()) { toast("AI:n är inte kopplad – logga in eller fyll i AI-koppling under ⚙"); if (!open) show(); else draw(); return; }
+      if (busy) { toast(`Vänta tills ${mName()} har svarat klart`); if (!open) show(); return; }
+      const id = createChat(opts.title, [{ id: chatId(), role: "user", text: opts.text, at: Date.now(), ...(opts.kind ? { kind: opts.kind } : {}) }], opts.autoTitle);
+      if (!open) show(); else draw();
+      if (!opts.kind) ask(id);
+      return id;
+    }
+    if (!open) show(); else { draw(); playClass(msgsEl, "view-enter"); }
+    input.value = ""; autosize();
+    if (!matchMedia("(pointer: coarse)").matches) setTimeout(() => input.focus(), 150);
+    return null;
+  }
+  function createChat(title, msgs, autoTitle = false) {
+    const id = chatNewId(), list = chatsLoad();
+    list.push({ id, title: title || chatAutoTitle(msgs), auto: !title || autoTitle, pinned: false, created: Date.now(), at: Date.now(), msgs });
+    chatsSave(list);
+    chatSetCur(id);
+    return id;
+  }
+  // Byt namn direkt i listan
+  function rename(id) {
+    closeMenu();
+    const row = listEl.querySelector(`.cd-row[data-id="${CSS.escape(id)}"]`);
+    if (!row) return;
+    const t = row.querySelector(".cd-title"), old = t.textContent;
+    const inp = el("input", "cd-input"); inp.value = old; inp.maxLength = 60; inp.setAttribute("aria-label", "Chattens namn");
+    t.replaceWith(inp);
+    inp.focus(); inp.select();
+    let done = false;
+    const finish = ok => {
+      if (done) return; done = true;
+      const v = inp.value.trim().slice(0, 60);
+      if (ok && v && v !== old) chatMutate(activeId, id, c => { c.title = v; c.auto = false; });
+      drawList(); draw();
+    };
+    inp.onkeydown = e => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); finish(true); } if (e.key === "Escape") { e.preventDefault(); finish(false); } };
+    inp.onclick = e => e.stopPropagation();
+    inp.onblur = () => finish(true);
+  }
+  async function remove(x) {
+    closeMenu();
+    const yes = await confirmDialog({ title: `Ta bort chatten ”${x.title}”?`, icon: "🗑️", danger: true, ok: "Ta bort", cancel: "Behåll",
+      text: "Alla meddelanden i chatten försvinner. Dina andra chattar påverkas inte. Det går inte att ångra." });
+    if (!yes) return;
+    chatsSave(chatsLoad().filter(c => c.id !== x.id));
+    if (chatCurId() === x.id) chatSetCur(null);
+    draw(); drawList();
+    toast("🗑️ Chatten är borttagen");
+  }
+  function closeMenu() { if (menu) { menu.remove(); menu = null; } }
+  function openMenu(x, anchor) {
+    closeMenu();
+    menu = el("div", "nt-menu cd-menu");
+    menu.setAttribute("role", "menu");
+    const item = (icon, text, fn, cls = "") => {
+      const b = el("button", cls); b.type = "button"; b.setAttribute("role", "menuitem");
+      b.append(el("span", "nt-mi-ic", icon), el("span", "", text));
+      b.onclick = e => { e.stopPropagation(); fn(); };
+      menu.append(b);
+    };
+    item(x.pinned ? "📍" : "📌", x.pinned ? "Lossa" : "Fäst överst", () => { closeMenu(); chatMutate(activeId, x.id, c => { c.pinned = !c.pinned; }); drawList(); draw(); });
+    item("✏️", "Byt namn", () => rename(x.id));
+    item("🗑", "Ta bort", () => remove(x), "danger");
+    drawer.append(menu);
+    const dr = drawer.getBoundingClientRect(), ar = anchor.getBoundingClientRect();
+    menu.style.top = Math.max(8, Math.min(dr.height - menu.offsetHeight - 8, ar.bottom - dr.top + 4)) + "px";
+    menu.style.right = "10px";
+    menu.querySelector("button")?.focus();
+    menu.onkeydown = e => { if (e.key === "Escape") { e.preventDefault(); closeMenu(); } };
+  }
+  document.addEventListener("pointerdown", e => { if (menu && !menu.contains(e.target)) closeMenu(); }, true);
+
+  // ---------- Fråga AI:n ----------
+  async function ask(id = chatCurId()) {
+    const forCfg = activeId, chat = chatsLoad(forCfg).find(c => c.id === id);
+    if (!chat || !chat.msgs.length || busy) return;
+    busy = { cfg: forCfg, id };
+    sendBtn.disabled = true;
     setAvatar("think");
     fab.classList.add("thinking");
     draw();
-    const forId = activeId;
     let reply;
     try {
-      const r = await aiChat(list.filter(m => !m.error).slice(-20).map(m => ({ role: m.role, content: m.text })));
+      const r = await aiChat(chat.msgs.filter(m => !m.error).slice(-20).map(m => ({ role: m.role, content: m.text })));
       reply = { id: chatId(), role: "assistant", text: r.text + (r.cut ? "\n\n*(Svaret blev långt och klipptes av – skriv “fortsätt” så skriver jag mer.)*" : ""), at: Date.now() };
     } catch (e) {
       reply = { id: chatId(), role: "assistant", error: true, text: `Hoppsan, jag kunde inte svara just nu: ${e.message || e}`, at: Date.now() };
     }
-    // Svaret sparas i konfigen frågan ställdes i, även om du hunnit byta
-    const key = keyFor(forId, "chat"), saved = (load(key, []) || []);
-    saved.push(reply); save(key, saved.slice(-CHAT_MAX));
-    busy = false; sendBtn.disabled = false;
+    // Svaret sparas i chatten frågan ställdes i, även om du hunnit byta chatt eller konfig
+    const viewing = open && activeId === forCfg && chatCurId() === id;
+    const saved = chatMutate(forCfg, id, c => { c.msgs.push(reply); c.at = Date.now(); if (!viewing) c.unread = true; });
+    busy = null; sendBtn.disabled = false;
     fab.classList.remove("thinking");
     setAvatar(reply.error ? "sad" : "happy");
     setTimeout(() => setAvatar("idle"), 2500);
     if (!open) fab.classList.add("unread");
-    if (open && activeId === forId) {
+    if (open && activeId === forCfg) {
       draw();
-      const last = msgsEl.lastElementChild;
-      if (last) playClass(last, "chat-pop");
+      if (chatCurId() === id) { const last = msgsEl.lastElementChild; if (last) playClass(last, "chat-pop"); }
     }
+    // Första svaret: AI:n ger chatten en rubrik
+    if (saved && !reply.error && saved.auto && saved.msgs.filter(m => m.role === "assistant" && !m.error).length === 1) nameChat(forCfg, id);
+  }
+  async function nameChat(forCfg, id) {
+    const chat = chatsLoad(forCfg).find(c => c.id === id);
+    if (!chat || !aiEnabled()) return;
+    const q = chat.msgs.filter(m => m.role === "user").map(m => m.text).join("\n").slice(0, 900);
+    const a = (chat.msgs.find(m => m.role === "assistant" && !m.error)?.text || "").slice(0, 500);
+    try {
+      const r = await aiChatTitle(`Elev: ${q}\n\nAI: ${a}`);
+      const title = String(r.title || "").trim().slice(0, 48);
+      if (!title) return;
+      chatMutate(forCfg, id, c => { if (!c.auto) return false; c.title = title; c.auto = "ai"; });
+      if (open && activeId === forCfg) { draw(); if (drawer.classList.contains("open")) drawList(); }
+    } catch { /* rubriken från första frågan får duga */ }
+  }
+  // Lägger till ett meddelande i den öppna chatten – eller i en ny om ingen är öppen
+  function addMsg(msg) {
+    const id = chatCurId(), chat = cur();
+    if (chat) { chatMutate(activeId, id, c => { c.msgs.push(msg); c.at = Date.now(); }); return id; }
+    return createChat(null, [msg]);
   }
 
   form.onsubmit = e => {
     e.preventDefault();
     const text = input.value.trim();
-    if (!text || busy) return;
+    if (!text) return;
+    if (busy) { toast(`Vänta tills ${mName()} har svarat klart`); return; }
     if (!aiEnabled()) { toast("AI:n är inte kopplad – logga in eller fyll i AI-koppling under ⚙"); return; }
-    const list = chatLoad();
-    list.push({ id: chatId(), role: "user", text, at: Date.now() });
-    chatSave(list);
+    const id = addMsg({ id: chatId(), role: "user", text, at: Date.now() });
     input.value = ""; autosize();
-    ask();
+    ask(id);
     const rows = msgsEl.querySelectorAll(".chat-row.me");
     if (rows.length) playClass(rows[rows.length - 1], "chat-pop");
   };
@@ -300,34 +573,29 @@ const chatUI = (() => {
   file.onchange = async () => {
     const files = [...file.files].slice(0, 4); file.value = "";
     if (!files.length || busy || typeof photoOcr !== "function") return;
-    busy = true; cam.disabled = sendBtn.disabled = true; setAvatar("think"); fab.classList.add("thinking");
+    const forCfg = activeId;
+    busy = { cfg: forCfg, id: chatCurId() }; cam.disabled = sendBtn.disabled = true; setAvatar("think"); fab.classList.add("thinking");
     draw();
     const row = msgsEl.querySelector(".chat-row.typing .chat-bubble");
     if (row) row.after(el("small", "chat-ocr-wait", `Läser av ${files.length === 1 ? "bilden" : files.length + " bilder"}…`));
     try {
       const text = await photoOcr(files);
-      addContext(text);
-      input.placeholder = "Vad ska jag göra med texten? T.ex. ”sammanfatta”";
+      if (activeId === forCfg) addContext(text);
       input.focus();
     } catch (e) { toast("⚠ " + (e.message || e)); }
-    busy = false; cam.disabled = sendBtn.disabled = false; fab.classList.remove("thinking"); setAvatar("happy");
+    busy = null; cam.disabled = sendBtn.disabled = false; fab.classList.remove("thinking"); setAvatar("happy");
     draw();
     input.placeholder = "Vad ska jag göra med texten? T.ex. ”sammanfatta”";
   };
   // Lägger in text (t.ex. från en bild) i samtalet utan att fråga något än
-  function addContext(text) {
-    const list = chatLoad();
-    list.push({ id: chatId(), role: "user", kind: "ocr", text: "📷 Text från bild:\n\n" + text, at: Date.now() });
-    chatSave(list);
-  }
-  // Skickar ett meddelande som om du skrivit det
+  function addContext(text) { addMsg({ id: chatId(), role: "user", kind: "ocr", text: "📷 Text från bild:\n\n" + text, at: Date.now() }); }
+  // Skickar ett meddelande som om du skrivit det (i den öppna chatten)
   function sendText(text) {
     if (!aiEnabled()) { toast("AI:n är inte kopplad – logga in eller fyll i AI-koppling under ⚙"); return; }
-    const list = chatLoad();
-    list.push({ id: chatId(), role: "user", text, at: Date.now() });
-    chatSave(list);
+    if (busy) { toast(`Vänta tills ${mName()} har svarat klart`); if (!open) show(); return; }
+    const id = addMsg({ id: chatId(), role: "user", text, at: Date.now() });
     if (!open) show(); else draw();
-    ask();
+    ask(id);
   }
   input.addEventListener("keydown", e => {
     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); }
@@ -347,19 +615,16 @@ const chatUI = (() => {
   }
   function close() {
     open = false;
+    hideList();
     panel.classList.remove("open");
     fab.classList.remove("active");
     document.body.classList.remove("chat-open");
   }
   fab.onclick = () => open ? close() : show();
   panel.querySelector(".chat-close").onclick = close;
-  panel.querySelector(".chat-clear").onclick = async () => {
-    const yes = await confirmDialog({ title: `Rensa chatten för ${cfg().name}?`, icon: "🗑️", danger: true, ok: "Rensa", cancel: "Behåll",
-      text: "Alla meddelanden i den här konfigens chatt tas bort. Andra konfigers chattar påverkas inte." });
-    if (!yes) return;
-    chatSave([]); draw();
-  };
-  // Lía blinkar ibland med ögonen på knappen
+  panel.querySelector(".chat-new").onclick = () => { newChat(); playClass(panel.querySelector(".chat-new"), "pop"); };
+  panel.querySelector(".cd-new").onclick = () => newChat();
+  // Maskoten blinkar ibland med ögonen på knappen
   setInterval(() => {
     if (open || busy || document.hidden) return;
     const b = fab.querySelector(".chat-fab-bubble");
@@ -367,11 +632,21 @@ const chatUI = (() => {
     playClass(fab, "chat-wiggle");
   }, 18000);
 
+  let shownFor = activeId;
   return {
     show, close, draw, send: sendText,
-    context(text) { addContext(text); if (!open) show(); else draw(); input.focus(); },
-    // Byter du konfig medan chatten är öppen visas den konfigens historik
-    onView() { if (open && shownFor !== activeId) draw(); fab.querySelector(".chat-fab-bubble").replaceChildren(owlHead("idle", "fab-owl")); }
+    // Ett nytt ämne: ny chatt (med rubrik), och skicka text direkt om den finns
+    newChat,
+    // Text från en bild i en ny chatt, som du sedan frågar om
+    context(text) {
+      newChat({ title: "📷 Text från bild", text: "📷 Text från bild:\n\n" + text, kind: "ocr", autoTitle: true });
+      draw(); input.placeholder = "Vad ska jag göra med texten? T.ex. ”sammanfatta”"; input.focus();
+    },
+    // Byter du konfig visas den konfigens chattar
+    onView() {
+      if (shownFor !== activeId) { shownFor = activeId; hideList(); if (open) draw(); }
+      fab.querySelector(".chat-fab-bubble").replaceChildren(owlHead("idle", "fab-owl"));
+    }
   };
 })();
 

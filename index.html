@@ -572,6 +572,11 @@
           dem (efter 1, 3, 7, 14 och 30 dagar). Av: korten du kan sämst övas först.</small></span>
         <label class="switch"><input id="srToggle" type="checkbox" role="switch" aria-label="Smart repetition"><span class="slider"></span></label>
       </div>
+      <div class="setting-row">
+        <span class="setting-text"><b>🎯 Öva mer på det du ofta får fel</b><small class="muted">Kort du ofta svarar fel på dyker upp oftare
+          och kommer tillbaka en extra gång i omgången. Gäller alla övningar utom Äventyr – Smart pluggande gör det här automatiskt.</small></span>
+        <label class="switch"><input id="focusToggle" type="checkbox" role="switch" aria-label="Öva mer på det du ofta får fel"><span class="slider"></span></label>
+      </div>
 
       <h2>AI-koppling</h2>
       <p class="muted">Fyll i adressen till din Cloudflare Worker och appnyckeln (se <code>AI-INSTALLATION.md</code>).
@@ -897,6 +902,71 @@
     </section>
   </template>
 
+  <!-- 🧠 Smart pluggande: planen -->
+  <template id="tpl-smart">
+    <section class="sm">
+      <div id="smHero" class="sm-hero">
+        <span class="kl-blob b1"></span><span class="kl-blob b2"></span><span class="kl-blob b3"></span>
+        <span id="smIcon" class="sm-hero-icon"></span>
+        <div class="sm-hero-text"><small class="sm-kicker">SMART PLUGGANDE</small><h2 id="smTitle"></h2><p id="smSub"></p></div>
+      </div>
+      <div id="smExam" class="sm-exam hidden"></div>
+      <h3 class="sm-h">Dagens plan</h3>
+      <div id="smSteps" class="sm-steps"></div>
+      <div id="smLens" class="sm-lens" role="group" aria-label="Hur länge vill du plugga?"></div>
+      <button id="smStart" class="sm-start" type="button"><span class="sm-start-ic">▶</span><span class="sm-start-tx"><b>Starta</b><small id="smStartSub"></small></span></button>
+      <h3 class="sm-h">Hur bra kan du korten?</h3>
+      <div id="smMastery"></div>
+      <h3 class="sm-h">Kunskapskarta <small class="muted">grunderna längst ner – det som bygger på dem ovanför</small></h3>
+      <div id="smMap"></div>
+      <div id="smAi" class="sm-ai"></div>
+      <details class="sm-how">
+        <summary>💡 Så funkar Smart pluggande – och varför</summary>
+        <ul>
+          <li><b>Testa dig själv i stället för att läsa om.</b> Att plocka fram svaret ur minnet är det som får det att fastna. Övningstester och utspridd repetition fick högst betyg av tio studietekniker i en stor forskningsöversikt (Dunlosky m.fl. 2013).</li>
+          <li><b>Repetition precis innan du glömmer.</b> Appen räknar ut hur säkert varje kort sitter med samma minnesmodell som Anki använder (FSRS), och tar fram kortet när chansen att du minns det har sjunkit till 90 %.</li>
+          <li><b>Grunderna först.</b> Kort som andra kort bygger på lärs in före de stora frågorna, som i Math Academy. Kan du ett stort kort räknas grunderna som repeterade på köpet – svarar du fel kollas grunderna direkt.</li>
+          <li><b>Svårare och svårare.</b> Först känna igen svaret (flerval), sedan skriva eller förklara själv. Kort som sitter bra får svårare frågor.</li>
+          <li><b>Fel kommer tillbaka tills de sitter</b> – i samma omgång och igen en annan dag (successiv återinlärning, Rawson &amp; Dunlosky).</li>
+          <li><b>Blandat.</b> Nya kort, repetitioner och olika övningar varvas, så att du lär dig skilja på dem.</li>
+          <li><b>Prov i kalendern?</b> Då läggs repetitionerna så att allt sitter på provdagen (bästa mellanrummet är ungefär 15 % av tiden fram till provet, Cepeda m.fl. 2008).</li>
+        </ul>
+      </details>
+    </section>
+  </template>
+
+  <!-- 🧠 Smart pluggande: övningen -->
+  <template id="tpl-smart-play">
+    <section class="sm-play">
+      <div class="practice-head"><p id="progress" class="muted"></p><span id="combo" class="combo hidden"></span>
+        <div class="practice-tools">
+          <button id="btnMark" class="tool" title="Gulmarkera kortet">🟡 <span>Gulmarkera</span></button>
+          <button id="btnTrash" class="tool" title="Ta bort kortet">🗑 <span>Ta bort</span></button>
+        </div>
+      </div>
+      <div class="pbar"><i id="pbarFill"></i></div>
+      <div id="smStage" class="sm-stage"></div>
+    </section>
+  </template>
+
+  <!-- 🧠 Smart pluggande: klart -->
+  <template id="tpl-smart-done">
+    <section class="sm-done">
+      <div id="smDoneFig" class="sm-done-fig"></div>
+      <h2 id="smDoneTitle"></h2>
+      <p id="smDoneText" class="muted"></p>
+      <div id="smDoneStats" class="sm-dstats"></div>
+      <div id="smDoneExtra"></div>
+      <div id="smDoneMastery"></div>
+      <div id="smNext" class="sm-nextinfo"></div>
+      <div class="row">
+        <button id="smAgain" class="btn good">▶ Fortsätt plugga</button>
+        <button id="smMap2" class="btn secondary">🗺️ Planen och kartan</button>
+        <button id="smBack" class="btn ghost">Tillbaka</button>
+      </div>
+    </section>
+  </template>
+
   <template id="tpl-done">
     <section class="done">
       <div class="big">🎉</div>
@@ -923,5 +993,6 @@
   <script src="photo.js"></script>
   <script src="plan.js"></script>
   <script src="notes.js"></script>
+  <script src="smart.js"></script>
 </body>
 </html>

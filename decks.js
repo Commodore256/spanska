@@ -454,6 +454,7 @@ function klPracticeDeckIds(ids, meta) {
       yellowText: on => on ? "🟡 Gulmarkerad i kortleken" : "Gulmarkeringen borttagen",
       remove: () => { const i = list.indexOf(c); if (i >= 0) list.splice(i, 1); save2(); },
       box: () => c.box || 0,
+      stat: () => ({ n: c.seen || 0, w: c.wrong || 0 }),
       key: "k:" + c.id,
       due: () => stats.due?.["k:" + c.id] || 0,
       record: (ok, opt = {}) => {

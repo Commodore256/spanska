@@ -114,8 +114,9 @@ function showPhoto() {
     showImport();
     setTimeout(() => $("#btnSubmitText")?.click(), 150);
   };
-  $("#phSummary").onclick = () => { if (need() && typeof chatUI !== "undefined") chatUI.send(`Sammanfatta den här texten från en bild. Ta med de viktigaste begreppen:\n\n${text()}`); };
-  $("#phAnswer").onclick = () => { if (need() && typeof chatUI !== "undefined") chatUI.send(`Svara på frågorna i den här texten från en bild. Skriv frågan kort och sedan svaret:\n\n${text()}`); };
+  // Varje bild blir en egen chatt (ett nytt ämne), som AI:n sedan ger en rubrik
+  $("#phSummary").onclick = () => { if (need() && typeof chatUI !== "undefined") chatUI.newChat({ title: "📷 Sammanfattning", autoTitle: true, text: `Sammanfatta den här texten från en bild. Ta med de viktigaste begreppen:\n\n${text()}` }); };
+  $("#phAnswer").onclick = () => { if (need() && typeof chatUI !== "undefined") chatUI.newChat({ title: "📷 Svar på frågor", autoTitle: true, text: `Svara på frågorna i den här texten från en bild. Skriv frågan kort och sedan svaret:\n\n${text()}` }); };
   $("#phAsk").onclick = () => { if (need() && typeof chatUI !== "undefined") chatUI.context(text()); };
   $("#phClear").onclick = () => { ta.value = ""; save(lsKey("photoDraft"), ""); result.classList.add("hidden"); shots = []; drawThumbs(); };
   drawThumbs();

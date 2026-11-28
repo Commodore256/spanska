@@ -15,6 +15,21 @@ gör en commit och pushar till GitHub. Versionen syns uppe i appens titelrad.
 Stäng och öppna appen på enheterna för att få den nya versionen.
 
 ## Funktioner
+- **🧠 Smart pluggande** (Öva-menyn, logik i `smart.js`): det mest effektiva sättet att lära sig korten, byggt på
+  inlärningsforskning. Appen läser igenom korten och ritar en **kunskapskarta**: kort som andra kort bygger på
+  (t.ex. "kostnad" i förklaringen av "täckningsbidrag", eller "gato" i "Tengo un gato") lärs in först, och de stora
+  korten låses upp när grunderna sitter. Med AI kopplad hittar AI:n också samband som inte står ordagrant.
+  Minnesmodellen är FSRS-5 (samma som Anki): varje kort repeteras när chansen att du minns det sjunkit till 90 %.
+  Nya kort: läs → flerval → skriv själv (eller "✋ Jag kan den redan" = testa direkt). Fel kommer tillbaka tills de
+  sitter. Rätt på ett stort kort räknas som repetition av grunderna, fel kollar grunderna direkt. Prov i kalendern
+  gör att allt sitter på provdagen. Välj 5, 10 eller 20 minuter. Minnet sparas i `smart`, AI-sambanden i `smartGraph`.
+- **🎯 Öva mer på det du ofta får fel** (⚙ Övning): kort med många fel kommer alltid med och en extra gång i
+  omgången, och fel svar kommer tillbaka två gånger. Gäller alla övningar utom Äventyr.
+- **📝 Notes med flikar**: ＋ lägger till en flik, dubbelklicka (eller ⋮ / håll inne) för att byta namn, välja ikon,
+  duplicera, flytta eller ta bort. Dra flikarna för att ändra ordning. Stor panel på datorn visar flikarna som en lista
+  till vänster, som i Google Docs. Varje konfig, kortlek och underkortlek har egna flikar.
+- **💬 Flera chattar** (som i Gemini): ✎ startar en ny chatt, ☰ visar dina chattar (fäst, byt namn, ta bort, sök).
+  AI:n ger varje chatt en rubrik. Chattarna hör till konfigen och synkas; den gamla chatten blir den första.
 - **Äventyr, nytt**: livligare bakgrund, "＋ Lägg till i Mina kort" efter varje svar, och "🔁 Repetera" på varje
   kapitelnamn (alla begrepp som flashcards – det du inte kan på första försöket hamnar i Mina kort).
 - **🤖 per kort i Mina kort**: be AI:n översätta/kontrollera kortet på nytt. Filtret "🤖 Inte av AI" visar kort som
@@ -67,6 +82,8 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
 | `style.css` | Utseende |
 | `app.js` | All logik |
 | `words.js` | De inbyggda glosorna – lägg till fler lekar här |
+| `smart.js` | Smart pluggande: minnesmodellen (FSRS), kunskapskartan och övningen |
+| `notes.js` / `chat.js` | Notes med flikar och chattarna med AI:n |
 | `manifest.json` | Gör den installerbar, helskärm, ikon |
 | `sw.js` | Offline-stöd (cachen följer versionsnumret) |
 | `version.js` | Versionsnumret – räknas upp av `publicera.bat` |

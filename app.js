@@ -317,6 +317,13 @@ function awardPractice(key, ok, box, opt = {}) {
   if (!noBox) {
     stats.due = stats.due || {};
     stats.due[key] = Date.now() + (ok ? SR_DAYS[Math.min(box, MAX_BOX)] : 0) * 86400000;
+    // Orden i de färdiga lekarna har inga egna räknare – hur ofta de blir fel sparas här
+    if (key.startsWith("d:")) {
+      stats.tally = stats.tally || {};
+      const t = stats.tally[key] || { n: 0, w: 0 };
+      t.n++; if (!ok) t.w++;
+      stats.tally[key] = t;
+    }
   }
   save(lsKey("stats"), stats);
 
@@ -1465,6 +1472,7 @@ function myCardsDeck(list) {
       yellowText: on => on ? "🟡 Gulmarkerad – finns under 🟡 Att rätta" : "Gulmarkeringen borttagen",
       remove: () => deleteCard(c),
       box: () => c.box,
+      stat: () => ({ n: c.seen || 0, w: c.wrong || 0 }),
       key: "c:" + c.id,
       due: () => stats.due?.["c:" + c.id] || 0,
       record: (ok, opt = {}) => {
@@ -1875,17 +1883,51 @@ function showList(deck) {
 // =====================================================================
 // Väljer de ord som behöver övas mest och slumpar riktning per kort
 function dueItems(items) { const now = Date.now(); return items.filter(i => (i.due ? i.due() : 0) <= now); }
-function buildSession(deck, size = SESSION_SIZE) {
+
+// ---------- Öva mer på det du ofta får fel (⚙ Inställningar) ----------
+// Gäller alla övningar utom Äventyret (som har egna regler och sin egen repetition)
+function focusOn() { return load("app.focusWrong", "off") === "on"; }
+function focusDeck(deck) { return focusOn() && !deck?.all && !deck?.noRetry && !String(deck?.id || "").startsWith("adv"); }
+// Hur ofta du svarat fel på kortet: { n: antal svar, w: antal fel }
+function errStat(item) {
+  const s = item.stat ? item.stat() : stats.tally?.[item.key];
+  return { n: s?.n || 0, w: s?.w || 0 };
+}
+// Utjämnad felfrekvens (ett nytt kort räknas som 33 %), så att ett enda fel inte väger för tungt
+function errRate(item) { const { n, w } = errStat(item); return (w + 1) / (n + 3); }
+function isOftenWrong(item) { const { n, w } = errStat(item); return n >= 2 && w / n >= 0.4; }
+
+// Väljer de ord som behöver övas mest och slumpar riktning per kort
+function buildSession(deck, size = SESSION_SIZE, { repeats = true } = {}) {
   const dir = load(lsKey("dir"), "mix");
+  const focus = focusDeck(deck);
   let pool = deck.items;
   if (deck.all) size = pool.length;   // repetition: alla kort, utan smart repetition
   // Smart repetition: kort som ska repeteras idag först. Finns inga övar du i förväg.
-  else if (srOn()) { const due = dueItems(pool); if (due.length) pool = due; }
-  return shuffle(pool)
-    .sort((a, b) => a.box() - b.box())
-    .slice(0, size)
-    // Frågor visas alltid som fråga → svar
-    .map(item => ({ item, showSv: practiceKind === "questions" ? true : dir === "sv2es" ? true : dir === "es2sv" ? false : Math.random() < 0.5 }));
+  // Med "öva mer på det du ofta får fel" kommer de svåra korten med även när de inte ska repeteras än.
+  else if (srOn()) { const due = dueItems(pool); if (due.length) pool = focus ? [...new Set([...due, ...pool.filter(isOftenWrong)])] : due; }
+  const mk = item => ({ item, showSv: practiceKind === "questions" ? true : dir === "sv2es" ? true : dir === "es2sv" ? false : Math.random() < 0.5 });
+  if (!focus) return shuffle(pool).sort((a, b) => a.box() - b.box()).slice(0, size).map(mk);
+  // Korten du ofta får fel på kommer alltid med först. Sedan de du kan sämst, och bland dem väger
+  // felfrekvensen in: ju oftare fel, desto större chans att komma med (viktad lottning, Efraimidis–Spirakis)
+  const weight = it => 1 + 6 * errRate(it);
+  const queue = pool.map(it => ({ it, hard: isOftenWrong(it) ? 1 : 0, box: it.box(), k: Math.pow(Math.random(), 1 / weight(it)) }))
+    .sort((a, b) => b.hard - a.hard || a.box - b.box || b.k - a.k).slice(0, size).map(x => mk(x.it));
+  // Blanda ordningen, så att de svåra korten inte alltid kommer i början
+  for (let i = queue.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [queue[i], queue[j]] = [queue[j], queue[i]]; }
+  // Kort du ofta får fel på kommer en extra gång lite senare i samma omgång
+  const hard = repeats ? queue.filter(q => isOftenWrong(q.item)) : [];
+  for (const q of hard) {
+    const at = Math.min(queue.length, queue.indexOf(q) + 4 + Math.floor(Math.random() * 4));
+    queue.splice(at, 0, { ...mk(q.item), retry: true, bonus: true });
+  }
+  if (hard.length) setTimeout(() => toast(`🎯 ${hard.length} ${hard.length === 1 ? "kort" : "kort"} du ofta får fel på kommer en extra gång`), 400);
+  return queue;
+}
+// Fel svar: kortet kommer tillbaka snart – och en gång till lite senare om du valt att öva mer på det du får fel
+function requeueWrong(queue, cur, deck) {
+  queue.splice(Math.min(3, queue.length), 0, { ...cur, retry: true });
+  if (focusDeck(deck)) queue.splice(Math.min(9, queue.length), 0, { ...cur, retry: true });
 }
 
 
@@ -2126,7 +2168,7 @@ function runCards(deck) {
     if (ok && !cur.retry) right++;
     sess.answer(cur.item, ok, btn, "cards", cur.retry);
     if (ok) { done++; burst(btn); }
-    else if (!deck.noRetry) queue.splice(Math.min(3, queue.length), 0, { ...cur, retry: true });   // kommer tillbaka snart
+    else if (!deck.noRetry) requeueWrong(queue, cur, deck);   // kommer tillbaka snart
     setPbar(done, total);
     if (!ok) { playClass(card, "shake"); await wait(260); if (!alive(card)) return; }
     card.classList.add(ok ? "out-right" : "out-left");
@@ -2201,7 +2243,7 @@ function runWrite(deck) {
       burst(promptCard, result === "ok" ? ["✨", "⭐", "🎉", "💫"] : ["⭐", "✨"], result === "ok" ? 12 : 6);
     } else {
       sess.answer(item, false, promptCard, "write", cur.retry);
-      queue.splice(Math.min(3, queue.length), 0, { ...cur, retry: true });
+      requeueWrong(queue, cur, deck);
       feedback.className = "feedback no";
       feedback.textContent = `Rätt svar: ${correct}`;
       playClass(promptCard, "shake");
@@ -2239,6 +2281,7 @@ function showPracticeMenu(deck) {
   const n = deck.items.length;
   $("#pmInfo").textContent = n
     ? `${deck.name} · ${n} kort` + (srOn() ? ` · 📅 ${dueItems(deck.items).length} att repetera idag` : "")
+      + (focusDeck(deck) ? ((n => n ? ` · 🎯 ${n} ofta fel övas mer` : " · 🎯 svåra kort övas mer")(deck.items.filter(isOftenWrong).length)) : "")
     : `${deck.name} · inga färdiga kort i listan just nu`;
   const grid = $("#pmGrid");
   practiceKind = deck.kind || "mixed";
@@ -2342,7 +2385,7 @@ function runHard(deck) {
     sess.log({ ...histEntry(cur, lastGiven, ok, lastHow), note: lastNote });
     lastGiven = lastNote = lastHow = null;
     if (ok) { if (!cur.retry) right++; done++; playClass(promptCard, "pop"); burst(promptCard, ["✨", "⭐", "💪", "💫"], 10); }
-    else { queue.splice(Math.min(3, queue.length), 0, { ...cur, retry: true }); playClass(promptCard, "shake"); }
+    else { requeueWrong(queue, cur, deck); playClass(promptCard, "shake"); }
     sess.answer(cur.item, ok, fromEl || promptCard, mode, cur.retry);
     setPbar(done, total);
     if (isLanguage()) speak(cur.item.es);
@@ -2513,7 +2556,7 @@ function runMC(deck) {
     opts.querySelectorAll(".mc-opt").forEach(b => { b.disabled = true; if (b.dataset.correct) b.classList.add("right"); });
     sess.log(histEntry(cur, null, false));
     sess.answer(cur.item, false, promptCard, "mc", cur.retry);
-    queue.splice(Math.min(3, queue.length), 0, { ...cur, retry: true });
+    requeueWrong(queue, cur, deck);
     speak(cur.item.es);
     btnNext.classList.remove("hidden"); btnNext.focus();
   });
@@ -2560,7 +2603,7 @@ function runMC(deck) {
     } else {
       btn.classList.add("wrong"); playClass(btn, "shake");
       sess.answer(cur.item, false, btn, "mc", cur.retry);
-      queue.splice(Math.min(3, queue.length), 0, { ...cur, retry: true });
+      requeueWrong(queue, cur, deck);
       speak(cur.item.es);
       btnNext.classList.remove("hidden"); btnNext.focus();
     }
@@ -2611,7 +2654,7 @@ function runMemory(deck) {
   render("tpl-memory", "memory");
   goBack = deck.back; reopen = deck.back;
   // Kort som ska repeteras först, sen fylls det på så att det blir 6 par
-  const pairs = buildSession(deck, 6).map(x => x.item);
+  const pairs = buildSession(deck, 6, { repeats: false }).map(x => x.item);
   for (const it of shuffle(deck.items)) { if (pairs.length >= 6) break; if (!pairs.includes(it)) pairs.push(it); }
   const sess = practiceSession(), L = sideLabels();
   const tiles = shuffle(pairs.flatMap((it, i) => [{ i, side: "sv", text: it.sv }, { i, side: "es", text: it.es }]));
@@ -2749,7 +2792,7 @@ function runListen(deck) {
       feedback.textContent = `Det var: ${cur.item.es} (${cur.item.sv})`;
       playClass(card, "shake");
       sess.answer(cur.item, false, card, "listen", cur.retry);
-      queue.splice(Math.min(3, queue.length), 0, { ...cur, retry: true });
+      requeueWrong(queue, cur, deck);
     }
     setPbar(done, total);
     playClass(feedback, "pop-in");
@@ -2812,6 +2855,7 @@ function runSpeak(deck) {
       speak(cur.item.es);
     }
     sess.answer(cur.item, ok, mic, "speak", cur.retry);
+    if (!ok && focusDeck(deck)) requeueWrong(queue, cur, deck);   // öva mer på det du får fel
     setPbar(done, total);
     btnNext.classList.remove("hidden"); $("#btnSkip").classList.add("hidden");
     btnNext.focus();
@@ -3240,6 +3284,13 @@ function showSettings() {
   const sr = $("#srToggle");
   sr.checked = srOn();
   sr.onchange = () => { save("app.sr", sr.checked ? "on" : "off"); toast(sr.checked ? "📅 Smart repetition på" : "Smart repetition av"); };
+  const fw = $("#focusToggle");
+  fw.checked = focusOn();
+  fw.onchange = () => {
+    save("app.focusWrong", fw.checked ? "on" : "off");
+    toast(fw.checked ? "🎯 Kort du ofta får fel på övas mer" : "Alla kort övas lika mycket igen");
+    if (fw.checked) burst(fw.closest(".setting-row"), ["🎯", "💪", "✨"], 10);
+  };
   const anim = $("#animToggle");
   anim.checked = animOn();
   anim.onchange = () => {
