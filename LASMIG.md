@@ -15,6 +15,8 @@ gör en commit och pushar till GitHub. Versionen syns uppe i appens titelrad.
 Stäng och öppna appen på enheterna för att få den nya versionen.
 
 ## Funktioner
+- **Från bild eller PDF** (Mina kort, och 📷 i chatten): välj en PDF eller en bild (PNG/JPG) eller fota – allt fungerar som med foton.
+  PDF:en skickas till AI:n som den är (max 18 MB, upp till 4 filer åt gången).
 - **Startsidan har tre sidor** (`pager.js`): svep åt vänster för 🗺️ Äventyr och åt höger för 👕 garderoben/butiken.
   Prickarna längst ner visar var du är (tryck på dem, eller använd piltangenterna på datorn). Äventyr finns också i Öva-menyn.
 - **Fråga Elliot om appen**: chatten vet hur appen fungerar ("hur byter jag bakgrund?"). Guiden står i `APP_GUIDE` i `chat.js` –

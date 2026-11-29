@@ -1224,9 +1224,15 @@ function cardRow(c) {
   bAi.onclick = () => askAi([c]);
   actions.append(bSpeak, bEdit, bAi, bMark, bTrash);
 
+  // Hur långt kortet har kommit (en prick per nivå)
+  li.style.setProperty("--lv", Math.min(MAX_BOX, c.box || 0) / MAX_BOX);
+  const lv = el("span", "crd-lv");
+  lv.title = `Nivå ${c.box || 0} av ${MAX_BOX}`;
+  for (let k = 0; k < MAX_BOX; k++) lv.append(el("i", k < (c.box || 0) ? "on" : ""));
   const stats = el("div", "stats");
   stats.title = "Övad · kunde · kunde inte";
   stats.innerHTML = `<span>Övad <b>${c.seen}</b></span><span class="ok">✓ <b>${c.right}</b></span><span class="no">✗ <b>${c.wrong}</b></span>`;
+  stats.prepend(lv);
   if (c.cat && catById(c.cat) && listCat === "all") stats.append(el("span", "cat-tag", "📁 " + catLabel(c.cat)));
   if (c.check?.status === "pending") stats.append(el("span", "pend", "⏳"));
   if (c.check?.status === "error") {
@@ -2299,6 +2305,7 @@ function showPracticeMenu(deck) {
     if (m.tts && !("speechSynthesis" in window)) why = "Uppläsning stöds inte här";
     const b = el("button", "pm-mode");
     b.style.setProperty("--i", i);
+    b.dataset.mode = m.id;
     b.append(el("span", "pm-icon", m.icon), el("b", "", m.name), el("small", "", why || m.desc));
     if (!why && RECOMMENDED.includes(m.id)) { b.classList.add("recommended"); b.append(el("span", "pm-rec", "★ Passar kortleken")); }
     if (why) { b.disabled = true; b.classList.add("off"); }

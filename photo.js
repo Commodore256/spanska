@@ -24,22 +24,44 @@ function photoShrink(file, max = 1800) {
     img.src = url;
   });
 }
-// Skickar bilderna till AI:n, som vet vilken konfig (ämne/språk) du är i
+// PDF: läses in som den är (AI:n läser både texten och sidorna)
+const PDF_MAX_MB = 18;
+const isPdf = f => f && (f.type === "application/pdf" || /\.pdf$/i.test(f.name || ""));
+function photoReadPdf(file) {
+  return new Promise((resolve, reject) => {
+    if (file.size > PDF_MAX_MB * 1024 * 1024) return reject(new Error(`PDF:en är för stor (max ${PDF_MAX_MB} MB) – dela upp den eller välj färre sidor`));
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).replace(/^data:[^;]*;/, "data:application/pdf;"));
+    r.onerror = () => reject(new Error("Kunde inte läsa PDF:en"));
+    r.readAsDataURL(file);
+  });
+}
+// Bild eller PDF → { kind, data, name }
+async function photoItem(f) {
+  if (typeof f === "string") return { kind: f.startsWith("data:application/pdf") ? "pdf" : "img", data: f, name: "" };
+  if (f && f.kind && f.data) return f;
+  if (isPdf(f)) return { kind: "pdf", data: await photoReadPdf(f), name: f.name || "PDF", size: f.size };
+  if (!/^image\//.test(f.type)) throw new Error(`${f.name || "Filen"} är varken en bild eller en PDF`);
+  return { kind: "img", data: await photoShrink(f), name: f.name || "" };
+}
+// Skickar bilderna och PDF:erna till AI:n, som vet vilken konfig (ämne/språk) du är i
 async function photoOcr(files) {
   if (!aiEnabled()) throw new Error("AI:n är inte kopplad – logga in eller fyll i AI-koppling under ⚙");
-  const images = [];
-  for (const f of files) images.push(typeof f === "string" ? f : await photoShrink(f));
+  const items = [];
+  for (const f of files) items.push(await photoItem(f));
+  const images = items.filter(x => x.kind === "img").map(x => x.data), pdfs = items.filter(x => x.kind === "pdf").map(x => x.data);
   const ai = aiConfig();
   const r = await fetchJson(ai.url.replace(/\/+$/, ""), {
     method: "POST", headers: aiHeaders(ai),
-    body: JSON.stringify({ mode: "ocr", images, cfg: aiCfgPayload() })
-  }, 120000);
-  if (!r.text) throw new Error("AI:n hittade ingen text i bilden");
+    body: JSON.stringify({ mode: "ocr", images, pdfs, cfg: aiCfgPayload() })
+  }, pdfs.length ? 240000 : 120000);
+  if (!r.text) throw new Error(pdfs.length ? "AI:n hittade ingen text i PDF:en" : "AI:n hittade ingen text i bilden");
+  if (r.cut) toast("⚠ Texten var väldigt lång och klipptes av på slutet – läs av färre sidor åt gången om något saknas");
   return r.text.trim();
 }
 
 function showPhoto() {
-  titleEl.textContent = "Från bild";
+  titleEl.textContent = "Från bild eller PDF";
   goBack = showMyCards; reopen = showPhoto;
   render("tpl-photo", "photo");
   for (const n of document.querySelectorAll("#view .m-name")) n.textContent = mascotName();
@@ -49,7 +71,7 @@ function showPhoto() {
     ? `${mascotName()} vet att du pluggar ${c.name.toLowerCase()} och läser av ord och accenter därefter.`
     : `${mascotName()} vet att du pluggar ${c.name} och känner igen begreppen i ämnet.`;
   if (typeof klFillIcons === "function") klFillIcons();
-  let shots = [];   // bilder som dataURL
+  let shots = [];   // { kind: "img"|"pdf", data (dataURL), name }
   const thumbs = $("#phThumbs"), read = $("#phRead"), result = $("#phResult"), ta = $("#phText"), status = $("#phStatus");
   ta.value = load(lsKey("photoDraft"), "");
   result.classList.toggle("hidden", !ta.value);
@@ -58,36 +80,46 @@ function showPhoto() {
   function drawThumbs() {
     thumbs.innerHTML = "";
     shots.forEach((d, i) => {
-      const t = el("div", "ph-thumb");
-      t.style.backgroundImage = `url("${d}")`;
+      const t = el("div", "ph-thumb" + (d.kind === "pdf" ? " pdf" : ""));
+      if (d.kind === "pdf") {
+        t.append(el("span", "ph-pdf-ic", "PDF"), el("small", "ph-pdf-name", d.name || "PDF"));
+        if (d.size) t.append(el("small", "ph-pdf-size", (d.size / 1048576).toFixed(1).replace(".", ",") + " MB"));
+      } else t.style.backgroundImage = `url("${d.data}")`;
       t.style.setProperty("--i", i);
-      const x = el("button", "ph-thumb-x", "✕"); x.type = "button"; x.title = "Ta bort bilden";
+      const x = el("button", "ph-thumb-x", "✕"); x.type = "button"; x.title = d.kind === "pdf" ? "Ta bort PDF:en" : "Ta bort bilden";
       x.onclick = () => { shots.splice(i, 1); drawThumbs(); };
       t.append(x, el("span", "ph-thumb-no", String(i + 1)));
       thumbs.append(t);
     });
     thumbs.classList.toggle("hidden", !shots.length);
     read.classList.toggle("hidden", !shots.length);
-    read.querySelector("small").textContent = shots.length === 1 ? "1 bild" : `${shots.length} bilder – läses i ordning`;
+    const np = shots.filter(x => x.kind === "pdf").length, ni = shots.length - np;
+    read.querySelector("small").textContent = [np ? `${np} PDF` : "", ni ? `${ni} ${ni === 1 ? "bild" : "bilder"}` : ""].filter(Boolean).join(" + ") + (shots.length > 1 ? " – läses i ordning" : "");
   }
   async function addFiles(files) {
     for (const f of [...files].slice(0, 4 - shots.length)) {
-      try { shots.push(await photoShrink(f)); } catch (e) { toast("⚠ " + e.message); }
+      try { shots.push(await photoItem(f)); } catch (e) { toast("⚠ " + e.message); }
     }
-    if (files.length > 4) toast("Max 4 bilder åt gången");
+    if (files.length > 4) toast("Max 4 filer åt gången");
     drawThumbs();
   }
   $("#phCamera").onclick = () => $("#phFileCam").click();
   $("#phPick").onclick = () => $("#phFile").click();
   $("#phFileCam").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
   $("#phFile").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
+  // Dra och släpp bilder eller PDF:er på sidan (på datorn)
+  const sec = view.querySelector(".ph");
+  sec.addEventListener("dragover", e => { e.preventDefault(); sec.classList.add("drop"); });
+  sec.addEventListener("dragleave", e => { if (!sec.contains(e.relatedTarget)) sec.classList.remove("drop"); });
+  sec.addEventListener("drop", e => { e.preventDefault(); sec.classList.remove("drop"); if (e.dataTransfer?.files?.length) addFiles(e.dataTransfer.files); });
 
   read.onclick = async () => {
     if (!shots.length) return;
     read.disabled = true;
     thumbs.classList.add("scanning");
     status.textContent = "";
-    status.append(typeof owlHead === "function" ? owlHead("think", "ph-owl") : "", el("span", "", `${mascotName()} läser av texten… det kan ta en halv minut.`));
+    const hasPdf = shots.some(x => x.kind === "pdf");
+    status.append(typeof owlHead === "function" ? owlHead("think", "ph-owl") : "", el("span", "", `${mascotName()} läser av texten… ${hasPdf ? "en PDF kan ta någon minut." : "det kan ta en halv minut."}`));
     status.classList.remove("hidden");
     try {
       const text = await photoOcr(shots);
@@ -106,7 +138,7 @@ function showPhoto() {
   };
 
   const text = () => ta.value.trim();
-  const need = () => { if (!text()) { toast("Läs av en bild först (eller skriv in text)"); return false; } return true; };
+  const need = () => { if (!text()) { toast("Läs av en bild eller PDF först (eller skriv in text)"); return false; } return true; };
   // Gör kort: samma väg som "Importera från text" – AI:n plockar ut begreppen och du sveper
   $("#phCards").onclick = () => {
     if (!need()) return;

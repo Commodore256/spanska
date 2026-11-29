@@ -21,13 +21,13 @@ const CHAT_SUGGEST = [
 const APP_GUIDE = `# Så funkar appen (svara utifrån det här när eleven frågar om appen)
 Allmänt: appen heter Spanska men har flera "konfigar" (ett språk eller ett ämne var, t.ex. Spanska och Företagsekonomi) med egna kort, kortlekar, chattar och anteckningar. Toppraden: ⌂ (startsidan), ☰ (menyn med konfigarna), ⚙ (Inställningar) och ⛶ (helskärm). Fungerar på dator, Chromebook och mobil och synkas mellan enheterna när man är inloggad.
 Startsidan: tre sidor bredvid varandra. Svep åt vänster (eller tryck på prickarna längst ner, eller piltangenterna på datorn) för Äventyr, svep åt höger för garderoben och butiken med ugglan. Mitt: ugglan med mynt och dagens utmaningar, panelen med nivå/XP, kort övade, fullt inlärda, streak (dagar i rad), plugg-tid idag, Dagsmål (tryck på ringen för att ändra hur många kort per dag) och Märken & statistik (XP-kurvan, plugg-tid och märken). Sedan knapparna Öva, Kalender & prov, Provläge, Mina kort, Kortlekar, plugg-tid-diagrammet och färdiga övningslekar. Längst ner "Uppdatera appen".
-Lägga till flashcards: Startsidan → Mina kort. Skriv i rutorna (svenska och målspråket, eller begrepp och förklaring) och tryck ＋ Lägg till. Fyller man bara i en ruta fyller AI:n i den andra. Stavfel markeras gult med "Menar du …?". Andra sätt: "Importera flashcards från text 📋" (klistra in en text, AI:n plockar ut begrepp, svep höger för att lägga till), "Från bild" (fota boken/anteckningarna), "✨ Föreslå kort" i Anteckningar, och knappen 🃏 "Gör ett kort" här i chatten (gör ett kort av det vi pratade om). I Mina kort finns sök 🔍, filter, kategorier 📁 (Hantera kategorier), ✏️ för att ändra ett kort och 🤖 Hitta dubletter.
+Lägga till flashcards: Startsidan → Mina kort. Skriv i rutorna (svenska och målspråket, eller begrepp och förklaring) och tryck ＋ Lägg till. Fyller man bara i en ruta fyller AI:n i den andra. Stavfel markeras gult med "Menar du …?". Andra sätt: "Importera flashcards från text 📋" (klistra in en text, AI:n plockar ut begrepp, svep höger för att lägga till), "Från bild eller PDF" i Mina kort (fota boken, eller välj en PDF eller bild – PNG/JPG – och gör kort, sammanfatta eller få svar), "✨ Föreslå kort" i Anteckningar, och knappen 🃏 "Gör ett kort" här i chatten (gör ett kort av det vi pratade om). I Mina kort finns sök 🔍, filter, kategorier 📁 (Hantera kategorier), ✏️ för att ändra ett kort och 🤖 Hitta dubletter.
 Kortlekar: Startsidan → Kortlekar (eller 🗂️ vid konfigen i ☰-menyn). Skapa lekar och underlekar med typ (grammatik, begrepp, frågor, blandat), färg och ikon. Lägg till kort från Mina kort eller importera direkt till leken. Varje lek har knapparna Öva, Provläge, Importera, Ny underlek och Ändra leken.
 Öva: Startsidan → Öva (eller Öva i en kortlek/Mina kort). Lägen: 🧠 Smart pluggande (lär in i bästa ordning, grunderna först, och repeterar precis när du håller på att glömma), Flashcards (svep/tryck för att vända, 🟡 Gulmarkera svåra kort), Flerval, Skriv, Svårt läge, Memory, Lyssna, Prata och Verb (språk). Äventyr finns i Öva-menyn och till höger på startsidan: lektioner nivå för nivå. Svep i sidled i en övning för att se tidigare kort.
 Provläge: knappen Provläge på startsidan eller i en kortlek. Välj längd (kort/mellan/långt) och innehåll. AI:n skriver ett prov som ett riktigt skolprov; appen är låst tills provet är inlämnat. Sedan poäng, betyg A–F, kommentarer (tryck på en kommentar för att fråga varför) och "Öva på det du missade".
 Kalender & prov: lägg in prov och vad du ska kunna; Smart pluggande planerar så att det sitter till provdagen.
 Anteckningar: den röda dokument-bubblan ovanför ugglan nere till höger. Egna anteckningar för varje konfig, kortlek och underlek, med flikar (＋ ny flik, dubbelklicka för att byta namn, ⋮ för ikon/duplicera/flytta/ta bort). ⤢ gör rutan stor; dra i vänster- eller överkanten för att ändra storlek (dubbelklicka på kanten = återställ). Markera text → "✨ Föreslå kort".
-Chatten (jag): ugglebubblan nere till höger. ☰ = dina chattar (sök, fäst, byt namn, ta bort), ✎ = ny chatt, 📷 = läs av en bild, snabbknappar som Sammanfatta och 🃏 Gör ett kort. Rutan går att dra större i kanterna.
+Chatten (jag): ugglebubblan nere till höger. ☰ = dina chattar (sök, fäst, byt namn, ta bort), ✎ = ny chatt, 📷 = läs av en bild eller PDF, snabbknappar som Sammanfatta och 🃏 Gör ett kort. Rutan går att dra större i kanterna.
 Garderob & butik: svep åt höger på startsidan (eller tryck "Garderob & butik"). Inventory (tryck för att ta på/av, en sak per plats: huvud, ansikte, kropp, tillbehör), Butik (tryck på en pryl för att prova, sedan Köp) och Utmaningar (tre nya varje dag som ger mynt). Mynt får man av att öva, utmaningar och märken. Tryck på namnet för att döpa om ugglan.
 Inställningar (⚙ uppe till höger): Konto (synka nu, logga ut). Utseende: Bakgrund (färger, toningar, egen bild och frostad effekt – det är här man byter bakgrund), Mörkt läge, Animationer. Övning: Dagsmål, Smart repetition (kort kommer tillbaka efter 1, 3, 7, 14, 30 dagar), Öva mer på det du ofta får fel. AI-koppling (worker-adress och appnyckel). Flashcards: vilket håll korten visas (Standard, Slump, Tvärtom). Memory: hur länge korten ligger uppvända. Övningsriktning för andra övningar. Nollställ progress. Kategorier.
 Konfigar: ☰ uppe till vänster → välj konfig, ✏️ för att ändra (namn, ikon, färg, språk eller ämne), 🗂️ för kortlekarna, ＋ Skapa ny konfig.
@@ -205,9 +205,9 @@ const chatUI = (() => {
       <div class="chat-msgs" aria-live="polite"></div>
       <div class="chat-chips"></div>
       <form class="chat-form" autocomplete="off">
-        <button class="chat-cam" type="button" title="Läs av en bild (foto av boken eller anteckningar)" aria-label="Bild">
+        <button class="chat-cam" type="button" title="Läs av en bild eller PDF (foto av boken, anteckningar, ett dokument)" aria-label="Bild eller PDF">
           <svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z M12 10.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7z"/></svg></button>
-        <input class="chat-file" type="file" accept="image/*" multiple hidden>
+        <input class="chat-file" type="file" accept="image/png,image/jpeg,image/webp,application/pdf,.pdf" multiple hidden>
         <textarea class="chat-input" rows="1" placeholder="Skriv till ${mNameHtml()}…" aria-label="Meddelande"></textarea>
         <button class="chat-send" type="submit" title="Skicka" aria-label="Skicka">
           <svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z M11.5 13.5L20 4"/></svg></button>
@@ -282,7 +282,7 @@ const chatUI = (() => {
       // Text från en bild: visas ihopfälld, tryck för att se allt
       b.classList.add("ocr");
       b.append(el("b", "chat-ocr-h", "📷 Text från bild"));
-      const body = el("div", "chat-ocr-body", m.text.replace(/^📷 Text från bild:\s*/, ""));
+      const body = el("div", "chat-ocr-body", m.text.replace(/^📷 Text från bild(\/PDF)?:\s*/, ""));
       b.append(body);
       if (m.text.length > 260) {
         b.classList.add("folded");
@@ -555,7 +555,7 @@ const chatUI = (() => {
         row.dataset.id = x.id;
         const openB = el("button", "cd-open"); openB.type = "button";
         const last = [...x.msgs].reverse().find(m => !m.error);
-        const prev = last ? (last.role === "user" ? "Du: " : "") + String(last.text).replace(/^📷 Text från bild:\s*/, "📷 ").replace(/[*`#]/g, "").replace(/\s+/g, " ").slice(0, 70) : "";
+        const prev = last ? (last.role === "user" ? "Du: " : "") + String(last.text).replace(/^📷 Text från bild(\/PDF)?:\s*/, "📷 ").replace(/[*`#]/g, "").replace(/\s+/g, " ").slice(0, 70) : "";
         const top = el("span", "cd-t");
         top.append(el("span", "cd-title", x.title), el("span", "cd-time", chatWhen(x.at || x.created || Date.now())));
         openB.append(top, el("span", "cd-p", prev));
@@ -739,7 +739,7 @@ const chatUI = (() => {
     busy = { cfg: forCfg, id: chatCurId() }; cam.disabled = sendBtn.disabled = true; setAvatar("think"); fab.classList.add("thinking");
     draw();
     const row = msgsEl.querySelector(".chat-row.typing .chat-bubble");
-    if (row) row.after(el("small", "chat-ocr-wait", `Läser av ${files.length === 1 ? "bilden" : files.length + " bilder"}…`));
+    if (row) row.after(el("small", "chat-ocr-wait", `Läser av ${files.length === 1 ? (/pdf$/i.test(files[0].type) || /\.pdf$/i.test(files[0].name) ? "PDF:en" : "bilden") : files.length + " filer"}…`));
     try {
       const text = await photoOcr(files);
       if (activeId === forCfg) addContext(text);
@@ -750,7 +750,7 @@ const chatUI = (() => {
     input.placeholder = "Vad ska jag göra med texten? T.ex. ”sammanfatta”";
   };
   // Lägger in text (t.ex. från en bild) i samtalet utan att fråga något än
-  function addContext(text) { addMsg({ id: chatId(), role: "user", kind: "ocr", text: "📷 Text från bild:\n\n" + text, at: Date.now() }); }
+  function addContext(text) { addMsg({ id: chatId(), role: "user", kind: "ocr", text: "📷 Text från bild/PDF:\n\n" + text, at: Date.now() }); }
   // Skickar ett meddelande som om du skrivit det (i den öppna chatten)
   function sendText(text) {
     if (!aiEnabled()) { toast("AI:n är inte kopplad – logga in eller fyll i AI-koppling under ⚙"); return; }
@@ -810,7 +810,7 @@ const chatUI = (() => {
     },
     // Text från en bild i en ny chatt, som du sedan frågar om
     context(text) {
-      newChat({ title: "📷 Text från bild", text: "📷 Text från bild:\n\n" + text, kind: "ocr", autoTitle: true });
+      newChat({ title: "📷 Text från bild", text: "📷 Text från bild/PDF:\n\n" + text, kind: "ocr", autoTitle: true });
       draw(); input.placeholder = "Vad ska jag göra med texten? T.ex. ”sammanfatta”"; input.focus();
     },
     // Byter du konfig visas den konfigens chattar
