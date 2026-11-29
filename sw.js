@@ -24,6 +24,7 @@ const FILES = [
   "./smart.js",
   "./exam.js",
   "./studytime.js",
+  "./pager.js",
   "./manifest.json",
   "./icons/icon.svg",
   "./icons/icon-192.png",

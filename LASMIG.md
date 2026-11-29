@@ -15,6 +15,10 @@ gör en commit och pushar till GitHub. Versionen syns uppe i appens titelrad.
 Stäng och öppna appen på enheterna för att få den nya versionen.
 
 ## Funktioner
+- **Startsidan har tre sidor** (`pager.js`): svep åt vänster för 🗺️ Äventyr och åt höger för 👕 garderoben/butiken.
+  Prickarna längst ner visar var du är (tryck på dem, eller använd piltangenterna på datorn). Äventyr finns också i Öva-menyn.
+- **Fråga Elliot om appen**: chatten vet hur appen fungerar ("hur byter jag bakgrund?"). Guiden står i `APP_GUIDE` i `chat.js` –
+  uppdatera den när appen ändras.
 - **⏱ Plugg-tid** (`studytime.js`): räknar tiden i själva övningarna (flashcards, flerval, skriv, Smart pluggande,
   Äventyr-lektioner, prov …) per dag och konfig – inte menyer. Rör du inget på 1 minut pausas klockan.
   Visas i panelen på startsidan (⏱ idag) och som diagram på startsidan och under Märken & statistik.
@@ -102,6 +106,7 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
 | `smart.js` | Smart pluggande: minnesmodellen (FSRS), kunskapskartan och övningen |
 | `notes.js` / `chat.js` | Notes med flikar och chattarna med AI:n |
 | `exam.js` | Provläget: provet, låsningen, rättningen och resultatet |
+| `pager.js` | Startsidans tre sidor (garderob ← hem → äventyr) och svepet |
 | `studytime.js` | Plugg-tiden: räknar tiden i övningarna och ritar diagrammet |
 | `manifest.json` | Gör den installerbar, helskärm, ikon |
 | `sw.js` | Offline-stöd (cachen följer versionsnumret) |

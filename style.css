@@ -3142,3 +3142,36 @@ html[data-theme="dark"] .cc-warn { color: #ffc078; }
 .mview .inv-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .mview .inv-cell small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .58rem; }
 .mview .buy-bar .btn-small { color: #6b4b00; font-weight: 900; }
+
+/* =====================================================================
+   🏠 Startsidan som tre sidor: 👕 garderob ← hem → 🗺️ äventyr (svep)
+   ===================================================================== */
+.pm-adventure.home { display: none; }   /* Äventyr finns till höger på startsidan och i Öva-menyn */
+body.pager-on main { position: relative; overflow: hidden; padding: 0; max-width: none; }
+.pg-slide > * { max-width: 684px; margin-left: auto; margin-right: auto; }
+.pager { position: absolute; inset: 0; overflow: clip; touch-action: pan-y; }
+.pg-track { display: flex; height: 100%; transform: translateX(-100%); transition: transform .42s cubic-bezier(.2,1.05,.3,1); will-change: transform; }
+.pg-slide { flex: 0 0 100%; min-width: 0; height: 100%; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+  padding: 18px 18px calc(110px + env(safe-area-inset-bottom)); touch-action: pan-y; }
+.pager.dragging { cursor: grabbing; user-select: none; }
+.pager.dragging .pg-slide { pointer-events: none; }
+.pg-slide > section { animation: none; }
+/* Prickarna */
+.pg-dots { position: absolute; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 20;
+  display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 999px;
+  background: color-mix(in srgb, var(--card) 82%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border: 2px solid var(--border); box-shadow: 0 4px 0 var(--border), 0 10px 24px rgba(0,0,0,.12); }
+.pg-dot { display: flex; align-items: center; gap: 0; height: 14px; min-width: 14px; padding: 0; border: 0; border-radius: 999px; cursor: pointer; font: inherit;
+  background: color-mix(in srgb, var(--text) 22%, transparent); color: #fff; overflow: hidden; white-space: nowrap;
+  transition: min-width .35s cubic-bezier(.3,1.4,.5,1), height .35s cubic-bezier(.3,1.4,.5,1), background .3s, padding .3s; }
+.pg-dot:hover { background: color-mix(in srgb, var(--text) 38%, transparent); }
+.pg-dot-ic, .pg-dot-tx { display: none; }
+.pg-dot.on { height: 30px; padding: 0 12px 0 8px; gap: 6px; font-weight: 900; font-size: .82rem;
+  background: linear-gradient(120deg, var(--k1, #7950f2), var(--k2, #e64980)); box-shadow: 0 3px 0 var(--k3, #5f3dc4); }
+.pg-dot.on .pg-dot-ic, .pg-dot.on .pg-dot-tx { display: inline; }
+.pg-dot.on .pg-dot-ic { animation: popIn .35s; }
+body[data-pg-page="mascot"] .pg-dot.on { background: linear-gradient(120deg, #ae3ec9, #7048e8); box-shadow: 0 3px 0 #5f3dc4; }
+body[data-pg-page="home"] .pg-dot.on { background: linear-gradient(120deg, #ff922b, #f03e3e); box-shadow: 0 3px 0 #c92a2a; }
+body[data-pg-page="adv"] .pg-dot.on { background: linear-gradient(120deg, #40c057, #1c7ed6); box-shadow: 0 3px 0 #1864ab; }
+[data-anim="off"] .pg-track { transition: none; }
+.chat-suggest .chat-sug:last-child:nth-child(odd) { grid-column: 1 / -1; }

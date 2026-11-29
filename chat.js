@@ -12,8 +12,27 @@ const CHAT_SUGGEST = [
   { icon: "📝", title: "Sammanfatta", text: "Sammanfatta den här texten i en kort punktlista:\n\n" },
   { icon: "💡", title: "Förklara ett begrepp", text: "Förklara begreppet " },
   { icon: "🪄", title: "Skriv enklare", text: "Skriv om det här med enklare ord:\n\n" },
-  { icon: "🎯", title: "Förhör mig", text: "Förhör mig med 3 frågor om " }
+  { icon: "🎯", title: "Förhör mig", text: "Förhör mig med 3 frågor om " },
+  { icon: "❓", title: "Hjälp med appen", text: "Hur gör jag för att " }
 ];
+
+// Elliot kan också svara på frågor om själva appen ("hur byter jag bakgrund?").
+// Skickas med till AI:n i varje chatt (workern sparar den i Claudes cache, så den kostar nästan inget).
+const APP_GUIDE = `# Så funkar appen (svara utifrån det här när eleven frågar om appen)
+Allmänt: appen heter Spanska men har flera "konfigar" (ett språk eller ett ämne var, t.ex. Spanska och Företagsekonomi) med egna kort, kortlekar, chattar och anteckningar. Toppraden: ⌂ (startsidan), ☰ (menyn med konfigarna), ⚙ (Inställningar) och ⛶ (helskärm). Fungerar på dator, Chromebook och mobil och synkas mellan enheterna när man är inloggad.
+Startsidan: tre sidor bredvid varandra. Svep åt vänster (eller tryck på prickarna längst ner, eller piltangenterna på datorn) för Äventyr, svep åt höger för garderoben och butiken med ugglan. Mitt: ugglan med mynt och dagens utmaningar, panelen med nivå/XP, kort övade, fullt inlärda, streak (dagar i rad), plugg-tid idag, Dagsmål (tryck på ringen för att ändra hur många kort per dag) och Märken & statistik (XP-kurvan, plugg-tid och märken). Sedan knapparna Öva, Kalender & prov, Provläge, Mina kort, Kortlekar, plugg-tid-diagrammet och färdiga övningslekar. Längst ner "Uppdatera appen".
+Lägga till flashcards: Startsidan → Mina kort. Skriv i rutorna (svenska och målspråket, eller begrepp och förklaring) och tryck ＋ Lägg till. Fyller man bara i en ruta fyller AI:n i den andra. Stavfel markeras gult med "Menar du …?". Andra sätt: "Importera flashcards från text 📋" (klistra in en text, AI:n plockar ut begrepp, svep höger för att lägga till), "Från bild" (fota boken/anteckningarna), "✨ Föreslå kort" i Anteckningar, och knappen 🃏 "Gör ett kort" här i chatten (gör ett kort av det vi pratade om). I Mina kort finns sök 🔍, filter, kategorier 📁 (Hantera kategorier), ✏️ för att ändra ett kort och 🤖 Hitta dubletter.
+Kortlekar: Startsidan → Kortlekar (eller 🗂️ vid konfigen i ☰-menyn). Skapa lekar och underlekar med typ (grammatik, begrepp, frågor, blandat), färg och ikon. Lägg till kort från Mina kort eller importera direkt till leken. Varje lek har knapparna Öva, Provläge, Importera, Ny underlek och Ändra leken.
+Öva: Startsidan → Öva (eller Öva i en kortlek/Mina kort). Lägen: 🧠 Smart pluggande (lär in i bästa ordning, grunderna först, och repeterar precis när du håller på att glömma), Flashcards (svep/tryck för att vända, 🟡 Gulmarkera svåra kort), Flerval, Skriv, Svårt läge, Memory, Lyssna, Prata och Verb (språk). Äventyr finns i Öva-menyn och till höger på startsidan: lektioner nivå för nivå. Svep i sidled i en övning för att se tidigare kort.
+Provläge: knappen Provläge på startsidan eller i en kortlek. Välj längd (kort/mellan/långt) och innehåll. AI:n skriver ett prov som ett riktigt skolprov; appen är låst tills provet är inlämnat. Sedan poäng, betyg A–F, kommentarer (tryck på en kommentar för att fråga varför) och "Öva på det du missade".
+Kalender & prov: lägg in prov och vad du ska kunna; Smart pluggande planerar så att det sitter till provdagen.
+Anteckningar: den röda dokument-bubblan ovanför ugglan nere till höger. Egna anteckningar för varje konfig, kortlek och underlek, med flikar (＋ ny flik, dubbelklicka för att byta namn, ⋮ för ikon/duplicera/flytta/ta bort). ⤢ gör rutan stor; dra i vänster- eller överkanten för att ändra storlek (dubbelklicka på kanten = återställ). Markera text → "✨ Föreslå kort".
+Chatten (jag): ugglebubblan nere till höger. ☰ = dina chattar (sök, fäst, byt namn, ta bort), ✎ = ny chatt, 📷 = läs av en bild, snabbknappar som Sammanfatta och 🃏 Gör ett kort. Rutan går att dra större i kanterna.
+Garderob & butik: svep åt höger på startsidan (eller tryck "Garderob & butik"). Inventory (tryck för att ta på/av, en sak per plats: huvud, ansikte, kropp, tillbehör), Butik (tryck på en pryl för att prova, sedan Köp) och Utmaningar (tre nya varje dag som ger mynt). Mynt får man av att öva, utmaningar och märken. Tryck på namnet för att döpa om ugglan.
+Inställningar (⚙ uppe till höger): Konto (synka nu, logga ut). Utseende: Bakgrund (färger, toningar, egen bild och frostad effekt – det är här man byter bakgrund), Mörkt läge, Animationer. Övning: Dagsmål, Smart repetition (kort kommer tillbaka efter 1, 3, 7, 14, 30 dagar), Öva mer på det du ofta får fel. AI-koppling (worker-adress och appnyckel). Flashcards: vilket håll korten visas (Standard, Slump, Tvärtom). Memory: hur länge korten ligger uppvända. Övningsriktning för andra övningar. Nollställ progress. Kategorier.
+Konfigar: ☰ uppe till vänster → välj konfig, ✏️ för att ändra (namn, ikon, färg, språk eller ämne), 🗂️ för kortlekarna, ＋ Skapa ny konfig.
+Plugg-tid: räknar bara tiden i övningarna (inte menyer); pausas om man inte rör något på en minut.
+Om eleven frågar något om appen som inte står här: säg ärligt att du inte är säker och föreslå var det troligen finns – hitta inte på knappar.`;
 
 // När det redan finns ett samtal: snabbknappar som syftar på det senaste svaret och skickas direkt
 const CHAT_FOLLOW = [
@@ -124,7 +143,7 @@ async function aiChat(messages, c = cfg()) {
   const ai = aiConfig();
   return fetchJson(ai.url.replace(/\/+$/, ""), {
     method: "POST", headers: aiHeaders(ai),
-    body: JSON.stringify({ mode: "chat", messages, cfg: aiCfgPayload(c), name: mName() })
+    body: JSON.stringify({ mode: "chat", messages, cfg: aiCfgPayload(c), name: mName(), guide: APP_GUIDE })
   }, 60000);
 }
 // AI:n gör ett flashcard av det ni pratade om (🃏-knappen)
