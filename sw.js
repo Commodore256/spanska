@@ -23,6 +23,7 @@ const FILES = [
   "./notes.js",
   "./smart.js",
   "./exam.js",
+  "./studytime.js",
   "./manifest.json",
   "./icons/icon.svg",
   "./icons/icon-192.png",

@@ -473,14 +473,55 @@ const notesUI = (function () {
   }
   fab.onclick = () => open ? close() : show();
   panel.querySelector(".notes-close").onclick = close;
-  // Stor panel: flikarna som en lista till vänster, som i Google Docs (på breda skärmar)
-  const drawSide = () => panel.classList.toggle("side", panel.classList.contains("big") && innerWidth >= 900);
+  // Bred panel: flikarna som en lista till vänster, som i Google Docs (på breda skärmar)
+  const wide = () => innerWidth >= 900 && (panel.style.width ? parseFloat(panel.style.width) >= 640 : panel.classList.contains("big"));
+  const drawSide = () => panel.classList.toggle("side", wide());
   panel.querySelector(".notes-big").onclick = () => {
+    // Stor/liten tar bort storleken du har dragit fram
+    panel.style.width = panel.style.height = ""; save("app.notesSize", null);
     panel.classList.toggle("big");
     drawSide(); closeMenu();
     try { localStorage.setItem("app.notesBig", panel.classList.contains("big") ? "1" : ""); } catch {}
   };
   try { if (localStorage.getItem("app.notesBig")) panel.classList.add("big"); } catch {}
+
+  // Dra i kanterna för att ändra storlek – precis som AI-rutan. Rutan sitter fast nere till höger,
+  // så den växer åt vänster och uppåt. Dubbelklicka på en kant för att återställa. Sparas på enheten.
+  const maxW = () => Math.max(300, (parseFloat(panel.style.maxWidth) || innerWidth - 24));
+  for (const dir of ["n", "w", "nw"]) {
+    const h = el("span", "chat-resize notes-resize r-" + dir);
+    h.title = "Dra för att ändra storlek (dubbelklicka för att återställa)";
+    panel.append(h);
+    h.addEventListener("pointerdown", e => {
+      e.preventDefault();
+      h.setPointerCapture(e.pointerId);
+      const r = panel.getBoundingClientRect(), sx = e.clientX, sy = e.clientY;
+      panel.classList.add("resizing");
+      const move = ev => {
+        const mw = Math.min(innerWidth - 24, maxW()), mh = innerHeight - 110;
+        if (dir.includes("w")) panel.style.width = Math.round(Math.min(mw, Math.max(300, r.width + sx - ev.clientX))) + "px";
+        if (dir.includes("n")) panel.style.height = Math.round(Math.min(mh, Math.max(300, r.height + sy - ev.clientY))) + "px";
+        drawSide();
+      };
+      const up = () => {
+        panel.classList.remove("resizing");
+        h.removeEventListener("pointermove", move); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up);
+        save("app.notesSize", { w: panel.style.width, h: panel.style.height });
+      };
+      h.addEventListener("pointermove", move); h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up);
+    });
+    h.addEventListener("dblclick", () => { panel.style.width = panel.style.height = ""; save("app.notesSize", null); drawSide(); });
+  }
+  // Storleken gäller på dator/Chromebook. På mobilen fyller rutan skärmen som vanligt.
+  const applySize = () => {
+    const sz = innerWidth >= 900 ? load("app.notesSize", null) : null;
+    panel.style.width = sz?.w || ""; panel.style.height = sz?.h || "";
+    const r = panel.getBoundingClientRect();
+    if (panel.style.width && r.width > innerWidth - 24) panel.style.width = (innerWidth - 24) + "px";
+    if (panel.style.height && r.height > innerHeight - 110) panel.style.height = Math.max(300, innerHeight - 110) + "px";
+  };
+  applySize();
+  addEventListener("resize", () => { applySize(); drawSide(); });
   drawSide();
 
   // Var panelen hamnar: bredvid chatten på stor skärm, ovanför den på mobilen

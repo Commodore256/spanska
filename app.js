@@ -3035,14 +3035,14 @@ function xpSeries(range) {
   for (let i = n - 1; i >= 0; i--) {
     const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - i);
     const v = days[todayKey(d)] || {}, per = {};
-    for (const [id, c] of Object.entries(v.c || {})) per[id] = { xp: c.xp || 0, n: c.n || 0, ms: c.ms || 0 };
+    for (const [id, c] of Object.entries(v.c || {})) per[id] = { xp: c.xp || 0, n: c.n || 0, ms: c.ms || 0, t: c.t || 0 };
     const sum = k => Object.values(per).reduce((t, c) => t + c[k], 0);
     const rest = { xp: Math.max(0, (v.xp || 0) - sum("xp")), n: Math.max(0, (v.n || 0) - sum("n")), ms: Math.max(0, (v.ms || 0) - sum("ms")) };
     if (rest.xp || rest.n || rest.ms) {
-      const t = per[legacy] = per[legacy] || { xp: 0, n: 0, ms: 0 };
+      const t = per[legacy] = per[legacy] || { xp: 0, n: 0, ms: 0, t: 0 };
       t.xp += rest.xp; t.n += rest.n; t.ms += rest.ms;
     }
-    out.push({ date: d, xp: v.xp || 0, n: v.n || 0, ms: v.ms || 0, per });
+    out.push({ date: d, xp: v.xp || 0, n: v.n || 0, ms: v.ms || 0, t: v.t || 0, per });
   }
   return out;
 }
@@ -3095,62 +3095,76 @@ function showAch() {
   });
 }
 
-// Aktie-liknande diagram över XP per dag – en färgad linje per konfig
-let tkHidden = new Set();   // konfiger du har släckt i förklaringen
-function drawTicker(range) {
-  const data = xpSeries(range), box = $("#tkChart");
-  const today = data[data.length - 1].xp, yest = data.length > 1 ? data[data.length - 2].xp : 0;
-  $("#tkVal").textContent = today;
-  const diff = today - yest, ch = $("#tkChange");
+// Aktie-liknande diagram per dag – en färgad linje per konfig. Samma diagram visar XP och plugg-tid.
+// M = vad som visas: val(konfigens siffror) → tal, total(dag) → tal, fmt(tal) → text, osv.
+const TK_XP = {
+  id: "xp", hidden: new Set(), label: "XP per dag och konfig",
+  val: v => v?.xp || 0, total: p => p.xp, fmt: v => `${v} XP`, head: v => [String(v), "XP idag"], axis: v => String(Math.round(v)),
+  diff: d => `${d >= 0 ? (d > 0 ? "+" : "") : ""}${d} XP`, minTop: 10,
+  table: ["Dag", "XP", "Kort övade", "Inlärda"], row: p => [p.xp, p.n, p.ms],
+  sub: p => `${p.n} kort övade · ${p.ms} inlärda`, rowSub: v => `${v.n} kort${v.ms ? ` · ${v.ms} inlärda` : ""}`, has: v => v && (v.xp || v.n)
+};
+let tkHidden = TK_XP.hidden;   // konfiger du har släckt i förklaringen
+function drawTicker(range, root = view) { drawDayChart(root.querySelector('[data-chart="xp"]') || root, range, TK_XP); }
+
+function drawDayChart(root, range, M) {
+  if (!root) return;
+  const q = sel => root.querySelector(sel);
+  const data = xpSeries(range), box = q(".tk-chart");
+  if (!box) return;
+  const today = M.total(data[data.length - 1]), yest = data.length > 1 ? M.total(data[data.length - 2]) : 0;
+  const [headVal, headUnit] = M.head(today);
+  q(".tk-val").textContent = headVal;
+  if (q(".tk-unit")) q(".tk-unit").textContent = headUnit;
+  const diff = today - yest, ch = q(".tk-change");
   ch.className = "tk-change " + (diff > 0 ? "up" : diff < 0 ? "down" : "flat");
-  ch.textContent = (diff > 0 ? "▲ +" : diff < 0 ? "▼ " : "■ ") + diff + " XP" +
+  ch.textContent = (diff > 0 ? "▲ " : diff < 0 ? "▼ " : "■ ") + M.diff(diff) +
     (yest ? ` (${diff >= 0 ? "+" : ""}${Math.round(100 * diff / yest)} %)` : "") + " mot igår";
 
-  // Vilka konfiger som syns: de som finns, plus de som har XP i perioden
-  const series = configs.map(c => ({ c, color: cfgColor(c), total: data.reduce((t, p) => t + (p.per[c.id]?.xp || 0), 0) }));
-  const shown = series.filter(s => !tkHidden.has(s.c.id));
+  // Vilka konfiger som syns: de som finns, plus de som har något i perioden
+  const series = configs.map(c => ({ c, color: cfgColor(c), total: data.reduce((t, p) => t + M.val(p.per[c.id]), 0) }));
+  const shown = series.filter(s => !M.hidden.has(s.c.id));
 
   // Tabell (samma siffror utan diagram)
-  const table = $("#tkTable");
-  table.innerHTML = "<thead><tr><th>Dag</th><th>XP</th><th>Kort övade</th><th>Inlärda</th></tr></thead>";
+  const table = q(".tk-table table");
+  table.innerHTML = "<thead><tr>" + M.table.map(t => `<th>${t}</th>`).join("") + "</tr></thead>";
   const tb = el("tbody");
   for (const p of [...data].reverse()) {
     const tr = el("tr");
-    tr.append(el("td", "", dateLabel(p.date, true)), el("td", "", String(p.xp)), el("td", "", String(p.n)), el("td", "", String(p.ms)));
+    tr.append(el("td", "", dateLabel(p.date, true)), ...M.row(p).map(v => el("td", "", String(v))));
     tb.append(tr);
   }
   table.append(tb);
 
   // Förklaring: tryck för att visa/dölja en konfig
-  const leg = $("#tkLegend");
+  const leg = q(".tk-legend");
   leg.innerHTML = "";
   if (series.length > 1) {
     for (const s of series) {
-      const b = el("button", "tk-leg" + (tkHidden.has(s.c.id) ? " off" : ""));
-      b.title = tkHidden.has(s.c.id) ? "Visa i diagrammet" : "Dölj i diagrammet";
+      const b = el("button", "tk-leg" + (M.hidden.has(s.c.id) ? " off" : ""));
+      b.title = M.hidden.has(s.c.id) ? "Visa i diagrammet" : "Dölj i diagrammet";
       const dot = el("i"); dot.style.background = s.color;
-      b.append(dot, el("span", "", `${s.c.icon || ""} ${s.c.name}`), el("small", "", `${s.total} XP`));
-      b.onclick = () => { tkHidden.has(s.c.id) ? tkHidden.delete(s.c.id) : tkHidden.add(s.c.id); drawTicker(range); };
+      b.append(dot, el("span", "", `${s.c.icon || ""} ${s.c.name}`), el("small", "", M.fmt(s.total)));
+      b.onclick = () => { M.hidden.has(s.c.id) ? M.hidden.delete(s.c.id) : M.hidden.add(s.c.id); drawDayChart(root, range, M); };
       leg.append(b);
     }
   }
 
   // SVG
-  const W = Math.max(300, box.clientWidth || 340), H = 250, pl = 36, pr = 12, pt = 16, pb = 26;
-  const max = Math.max(10, ...data.flatMap(p => shown.map(s => p.per[s.c.id]?.xp || 0)));
-  const step = Math.pow(10, Math.floor(Math.log10(max)));
-  const top = Math.ceil(max / step) * step;
+  const W = Math.max(300, box.clientWidth || 340), H = M.height || 250, pl = M.padLeft || 36, pr = 12, pt = 16, pb = 26;
+  const max = Math.max(M.minTop, ...data.flatMap(p => shown.map(s => M.val(p.per[s.c.id]))));
+  const top = M.top ? M.top(max) : (() => { const step = Math.pow(10, Math.floor(Math.log10(max))); return Math.ceil(max / step) * step; })();
   const x = i => pl + (data.length === 1 ? (W - pl - pr) / 2 : i * (W - pl - pr) / (data.length - 1));
   const y = v => pt + (H - pt - pb) * (1 - v / top);
   const ns = "http://www.w3.org/2000/svg";
   const mk = (tag, attrs) => { const e = document.createElementNS(ns, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
   const svg = mk("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img",
-    "aria-label": `XP per dag och konfig, senaste ${data.length} dagarna. Idag ${today} XP totalt.` });
+    "aria-label": `${M.label}, senaste ${data.length} dagarna. Idag ${M.fmt(today)} totalt.` });
   // rutnät och y-etiketter
   for (const v of [0, top / 4, top / 2, top * 3 / 4, top]) {
     svg.append(mk("line", { x1: pl, x2: W - pr, y1: y(v), y2: y(v), class: "tk-grid" + (v ? "" : " base") }));
     if (v === 0 || v === top / 2 || v === top) {
-      const lab = mk("text", { x: pl - 6, y: y(v) + 4, class: "tk-axis", "text-anchor": "end" }); lab.textContent = Math.round(v); svg.append(lab);
+      const lab = mk("text", { x: pl - 6, y: y(v) + 4, class: "tk-axis", "text-anchor": "end" }); lab.textContent = M.axis(v); svg.append(lab);
     }
   }
   // x-etiketter: första, mitten, sista
@@ -3163,11 +3177,11 @@ function drawTicker(range) {
   svg.append(cross);
   // En linje och en punkt per dag för varje konfig
   const r = data.length <= 31 ? 4 : data.length <= 92 ? 2.6 : 0;
-  const lines = [], dotGroups = [];
+  const lines = [];
   for (const s of shown) {
-    const pts = data.map((p, i) => `${x(i).toFixed(1)},${y(p.per[s.c.id]?.xp || 0).toFixed(1)}`);
+    const pts = data.map((p, i) => `${x(i).toFixed(1)},${y(M.val(p.per[s.c.id])).toFixed(1)}`);
     if (shown.length === 1) {
-      const gid = "tkGrad" + s.c.id.replace(/[^a-z0-9]/gi, "");
+      const gid = "tkGrad" + M.id + s.c.id.replace(/[^a-z0-9]/gi, "");
       const grad = mk("linearGradient", { id: gid, x1: 0, y1: 0, x2: 0, y2: 1 });
       grad.append(mk("stop", { offset: "0%", "stop-color": s.color, "stop-opacity": 0.25 }), mk("stop", { offset: "100%", "stop-color": s.color, "stop-opacity": 0 }));
       const defs = mk("defs", {}); defs.append(grad); svg.append(defs);
@@ -3176,8 +3190,8 @@ function drawTicker(range) {
     const line = mk("polyline", { points: pts.join(" "), fill: "none", stroke: s.color, "stroke-width": 2.2, "stroke-linejoin": "round", "stroke-linecap": "round", class: "tk-line" });
     svg.append(line); lines.push(line);
     const g = mk("g", {});
-    if (r) data.forEach((p, i) => g.append(mk("circle", { cx: x(i), cy: y(p.per[s.c.id]?.xp || 0), r, fill: s.color, stroke: "var(--card)", "stroke-width": 1.5, class: "tk-pt" })));
-    svg.append(g); dotGroups.push(g);
+    if (r) data.forEach((p, i) => g.append(mk("circle", { cx: x(i), cy: y(M.val(p.per[s.c.id])), r, fill: s.color, stroke: "var(--card)", "stroke-width": 1.5, class: "tk-pt" })));
+    svg.append(g);
   }
   // Markerade punkter för vald dag
   const marks = shown.map(s => { const m = mk("circle", { r: 6.5, fill: s.color, stroke: "var(--card)", "stroke-width": 2.5, visibility: "hidden" }); svg.append(m); return m; });
@@ -3190,21 +3204,21 @@ function drawTicker(range) {
     cur = Math.max(0, Math.min(data.length - 1, i));
     const p = data[cur];
     cross.setAttribute("x1", x(cur)); cross.setAttribute("x2", x(cur)); cross.setAttribute("visibility", "visible");
-    shown.forEach((s, j) => { marks[j].setAttribute("cx", x(cur)); marks[j].setAttribute("cy", y(p.per[s.c.id]?.xp || 0)); marks[j].setAttribute("visibility", "visible"); });
+    shown.forEach((s, j) => { marks[j].setAttribute("cx", x(cur)); marks[j].setAttribute("cy", y(M.val(p.per[s.c.id]))); marks[j].setAttribute("visibility", "visible"); });
     tip.textContent = "";
     tip.append(el("small", "tk-tip-day", dateLabel(p.date, true) + (cur === data.length - 1 ? " (idag)" : "")),
-      el("b", "", `${p.xp} XP`), el("small", "", `${p.n} kort övade · ${p.ms} inlärda`));
-    const rows = series.filter(s => p.per[s.c.id] && (p.per[s.c.id].xp || p.per[s.c.id].n));
+      el("b", "", M.fmt(M.total(p))), el("small", "", M.sub(p)));
+    const rows = series.filter(s => M.has(p.per[s.c.id]));
     if (rows.length && series.length > 1) {
       const list = el("div", "tk-tip-rows");
       for (const s of rows) {
         const v = p.per[s.c.id], row = el("div", "tk-tip-row"), dot = el("i"); dot.style.background = s.color;
-        row.append(dot, el("span", "", `${s.c.icon || ""} ${s.c.name}`), el("b", "", `${v.xp} XP`), el("small", "", `${v.n} kort${v.ms ? ` · ${v.ms} inlärda` : ""}`));
+        row.append(dot, el("span", "", `${s.c.icon || ""} ${s.c.name}`), el("b", "", M.fmt(M.val(v))), el("small", "", M.rowSub(v)));
         list.append(row);
       }
       tip.append(list);
     }
-    if (!p.n && !p.xp) tip.append(el("small", "", "Ingen övning den dagen"));
+    if (!M.total(p)) tip.append(el("small", "", M.empty || "Ingen övning den dagen"));
     tip.classList.remove("hidden");
     const rect = svg.getBoundingClientRect(), sx = rect.width / W, tw = tip.offsetWidth || 160;
     const px = x(cur) * sx;

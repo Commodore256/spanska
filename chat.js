@@ -127,6 +127,14 @@ async function aiChat(messages, c = cfg()) {
     body: JSON.stringify({ mode: "chat", messages, cfg: aiCfgPayload(c), name: mName() })
   }, 60000);
 }
+// AI:n gör ett flashcard av det ni pratade om (🃏-knappen)
+async function aiChatCard(messages, c = cfg()) {
+  const ai = aiConfig();
+  return fetchJson(ai.url.replace(/\/+$/, ""), {
+    method: "POST", headers: aiHeaders(ai),
+    body: JSON.stringify({ mode: "chatCard", messages, cfg: aiCfgPayload(c) })
+  }, 45000);
+}
 // AI:n hittar på en kort rubrik till chatten (som i Gemini)
 async function aiChatTitle(text) {
   const ai = aiConfig();
@@ -316,6 +324,15 @@ const chatUI = (() => {
   function drawChips(list) {
     chips.innerHTML = "";
     chips.classList.toggle("hidden", !list.length);
+    // 🃏 Gör ett flashcard av det ni pratade om
+    if (list.some(m => m.role === "assistant" && !m.error)) {
+      const b = el("button", "chat-chip chat-cardchip"); b.type = "button";
+      b.innerHTML = `<span class="ccc-ic" aria-hidden="true"><i></i><i></i></span><span>Gör ett kort</span>`;
+      b.title = "Gör ett flashcard av det ni precis pratade om";
+      b.disabled = !!cardBusy;
+      b.onclick = makeChatCard;
+      chips.append(b);
+    }
     // Följdfrågor om det ni precis pratade om – skickas direkt
     for (const s of CHAT_FOLLOW) {
       const b = el("button", "chat-chip"); b.type = "button";
@@ -339,6 +356,8 @@ const chatUI = (() => {
     } else if (!list.length) msgsEl.append(welcome());
     else list.forEach(m => msgsEl.append(bubbleEl(m)));
     if (isBusyHere()) msgsEl.append(typingEl());
+    const pc = cardEl();
+    if (pc) msgsEl.append(pc);
     drawChips(list);
     const n = mName();
     input.placeholder = list.length ? `Skriv till ${n}… t.ex. ”sammanfatta”` : `Skriv till ${n}…`;
@@ -365,6 +384,130 @@ const chatUI = (() => {
   }
   function scrollDown() { requestAnimationFrame(() => { msgsEl.scrollTop = msgsEl.scrollHeight; }); }
   function autosize() { input.style.height = "auto"; input.style.height = Math.min(140, input.scrollHeight) + "px"; }
+
+  // ---------- 🃏 Gör ett flashcard av samtalet ----------
+  // pendingCard = { cfg, chat, front, back, tip, topic, added, err } – visas sist i chatten tills du lägger till eller stänger
+  let cardBusy = null, pendingCard = null;
+  async function makeChatCard() {
+    const chat = cur();
+    if (!chat || cardBusy) return;
+    if (!aiEnabled()) { toast("AI:n är inte kopplad"); return; }
+    const forCfg = activeId, msgs = chat.msgs.filter(m => !m.error).slice(-14).map(m => ({ role: m.role, text: m.text }));
+    cardBusy = { cfg: forCfg, chat: chat.id };
+    pendingCard = { cfg: forCfg, chat: chat.id, loading: true };
+    setAvatar("think");
+    draw();
+    try {
+      const r = await aiChatCard(msgs);
+      pendingCard = { cfg: forCfg, chat: chat.id, front: r.front, back: r.back, tip: r.tip || "", topic: r.topic || "", tipOn: false,
+        deck: typeof notesDeck !== "undefined" && notesDeck && typeof klDeck === "function" && klDeck(notesDeck) ? notesDeck : null, deckOn: true };
+      setAvatar("happy");
+    } catch (e) {
+      pendingCard = { cfg: forCfg, chat: chat.id, err: String(e.message || e) };
+      setAvatar("sad");
+    }
+    cardBusy = null;
+    setTimeout(() => setAvatar("idle"), 2200);
+    if (open && activeId === forCfg) { draw(); const c = msgsEl.querySelector(".chat-card"); if (c) playClass(c, "chat-pop"); }
+  }
+  function cardEl() {
+    const p = pendingCard;
+    if (!p || p.cfg !== activeId || p.chat !== chatCurId()) return null;
+    const row = el("div", "chat-row ai chat-cardrow");
+    row.append(owlHead(p.err ? "sad" : p.loading ? "think" : "happy", "msg-owl"));
+    const box = el("div", "chat-card" + (p.added ? " added" : ""));
+    row.append(box);
+    const lang = isLanguage(), c = cfg();
+    const head = el("div", "cc-head");
+    head.append(el("b", "", p.added ? "✓ Kortet är tillagt" : "🃏 Nytt kort" + (p.topic ? ` · ${p.topic}` : "")));
+    if (!p.loading) {
+      const x = el("button", "cc-x", "✕"); x.type = "button"; x.title = "Stäng"; x.setAttribute("aria-label", "Stäng kortet");
+      x.onclick = () => { pendingCard = null; draw(); };
+      head.append(x);
+    }
+    box.append(head);
+    if (p.loading) {
+      const l = el("div", "cc-loading");
+      l.append(el("span", "cc-spin"), el("span", "", "Gör ett kort av det vi pratade om…"));
+      box.append(l);
+      return row;
+    }
+    if (p.err) {
+      box.append(el("p", "cc-err", "Det gick inte att göra kortet: " + p.err));
+      const again = el("button", "cc-btn alt", "↻ Försök igen"); again.type = "button"; again.onclick = makeChatCard;
+      box.append(again);
+      return row;
+    }
+    // Framsida och baksida – går att ändra innan du lägger till
+    const faces = el("div", "cc-faces");
+    const face = (label, key, cls) => {
+      const f = el("label", "cc-face " + cls);
+      const ta = el("textarea", "cc-text"); ta.rows = 1; ta.value = p[key]; ta.disabled = !!p.added; ta.spellcheck = !lang || key === "front";
+      const fit = () => { ta.style.height = "auto"; ta.style.height = Math.min(160, ta.scrollHeight) + "px"; };
+      ta.oninput = () => { p[key] = ta.value; fit(); };
+      ta.addEventListener("keydown", e => e.stopPropagation());
+      requestAnimationFrame(fit);
+      f.append(el("small", "", label), ta);
+      return f;
+    };
+    faces.append(face(lang ? "Framsida · svenska" : `Framsida · ${c.front || "begrepp"}`, "front", "front"),
+      face(lang ? `Baksida · ${c.langName || "spanska"}` : `Baksida · ${c.back || "förklaring"}`, "back", "back"));
+    box.append(faces);
+    if (p.tip) {
+      const t = el("label", "cc-tip");
+      const cb = el("input"); cb.type = "checkbox"; cb.checked = !!p.tipOn; cb.disabled = !!p.added;
+      cb.onchange = () => { p.tipOn = cb.checked; };
+      t.append(cb, el("span", "", `💡 ${p.tip}`));
+      t.title = "Bocka i för att lägga minnesknepet på baksidan";
+      box.append(t);
+    }
+    const same = cards.some(x => searchNorm(x.sv) === searchNorm(p.front.trim()));
+    if (same && !p.added) box.append(el("p", "cc-warn", "⚠ Du har redan ett kort med samma framsida."));
+    if (p.deck && !p.added) {
+      const d = klDeck(p.deck), t = el("label", "cc-deck");
+      const cb = el("input"); cb.type = "checkbox"; cb.checked = p.deckOn !== false;
+      cb.onchange = () => { p.deckOn = cb.checked; };
+      t.append(cb, el("span", "", `Lägg också i kortleken ${d.name}`));
+      box.append(t);
+    }
+    const row2 = el("div", "cc-actions");
+    if (p.added) {
+      row2.append(el("span", "cc-done", p.addedText || "Finns nu i Mina kort"));
+    } else {
+      const add = el("button", "cc-btn add"); add.type = "button";
+      add.innerHTML = `<span>＋</span> Lägg till i Mina kort`;
+      add.onclick = () => addChatCard(add);
+      const again = el("button", "cc-btn alt", "↻ Ett annat"); again.type = "button"; again.title = "Gör ett nytt förslag";
+      again.onclick = makeChatCard;
+      row2.append(add, again);
+    }
+    box.append(row2);
+    return row;
+  }
+  function addChatCard(btn) {
+    const p = pendingCard;
+    if (!p || p.added) return;
+    const front = p.front.trim(), back = (p.back.trim() + (p.tipOn && p.tip ? `\n💡 ${p.tip}` : "")).trim();
+    if (!front || !back) { toast("Skriv något på båda sidorna först"); return; }
+    if (p.cfg !== activeId) { toast("Byt tillbaka till konfigen där chatten finns först"); return; }
+    const c = newCard(front, back);
+    c.cat = typeof catForNew === "function" ? catForNew() : null;
+    c.check = { status: "ok", byAi: true }; c.filledBy = "ai"; c.fromChat = true;
+    cards.unshift(c); saveCards();
+    let deckName = "";
+    if (p.deck && p.deckOn !== false && typeof klAddFromImport === "function" && klDeck(p.deck)) {
+      const keep = klImportTarget;
+      klImportTarget = p.deck; klAddFromImport(c); klImportTarget = keep;
+      deckName = klDeck(p.deck).name;
+    }
+    p.added = true;
+    p.addedText = deckName ? `Finns nu i Mina kort och i ${deckName}` : "Finns nu i Mina kort";
+    burst(btn, ["🃏", "✨", "💚", "⭐"], 14);
+    toast(`🃏 Kortet ”${front.slice(0, 40)}” är tillagt`);
+    draw();
+    // Syns direkt om du står i Mina kort, på startsidan eller i kortleken
+    if (["mycards", "home", "kl-deck", "kl"].includes(currentView) && typeof reopen === "function") { try { reopen(); } catch { /* inget */ } }
+  }
 
   // ---------- Chattlistan (☰) ----------
   function drawList() {

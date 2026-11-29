@@ -15,6 +15,12 @@ gör en commit och pushar till GitHub. Versionen syns uppe i appens titelrad.
 Stäng och öppna appen på enheterna för att få den nya versionen.
 
 ## Funktioner
+- **⏱ Plugg-tid** (`studytime.js`): räknar tiden i själva övningarna (flashcards, flerval, skriv, Smart pluggande,
+  Äventyr-lektioner, prov …) per dag och konfig – inte menyer. Rör du inget på 1 minut pausas klockan.
+  Visas i panelen på startsidan (⏱ idag) och som diagram på startsidan och under Märken & statistik.
+- **🃏 Gör ett kort** (chatten): gör ett flashcard av det du och Elliot pratade om. Du kan ändra texten innan du
+  lägger till det, och står du i en kortlek hamnar det där också. Workern behöver läget `chatCard`.
+- **Anteckningar**: dra i vänster- och överkanten för att ändra storlek, precis som AI-rutan (dubbelklicka för att återställa).
 - **📝 Provläge** (startsidan och varje kortlek/underkortlek, logik i `exam.js`): AI:n skriver ett prov som ser ut som
   ett digitalt skolprov (Exam.net). Välj längd (kort ≈ 15 min, mellan ≈ 30 min, långt ≈ 55 min) och innehåll –
   språk: blandat / grammatik / ordförråd; ämnen: blandat / begrepp / resonemang & case. Provet har delar som på riktiga
@@ -96,6 +102,7 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
 | `smart.js` | Smart pluggande: minnesmodellen (FSRS), kunskapskartan och övningen |
 | `notes.js` / `chat.js` | Notes med flikar och chattarna med AI:n |
 | `exam.js` | Provläget: provet, låsningen, rättningen och resultatet |
+| `studytime.js` | Plugg-tiden: räknar tiden i övningarna och ritar diagrammet |
 | `manifest.json` | Gör den installerbar, helskärm, ikon |
 | `sw.js` | Offline-stöd (cachen följer versionsnumret) |
 | `version.js` | Versionsnumret – räknas upp av `publicera.bat` |

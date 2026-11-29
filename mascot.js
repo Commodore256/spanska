@@ -471,7 +471,8 @@ function renderHomeMascot() {
   const chs = todaysChallenges(), d = getDays()[todayKey()] || {}, done = chs.filter(c => c.val(d) >= c.goal).length;
   const chal = el("button", "hm-chal", `🎯 ${done}/3 utmaningar`);
   chal.onclick = () => showMascot("chal");
-  const open = el("button", "btn-small hm-open", "👕 Garderob & butik");
+  const open = el("button", "hm-open");
+  open.innerHTML = `<span class="hm-open-ic" aria-hidden="true">👕</span><span>Garderob & butik</span>`;
   open.onclick = () => showMascot("inv");
   row.append(coins, chal, open);
   side.append(bubble, row);
@@ -534,9 +535,10 @@ function showMascot(tab = "inv") {
     const total = ITEMS.filter(it => filter === "all" || it.slot === filter).length;
     body.append(filterChips(), el("p", "muted small", `Du har ${mine.length} av ${total} prylar. Tryck för att ta på eller av – en per plats, precis som rustningen i Minecraft.`));
     const grid = el("div", "inv-grid");
-    for (const it of mine) {
+    for (const [i, it] of mine.entries()) {
       const on = w.equip[it.slot] === it.id;
       const b = el("button", "inv-cell" + (on ? " on" : ""));
+      b.style.setProperty("--i", Math.min(i, 18));
       b.title = `${it.name} (${SLOTS.find(s => s.id === it.slot).name})` + (on ? " – på" : "");
       b.append(itemIcon(it), el("small", "", it.name));
       b.onclick = () => { equipItem(it.id, !on); setMood(fig, on ? "think" : "happy", equipWith()); playClass(fig, "pop"); };
@@ -555,9 +557,12 @@ function showMascot(tab = "inv") {
     body.append(el("h3", "shop-h", "🛒 Till salu"));
     if (!forSale.length) body.append(el("p", "muted", "Du har köpt allt här! 🎉"));
     const grid = el("div", "shop-grid");
-    for (const it of forSale) {
+    for (const [i, it] of forSale.entries()) {
       const b = el("button", "shop-cell" + (tryOn?.id === it.id ? " trying" : "") + (getCoins() < it.price ? " poor" : ""));
-      b.append(itemIcon(it), el("b", "", it.name), el("span", "price", `🪙 ${it.price}`));
+      b.style.setProperty("--i", Math.min(i, 18));
+      const pic = el("span", "shop-pic"); pic.append(itemIcon(it));
+      if (tryOn?.id === it.id) pic.append(el("span", "shop-try", "Provar"));
+      b.append(pic, el("b", "", it.name), el("span", "price", `🪙 ${it.price}`));
       b.onclick = () => { tryOn = tryOn?.id === it.id ? null : it; drawTabs(); playClass(fig, "pop"); };
       grid.append(b);
     }
@@ -566,9 +571,12 @@ function showMascot(tab = "inv") {
     if (locked.length) {
       body.append(el("h3", "shop-h", "🔒 Belöningar"), el("p", "muted small", "De här går inte att köpa – de låses upp med märken och utmaningar."));
       const g2 = el("div", "shop-grid");
-      for (const it of locked) {
+      for (const [i, it] of locked.entries()) {
         const b = el("button", "shop-cell locked" + (tryOn?.id === it.id ? " trying" : ""));
-        b.append(itemIcon(it), el("b", "", it.name), el("span", "price", "🔒 " + unlockText(it)));
+        b.style.setProperty("--i", Math.min(i, 18));
+        const pic = el("span", "shop-pic"); pic.append(itemIcon(it), el("span", "shop-lock", "🔒"));
+        if (tryOn?.id === it.id) pic.append(el("span", "shop-try", "Provar"));
+        b.append(pic, el("b", "", it.name), el("span", "price", unlockText(it)));
         b.onclick = () => { tryOn = tryOn?.id === it.id ? null : it; drawTabs(); };
         g2.append(b);
       }
@@ -610,9 +618,10 @@ function showMascot(tab = "inv") {
     const day = todayKey(), d = getDays()[day] || {}, r = getRew() || { chal: {} };
     body.append(el("h3", "shop-h", "🎯 Dagens utmaningar"), el("p", "muted small", "Tre nya varje dag. Klara dem för mynt – och lås upp specialprylar."));
     const list = el("div", "chal-list");
-    for (const ch of todaysChallenges(day)) {
+    for (const [i, ch] of todaysChallenges(day).entries()) {
       const v = Math.min(ch.val(d), ch.goal), done = !!r.chal[day + ":" + ch.id] || v >= ch.goal;
       const row = el("div", "chal-row" + (done ? " done" : ""));
+      row.style.setProperty("--i", i);
       const bar = el("div", "chal-bar"); const fill = el("i"); fill.style.width = Math.round(100 * v / ch.goal) + "%"; bar.append(fill);
       const txt = el("div", "chal-txt");
       txt.append(el("b", "", `${ch.icon} ${ch.text}`), bar, el("small", "muted", `${v} / ${ch.goal}`));
@@ -623,9 +632,10 @@ function showMascot(tab = "inv") {
     const n = challengesDone();
     body.append(el("h3", "shop-h", "🏆 Utmaningsbelöningar"), el("p", "muted small", `Du har klarat ${n} ${n === 1 ? "utmaning" : "utmaningar"} totalt.`));
     const g = el("div", "chal-unlocks");
-    for (const it of ITEMS.filter(i => i.chal).sort((a, b) => a.chal - b.chal)) {
+    for (const [i, it] of ITEMS.filter(x => x.chal).sort((a, b) => a.chal - b.chal).entries()) {
       const got = owns(it.id);
       const row = el("div", "chal-unlock" + (got ? " got" : ""));
+      row.style.setProperty("--i", i);
       row.append(itemIcon(it), el("b", "", it.name), el("small", "muted", got ? "✓ Upplåst" : `${Math.min(n, it.chal)} / ${it.chal}`));
       g.append(row);
     }

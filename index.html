@@ -53,33 +53,39 @@
   <template id="tpl-home">
     <section class="home">
       <div id="homeMascot" class="home-mascot"></div>
-      <div class="stats-panel">
-        <div class="level-row">
+      <div class="stats-panel sp3">
+        <div class="sp-level">
+          <span class="sp-shine" aria-hidden="true"></span>
           <span id="lvlBadge" class="level-badge" title="Din nivå">1</span>
           <div class="xp-wrap">
-            <div class="xp-text"><b id="lvlName">Nivå 1</b><span id="xpText" class="muted"></span></div>
+            <div class="xp-text"><b id="lvlName">Nivå 1</b><span id="xpText" class="sp-xp"></span></div>
             <div class="xp-bar"><i id="xpBar"></i></div>
-            <small id="xpNext" class="muted"></small>
+            <small id="xpNext" class="sp-next"></small>
           </div>
         </div>
-        <div class="counters">
-          <div class="counter" title="Kort du har övat på minst en gång">
-            <span class="c-icon">📚</span><b id="cntStudied">0</b><small>kort övade</small>
+        <div class="sp-tiles">
+          <div class="sp-tile t-blue" title="Kort du har övat på minst en gång" style="--i:0">
+            <span class="sp-ic">📚</span><b id="cntStudied">0</b><small>kort övade</small>
           </div>
-          <div class="counter gold" title="Kort som nått högsta nivån (5 rätt i rad)">
-            <span class="c-icon">🏆</span><b id="cntMastered">0</b><small>fullt inlärda</small>
+          <div class="sp-tile t-gold" title="Kort som nått högsta nivån (5 rätt i rad)" style="--i:1">
+            <span class="sp-ic">🏆</span><b id="cntMastered">0</b><small>fullt inlärda</small>
           </div>
-        </div>
-        <div class="daily-row">
-          <div class="streak-chip" title="Dagar i rad som du har övat">
-            <span class="flame">🔥</span><b id="streakNum">0</b><small id="streakTxt">dagar i rad</small>
+          <div class="sp-tile t-fire streak-chip" title="Dagar i rad som du har övat" style="--i:2">
+            <span class="sp-ic flame">🔥</span><b id="streakNum">0</b><small id="streakTxt">dagar i rad</small>
           </div>
-          <button id="btnGoal" class="goal" title="Dagsmål – tryck för att ändra">
-            <svg viewBox="0 0 44 44" aria-hidden="true"><circle class="goal-bg" cx="22" cy="22" r="18"></circle>
-              <circle id="goalArc" class="goal-arc" cx="22" cy="22" r="18"></circle></svg>
-            <span class="goal-text"><b id="goalNum">0/20</b><small>idag 🎯</small></span>
+          <button class="sp-tile t-time" type="button" title="Tid i övningarna idag – tryck för diagrammet" style="--i:3">
+            <span class="sp-ic sp-clock" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="17" fill="#fff" stroke="currentColor" stroke-width="3.5"/><path d="M20 5h8 M24 5v4" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path class="tt-hand" d="M24 26V15" stroke="#e8590c" stroke-width="3.5" stroke-linecap="round"/><circle cx="24" cy="26" r="2.6" fill="currentColor"/></svg></span>
+            <b id="cntTime">0 min</b><small>pluggat idag</small>
           </button>
-          <button id="btnAch" class="btn-small ach-btn">🏅 Märken<br>&amp; statistik</button>
+        </div>
+        <div class="sp-row">
+          <button id="btnGoal" class="goal sp-goal" title="Dagsmål – tryck för att ändra">
+            <span class="sp-goal-ring"><svg viewBox="0 0 44 44" aria-hidden="true"><circle class="goal-bg" cx="22" cy="22" r="18"></circle>
+              <circle id="goalArc" class="goal-arc" cx="22" cy="22" r="18"></circle></svg>
+            <span class="goal-text"><b id="goalNum">0/20</b></span></span>
+            <span class="sp-goal-tx"><b>Dagsmål 🎯</b><small>kort idag – tryck för att ändra</small></span>
+          </button>
+          <button id="btnAch" class="sp-ach" type="button"><span class="sp-ach-ic">🏅</span><span><b>Märken</b><small>&amp; statistik</small></span></button>
         </div>
         <small id="statsScope" class="muted stats-scope"></small>
       </div>
@@ -101,16 +107,23 @@
         <span class="pm-adv-text"><b>Provläge</b><small>Testa dig som på ett riktigt prov – AI:n skriver provet, rättar och sätter betyg</small></span>
         <span class="pm-adv-go">▶</span>
       </button>
-      <button id="btnMyCards" class="deck-btn mine">
-        <b>📒 Mina kort</b>
-        <span id="myCardsInfo" class="muted"></span>
-        <div class="bar"><i id="myCardsBar"></i></div>
+      <button id="btnMyCards" class="mc3" type="button">
+        <span class="mc3-ic" aria-hidden="true"><svg viewBox="0 0 64 64">
+          <rect class="mc3-back" x="14" y="9" width="38" height="46" rx="6" fill="#ffd8a8" stroke="#7a3e00" stroke-width="3"/>
+          <rect x="9" y="6" width="38" height="50" rx="6" fill="#fff" stroke="#7a3e00" stroke-width="3"/>
+          <path d="M9 14h5 M9 24h5 M9 34h5 M9 44h5" stroke="#7a3e00" stroke-width="3" stroke-linecap="round"/>
+          <path d="M20 18h19 M20 26h19 M20 34h12" stroke="#f59f00" stroke-width="3.2" stroke-linecap="round"/>
+          <g class="mc3-pen"><path d="M37 50l14-20 5 3.6-14 20-5.6 2z" fill="#e64980" stroke="#7a3e00" stroke-width="2.4" stroke-linejoin="round"/><path d="M37 50l-1.4 5.8 5-2.2z" fill="#7a3e00"/></g></svg></span>
+        <span class="mc3-tx"><b>Mina kort</b><small id="myCardsInfo"></small>
+          <span class="bar mc3-bar"><i id="myCardsBar"></i></span></span>
+        <span class="mc3-go kl-quick-go" data-ic="arrow"></span>
       </button>
       <button id="btnKortlekar" class="kl-quick home-kl">
         <span class="kl-quick-stack" aria-hidden="true"><i></i><i></i><i></i></span>
         <span class="kl-quick-text"><b>Kortlekar</b><small id="klHomeInfo">Dela upp korten i lekar och underlekar</small></span>
         <span class="kl-quick-go" data-ic="arrow"></span>
       </button>
+      <div id="homeTime"></div>
       <p class="lead">Färdiga övningslekar</p>
       <div id="deckList" class="deck-list"></div>
       <div class="home-actions">
@@ -800,9 +813,9 @@
   <!-- Märken & statistik -->
   <template id="tpl-ach">
     <section class="ach">
-      <div class="ticker">
+      <div class="ticker" data-chart="xp">
         <div class="ticker-head">
-          <div><small class="muted">📈 XP-KURSEN · XP per dag och konfig</small><div class="ticker-val"><b id="tkVal">0</b> <span>XP idag</span></div></div>
+          <div><small class="muted">📈 XP-KURSEN · XP per dag och konfig</small><div class="ticker-val"><b id="tkVal" class="tk-val">0</b> <span class="tk-unit">XP idag</span></div></div>
           <div id="tkChange" class="tk-change"></div>
         </div>
         <div class="tk-ranges" role="group" aria-label="Tidsperiod">
@@ -816,6 +829,7 @@
         <p class="muted small tk-hint">Håll fingret på en dag (eller håll musen över) för att se XP och kort den dagen.</p>
         <details class="tk-table"><summary>Visa som tabell</summary><table id="tkTable"></table></details>
       </div>
+      <div id="achTime"></div>
       <div class="ach-stats" id="achStats"></div>
       <h2>🏅 Märken <small id="achCount" class="muted"></small></h2>
       <div id="achGrid" class="ach-grid"></div>
@@ -1150,5 +1164,6 @@
   <script src="notes.js"></script>
   <script src="smart.js"></script>
   <script src="exam.js"></script>
+  <script src="studytime.js"></script>
 </body>
 </html>
