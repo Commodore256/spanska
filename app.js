@@ -314,6 +314,8 @@ function awardPractice(key, ok, box, opt = {}) {
       stats.mastered[key] = 1; gained += XP_MASTER; mastered = true;
     }
   }
+  // XP-boost för dagen (mycket plugg idag ger mer XP, se timer.js)
+  if (typeof xpBoost === "function") gained = Math.round(gained * xpBoost());
   if (!noBox) {
     stats.due = stats.due || {};
     stats.due[key] = Date.now() + (ok ? SR_DAYS[Math.min(box, MAX_BOX)] : 0) * 86400000;

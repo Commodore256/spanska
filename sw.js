@@ -25,6 +25,7 @@ const FILES = [
   "./exam.js",
   "./studytime.js",
   "./pager.js",
+  "./timer.js",
   "./mathcore.js",
   "./math.js",
   "./manifest.json",

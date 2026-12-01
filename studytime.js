@@ -132,7 +132,7 @@ function drawTimeCard(slot) {
 function studyOnView(name) {
   if (currentView !== name || (name !== "home" && name !== "ach")) return;
   drawTimeCard(view.querySelector(name === "home" ? "#homeTime" : "#achTime"));
-  if (name === "home") studyHomeTile();
+  if (name === "home") { studyCompact(view.querySelector("#homeTime")); studyHomeTile(); }
 }
 (function studyHooks() {
   const prev = typeof klViewChange === "function" ? klViewChange : null;
@@ -141,6 +141,30 @@ function studyOnView(name) {
     setTimeout(() => studyOnView(name), 0);
   };
 })();
+// Startsidan visar bara själva diagrammet – tryck för all info (i en ruta)
+function studyCompact(slot) {
+  const card = slot?.querySelector(".tt-card");
+  if (!card) return;
+  card.classList.add("tt-compact");
+  card.setAttribute("role", "button"); card.tabIndex = 0;
+  card.setAttribute("aria-label", "Plugg-tid – tryck för mer information");
+  const cap = el("div", "tt-cap");
+  cap.innerHTML = `<b>⏱ Plugg-tid</b><span>${fmtDur(studySecToday())} idag · tryck för mer</span>`;
+  card.prepend(cap);
+  const open = () => studyTimeDialog();
+  card.addEventListener("click", open);
+  card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+}
+function studyTimeDialog() {
+  document.querySelector(".tt-bg")?.remove();
+  const bg = el("div", "cdlg-bg tt-bg"), d = el("div", "cdlg tt-dlg"), slot = el("div");
+  const x = el("button", "tm-x tt-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Stäng");
+  d.append(x, slot); bg.append(d); document.body.append(bg);
+  requestAnimationFrame(() => bg.classList.add("show"));
+  const close = () => { bg.classList.remove("show"); setTimeout(() => bg.remove(), 200); };
+  x.onclick = close; bg.onclick = e => { if (e.target === bg) close(); };
+  drawTimeCard(slot);
+}
 // Rutan "⏱ idag" i panelen på startsidan
 function studyHomeTile() {
   const t = view.querySelector("#cntTime");
@@ -148,10 +172,7 @@ function studyHomeTile() {
   t.textContent = fmtDur(studySecToday());
   const tile = t.closest("button");
   if (tile) tile.onclick = () => {
-    const card = view.querySelector("#homeTime .tt-card");
-    if (!card) return;
-    card.scrollIntoView({ behavior: animOn() ? "smooth" : "auto", block: "start" });
-    playClass(card, "pop");
+    studyTimeDialog();
   };
 }
 // Appen visar startsidan innan den här filen har laddats

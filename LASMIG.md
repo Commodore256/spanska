@@ -15,6 +15,8 @@ gör en commit och pushar till GitHub. Versionen syns uppe i appens titelrad.
 Stäng och öppna appen på enheterna för att få den nya versionen.
 
 ## Funktioner
+- **⏲ Timer** (`timer.js`): rund knapp på startsidan. Dra runt ratten, tryck i mitten för att starta/pausa, ljud av/på. Notis inne i appen när tiden är ute.
+- **🚀 XP-boost**: mer än 1 h plugg en dag → 1,5× XP resten av dagen, 2 h → 2×, 4 h → 4×.
 - **🧮 Matte** (konfigtypen Matte, logik i `math.js`, mattemotorn i `mathcore.js`): skapa en konfig med Typ 🧮 Matte
   (☰ → ＋ Skapa ny konfig). Lägg in ett kapitel (＋ Nytt kapitel): vad kapitlet går igenom och gärna 2–4
   exempeluppgifter per delkapitel – skriv eller fota/PDF. AI:n (`mathMap`) gör en karta med delkapitel och färdigheter
