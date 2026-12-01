@@ -165,6 +165,8 @@ const notesUI = (function () {
     if (!html && !text) return;
     e.preventDefault();
     if (html) document.execCommand("insertHTML", false, notesClean(html));
+    // Text från AI:n med **fetstil** blir riktig fetstil (inga stjärnor)
+    else if (/\*\*[^*]+\*\*|^\s*[-*•]\s/m.test(text) && typeof chatMarkdown === "function") document.execCommand("insertHTML", false, notesClean(chatMarkdown(text)));
     else document.execCommand("insertText", false, text);
   });
 
@@ -411,13 +413,40 @@ const notesUI = (function () {
     ["italic", "I", "Kursiv (Ctrl+I)", () => cmd("italic")],
     ["underline", "U", "Understruken (Ctrl+U)", () => cmd("underline")],
     ["h", "Rubrik", "Rubrik", () => { const inH = document.queryCommandValue("formatBlock").toLowerCase() === "h3"; cmd("formatBlock", inH ? "div" : "h3"); }],
-    ["mark", "Markera", "Överstrykningspenna", () => cmd("hiliteColor", "#ffe066")],
+    ["mark", "Markera", "Överstrykningspenna – tryck igen på markerad text för att ta bort", () => toggleMark()],
     ["ul", "• Lista", "Punktlista", () => cmd("insertUnorderedList")],
     ["ol", "1. Lista", "Numrerad lista", () => cmd("insertOrderedList")],
     ["clear", "Rensa stil", "Ta bort formatering", () => { cmd("removeFormat"); cmd("formatBlock", "div"); }],
     ["undo", "↶", "Ångra", () => cmd("undo")],
     ["redo", "↷", "Gör om", () => cmd("redo")]
   ];
+  // Överstrykning som av/på: markerad text får gul bakgrund – är den redan gul tas den bort. Textfärgen ändras aldrig.
+  function toggleMark() {
+    ed.focus();
+    const sel = getSelection();
+    if (!sel.rangeCount || sel.isCollapsed || !ed.contains(sel.anchorNode)) { toast("Markera texten först"); return; }
+    const r = sel.getRangeAt(0);
+    const markOf = n => (n.nodeType === 3 ? n.parentElement : n)?.closest?.("mark");
+    const hits = [...ed.querySelectorAll("mark")].filter(m => r.intersectsNode(m));
+    const unwrap = m => { const p = m.parentNode; while (m.firstChild) p.insertBefore(m.firstChild, m); p.removeChild(m); p.normalize(); };
+    // Är all markerad text redan överstruken? Då tas överstrykningen bort.
+    let allMarked = true;
+    const tw = document.createTreeWalker(r.commonAncestorContainer.nodeType === 3 ? r.commonAncestorContainer.parentNode : r.commonAncestorContainer, NodeFilter.SHOW_TEXT);
+    for (let n = tw.currentNode; n; n = tw.nextNode()) {
+      if (n.nodeType !== 3 || !r.intersectsNode(n) || !n.nodeValue.trim()) continue;
+      if (!markOf(n)) { allMarked = false; break; }
+    }
+    if (allMarked || markOf(r.startContainer)) {
+      hits.forEach(unwrap);
+    } else {
+      const m = document.createElement("mark");
+      m.append(r.extractContents());
+      m.querySelectorAll("mark").forEach(unwrap);
+      r.insertNode(m);
+      sel.removeAllRanges(); const nr = document.createRange(); nr.selectNodeContents(m); sel.addRange(nr);
+    }
+    ed.dispatchEvent(new Event("input", { bubbles: true }));
+  }
   for (const [id, label, title, fn] of tools) {
     const b = el("button", "nt-tool t-" + id, label); b.type = "button"; b.title = title;
     b.onmousedown = e => e.preventDefault();   // behåll markeringen i texten

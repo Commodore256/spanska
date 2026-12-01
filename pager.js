@@ -35,6 +35,7 @@ function pgGo(i, instant = false) {
   pgIndex = Math.max(0, Math.min(PG_PAGES.length - 1, i));
   pgTrack.style.transition = instant || !animOn() ? "none" : "";
   pgTrack.style.transform = `translateX(${-pgIndex * 100}%)`;
+  pgEl.classList.add("moving"); clearTimeout(pgGo.t); pgGo.t = setTimeout(() => pgEl?.classList.remove("moving"), instant ? 30 : 500);
   pgEl.querySelectorAll(".pg-dot").forEach((d, j) => { d.classList.toggle("on", j === pgIndex); d.setAttribute("aria-current", j === pgIndex ? "page" : "false"); });
   pgEl.querySelectorAll(".pg-slide").forEach((s, j) => { s.inert = j !== pgIndex; });
   titleEl.textContent = pgTitle(pgIndex);

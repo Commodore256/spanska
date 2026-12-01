@@ -302,7 +302,7 @@ const chatUI = (() => {
       const copy = el("button", "chat-copy", "Kopiera");
       copy.type = "button";
       copy.onclick = async () => {
-        try { await navigator.clipboard.writeText(m.text); copy.textContent = "✓ Kopierat"; setTimeout(() => copy.textContent = "Kopiera", 1500); }
+        try { await copyRich(chatMarkdown(m.text), mdPlain(m.text)); copy.textContent = "✓ Kopierat"; setTimeout(() => copy.textContent = "Kopiera", 1500); }
         catch { toast("Kunde inte kopiera"); }
       };
       b.append(copy);
@@ -830,3 +830,46 @@ const chatUI = (() => {
   const prev = typeof klViewChange === "function" ? klViewChange : null;
   window.klViewChange = function (name) { if (prev) prev(name); chatUI.onView(name); };
 })();
+
+// ---------- Kopiera utan konstiga färger ----------
+// Markdown → vanlig text (utan ** och #)
+function mdPlain(t) {
+  return String(t || "").replace(/\*\*(.+?)\*\*/g, "$1").replace(/(^|[^*])\*(?!\s)(.+?)\*(?!\*)/g, "$1$2").replace(/`([^`]+)`/g, "$1")
+    .replace(/^#{1,4}\s+/gm, "").replace(/^\s*[*•]\s+/gm, "- ").replace(/\$([^$\n]+)\$/g, (m, x) => typeof mlPlain === "function" ? mlPlain(mlParse(x)) : x);
+}
+// Ren HTML: bara fetstil/kursiv/listor/stycken – ingen färg, bakgrund eller typsnitt
+function cleanCopyHtml(node) {
+  const box = document.createElement("div");
+  box.append(node);
+  box.querySelectorAll(".ml").forEach(m => m.replaceWith(document.createTextNode(m.textContent)));
+  box.querySelectorAll("button, svg, .chat-copy, .md-gap, script, style").forEach(x => x.remove());
+  const KEEP = new Set(["B", "STRONG", "I", "EM", "U", "P", "BR", "UL", "OL", "LI", "H2", "H3", "DIV"]);
+  const walk = n => {
+    for (const ch of [...n.children]) {
+      walk(ch);
+      if (!KEEP.has(ch.tagName)) { ch.replaceWith(...ch.childNodes); continue; }
+      for (const at of [...ch.attributes]) ch.removeAttribute(at.name);
+    }
+  };
+  walk(box);
+  return box.innerHTML;
+}
+async function copyRich(html, text) {
+  const tpl = document.createElement("template"); tpl.innerHTML = html;
+  const clean = cleanCopyHtml(tpl.content);
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([clean], { type: "text/html" }), "text/plain": new Blob([text], { type: "text/plain" }) })]);
+  } catch { await navigator.clipboard.writeText(text); }
+}
+// Markera och kopiera (Ctrl+C) var som helst i appen: ingen färg eller bakgrund följer med
+document.addEventListener("copy", e => {
+  if (e.target.closest?.("input, textarea") || !e.clipboardData) return;
+  const sel = getSelection();
+  if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+  const frag = document.createElement("div");
+  for (let i = 0; i < sel.rangeCount; i++) frag.append(sel.getRangeAt(i).cloneContents());
+  const text = sel.toString();
+  e.clipboardData.setData("text/plain", text);
+  e.clipboardData.setData("text/html", cleanCopyHtml(frag));
+  e.preventDefault();
+});

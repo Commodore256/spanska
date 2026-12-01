@@ -1055,6 +1055,13 @@ function showMyCards() {
     $("#addHelp").textContent = "Skriv begreppet, och förklaringen om du vill. Lämnar du förklaringen tom skriver AI:n en (kräver AI under ⚙).";
   }
   [inSv, inEs].forEach(inp => inp.addEventListener("focus", () => { accents.dataset.lastTarget = inp.id; }));
+  // Stora rutor som växer med texten. Enter lägger till kortet, Shift+Enter ger en ny rad.
+  const grow = t => { t.style.height = "auto"; t.style.height = Math.min(320, t.scrollHeight + 2) + "px"; };
+  [inSv, inEs].forEach(t => {
+    t.addEventListener("input", () => grow(t));
+    t.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("#addForm").requestSubmit(); } });
+  });
+  $("#addForm").addEventListener("submit", () => setTimeout(() => [inSv, inEs].forEach(grow), 0));
   setupAccents(view);
 
   $("#btnImport").onclick = showImport;
@@ -3584,6 +3591,8 @@ function paintTopbar() {
   let txt = /^#[0-9a-f]{6}$/i.test(col) ? col : "#c0392b", step = 0;
   while ((1.05) / (lum(txt) + 0.05) < 5 && step++ < 12) txt = hexShade(txt, -0.12);
   bar.style.setProperty("--tbText", txt);
+  document.documentElement.style.setProperty("--cfg-c1", col);
+  document.documentElement.style.setProperty("--cfg-c2", hexShade(col, -0.28));
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", hexShade(col, -0.1));
   const badge = document.getElementById("cfgBadge");
   badge.textContent = `${c.icon || "📘"} ${c.name}`;
@@ -3650,4 +3659,12 @@ function replaceFlags(root) {
   new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(run); } })
     .observe(document.body, { childList: true, subtree: true, characterData: true });
   run();
+})();
+// Medan du skrollar pausas animationerna (mjukare på mobilen)
+(function scrollCalm() {
+  let t = null;
+  addEventListener("scroll", () => {
+    if (!t) document.body.classList.add("is-scrolling");
+    clearTimeout(t); t = setTimeout(() => { t = null; document.body.classList.remove("is-scrolling"); }, 180);
+  }, { capture: true, passive: true });
 })();
