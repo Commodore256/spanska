@@ -1577,7 +1577,7 @@ function showCats() {
 // =====================================================================
 //  Importera flashcards från text
 // =====================================================================
-const MAX_IMPORT_CHARS = 8000;
+const MAX_IMPORT_CHARS = 20000;
 
 // Enkla, vanliga ord som inte blir kort när AI:n inte är kopplad
 const ES_STOP = new Set(("el la lo los las un una unos unas y e o u ni pero sino que de del a al en con por para sin " +

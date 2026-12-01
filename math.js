@@ -632,7 +632,7 @@ function mathPickFiles(ta, btn, after) {
   const inp = document.createElement("input");
   inp.type = "file"; inp.multiple = true; inp.accept = MATH_FILE_ACCEPT;
   inp.onchange = async () => {
-    const files = [...inp.files].slice(0, 4);
+    const files = [...inp.files].slice(0, 10);
     if (!files.length) return;
     const old = btn.textContent;
     btn.disabled = true; btn.textContent = "⏳";

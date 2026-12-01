@@ -49,15 +49,21 @@ async function photoOcr(files) {
   if (!aiEnabled()) throw new Error("AI:n är inte kopplad – logga in eller fyll i AI-koppling under ⚙");
   const items = [];
   for (const f of files) items.push(await photoItem(f));
-  const images = items.filter(x => x.kind === "img").map(x => x.data), pdfs = items.filter(x => x.kind === "pdf").map(x => x.data);
   const ai = aiConfig();
-  const r = await fetchJson(ai.url.replace(/\/+$/, ""), {
+  // En fil per anrop (flera samtidigt) – då får varje fil plats med hela sin text
+  const one = it => fetchJson(ai.url.replace(/\/+$/, ""), {
     method: "POST", headers: aiHeaders(ai),
-    body: JSON.stringify({ mode: "ocr", images, pdfs, cfg: aiCfgPayload() })
-  }, pdfs.length ? 240000 : 120000);
-  if (!r.text) throw new Error(pdfs.length ? "AI:n hittade ingen text i PDF:en" : "AI:n hittade ingen text i bilden");
-  if (r.cut) toast("⚠ Texten var väldigt lång och klipptes av på slutet – läs av färre sidor åt gången om något saknas");
-  return r.text.trim();
+    body: JSON.stringify({ mode: "ocr", images: it.kind === "img" ? [it.data] : [], pdfs: it.kind === "pdf" ? [it.data] : [], cfg: aiCfgPayload() })
+  }, it.kind === "pdf" ? 420000 : 150000);
+  const out = new Array(items.length);
+  let next = 0, cut = false;
+  await Promise.all(Array.from({ length: Math.min(3, items.length) }, async () => {
+    while (next < items.length) { const k = next++; const r = await one(items[k]); out[k] = (r.text || "").trim(); if (r.cut) cut = true; }
+  }));
+  const text = out.filter(Boolean).join("\n\n");
+  if (!text) throw new Error(items.some(x => x.kind === "pdf") ? "AI:n hittade ingen text i PDF:en" : "AI:n hittade ingen text i bilden");
+  if (cut) toast("⚠ En fil var väldigt lång och klipptes av på slutet – dela upp den (t.ex. färre sidor per PDF) om något saknas");
+  return text;
 }
 
 function showPhoto() {
