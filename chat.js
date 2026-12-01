@@ -26,6 +26,7 @@ Kortlekar: Startsidan → Kortlekar (eller 🗂️ vid konfigen i ☰-menyn). Sk
 Öva: Startsidan → Öva (eller Öva i en kortlek/Mina kort). Lägen: 🧠 Smart pluggande (lär in i bästa ordning, grunderna först, och repeterar precis när du håller på att glömma), Flashcards (svep/tryck för att vända, 🟡 Gulmarkera svåra kort), Flerval, Skriv, Svårt läge, Memory, Lyssna, Prata och Verb (språk). Äventyr finns i Öva-menyn och till höger på startsidan: lektioner nivå för nivå. Svep i sidled i en övning för att se tidigare kort.
 Provläge: knappen Provläge på startsidan eller i en kortlek. Välj längd (kort/mellan/långt) och innehåll. AI:n skriver ett prov som ett riktigt skolprov; appen är låst tills provet är inlämnat. Sedan poäng, betyg A–F, kommentarer (tryck på en kommentar för att fråga varför) och "Öva på det du missade".
 Kalender & prov: lägg in prov och vad du ska kunna; Smart pluggande planerar så att det sitter till provdagen.
+Matte (en konfig med typen 🧮 Matte – ☰ → ＋ Skapa ny konfig → Typ: Matte): startsidan visar Fortsätt, Kartan, Det svåra och Mina kapitel. ＋ Nytt kapitel: skriv kapitlets namn, vad det går igenom (eller 📷 fota/PDF) och gärna 2–4 exempeluppgifter per delkapitel → 🧠 Analysera kapitlet. AI:n gör en karta (svep åt vänster på startsidan) med delkapitel, färdigheter på E-, C- och A-nivå, skattkistor, avsnittstest (75 % rätt för att klara) och ett kapiteltest med uppskattat betyg. ⏩ Hoppa hit låser upp ett delkapitel direkt. Uppgifterna får nya tal varje gång och appen räknar själv ut facit. Svara med knappsatsen (□/□ = bråk, x□ = exponent, √ = rot, f(x) = fler tecken, ABC = vanliga tangentbordet), med tangentbordet (/ = bråk, ^ = exponent, sqrt = rot, * = gånger, pi = π, <= = ≤, → eller Tab hoppar ut ur bråket) eller ✍️ Rita → ✨ Tolka (AI:n läser handskriften). 💡 Ledtråd, 📖 Visa lösningen, 🦉 Fråga ugglan, "Jag vet inte". Blir det fel kommer samma sorts uppgift tillbaka med nya tal, och efter omgången gör AI:n nya uppgifter som tränar på det som var svårt (🔁 Träna mer). ✏️ Ändra på kartan för att ändra eller ta bort kapitlet. 🧪 Exempelkapitlet går att prova utan AI.
 Anteckningar: den röda dokument-bubblan ovanför ugglan nere till höger. Egna anteckningar för varje konfig, kortlek och underlek, med flikar (＋ ny flik, dubbelklicka för att byta namn, ⋮ för ikon/duplicera/flytta/ta bort). ⤢ gör rutan stor; dra i vänster- eller överkanten för att ändra storlek (dubbelklicka på kanten = återställ). Markera text → "✨ Föreslå kort".
 Chatten (jag): ugglebubblan nere till höger. ☰ = dina chattar (sök, fäst, byt namn, ta bort), ✎ = ny chatt, 📷 = läs av en bild eller PDF, snabbknappar som Sammanfatta och 🃏 Gör ett kort. Rutan går att dra större i kanterna.
 Garderob & butik: svep åt höger på startsidan (eller tryck "Garderob & butik"). Inventory (tryck för att ta på/av, en sak per plats: huvud, ansikte, kropp, tillbehör), Butik (tryck på en pryl för att prova, sedan Köp) och Utmaningar (tre nya varje dag som ger mynt). Mynt får man av att öva, utmaningar och märken. Tryck på namnet för att döpa om ugglan.
@@ -291,7 +292,10 @@ const chatUI = (() => {
         more.onclick = () => { const f = b.classList.toggle("folded"); more.textContent = f ? "Visa hela texten" : "Visa mindre"; };
         b.append(more);
       }
-    } else if (m.role === "user") b.textContent = m.text;
+    } else if (m.role === "user") {
+      // Matte i dina egna meddelanden (t.ex. från "Fråga ugglan" i matten) visas som matte
+      if (typeof isMath === "function" && isMath() && /\$[^$\n]+\$/.test(m.text)) b.innerHTML = chatMarkdown(m.text); else b.textContent = m.text;
+    }
     else b.innerHTML = chatMarkdown(m.text);
     row.append(b);
     if (m.role !== "user" && !m.error) {

@@ -654,6 +654,7 @@
         <div class="seg">
           <label><input type="radio" name="cfgType" value="language" checked> 🌍 Språk</label>
           <label><input type="radio" name="cfgType" value="subject"> 📚 Ämne</label>
+          <label><input type="radio" name="cfgType" value="math"> 🧮 Matte</label>
         </div>
       </div>
       <div id="cfgLangBox">
@@ -665,6 +666,11 @@
         <label class="field">Baksida<input id="cfgBack" type="text" placeholder="Förklaring"></label>
         <p class="muted small">T.ex. Företagsekonomi: begrepp ↔ förklaring. Med AI kopplad skriver AI:n förklaringar och
           plockar ut begrepp ur texter du klistrar in.</p>
+      </div>
+      <div id="cfgMathBox" class="hidden">
+        <label class="field">Kurs<input id="cfgCourse" type="text" placeholder="t.ex. Matematik 1b"></label>
+        <p class="muted small">Lägg in kapitel ur matteboken – vad kapitlet går igenom och några exempeluppgifter (skriv eller fota).
+          AI:n gör en karta med delkapitel och färdigheter, och du övar på uppgifter med nya tal varje gång. Svara med knappsatsen, tangentbordet eller genom att rita.</p>
       </div>
       <p id="cfgLocked" class="muted small hidden">Typ och språk kan inte ändras eftersom konfigen redan har kort.</p>
       <div class="row">
@@ -877,6 +883,82 @@
       <p id="advDoneSub" class="muted"></p>
       <div id="advDoneStats" class="adv-done-stats"></div>
       <div class="adv-footer"><button id="advDoneBtn" class="adv-btn big">FORTSÄTT</button></div>
+    </section>
+  </template>
+
+
+  <!-- Matte: kartan (äventyret byggt av dina kapitel) -->
+  <template id="tpl-math-map">
+    <section class="adv mmap">
+      <div class="adv-stats">
+        <span class="adv-stat streak" title="Dagar i rad">🔥 <b id="advStreak">0</b></span>
+        <span class="adv-stat level" title="Nivå och XP till nästa nivå">⭐ <b id="advLevel">1</b><span class="adv-xpbar"><i id="advXPBar"></i></span></span>
+        <span class="adv-stat xp" title="Total XP">⚡ <b id="advXP">0</b></span>
+        <span class="adv-stat goal" title="Dagens mål">🎯 <b id="advGoal">0/20</b></span>
+        <span class="adv-stat coins" title="Mynt">🪙 <b id="advCoins">0</b></span>
+      </div>
+      <div id="mmChapters" class="mm-chips"></div>
+      <div id="mmHead" class="mm-head"></div>
+      <div id="advPath" class="adv-path"></div>
+    </section>
+  </template>
+
+  <!-- Matte: lägg in ett kapitel -->
+  <template id="tpl-math-chapter">
+    <section class="mch">
+      <div class="mch-form">
+        <div class="mch-hero">
+          <div id="mchFig" class="mch-fig">🦉</div>
+          <div class="mch-hero-tx">
+            <b>Vad går kapitlet igenom?</b>
+            <span>Skriv eller fota innehållet och några uppgifter från varje delkapitel. <span class="m-name">Elliot</span> gör en karta med färdigheter på E-, C- och A-nivå – och uppgifter med nya tal varje gång.</span>
+          </div>
+        </div>
+        <label class="field">Kapitlets namn<input id="mchTitle" type="text" placeholder="t.ex. Kapitel 2 – Algebra och ekvationer"></label>
+        <div class="field">Innehåll
+          <textarea id="mchOverview" rows="5" placeholder="Klistra in innehållsförteckningen eller skriv med egna ord, t.ex.&#10;2.1 Uttryck och förenkling&#10;2.2 Ekvationer&#10;2.3 Olikheter"></textarea>
+          <div class="mch-tools"><button id="mchPhoto" class="btn-small mch-photo" type="button">📷 Från bild eller PDF</button></div>
+        </div>
+        <div class="mch-subs-head"><b>Delkapitel och exempeluppgifter</b>
+          <small class="muted">Valfritt men bra: 2–4 typiska uppgifter per delkapitel, gärna med svar. Då blir uppgifterna lika dem i boken.</small></div>
+        <div id="mchSubs" class="mch-subs"></div>
+        <button id="mchAddSub" class="btn ghost mch-add" type="button">＋ Lägg till delkapitel</button>
+        <p id="mchNoAi" class="muted small hidden">Kartan och uppgifterna skapas av AI:n – logga in eller koppla AI under ⚙ först.</p>
+        <div class="mch-foot">
+          <button id="mchGo" class="adv-btn big" type="button">🧠 ANALYSERA KAPITLET</button>
+          <button id="mchDemo" class="btn ghost" type="button">🧪 Prova med ett exempelkapitel</button>
+          <button id="mchDelete" class="btn bad hidden" type="button">🗑 Ta bort kapitlet</button>
+        </div>
+        <div id="mchWait" class="mch-wait hidden"><span class="mch-wait-dots"><i></i><i></i><i></i></span><b id="mchWaitTx"></b>
+          <small class="muted">Det tar ungefär en halv minut.</small></div>
+      </div>
+      <div id="mchResult" class="mch-result hidden"></div>
+    </section>
+  </template>
+
+  <!-- Matte: uppgifter -->
+  <template id="tpl-math-play">
+    <section class="adv-lesson-view mp">
+      <div class="adv-top">
+        <button id="mpQuit" class="adv-x" title="Avsluta" aria-label="Avsluta">✕</button>
+        <div class="adv-progress"><i id="mpBar"></i></div>
+      </div>
+      <span id="combo" class="combo hidden adv-combo"></span>
+      <div id="mpBody" class="adv-body mp-body">
+        <div id="mpTag" class="mp-tag"></div>
+        <div id="mpQ" class="mp-q"></div>
+        <div id="mpHints" class="mp-hints"></div>
+        <div id="mpAnswer" class="mp-answer"></div>
+        <button id="mpDk" class="adv-cant mp-dk" type="button">Jag vet inte – visa lösningen</button>
+      </div>
+      <div class="adv-footer mp-footer">
+        <div id="mpSheet" class="adv-sheet"></div>
+        <div id="mpKeys" class="mp-keys"></div>
+        <div class="mp-actions">
+          <button id="mpHint" class="mp-hint-btn" type="button">💡 Ledtråd</button>
+          <button id="mpCheck" class="adv-btn big" type="button" disabled>KONTROLLERA</button>
+        </div>
+      </div>
     </section>
   </template>
 
@@ -1166,5 +1248,7 @@
   <script src="exam.js"></script>
   <script src="studytime.js"></script>
   <script src="pager.js"></script>
+  <script src="mathcore.js"></script>
+  <script src="math.js"></script>
 </body>
 </html>

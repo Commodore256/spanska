@@ -20,7 +20,7 @@ function save(key, value) {
 // =====================================================================
 //  Konfigar (språk och ämnen)
 // =====================================================================
-// En konfig: { id, name, icon, type: "language" | "subject", lang?, front?, back? }
+// En konfig: { id, name, icon, type: "language" | "subject" | "math", lang?, front?, back?, course? }
 // Fälten i korten heter sv (svenska sidan / begreppet) och es (målspråket / förklaringen).
 const LANGS = {
   es: { name: "Spanska", native: "Español", tts: "es-ES", accents: "á é í ó ú ñ ü ¿ ¡",
@@ -3267,8 +3267,8 @@ function drawDayChart(root, range, M) {
   });
   // linjerna ritas fram
   if (animOn()) lines.forEach(line => {
-    if (!line.getTotalLength) return;
-    const L = line.getTotalLength();
+    if (!line.getTotalLength || !line.isConnected) return;
+    let L; try { L = line.getTotalLength(); } catch { return; }   // diagrammet hann bytas ut
     line.style.strokeDasharray = L; line.style.strokeDashoffset = L;
     line.getBoundingClientRect();
     line.style.transition = "stroke-dashoffset 1s ease-out"; line.style.strokeDashoffset = 0;
@@ -3420,6 +3420,11 @@ function showConfigEdit(id) {
     view.querySelectorAll('input[name="cfgType"]').forEach(r => { r.checked = r.value === type; });
     $("#cfgLangBox").classList.toggle("hidden", type !== "language");
     $("#cfgSubjectBox").classList.toggle("hidden", type !== "subject");
+    $("#cfgMathBox")?.classList.toggle("hidden", type !== "math");
+    if (type === "math") {
+      if (!icon.value.trim() || FLAG_TEST.test(icon.value)) { icon.value = "🧮"; view.querySelectorAll(".cfg-icon-opt").forEach(b => b.classList.toggle("on", b.dataset.emoji === "🧮")); }
+      if (!name.value.trim() || Object.values(LANGS).some(l => l.name === name.value)) name.value = "Matte";
+    }
   };
   view.querySelectorAll('input[name="cfgType"]').forEach(r => r.onchange = () => setType(r.value));
 
@@ -3428,6 +3433,7 @@ function showConfigEdit(id) {
     name.value = existing.name; icon.value = existing.icon || "";
     lang.value = existing.lang || "es";
     front.value = existing.front || ""; back.value = existing.back || "";
+    if ($("#cfgCourse")) $("#cfgCourse").value = existing.course || "";
     $("#cfgColor").value = cfgColor(existing);
     setType(existing.type || "language");
     // Typen och språket kan inte ändras när det redan finns kort (de skulle bli fel)
@@ -3483,7 +3489,8 @@ function showConfigEdit(id) {
     const n = name.value.trim();
     if (!n) { name.focus(); toast("Ge konfigen ett namn"); return; }
     const data = {
-      name: n, icon: icon.value.trim() || (type === "language" ? FLAGS[lang.value] : "📚"), type,
+      name: n, icon: icon.value.trim() || (type === "language" ? FLAGS[lang.value] : type === "math" ? "🧮" : "📚"), type,
+      course: type === "math" ? ($("#cfgCourse")?.value.trim() || undefined) : undefined,
       lang: type === "language" ? lang.value : undefined,
       front: type === "subject" ? (front.value.trim() || "Begrepp") : undefined,
       back: type === "subject" ? (back.value.trim() || "Förklaring") : undefined,

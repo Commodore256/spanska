@@ -15,6 +15,25 @@ gör en commit och pushar till GitHub. Versionen syns uppe i appens titelrad.
 Stäng och öppna appen på enheterna för att få den nya versionen.
 
 ## Funktioner
+- **🧮 Matte** (konfigtypen Matte, logik i `math.js`, mattemotorn i `mathcore.js`): skapa en konfig med Typ 🧮 Matte
+  (☰ → ＋ Skapa ny konfig). Lägg in ett kapitel (＋ Nytt kapitel): vad kapitlet går igenom och gärna 2–4
+  exempeluppgifter per delkapitel – skriv eller fota/PDF. AI:n (`mathMap`) gör en karta med delkapitel och färdigheter
+  på E-, C- och A-nivå, och den kartan *är* äventyret: svep åt vänster på startsidan. Där finns skattkistor,
+  avsnittstest (75 % rätt) och ett kapiteltest med uppskattat betyg. ⏩ Hoppa hit låser upp ett delkapitel direkt.
+  - **Uppgifterna** är mallar från AI:n (`mathTemplates`, ett anrop per delkapitel, i förväg för nästa delkapitel):
+    appen slumpar nya tal varje gång och **räknar själv ut facit** – den kontrollerar varje mall innan den används
+    (att lösningen stämmer i ekvationen, att svaret är lika med uttrycket, att AI:ns eget exempel stämmer) och slänger
+    mallar som blir fel. Fel uppgift kommer tillbaka med nya tal, och efter en omgång med fel gör AI:n nya uppgifter
+    som tränar just det (🔁 Träna mer). 🎯 Det svåra samlar uppgiftstyperna du ofta gör fel på.
+  - **Skriva matte**: formelskrivaren ritar bråk, exponenter och rötter som i boken. Knappsats på mobilen (□/□, x□, √,
+    f(x) = fler tecken, ABC = vanliga tangentbordet), verktygsrad på datorn och kortkommandon: `/` bråk, `^` exponent,
+    `_` index, `sqrt` rot, `*` gånger, `pi` π, `<=` `>=` `!=` `+-`. → eller Tab hoppar ut ur bråket; skriver du `+`
+    efter en exponent/nämnare hoppar du ut automatiskt (`x^2+1`, `1/2+1/3`).
+  - **✍️ Rita**: skriv svaret med fingret eller pennan → ✨ Tolka → AI:n (`mathInk`) läser handskriften och fyller i
+    formelskrivaren, så att du ser och kan rätta innan du kontrollerar.
+  - 💡 Ledtrådar (ger lite mindre XP), 📖 Visa lösningen steg för steg, 🦉 Fråga Elliot (öppnar chatten med uppgiften –
+    chatten skriver också matte), "Jag vet inte". Matte räknas i XP, streak, dagsmål och plugg-tid.
+  - 🧪 **Exempelkapitlet** (Algebra och ekvationer) fungerar utan AI – bra för att prova.
 - **Från bild eller PDF** (Mina kort, och 📷 i chatten): välj en PDF eller en bild (PNG/JPG) eller fota – allt fungerar som med foton.
   PDF:en skickas till AI:n som den är (max 18 MB, upp till 4 filer åt gången).
 - **Startsidan har tre sidor** (`pager.js`): svep åt vänster för 🗺️ Äventyr och åt höger för 👕 garderoben/butiken.
@@ -110,6 +129,8 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
 | `exam.js` | Provläget: provet, låsningen, rättningen och resultatet |
 | `pager.js` | Startsidans tre sidor (garderob ← hem → äventyr) och svepet |
 | `studytime.js` | Plugg-tiden: räknar tiden i övningarna och ritar diagrammet |
+| `mathcore.js` | Mattemotorn: läser/ritar matte, räknar, rättar svar och kör uppgiftsmallarna (+ exempelkapitlet) |
+| `math.js` | Matte-konfigen: kapitel, kartan, uppgiftsvyn, formelskrivaren, knappsatsen och ritplattan |
 | `manifest.json` | Gör den installerbar, helskärm, ikon |
 | `sw.js` | Offline-stöd (cachen följer versionsnumret) |
 | `version.js` | Versionsnumret – räknas upp av `publicera.bat` |
