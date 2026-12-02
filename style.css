@@ -4416,3 +4416,6 @@ body:has(#selBar) .chat-fab, body:has(#selBar) .notes-fab { display: none; }
 [data-anim="off"] .fx-flame, [data-anim="off"] .fx-streak svg, [data-anim="off"] .fx-combo.t-rainbow, [data-anim="off"] .fx-shine, [data-anim="off"] .fx-coin,
 [data-anim="off"] .ch-bar2.fx-bar i, [data-anim="off"] .fx-star.on, [data-anim="off"] .fx-stat, [data-anim="off"] .fx-near-line, [data-anim="off"] .mascot.fx-hop { animation: none !important; }
 [data-anim="off"] .mpop, [data-anim="off"] .cdlg { transition: opacity .15s; transform: none; }
+/* Säkerhetskopia under Inställningar → Konto */
+.backup-row { flex-wrap: wrap; }
+.backup-row .acct-btns { flex-wrap: wrap; }

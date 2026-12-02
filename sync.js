@@ -251,3 +251,97 @@ if (syncOn()) {
   window.addEventListener("offline", () => setSyncStatus("offline"));
   setInterval(() => { if (document.visibilityState === "visible") scheduleSync(0); }, 60000);
 }
+
+
+// =====================================================================
+//  Säkerhetskopia: ladda ner all data som en fil, och återställ från en fil
+// =====================================================================
+// Med: allt som synkas och den här enhetens egna inställningar (tema, mörkt läge …).
+// Inte med: AI-nyckeln (hemlig), inloggningen och egna bakgrundsbilder (för stora).
+function backupKeyOk(k) {
+  return !!k && SYNC_PREFIXES.some(p => k.startsWith(p)) && k !== "spanska.ai" && !k.startsWith("app.bgimg.");
+}
+function backupData() {
+  const data = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (backupKeyOk(k)) { try { data[k] = JSON.parse(localStorage.getItem(k)); } catch { /* hoppa över */ } }
+  }
+  return data;
+}
+function backupDownload(suffix = "") {
+  const now = new Date(), day = todayKey(now), data = backupData();
+  const file = { app: "Spanska", kind: "backup", format: 1, created: now.toISOString(), appVersion: typeof APP_VERSION !== "undefined" ? APP_VERSION : null,
+    configs: (load("app.configs", []) || []).map(c => c.name), data };
+  const blob = new Blob([JSON.stringify(file)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `spanska-sakerhetskopia-${day}${suffix}.json`;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  try { localStorage.setItem("backup.last", String(Date.now())); } catch { /* full */ }
+  return Object.keys(data).length;
+}
+function backupInfoText() {
+  const last = Number(localStorage.getItem("backup.last")) || 0;
+  return last ? `Senaste säkerhetskopian på den här enheten: ${new Date(last).toLocaleString("sv-SE", { dateStyle: "medium", timeStyle: "short" })}. Spara filen någon annanstans också, t.ex. i molnet.`
+    : "Spara all din data som en fil – kort, kortlekar, XP, anteckningar, kalender, garderob och inställningar. Spara filen någon säker plats, t.ex. i molnet.";
+}
+async function backupNow(btn) {
+  btn.disabled = true; const old = btn.textContent; btn.textContent = "Förbereder…";
+  try {
+    // Hämta det senaste från kontot först, så att kopian är aktuell
+    if (syncOn() && syncToken() && navigator.onLine) { try { await syncNow({ force: true }); } catch { /* kopiera det som finns */ } }
+    const n = backupDownload();
+    toast(`💾 Säkerhetskopian är nedladdad (${n} delar)`);
+    const info = document.getElementById("backupInfo"); if (info) info.textContent = backupInfoText();
+  } finally { btn.disabled = false; btn.textContent = old; }
+}
+async function backupRestore(fileObj) {
+  let file;
+  try { file = JSON.parse(await fileObj.text()); } catch { toast("Filen gick inte att läsa – välj en säkerhetskopia (.json)"); return; }
+  if (!file || file.kind !== "backup" || !file.data || typeof file.data !== "object" || Array.isArray(file.data)) { toast("Det här är ingen säkerhetskopia från appen"); return; }
+  const keys = Object.keys(file.data).filter(backupKeyOk);
+  if (!keys.length) { toast("Säkerhetskopian är tom"); return; }
+  const loggedIn = syncOn() && syncToken();
+  if (loggedIn && !navigator.onLine) { toast("Du behöver vara online för att återställa – kontot ska också få säkerhetskopian"); return; }
+  const when = file.created ? new Date(file.created).toLocaleString("sv-SE", { dateStyle: "medium", timeStyle: "short" }) : "okänt datum";
+  const yes = await confirmDialog({
+    title: "Återställa säkerhetskopian?", icon: "💾", danger: true, ok: "Återställ", cancel: "Avbryt",
+    text: `Kopian är från ${when}${file.configs?.length ? ` (${file.configs.join(", ")})` : ""}. Allt du har nu ersätts med kopian${loggedIn ? " – även på kontot och dina andra enheter" : ""}. Innan dess laddas en kopia av det du har nu ner, så att du kan ångra.`
+  });
+  if (!yes) return;
+  // Först en kopia av det som finns nu
+  backupDownload("-fore-aterstallning");
+  try {
+    // Kontot: utgå från det som finns på servern nu, så att kopian vinner helt vid nästa synk
+    let base = null;
+    if (loggedIn) {
+      const pull = await syncApi({ mode: "pull" });
+      if (!pull.ok) throw new Error("Kunde inte nå kontot (" + pull.status + ")");
+      base = pull.data.state || {};
+    }
+    for (const k of Object.keys(backupData())) localStorage.removeItem(k);
+    for (const k of keys) localStorage.setItem(k, JSON.stringify(file.data[k]));
+    if (base) { localStorage.setItem("sync.base", JSON.stringify(base)); await syncNow({ force: true }); }
+    toast("✓ Säkerhetskopian är återställd – appen startar om");
+    setTimeout(() => location.reload(), 900);
+  } catch (e) {
+    toast("Det gick inte att återställa: " + (e.message || e));
+  }
+}
+// Kopplas in när alla filer har laddats (decks.js definierar klViewChange senare och skulle annars skriva över kopplingen)
+setTimeout(function backupHook() {
+  const prev = typeof klViewChange === "function" ? klViewChange : null;
+  window.klViewChange = function (name) {
+    if (prev) prev(name);
+    if (name !== "settings") return;
+    const b = document.getElementById("btnBackup"), r = document.getElementById("btnRestore"), f = document.getElementById("restoreFile");
+    if (!b || !r || !f) return;
+    document.getElementById("backupInfo").textContent = backupInfoText();
+    b.onclick = () => backupNow(b);
+    r.onclick = () => { f.value = ""; f.click(); };
+    f.onchange = () => { if (f.files && f.files[0]) backupRestore(f.files[0]); };
+  };
+  if (currentView === "settings") window.klViewChange("settings");
+}, 0);

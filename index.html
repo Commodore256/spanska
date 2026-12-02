@@ -584,6 +584,14 @@
           <button id="btnLogout" class="btn-small">Logga ut</button>
         </span>
       </div>
+      <div id="backupBox" class="setting-row backup-row">
+        <span class="setting-text"><b>💾 Säkerhetskopia</b><small id="backupInfo" class="muted">Spara all din data som en fil – kort, kortlekar, XP, anteckningar, kalender, garderob och inställningar</small></span>
+        <span class="acct-btns">
+          <button id="btnBackup" class="btn-small good" type="button">⬇ Ladda ner säkerhetskopia</button>
+          <button id="btnRestore" class="btn-small" type="button">⬆ Återställ från fil</button>
+          <input id="restoreFile" type="file" accept=".json,application/json" hidden>
+        </span>
+      </div>
 
       <h2>Utseende</h2>
       <button id="btnBg" class="kd-btn bg-btn" type="button"><span class="kd-btn-icon" data-ic="palette"></span><span class="kd-btn-text"><b>Bakgrund</b><small>Färger, toningar, egen bild och frostad effekt</small></span><span class="kd-btn-go" data-ic="arrow"></span></button>
