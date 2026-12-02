@@ -971,7 +971,7 @@
       <h2>Kantlinje</h2>
       <div id="skinOlBox" class="skin-ol">
         <div class="setting-row">
-          <span class="setting-text"><b>▢ Kantlinje runt knapparna</b><small class="muted">Som "block outline" i Minecraft</small></span>
+          <span class="setting-text"><b>▢ Kantlinje runt knapparna</b></span>
           <label class="switch"><input id="skinOl" type="checkbox" role="switch" aria-label="Kantlinje"><span class="slider"></span></label>
         </div>
         <label class="skin-olw">Tjocklek <input id="skinOlw" type="range" min="1" max="8" step="1"> <b id="skinOlwV">3 px</b></label>
@@ -1106,6 +1106,12 @@
       <div id="exLens" class="pv-opts"></div>
       <h3 class="pv-h">Vad ska provet testa?</h3>
       <div id="exFocus" class="pv-opts"></div>
+      <h3 class="pv-h">Något speciellt? <small class="muted">(valfritt)</small></h3>
+      <div class="pv-wish">
+        <textarea id="exWish" rows="3" maxlength="600" placeholder="Beskriv hur provet ska se ut, t.ex. &quot;Gör ett juridiskt case som jag kan lösa&quot;, &quot;Bara räkneuppgifter om kalkyler&quot; eller &quot;Som provet vi har i kapitel 4 – mest långa svar&quot;"></textarea>
+        <div id="exWishChips" class="pv-wish-chips"></div>
+        <small class="muted">AI:n anpassar provet efter det du skriver. Lämna tomt för ett vanligt prov.</small>
+      </div>
       <div class="setting-row pv-timer">
         <span class="setting-text"><b>⏱ Tidsgräns</b><small class="muted">Provet lämnas in automatiskt när tiden är slut</small></span>
         <label class="switch"><input id="exTimed" type="checkbox" role="switch" aria-label="Tidsgräns"><span class="slider"></span></label>

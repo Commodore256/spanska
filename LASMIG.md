@@ -117,7 +117,7 @@ Stäng och öppna appen på enheterna för att få den nya versionen.
 - **AI**: se `..\ai-worker\AI-INSTALLATION.md`. Kopplas in under ⚙ på varje enhet.
 - **Uttal**: 🔊 läser upp på spanska med webbläsarens röst.
 - **Helskärm**: knappen ⛶ uppe till höger.
-- **Kistor 🎁** (under ugglan på startsidan): all XP fyller kistmätaren, 150 XP per kista. Siffran över kistan
+- **Kistor 🎁** (under ugglan på startsidan): all XP fyller kistmätaren, 100 XP per kista. Siffran över kistan
   visar hur många du har att öppna. Var 5:e är en Stor kista, var 20:e en Megakista. Prylarna har raritet:
   Common, Rare, Super Rare, Epic, Mythic och Legendary (med färg som i Fortnite). 19 prylar finns bara i kistor.
   Dubbletter blir mynt. Mynt, garderob och utmaningar finns när du sveper åt höger.

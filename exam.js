@@ -414,6 +414,18 @@ function showExamSetup(scope = { kind: "cfg" }, back = null) {
   if (!focusList.some(f => f.id === prefs.focus)) prefs.focus = "mixed";
   opts($("#exLens"), EXAM_LENS, "len");
   opts($("#exFocus"), focusList, "focus");
+  // Egna önskemål om provet (sparas per kortlek/konfig)
+  const wish = $("#exWish");
+  wish.value = prefs.wishBy?.[sk] || "";
+  wish.oninput = () => { prefs.wishBy = { ...(prefs.wishBy || {}), [sk]: wish.value.slice(0, 600) }; savePrefs(); };
+  const ideas = isLanguage()
+    ? ["Ett samtal jag ska skriva svar i", "Mest lucktexter", "En läsförståelse med frågor", "Bara översättningar"]
+    : ["Ett case som jag kan lösa", "Bara räkneuppgifter", "Mest långa resonemangsfrågor", "Som ett nationellt prov"];
+  for (const t of ideas) {
+    const c = el("button", "chip pv-wish-chip", "＋ " + t); c.type = "button";
+    c.onclick = () => { wish.value = wish.value.trim() ? wish.value.trim() + ". " + t : t; wish.oninput(); wish.focus(); };
+    $("#exWishChips").append(c);
+  }
   const timed = $("#exTimed");
   timed.checked = prefs.timed !== false;
   timed.onchange = () => { prefs.timed = timed.checked; savePrefs(); };
@@ -423,7 +435,7 @@ function showExamSetup(scope = { kind: "cfg" }, back = null) {
     const material = [...info.cards, ...(deckOnly.checked ? info.deckOnly : [])];
     if (material.length < 3) { toast("Lägg till minst 3 kort först"); return; }
     if (!aiEnabled()) { toast("Provläget behöver AI:n – logga in eller fyll i AI-koppling under ⚙"); return; }
-    examGenerate({ scope, info, material, len: prefs.len, focus: prefs.focus, timed: timed.checked, back });
+    examGenerate({ scope, info, material, len: prefs.len, focus: prefs.focus, timed: timed.checked, back, wish: wish.value.trim().slice(0, 600) });
   };
   // Tidigare prov
   const hist = examHist().filter(h => scope.kind === "deck" ? h.scope?.kind === "deck" && h.scope.id === scope.id : true).slice(0, 12);
@@ -465,7 +477,7 @@ async function examGenerate(o) {
   $("#exgWait").textContent = { short: "Det brukar ta under en minut.", medium: "Det brukar ta ungefär en minut.", long: "Ett långt prov tar ett par minuter att skriva." }[o.len] || "";
   const steps = [
     [0, `Läser igenom ${sample.length} kort`], [0.06, "Väljer ut det viktigaste"], [0.15, "Skriver frågor och svarsalternativ"],
-    [0.38, isLanguage() ? "Skriver texter och lucktexter" : "Hittar på case och resonemangsfrågor"], [0.62, "Sätter poäng (E/C/A) och betygsgränser"], [0.85, "Läser igenom provet en gång till"]
+    [0.38, o.wish ? "Anpassar provet efter din önskan" : isLanguage() ? "Skriver texter och lucktexter" : "Hittar på case och resonemangsfrågor"], [0.62, "Sätter poäng (E/C/A) och betygsgränser"], [0.85, "Läser igenom provet en gång till"]
   ].map(([f, t]) => [Math.round(f * T), t]);
   const list = $("#exgSteps");
   const rows = steps.map(([, t]) => { const r = el("li", "", t); list.append(r); return r; });
@@ -478,7 +490,7 @@ async function examGenerate(o) {
   const t0 = Date.now(), clock = setInterval(() => { if (!alive(list)) return clearInterval(clock); $("#exgTime").textContent = `${Math.round((Date.now() - t0) / 1000)} s`; }, 1000);
   try {
     const r = await examAi({
-      mode: "examGen", cfg: aiCfgPayload(), length: o.len, focus: o.focus, kind: o.info.kind, title: o.info.name,
+      mode: "examGen", cfg: aiCfgPayload(), length: o.len, focus: o.focus, kind: o.info.kind, title: o.info.name, wish: o.wish || "",
       cards: sample.map((c, i) => ({ i, f: c.sv, b: c.es }))
     }, 240000);
     clearInterval(clock); timers.forEach(clearTimeout);

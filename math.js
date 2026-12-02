@@ -15,6 +15,9 @@ isLanguage = function (c = cfg()) { return c.type !== "subject" && c.type !== "m
   aiCfgPayload = function (c = cfg()) { return isMath(c) ? { type: "math", subject: c.name, course: c.course || c.name } : prevPayload(c); };
 }
 if (typeof STUDY_VIEWS !== "undefined") STUDY_VIEWS.add("math-play");
+// Ritläget (skriva svaret för hand) är på tills du stänger av det – sparas per enhet
+if (typeof SYNC_DEVICE_ONLY !== "undefined") SYNC_DEVICE_ONLY.add("app.mathInk");
+function mathInkOn() { return load("app.mathInk", "off") === "on"; }
 if (typeof SYNC_SAFE_VIEWS !== "undefined") SYNC_SAFE_VIEWS.add("math-map");
 if (typeof SYNC_DEVICE_SUFFIX !== "undefined") SYNC_DEVICE_SUFFIX.push(".mathDraft", ".mathCh");
 if (typeof SYNC_DEVICE_ONLY !== "undefined") SYNC_DEVICE_ONLY.add("app.mathPad");
@@ -1068,8 +1071,9 @@ function mathInkPad(host, { onText, onClose, task }) {
   const ctx = cv.getContext("2d");
   function size() {
     const r = wrap.getBoundingClientRect(), dpr = Math.min(3, devicePixelRatio || 1);
-    cv.width = Math.max(10, Math.round(r.width * dpr)); cv.height = Math.round(200 * dpr);
-    cv.style.height = "200px";
+    const h = parseFloat(wrap.style.getPropertyValue("--mink-h")) || 200;
+    cv.width = Math.max(10, Math.round(r.width * dpr)); cv.height = Math.round(h * dpr);
+    cv.style.height = h + "px";
     redraw();
   }
   function line(c, pts, w, color) {
@@ -1137,7 +1141,8 @@ function mathInkPad(host, { onText, onClose, task }) {
   };
   new ResizeObserver(() => size()).observe(wrap);
   size();
-  return { wrap, clear: () => { strokes.length = 0; redraw(); } };
+  return { wrap, clear: () => { strokes.length = 0; redraw(); },
+    setHeight: h => { if (Math.abs((parseFloat(wrap.style.getPropertyValue("--mink-h")) || 200) - h) > 2) { wrap.style.setProperty("--mink-h", h + "px"); size(); } } };
 }
 
 // ---------- Spela: en omgång uppgifter ----------
@@ -1171,6 +1176,19 @@ function mathPlay(run) {
   // Fotens höjd → utrymme längst ner
   new ResizeObserver(() => { root.style.setProperty("--mp-foot", foot.offsetHeight + "px"); document.body.style.setProperty("--mp-foot", foot.offsetHeight + "px"); }).observe(foot);
   function chNow() { return mathChapter(run.chId) || ch0; }
+  // Liggande på mobil: ritytan till höger om frågan och så hög som det finns plats för
+  function fitInk() {
+    requestAnimationFrame(() => {
+      if (!ink || !alive(ink.wrap)) return;
+      const land = innerWidth > innerHeight && innerHeight < 560;
+      if (!land) return ink.setHeight(innerHeight < 700 ? 190 : 230);
+      const cv = ink.wrap.querySelector(".mink-cv"), tools = ink.wrap.querySelector(".mink-tools");
+      const free = foot.getBoundingClientRect().top - cv.getBoundingClientRect().top - tools.offsetHeight - 14;
+      ink.setHeight(Math.round(Math.max(110, Math.min(420, free))));
+    });
+  }
+  const onResize = () => { if (!alive(root)) return removeEventListener("resize", onResize); fitInk(); };
+  addEventListener("resize", onResize);
   function tplOf(tid) { return mathFindTpl(chNow(), tid); }
   function next() {
     sheet.className = "adv-sheet"; sheet.innerHTML = "";
@@ -1200,6 +1218,7 @@ function mathPlay(run) {
     hintBtn.disabled = !inst.hints.length || isTest;
     hintBtn.textContent = inst.hints.length && !isTest ? `💡 Ledtråd (${inst.hints.length})` : "💡 Ledtråd";
     ans.innerHTML = ""; keys.innerHTML = ""; ink = null; field = null;
+    root.classList.remove("inking");
     if (inst.kind === "mc") {
       const box = el("div", "mp-mc");
       inst.options.forEach((o, i) => {
@@ -1233,21 +1252,34 @@ function mathPlay(run) {
         }
       };
       pad();
-      draw.onclick = () => {
-        if (ink) { ink.wrap.remove(); ink = null; fh.classList.remove("hidden"); keys.classList.remove("hidden"); draw.textContent = "✍️ Rita"; field.focus(); return; }
-        fh.classList.add("hidden"); keys.classList.add("hidden"); draw.textContent = "⌨︎ Skriv";
+      // Ritläget: en på/av-knapp. Är det på stannar ritytan kvar mellan uppgifterna tills du stänger av det.
+      const openInk = () => {
+        keys.classList.add("hidden"); draw.textContent = "⌨︎ Skriv"; draw.classList.add("on");
+        draw.title = "Stäng av ritläget och skriv med tangenterna";
+        root.classList.add("inking");
         ink = mathInkPad(ans, {
           task: mlPlainText(inst.q),
           onText: (tex, sure) => {
             field.set(tex);
-            ink.wrap.remove(); ink = null; fh.classList.remove("hidden"); keys.classList.remove("hidden"); draw.textContent = "✍️ Rita";
+            if (!checked) checkBtn.disabled = field.isEmpty();
+            ink?.clear();
             toast(sure ? "✓ Kolla att det blev rätt och tryck KONTROLLERA" : `🤔 ${mName()} var lite osäker – kolla svaret`);
-            playClass(field.box, "pop"); field.focus();
+            playClass(field.box, "pop");
           },
-          onClose: () => draw.click()
+          onClose: () => setInk(false)
         });
+        fitInk();
       };
-      if (!mqCoarse()) setTimeout(() => field?.focus(), 60); else field.focus();
+      const closeInk = () => {
+        ink?.wrap.remove(); ink = null;
+        keys.classList.remove("hidden"); draw.textContent = "✍️ Rita"; draw.classList.remove("on");
+        draw.title = "Rita svaret med fingret eller pennan";
+        root.classList.remove("inking");
+      };
+      const setInk = on => { save("app.mathInk", on ? "on" : "off"); if (on) { if (!ink) openInk(); } else { closeInk(); field.focus(); } };
+      draw.onclick = () => setInk(!ink);
+      if (mathInkOn()) openInk();
+      else if (!mqCoarse()) setTimeout(() => field?.focus(), 60); else field.focus();
     }
     bar.style.width = Math.round(100 * done / total) + "%";
     dkBtn.classList.remove("hidden");

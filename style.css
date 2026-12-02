@@ -3396,7 +3396,7 @@ kbd { display: inline-block; min-width: 1.6em; padding: 1px 6px; border-radius: 
   background-image: linear-gradient(rgba(28,155,230,.08) 1px, transparent 1px); background-size: 100% 40px; background-position: 0 19px; }
 html[data-theme="dark"] .mink { --ink: #f2ede6; background-color: #2b2825; background-image: linear-gradient(rgba(165,216,255,.1) 1px, transparent 1px); }
 .mink-cv { display: block; width: 100%; height: 200px; touch-action: none; cursor: crosshair; }
-.mink-hint { position: absolute; left: 0; right: 0; top: 80px; text-align: center; color: var(--muted); pointer-events: none; font-size: .95rem; transition: opacity .2s; }
+.mink-hint { position: absolute; left: 0; right: 0; top: calc(var(--mink-h, 200px) / 2 - 12px); text-align: center; color: var(--muted); pointer-events: none; font-size: .95rem; transition: opacity .2s; }
 .mink.has-ink .mink-hint { opacity: 0; }
 .mink-tools { display: flex; gap: 6px; padding: 8px; border-top: 1.5px dashed var(--border); background: rgba(127,127,127,.06); }
 .mink-b { border: 0; border-radius: 10px; padding: 0 12px; height: 38px; font: inherit; font-weight: 700; cursor: pointer; background: var(--card); color: var(--text); box-shadow: 0 3px 0 rgba(0,0,0,.15), inset 0 0 0 1.5px var(--border); }
@@ -3636,7 +3636,7 @@ body:has(.mp) .notes-fab { bottom: calc(var(--mp-foot, 160px) + 90px); }
 .mch-fig .mascot.mch-owl { width: 72px; height: 84px; }
 .adv-node-wrap:has(.mm-stars) { margin-bottom: 12px; }
 .mm-stars { bottom: -14px; background: var(--card); border-radius: 99px; padding: 0 5px; box-shadow: 0 2px 0 rgba(0,0,0,.15); font-size: .8rem; line-height: 1.35; }
-body:not(:has(.mp-footer.has-pad)) .mp-top-b { display: none; }
+body:not(:has(.mp-footer.has-pad)):not(:has(.mp.inking)) .mp-top-b { display: none; }
 .mk-l { display: inline-flex; align-items: baseline; justify-content: center; line-height: 1; pointer-events: none; }
 .mk-l sup, .mk-l sub { font-size: .7em; }
 .mk-l sup, .mk-l sub { position: relative; }
@@ -4028,3 +4028,33 @@ html[data-skin-mode="line"] .ex-card[data-sk="1"] .ex-count, html[data-skin-mode
 html[data-skin-mode="line"] .ex-card[data-sk="1"]::before { background: color-mix(in srgb, var(--sk1) 18%, transparent); }
 .ex-card.past { filter: saturate(.75); }
 .ex-card.past .ex-count b { font-size: 1.6rem; }
+
+/* Provläge: egna önskemål till AI:n */
+.pv-h small { font-size: .78rem; font-weight: 700; }
+.pv-wish { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 18px; background: var(--card); border: 2px solid var(--border); }
+.pv-wish textarea { width: 100%; box-sizing: border-box; resize: vertical; min-height: 74px; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--border);
+  background: var(--bg, transparent); color: var(--text); font: inherit; font-size: .95rem; line-height: 1.35; }
+.pv-wish textarea:focus { outline: none; border-color: #7048e8; box-shadow: 0 0 0 3px rgba(112,72,232,.18); }
+.pv-wish-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.pv-wish-chip { font-size: .8rem; }
+.pv-wish > small { font-size: .78rem; }
+
+/* Ritläget i matten: frågan nära ritytan (och bredvid den i liggande läge) */
+.mp-draw.on { background: linear-gradient(#4dabf7, #1c7ed6); box-shadow: 0 3px 0 #1864ab; }
+body:has(.mp.inking) .chat-fab, body:has(.mp.inking) .notes-fab { display: none; }
+.mp.inking { min-height: calc(100dvh - 8px); box-sizing: border-box; }
+.mp.inking .mp-body { display: flex; flex-direction: column; justify-content: flex-end; }
+.mp.inking .mp-q { margin-bottom: 10px; }
+.mp.inking .mp-dk { margin-top: 10px; }
+@media (orientation: landscape) and (max-height: 560px) {
+  .mp.inking .mp-body { display: grid; grid-template-columns: minmax(0, 42%) minmax(0, 1fr); column-gap: 18px; align-content: start; padding-top: 6px; }
+  .mp.inking .mp-body > *, .mp.inking .mp-ans-head, .mp.inking .mp-field { grid-column: 1; }
+  .mp.inking .mp-answer { display: contents; }
+  .mp.inking .mink { grid-column: 2; grid-row: 1 / span 9; align-self: start; }
+  .mp.inking .mp-tag { margin-bottom: 4px; font-size: .78rem; }
+  .mp.inking .mp-q { font-size: 1.15rem; margin: 0 0 8px; }
+  .mp.inking .mp-dk { margin-top: 8px; justify-self: start; }
+  .mp.inking .adv-top { padding-top: 2px; }
+  .adv-lesson-view.mp.inking ~ * .mp-footer, .mp.inking .mp-footer { padding-top: 8px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+}
+.pv-wish-chips > .chip { flex: 0 0 auto; width: auto; margin: 0; padding: 5px 11px; }

@@ -2,13 +2,21 @@
 // =====================================================================
 //  ⏱ Plugg-tid – hur länge du har övat, per dag och konfig
 // =====================================================================
-// Bara tiden i själva övningarna räknas (inte menyer, listor eller inställningar).
+// Tiden räknas i alla övningslägen, när du chattar med AI:n och när du läser eller skriver i
+// dokumenten (Notes) – men inte i menyer, listor eller inställningar.
 // Rör du varken mus, tangentbord eller skärm på 1 minut slutar klockan gå – t.ex. om du
 // glömmer att gå ur en övning. Den startar igen så fort du rör något.
 // Sparas i "app.days": dag.t = sekunder totalt, dag.c[konfig].t = sekunder per konfig (synkas).
 
 const STUDY_VIEWS = new Set(["cards", "write", "hard", "mc", "memory", "listen", "speak", "verbs",
-  "adv-lesson", "smart-play", "exam-run"]);
+  "adv-lesson", "smart-play", "exam-run", "exam-result", "math-play"]);
+// AI-chatten och dokumenten räknas oavsett vilken vy som ligger bakom
+function studyPanelOpen() { return !!document.querySelector(".chat-panel.open, .notes-panel.open"); }
+// Är du någonstans där man pluggar? (kistöppningen och inloggningen räknas inte)
+function studyPlace() {
+  if (document.body.classList.contains("login-mode") || document.querySelector(".chest-bg")) return false;
+  return STUDY_VIEWS.has(currentView) || studyPanelOpen();
+}
 const STUDY_IDLE_MS = 60000;
 const STUDY_FLUSH_MS = 30000;
 
@@ -17,7 +25,7 @@ for (const ev of ["pointerdown", "pointermove", "keydown", "wheel", "touchstart"
   addEventListener(ev, () => { stAct = Date.now(); }, { capture: true, passive: true });
 }
 function studyActive(now = Date.now()) {
-  return STUDY_VIEWS.has(currentView) && !document.hidden && now - stAct <= STUDY_IDLE_MS && !document.body.classList.contains("login-mode");
+  return studyPlace() && !document.hidden && now - stAct <= STUDY_IDLE_MS;
 }
 // Sparar det som har räknats sedan sist (hela sekunder; resten följer med till nästa gång)
 function studyFlush() {
@@ -41,7 +49,7 @@ function studyTick() {
   if (on) { stBuf += dt; stBufCfg = activeId; stBufDay = day; }
   if (stBuf >= 1000 && (!on || now - stFlushAt > STUDY_FLUSH_MS)) studyFlush();
   if (on !== stOn) {
-    const idle = STUDY_VIEWS.has(currentView) && !on && !document.hidden;
+    const idle = studyPlace() && !on && !document.hidden;
     if (stOn && idle) toast("⏸ Plugg-tiden pausas – du har inte rört något på en minut");
     stOn = on; document.body.classList.toggle("study-idle", idle);
   }

@@ -9,7 +9,7 @@
 // Sparat (synkas med kontot): app.chests = { xp: kist-XP totalt, opened: antal öppnade kistor }
 // app.chestSound = "on"/"off"
 
-const CHEST_COST = 150;   // XP per kista
+const CHEST_COST = 100;   // XP per kista
 
 // ---------- Raritet ----------
 const RARITIES = [
@@ -218,19 +218,18 @@ function chestHomeEl() {
   const nextType = p ? chTypeOf(s.opened + 1) : chTypeOf(chEarned(s) + 1);
   const b = el("button", "ch-home" + (p ? " ready" : "") + " cht-" + nextType.id);
   b.type = "button";
-  b.title = p ? `Öppna ${nextType.name.toLowerCase()}` : `${prog}/${CHEST_COST} XP till nästa kista`;
+  b.title = p ? `Öppna ${nextType.name.toLowerCase()} (${p} att öppna)` : `${prog}/${CHEST_COST} XP till nästa ${nextType.name.toLowerCase()}`;
+  b.setAttribute("aria-label", b.title);
+  const plate = el("span", "ch-plate");
   const ic = el("span", "ch-home-ic");
   ic.innerHTML = chestSVG(nextType);
-  if (p) ic.append(el("span", "ch-badge", p > 99 ? "99+" : String(p)));
-  const tx = el("span", "ch-home-tx");
-  const untilBig = 5 - (chEarned(s) % 5);
-  tx.append(el("b", "", p ? (p === 1 ? `${nextType.name} att öppna!` : `${p} kistor att öppna!`) : (nextType.id === "normal" ? "Nästa kista" : `Nästa: ${nextType.name}!`)));
-  const bar = el("span", "ch-bar"); const fill = el("i"); fill.style.width = Math.round(100 * prog / CHEST_COST) + "%"; bar.append(fill);
-  bar.append(el("span", "ch-bar-tx", `${prog}/${CHEST_COST} XP`));
-  tx.append(bar);
-  if (!p && nextType.id === "normal") tx.append(el("small", "", untilBig === 1 ? "Nästa är en stor kista" : `Stor kista om ${untilBig}`));
-  if (p) tx.append(el("small", "", "Tryck för att öppna 👆"));
-  b.append(ic, tx);
+  const bar = el("span", "ch-bar2");
+  const fill = el("i"); fill.style.width = Math.round(100 * prog / CHEST_COST) + "%";
+  const hex = el("span", "ch-hex");
+  hex.innerHTML = `<svg viewBox="0 0 40 44" aria-hidden="true"><path d="M20 2 L37 11.5 V32.5 L20 42 L3 32.5 V11.5 Z" fill="#fff" stroke="#111" stroke-width="3" stroke-linejoin="round"/><path d="M20 8 L32 14.8 V29.2 L20 36 L8 29.2 V14.8 Z" fill="#3a3a3a"/><text x="20" y="26.5" text-anchor="middle" font-size="12" font-weight="900" fill="#fff" font-family="Arial,sans-serif">XP</text></svg>`;
+  bar.append(fill, hex, el("span", "ch-bar-tx", `${prog}/${CHEST_COST}`));
+  b.append(plate, ic, bar);
+  if (p) b.append(el("span", "ch-badge", p > 9999 ? "9999+" : String(p)));
   b.onclick = () => chPending() ? chestOpen() : chestInfo();
   return b;
 }
