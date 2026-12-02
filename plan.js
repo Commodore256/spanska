@@ -70,18 +70,20 @@ function practiceExam(ex) {
 // ---------- Ett prov som ett kort ----------
 function examCard(ex, big = false) {
   const c = examCfg(ex), p = examProgress(ex), n = daysUntil(ex.date);
-  const card = el("div", "ex-card" + (big ? " big" : "") + (n <= 2 ? " soon" : ""));
+  const past = n < 0;
+  const card = el("div", "ex-card" + (big ? " big" : "") + (n >= 0 && n <= 2 ? " soon" : "") + (past ? " past" : ""));
   if (typeof klPaint === "function") klPaint(card, cfgColor(c));
   const count = el("div", "ex-count");
-  count.append(el("b", "", n === 0 ? "🍀" : String(n)), el("small", "", n === 0 ? "idag" : n === 1 ? "dag kvar" : "dagar kvar"));
+  if (past) count.append(el("b", "", String(-n)), el("small", "", -n === 1 ? "dag sedan" : "dagar sedan"));
+  else count.append(el("b", "", n === 0 ? "🍀" : String(n)), el("small", "", n === 0 ? "idag" : n === 1 ? "dag kvar" : "dagar kvar"));
   const info = el("div", "ex-info");
-  info.append(el("small", "ex-kicker", "PLUGGA INFÖR"), el("b", "ex-title", ex.title || "Prov"),
-    el("span", "ex-when", `${c.icon || ""} ${c.name} · till ${dayLabel(ex.date)} (${untilText(n)})`));
+  info.append(el("small", "ex-kicker", past ? "TIDIGARE PROV" : "PLUGGA INFÖR"), el("b", "ex-title", ex.title || "Prov"),
+    el("span", "ex-when", `${c.icon || ""} ${c.name} · ${past ? "var" : "till"} ${dayLabel(ex.date)} (${untilText(n)})`));
   const decks = examDeckNames(ex);
   if (decks.length) info.append(el("small", "ex-decks", "🗂️ " + decks.join(", ")));
   const bar = el("div", "ex-bar"), fill = el("i"); fill.style.width = p.pct + "%"; bar.append(fill);
-  info.append(bar, el("small", "ex-goal", !p.n ? "Inga kort i provet än – lägg till kortlekar"
-    : p.done ? `✓ Du kan alla ${p.n} kort – repetera gärna ändå!` : `${p.pct} % klart · Idag: öva ca ${p.perDay} kort`));
+  info.append(bar, el("small", "ex-goal", !p.n ? (past ? "Inga kort i provet" : "Inga kort i provet än – lägg till kortlekar")
+    : past ? `${p.pct} % av korten kunde du – repetera gärna` : p.done ? `✓ Du kan alla ${p.n} kort – repetera gärna ändå!` : `${p.pct} % klart · Idag: öva ca ${p.perDay} kort`));
   const go = el("button", "ex-go"); go.type = "button";
   go.innerHTML = `<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>`;
   go.title = "Plugga nu"; go.onclick = e => { e.stopPropagation(); practiceExam(ex); };
