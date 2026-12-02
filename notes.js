@@ -107,7 +107,27 @@ const notesUI = (function () {
         data-placeholder="Skriv dina anteckningar här… Markera text så kan AI:n föreslå kort."></div>
       <button class="nt-pop hidden" type="button">✨ Föreslå kort av markeringen</button>
     </div>
+    <div class="nt-ai hidden" aria-label="Fråga AI:n om dokumentet">
+      <div class="nt-ai-head">
+        <span class="nt-ai-ic">🤖</span>
+        <div class="nt-ai-ht"><b>Fråga AI:n</b><small>Ändringar blir förslag – du godkänner med ✓ eller avvisar med ✗</small></div>
+        <button class="nt-ai-x" type="button" title="Stäng AI-rutan" aria-label="Stäng AI-rutan">✕</button>
+      </div>
+      <div class="nt-ai-log" aria-live="polite"></div>
+      <div class="nt-ai-sug hidden">
+        <span class="nt-ai-sugn"></span>
+        <button class="nt-ai-yes" type="button">✓ Godkänn alla</button>
+        <button class="nt-ai-no" type="button">✗ Avvisa alla</button>
+      </div>
+      <div class="nt-ai-chips"></div>
+      <div class="nt-ai-sel hidden"><span>📌</span><span class="nt-ai-seltx"></span><button type="button" title="Släpp markeringen" aria-label="Släpp markeringen">✕</button></div>
+      <form class="nt-ai-form" autocomplete="off">
+        <textarea class="nt-ai-in" rows="1" maxlength="2000" placeholder="Fråga eller be AI:n ändra något…"></textarea>
+        <button class="nt-ai-send" type="submit" title="Skicka" aria-label="Skicka">➤</button>
+      </form>
+    </div>
     <div class="nt-foot">
+      <button class="nt-ai-btn" type="button" title="Fråga AI:n om det du skriver – den kan svara och föreslå ändringar">🤖 Fråga AI</button>
       <button class="nt-suggest" type="button">✨ Föreslå kort</button>
       <span class="nt-count"></span><span class="nt-status ok">✓ Sparat</span>
     </div>`;
@@ -123,7 +143,7 @@ const notesUI = (function () {
   function saveNow() {
     clearTimeout(saveT);
     if (!scope || !tabId || storeKey !== lsKey("notes") + "|" + scope.id) return;
-    const html = notesClean(ed.innerHTML), id = tabId;
+    const html = notesClean(edHtml()), id = tabId;
     notesMutate(scope.id, doc => {
       let t = doc.tabs.find(x => x.id === id);
       if (!t) { if (notesIsEmpty(html)) return false; t = { id, name: tabName(id) || "Flik", emoji: "", html: "", at: 0 }; doc.tabs.push(t); }
@@ -135,8 +155,16 @@ const notesUI = (function () {
     drawDot();
   }
   const tabName = id => notesDoc(scope.id).tabs.find(t => t.id === id)?.name;
+  // Dokumentet utan AI:ns förslag som inte är godkända (de sparas aldrig)
+  function edClone() {
+    const c = ed.cloneNode(true);
+    c.querySelectorAll(".nt-sug-ins, .nt-sug-add, .nt-sug-ctl").forEach(n => n.remove());
+    return c;
+  }
+  function edHtml() { return ed.querySelector(".nt-sug") ? edClone().innerHTML : ed.innerHTML; }
   function updateCount() {
-    const words = (ed.innerText.trim().match(/\S+/g) || []).length;
+    const text = ed.querySelector(".nt-sug") ? edClone().textContent : ed.innerText;
+    const words = (text.trim().match(/\S+/g) || []).length;
     count.textContent = words ? `${words} ord` : "";
     ed.classList.toggle("empty", !ed.innerText.trim());
   }
@@ -149,6 +177,7 @@ const notesUI = (function () {
     ed = fresh;
     wrap.scrollTop = 0;
     pop.classList.add("hidden");
+    if (typeof aiReset === "function") aiReset();
     updateCount();
   }
   wrap.addEventListener("input", e => {
@@ -388,6 +417,8 @@ const notesUI = (function () {
   function bind(force) {
     const s = notesScope(), key = lsKey("notes") + "|" + s.id;
     if (!force && key === storeKey) return;
+    // Samma dokument med AI-förslag som väntar: ladda inte om (då skulle förslagen försvinna)
+    if (key === storeKey && ed.querySelector(".nt-sug")) { drawTabs(); return; }
     if (storeKey) saveNow();
     closeMenu();
     scope = s; storeKey = key;
@@ -500,6 +531,288 @@ const notesUI = (function () {
   pop.onclick = suggest;
   panel.querySelector(".nt-suggest").onclick = suggest;
 
+  // =====================================================================
+  //  AI i dokumentet: svarar på frågor och föreslår ändringar som du godkänner (✓) eller avvisar (✗)
+  // =====================================================================
+  const ai = panel.querySelector(".nt-ai"), aiLog = ai.querySelector(".nt-ai-log"), aiIn = ai.querySelector(".nt-ai-in");
+  const aiSugBar = ai.querySelector(".nt-ai-sug"), aiSelBox = ai.querySelector(".nt-ai-sel");
+  let aiHist = [], aiBusy = false, aiSel = null, sugN = 0, aiOwner = null;
+  const AI_CHIPS = [
+    ["Svara på begreppen", "Svara på begreppen och frågorna jag har skrivit – lägg till en kort förklaring efter varje."],
+    ["Förklara det markerade", "Förklara det jag har markerat, kort och enkelt."],
+    ["Rätta stavfel", "Rätta stavfel och felaktiga fakta i dokumentet."],
+    ["Sammanfatta", "Sammanfatta det viktigaste i dokumentet i en kort punktlista sist i dokumentet."],
+    ["Gör frågor att plugga på", "Skriv 5 frågor med svar som jag kan plugga på, sist i dokumentet."]
+  ];
+  for (const [label, text] of AI_CHIPS) {
+    const c = el("button", "nt-ai-chip", label); c.type = "button";
+    c.onclick = () => aiAsk(text);
+    ai.querySelector(".nt-ai-chips").append(c);
+  }
+  function aiOpen(focus = true) {
+    if (!aiEnabled()) { toast("AI:n är inte kopplad – logga in eller fyll i AI-koppling under ⚙"); return; }
+    ai.classList.remove("hidden"); panel.classList.add("ai-on");
+    panel.querySelector(".nt-ai-btn").classList.add("on");
+    if (!aiLog.childElementCount) aiMsg("ai", `Fråga mig om det du skriver! Allt jag ändrar blir **förslag** – du godkänner med ✓ eller avvisar med ✗. Markera text först om det gäller en viss del.`);
+    drawSel();
+    if (focus && !matchMedia("(pointer: coarse)").matches) setTimeout(() => aiIn.focus(), 60);
+  }
+  function aiClose() {
+    ai.classList.add("hidden"); panel.classList.remove("ai-on");
+    panel.querySelector(".nt-ai-btn").classList.remove("on");
+  }
+  panel.querySelector(".nt-ai-btn").onclick = () => ai.classList.contains("hidden") ? aiOpen() : aiClose();
+  ai.querySelector(".nt-ai-x").onclick = aiClose;
+  // Ny flik eller nytt dokument: förslagen och samtalet gäller inte längre
+  function aiReset() {
+    const owner = (scope?.id || "") + "|" + tabId;
+    if (owner === aiOwner) { drawSugBar(); return; }
+    aiOwner = owner; aiHist = []; aiSel = null; aiLog.innerHTML = "";
+    drawSugBar(); drawSel();
+    if (!ai.classList.contains("hidden")) aiOpen(false);
+  }
+  function aiMsg(who, text, extra) {
+    const m = el("div", "nt-ai-msg " + who);
+    if (who === "ai" && typeof chatMarkdown === "function") m.innerHTML = notesClean(chatMarkdown(text));
+    else m.textContent = text;
+    if (extra) m.append(extra);
+    aiLog.append(m);
+    aiLog.scrollTop = aiLog.scrollHeight;
+    return m;
+  }
+  // Det du har markerat i dokumentet följer med till AI:n (även när du klickar i AI-rutan)
+  document.addEventListener("selectionchange", () => {
+    if (!open) return;
+    const sl = getSelection();
+    if (!sl.rangeCount || !ed.contains(sl.anchorNode)) return;
+    if (sl.isCollapsed) { if (aiSel) { aiSel = null; drawSel(); } return; }
+    const text = sl.toString().trim();
+    if (text.length < 2) return;
+    aiSel = { range: sl.getRangeAt(0).cloneRange(), text };
+    drawSel();
+  });
+  function drawSel() {
+    aiSelBox.classList.toggle("hidden", !aiSel);
+    if (aiSel) aiSelBox.querySelector(".nt-ai-seltx").textContent = `Markerat: ”${aiSel.text.length > 60 ? aiSel.text.slice(0, 60) + "…" : aiSel.text}”`;
+  }
+  aiSelBox.querySelector("button").onclick = () => { aiSel = null; drawSel(); };
+
+  // Dokumentet som en lista av block (rubriker, stycken och listpunkter) – så att AI:n kan peka på var ändringen ska vara
+  const INLINE_TAGS = /^(B|I|U|MARK|SPAN|STRONG|EM|FONT|A|SUB|SUP|CODE|S)$/;
+  function normalizeTop() {
+    let run = [];
+    const flush = () => {
+      if (run.length && !run.every(n => n.nodeType === 3 && !n.nodeValue.trim())) {
+        const d = document.createElement("div"); ed.insertBefore(d, run[0]); run.forEach(n => d.append(n));
+      }
+      run = [];
+    };
+    for (const n of [...ed.childNodes]) {
+      if (n.nodeType === 3 || (n.nodeType === 1 && INLINE_TAGS.test(n.tagName))) run.push(n);
+      else if (n.nodeType === 1 && n.tagName === "BR" && run.length) { flush(); n.remove(); }
+      else flush();
+    }
+    flush();
+  }
+  function aiBlockEls() {
+    normalizeTop();
+    const out = [];
+    const walk = parent => {
+      for (const n of parent.children) {
+        if (n.classList.contains("nt-sug-ins") || n.classList.contains("nt-sug-ctl")) continue;
+        if (n.tagName === "UL" || n.tagName === "OL") { for (const li of n.children) if (li.tagName === "LI" && !li.classList.contains("nt-sug-ins")) out.push(li); }
+        else if (n.tagName === "DIV" && n.querySelector(":scope > div, :scope > ul, :scope > ol, :scope > p, :scope > h2, :scope > h3, :scope > blockquote")) walk(n);
+        else if (n.tagName !== "BR") out.push(n);
+      }
+    };
+    walk(ed);
+    return out;
+  }
+  function blockText(n) {
+    const c = n.cloneNode(true);
+    c.querySelectorAll("ul, ol, .nt-sug-add, .nt-sug-ctl").forEach(x => x.remove());
+    c.querySelectorAll("br").forEach(b => b.replaceWith("\n"));
+    return c.textContent.replace(/[ \t\u00a0]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+  }
+  const blockType = n => /^H[23]$/.test(n.tagName) ? "h" : n.tagName === "LI" ? "li" : "p";
+
+  async function aiAsk(text) {
+    text = String(text || "").trim();
+    if (!text || aiBusy) return;
+    if (ai.classList.contains("hidden")) aiOpen(false);
+    if (!aiEnabled()) return;
+    aiBusy = true; ai.classList.add("busy");
+    aiIn.value = ""; aiIn.style.height = "";
+    aiMsg("me", text);
+    const wait = aiMsg("ai wait", "");
+    wait.innerHTML = `<span class="nt-ai-dots"><i></i><i></i><i></i></span>`;
+    // Dokumentet just nu (utan förslag som väntar på svar)
+    const els = aiBlockEls(), blocks = [];
+    let budget = 16000, cut = false;
+    els.forEach((n, i) => {
+      const x = blockText(n);
+      if (!x) return;
+      if (budget - x.length < 0) { cut = true; return; }
+      budget -= x.length;
+      blocks.push({ id: "b" + i, t: blockType(n), x: x.slice(0, 1500) });
+    });
+    let sel = null;
+    if (aiSel && ed.contains(aiSel.range.commonAncestorContainer)) {
+      const ids = els.map((n, i) => aiSel.range.intersectsNode(n) ? "b" + i : null).filter(Boolean);
+      sel = { text: aiSel.text.slice(0, 3000), ids };
+    }
+    const hist = aiHist.slice(-8);
+    aiHist.push({ role: "user", text });
+    const owner = aiOwner;
+    try {
+      const c = aiConfig();
+      const r = await fetchJson(c.url.replace(/\/+$/, ""), {
+        method: "POST", headers: aiHeaders(c),
+        body: JSON.stringify({ mode: "noteAI", cfg: aiCfgPayload(), title: `${scope.name} – ${tabName(tabId) || "Anteckningar"}`, msg: text, hist, sel, blocks, cut })
+      }, 120000);
+      if (owner !== aiOwner) return;   // du bytte flik medan AI:n tänkte
+      wait.remove();
+      const n = aiShowEdits(Array.isArray(r.edits) ? r.edits : [], els);
+      const reply = String(r.reply || "").trim() || (n ? "Här är mina förslag." : "Jag hittade inget att ändra.");
+      aiHist.push({ role: "assistant", text: reply + (n ? ` [${n} förslag i dokumentet]` : "") });
+      let extra = null;
+      if (n) {
+        extra = el("button", "nt-ai-goto", `👀 ${n} ${n === 1 ? "förslag" : "förslag"} i dokumentet – visa`); extra.type = "button";
+        extra.onclick = () => ed.querySelector(".nt-sug")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      aiMsg("ai", reply, extra);
+      if (n) setTimeout(() => ed.querySelector(".nt-sug")?.scrollIntoView({ behavior: "smooth", block: "center" }), 120);
+    } catch (e) {
+      if (owner !== aiOwner) return;
+      wait.remove();
+      aiHist.pop();
+      aiMsg("ai err", "😕 Det gick inte att fråga AI:n: " + (e.message || "okänt fel") + ". Försök igen.");
+    } finally {
+      aiBusy = false; ai.classList.remove("busy");
+    }
+  }
+  ai.querySelector(".nt-ai-form").onsubmit = e => { e.preventDefault(); aiAsk(aiIn.value); };
+  aiIn.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); aiAsk(aiIn.value); } });
+  aiIn.addEventListener("input", () => { aiIn.style.height = "auto"; aiIn.style.height = Math.min(120, aiIn.scrollHeight) + "px"; });
+
+  // ---------- Förslagen i dokumentet ----------
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const inlineMd = t => esc(t).replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<i>$2</i>").replace(/\n/g, "<br>");
+  // Flera rader → block: "- " blir punkter, "1. " numrerade punkter, annars ett stycke per rad
+  function mdBlocks(text) {
+    const lines = String(text).replace(/\r/g, "").split("\n");
+    let html = "", list = null;
+    const close = () => { if (list) { html += `</${list}>`; list = null; } };
+    for (const raw of lines) {
+      const ln = raw.trimEnd();
+      let m;
+      if ((m = ln.match(/^\s*[-*•]\s+(.*)$/))) { if (list !== "ul") { close(); html += "<ul>"; list = "ul"; } html += `<li>${inlineMd(m[1])}</li>`; }
+      else if ((m = ln.match(/^\s*\d+[.)]\s+(.*)$/))) { if (list !== "ol") { close(); html += "<ol>"; list = "ol"; } html += `<li>${inlineMd(m[1])}</li>`; }
+      else if (!ln.trim()) { close(); }
+      else { close(); const h = ln.match(/^#{1,3}\s+(.*)$/); html += h ? `<h3>${inlineMd(h[1])}</h3>` : `<div>${inlineMd(ln)}</div>`; }
+    }
+    close();
+    return notesClean(html);
+  }
+  function sugCtl(sid) {
+    const c = document.createElement("span");
+    c.className = "nt-sug-ctl"; c.contentEditable = "false";
+    const ok = document.createElement("button"), no = document.createElement("button");
+    ok.type = no.type = "button";
+    ok.className = "nt-sug-ok"; ok.textContent = "✓"; ok.title = "Godkänn förslaget";
+    no.className = "nt-sug-no"; no.textContent = "✗"; no.title = "Avvisa förslaget";
+    for (const b of [ok, no]) b.onmousedown = e => e.preventDefault();
+    ok.onclick = e => { e.preventDefault(); e.stopPropagation(); sugDecide(sid, true); };
+    no.onclick = e => { e.preventDefault(); e.stopPropagation(); sugDecide(sid, false); };
+    c.append(ok, no);
+    return c;
+  }
+  function aiShowEdits(edits, els) {
+    let n = 0;
+    const byId = id => /^b\d+$/.test(id) ? els[Number(id.slice(1))] : null;
+    for (const e of edits.slice(0, 60)) {
+      const op = e && e.op, block = byId(String(e.id || ""));
+      const text = String(e.text || "").trim();
+      if (!["add", "insert", "replace", "delete"].includes(op)) continue;
+      if (op !== "insert" && (!block || !ed.contains(block) || block.classList.contains("nt-sug-old"))) continue;
+      if (op !== "delete" && !text) continue;
+      const sid = "s" + (++sugN);
+      if (op === "add") {
+        const sp = document.createElement("span");
+        sp.className = "nt-sug nt-sug-add"; sp.dataset.sug = sid; sp.contentEditable = "false";
+        sp.innerHTML = inlineMd((/^[,.;:!?)]/.test(text) ? "" : " ") + text);
+        sp.append(sugCtl(sid));
+        const nested = [...block.children].find(x => x.tagName === "UL" || x.tagName === "OL");
+        block.insertBefore(sp, nested || null);
+      } else if (op === "insert" || op === "replace") {
+        let node;
+        const li = block && block.tagName === "LI";
+        if (li) {
+          // I en lista: nya punkter i samma lista
+          node = document.createElement("li");
+          node.innerHTML = inlineMd(text.replace(/^\s*[-*•]\s+/, "").replace(/\n\s*[-*•]\s+/g, "\n"));
+        } else if (op === "replace" && block && /^H[23]$/.test(block.tagName)) {
+          node = document.createElement(block.tagName); node.innerHTML = inlineMd(text);
+        } else {
+          node = document.createElement("div"); node.innerHTML = mdBlocks(text);
+        }
+        node.classList.add("nt-sug", "nt-sug-ins"); node.dataset.sug = sid; node.contentEditable = "false";
+        node.append(sugCtl(sid));
+        if (op === "replace") { block.classList.add("nt-sug-old"); block.dataset.sug = sid; }
+        if (block) block.after(node);
+        else if (e.id === "start") ed.prepend(node);
+        else ed.append(node);
+      } else if (op === "delete") {
+        block.classList.add("nt-sug-old", "nt-sug-del"); block.dataset.sug = sid;
+        block.append(sugCtl(sid));
+      }
+      n++;
+    }
+    drawSugBar();
+    updateCount();
+    return n;
+  }
+  // Godkänn eller avvisa ett förslag
+  function sugDecide(sid, yes) {
+    const parts = [...ed.querySelectorAll(`[data-sug="${sid}"]`)];
+    if (!parts.length) return;
+    for (const p of parts) {
+      const isNew = p.classList.contains("nt-sug-ins") || p.classList.contains("nt-sug-add"), isOld = p.classList.contains("nt-sug-old");
+      p.querySelectorAll(":scope > .nt-sug-ctl").forEach(c => c.remove());
+      if (isNew) {
+        if (!yes) { p.remove(); continue; }
+        p.classList.remove("nt-sug", "nt-sug-ins", "nt-sug-add");
+        p.removeAttribute("contenteditable"); delete p.dataset.sug;
+        if (!p.className) p.removeAttribute("class");
+        // Ett block med flera stycken/listor packas upp, så att det blir vanlig text i dokumentet
+        if (p.tagName === "SPAN" || (p.tagName === "DIV" && p.querySelector(":scope > div, :scope > ul, :scope > ol, :scope > h3"))) p.replaceWith(...p.childNodes);
+      } else if (isOld) {
+        if (yes) { const list = p.parentElement; p.remove(); if (list && /^(UL|OL)$/.test(list.tagName) && !list.children.length) list.remove(); continue; }
+        p.classList.remove("nt-sug-old", "nt-sug-del"); delete p.dataset.sug;
+        if (!p.className) p.removeAttribute("class");
+      }
+    }
+    ed.normalize();
+    drawSugBar();
+    ed.dispatchEvent(new Event("input", { bubbles: true }));   // sparas
+  }
+  function drawSugBar() {
+    const ids = new Set([...ed.querySelectorAll("[data-sug]")].map(n => n.dataset.sug));
+    aiSugBar.classList.toggle("hidden", !ids.size);
+    aiSugBar.querySelector(".nt-ai-sugn").textContent = `${ids.size} ${ids.size === 1 ? "förslag väntar" : "förslag väntar"}`;
+    panel.classList.toggle("has-sug", ids.size > 0);
+  }
+  aiSugBar.querySelector(".nt-ai-yes").onclick = () => {
+    const ids = [...new Set([...ed.querySelectorAll("[data-sug]")].map(n => n.dataset.sug))];
+    ids.forEach(id => sugDecide(id, true));
+    if (ids.length) toast(`✓ ${ids.length} förslag godkända`);
+  };
+  aiSugBar.querySelector(".nt-ai-no").onclick = () => {
+    const ids = [...new Set([...ed.querySelectorAll("[data-sug]")].map(n => n.dataset.sug))];
+    ids.forEach(id => sugDecide(id, false));
+    if (ids.length) toast(`✗ ${ids.length} förslag avvisade`);
+  };
+
   function show() {
     open = true; bind(true);
     panel.classList.add("open"); fab.classList.add("active");
@@ -582,7 +895,7 @@ const notesUI = (function () {
   if (chatPanel) new ResizeObserver(place).observe(chatPanel);
 
   return {
-    show, close,
+    show, close, aiAsk, aiOpen,
     onView(name) {
       if (!NOTES_DECK_VIEWS.has(name)) notesDeck = null;
       if (open) bind(); else { scope = null; storeKey = null; }

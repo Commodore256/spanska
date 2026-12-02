@@ -664,11 +664,18 @@ function normalize(s, lang) {
   return t;
 }
 function stripAccents(s) { return s.normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+// Text inom parentes i svaret är en extra upplysning – den behöver man inte skriva.
+// "(inte med i materialet) ett AB är aktiebolag" → "ett AB är aktiebolag" räknas också som rätt.
+function withoutParens(s) { return String(s || "").replace(/\([^()]*\)|\[[^\[\]]*\]/g, " ").replace(/\s+/g, " ").trim(); }
+function answerAlts(correct, sep) {
+  const srcs = [...new Set([String(correct || ""), withoutParens(correct)])].filter(Boolean);
+  return [...new Set(srcs.flatMap(c => c.split(sep).concat(c)).flatMap(a => [a, withoutParens(a)]))];
+}
 // "ok", "almost" (bara accent fel) eller "no"
 function check(input, correct, lang) {
   // Grammatik rättas exakt. Ämnen (begrepp, frågor, blandat) tål små stavfel.
   if (!isLanguage() && practiceKind !== "grammar") return checkLenient(input, correct);
-  const alts = correct.split(lang === "sv" ? /[\/,]/ : /\//).map(a => normalize(a, lang)).concat(normalize(correct, lang)).filter(Boolean);
+  const alts = answerAlts(correct, lang === "sv" ? /[\/,]/ : /\//).map(a => normalize(a, lang)).filter(Boolean);
   const given = normalize(input, lang);
   if (!given) return "no";
   if (alts.includes(given)) return "ok";
@@ -684,7 +691,7 @@ function checkLenient(input, correct) {
   if (!given) return "no";
   const YEAR = /\b\d{3,4}\b/g;
   const years = s => (s.match(YEAR) || []).sort().join(",");
-  const alts = [correct, ...String(correct).split(/\s*[\/;]\s*/)].map(norm).filter(Boolean);
+  const alts = [...new Set(answerAlts(correct, /\s*[\/;]\s*/).map(norm).filter(Boolean))];
   for (const a of alts) {
     if (a === given) return "ok";
     if (years(a) !== years(given)) continue;            // fel eller saknat årtal = fel
@@ -976,6 +983,50 @@ function renderStatsPanel() {
 // =====================================================================
 let editingId = null;
 let justAdded = null;   // id på kortet som nyss lades till (glider in)
+let selIds = null;      // markeringsläget: id på markerade kort (null = inte i markeringsläget)
+
+// ---------- Papperskorgen: borttagna kort hamnar här tills du tömmer den ----------
+// Sparas per konfig i lsKey("trash") = [{ ...kortet, trashedAt }] och synkas med kontot.
+function trashLoad() { const t = load(lsKey("trash"), []); return Array.isArray(t) ? t.filter(x => x && x.id) : []; }
+function trashSave(t) { save(lsKey("trash"), t); }
+function trashCards(list) {
+  list = list.filter(Boolean);
+  if (!list.length) return 0;
+  const ids = new Set(list.map(c => c.id)), now = Date.now();
+  cards = cards.filter(x => !ids.has(x.id)); saveCards();
+  const tr = trashLoad().filter(x => !ids.has(x.id));
+  trashSave([...list.map(c => ({ ...c, trashedAt: now })), ...tr].slice(0, 3000));
+  return list.length;
+}
+function restoreFromTrash(ids) {
+  const set = new Set(ids), tr = trashLoad(), back = tr.filter(x => set.has(x.id));
+  if (!back.length) return 0;
+  trashSave(tr.filter(x => !set.has(x.id)));
+  const have = new Set(cards.map(c => c.id));
+  for (const x of back) { const { trashedAt, ...c } = x; if (!have.has(c.id)) cards.push(c); }
+  cards.sort((a, b) => (b.created || 0) - (a.created || 0));
+  saveCards();
+  return back.length;
+}
+// Ta bort kort (de hamnar i papperskorgen) och visa en Ångra-knapp
+function trashWithUndo(list, after = () => {}) {
+  const n = trashCards(list);
+  if (!n) return;
+  after();
+  updateTrashButton();
+  undoSnack(n === 1 ? "🗑 Kortet ligger i papperskorgen" : `🗑 ${n} kort ligger i papperskorgen`, () => {
+    restoreFromTrash(list.map(c => c.id));
+    after(); updateTrashButton();
+    toast(n === 1 ? "↩ Kortet är tillbaka" : `↩ ${n} kort är tillbaka`);
+  });
+}
+function updateTrashButton() {
+  const b = view.querySelector("#btnTrash");
+  if (!b) return;
+  const n = trashLoad().length;
+  b.querySelector("b").textContent = n ? String(n) : "";
+  b.classList.toggle("has", n > 0);
+}
 
 // Be AI:n översätta/kontrollera kort på nytt. En sida som fyllts i av lexikon eller
 // maskinöversättning (📖/🌐) töms först, så att AI:n översätter den själv.
@@ -1042,6 +1093,15 @@ function showMyCards() {
   goBack = showHome; reopen = showMyCards;
   editingId = null;
   render("tpl-mycards", "mycards");
+  selIds = null;
+  $("#btnSelAll").onclick = () => {
+    const vis = filteredCards();
+    if (!vis.length) { toast("Inga kort att markera"); return; }
+    selIds = new Set(vis.map(c => c.id));
+    renderCardList();
+  };
+  $("#btnTrash").onclick = showTrash;
+  updateTrashButton();
 
   const inSv = $("#inSv"), inEs = $("#inEs"), accents = $("#addForm .accents");
   const L = sideLabels();
@@ -1163,6 +1223,9 @@ function renderCardList() {
       : (srOn() && usable.length ? "📅 Inga kort att repetera idag – du kan öva i förväg." : "Övningen använder korten som visas i listan just nu.");
   }
   ul.innerHTML = "";
+  if (selIds) { const vis = new Set(list.map(c => c.id)); for (const id of [...selIds]) if (!vis.has(id)) selIds.delete(id); }
+  ul.classList.toggle("selecting", !!selIds);
+  drawSelBar(list);
   if (!list.length) {
     ul.append(el("li", "empty muted", !cards.length ? "Inga kort än. Skriv ett ord ovanför!"
       : listSearch.trim() ? `Inga kort innehåller ”${listSearch.trim()}”.` : "Inga kort matchar filtret."));
@@ -1177,6 +1240,134 @@ function renderCardList() {
     ul.append(row);
   }
 }
+// Listen längst ner i markeringsläget: hur många som är markerade och vad du kan göra med dem
+function drawSelBar(list) {
+  const sec = view.querySelector(".mycards");
+  let bar = view.querySelector("#selBar");
+  if (!selIds) { bar?.remove(); view.querySelector("#btnSelAll")?.classList.remove("on"); return; }
+  view.querySelector("#btnSelAll")?.classList.add("on");
+  if (!bar && sec) {
+    bar = el("div", "sel-bar"); bar.id = "selBar";
+    bar.setAttribute("role", "toolbar"); bar.setAttribute("aria-label", "Markerade kort");
+    sec.append(bar);
+    playClass(bar, "pop-in");
+  }
+  if (!bar) return;
+  const chosen = () => cards.filter(c => selIds.has(c.id));
+  const n = selIds.size, all = list.length > 0 && n === list.length;
+  bar.innerHTML = "";
+  const top = el("div", "sel-top");
+  const cnt = el("b", "sel-count", `${n} av ${list.length} markerade`);
+  const tg = el("button", "sel-link", all ? "Avmarkera alla" : "Markera alla"); tg.type = "button";
+  tg.onclick = () => { selIds = all ? new Set() : new Set(list.map(c => c.id)); renderCardList(); };
+  const done = el("button", "sel-done", "✕ Klar"); done.type = "button"; done.title = "Lämna markeringsläget";
+  done.onclick = () => { selIds = null; renderCardList(); };
+  top.append(cnt, tg, done);
+  const acts = el("div", "sel-acts");
+  const btn = (cls, html, title, fn) => { const b = el("button", "sel-act " + cls); b.type = "button"; b.innerHTML = html; b.title = title; b.disabled = !n; b.onclick = fn; acts.append(b); return b; };
+  btn("del", "🗑<span>Ta bort</span>", "Lägg de markerade korten i papperskorgen", () => {
+    const list2 = chosen();
+    selIds = new Set();
+    trashWithUndo(list2, renderCardList);
+  });
+  btn("prac", "▶<span>Öva</span>", "Öva bara de markerade korten", () => {
+    const usable = chosen().filter(c => c.sv && c.es);
+    if (!usable.length) { toast("Inga av de markerade korten går att öva än"); return; }
+    selIds = null;
+    showPracticeMenu(myCardsDeck(usable));
+  });
+  // Flytta till en kategori
+  const catSel = el("select", "sel-pick"); catSel.disabled = !n;
+  catSel.setAttribute("aria-label", "Flytta de markerade till en kategori");
+  fillCatSelect(catSel, {});
+  catSel.insertBefore(new Option("📁 Kategori…", ""), catSel.firstChild); catSel.value = "";
+  catSel.onchange = () => {
+    if (!catSel.value) return;
+    const to = catSel.value === "none" ? null : catSel.value, list2 = chosen();
+    list2.forEach(c => { c.cat = to; });
+    saveCards();
+    toast(`📁 ${list2.length} kort flyttade till ${to ? catLabel(to) : "Utan kategori"}`);
+    renderCardList();
+  };
+  acts.append(catSel);
+  // Lägg kopior i en kortlek
+  if (typeof klDecks === "function" && klDecks().length) {
+    const dSel = el("select", "sel-pick"); dSel.disabled = !n;
+    dSel.setAttribute("aria-label", "Lägg de markerade i en kortlek");
+    dSel.append(new Option("🗂️ Till kortlek…", ""));
+    const decks = klDecks();
+    for (const d of decks.filter(x => !x.parent)) {
+      dSel.append(new Option(d.name, d.id));
+      for (const sd of decks.filter(x => x.parent === d.id)) dSel.append(new Option("   › " + sd.name, sd.id));
+    }
+    dSel.onchange = () => {
+      const id = dSel.value; if (!id) return;
+      const list2 = chosen().filter(c => c.sv && c.es), kl = klCards();
+      let added = 0;
+      for (const c of list2) {
+        if (kl.some(k => k.deck === id && k.src === c.id)) continue;
+        kl.push({ id: klNewId(), src: c.id, deck: id, sv: c.sv, es: c.es, added: Date.now(), box: 0, seen: 0, right: 0, wrong: 0, lastSeen: 0 });
+        added++;
+      }
+      saveKlCards(kl);
+      const d = klDeck(id);
+      toast(added ? `🗂️ ${added} kort tillagda i ${d?.name || "kortleken"}` + (added < list2.length ? ` (${list2.length - added} fanns redan)` : "") : `Korten finns redan i ${d?.name || "kortleken"}`);
+      dSel.value = "";
+    };
+    acts.append(dSel);
+  }
+  bar.append(top, acts);
+}
+
+// ---------- Vy: papperskorgen ----------
+function showTrash() {
+  titleEl.textContent = "Papperskorg";
+  goBack = showMyCards; reopen = showTrash;
+  render("tpl-trash", "trash");
+  const draw = () => {
+    const tr = trashLoad().sort((a, b) => (b.trashedAt || 0) - (a.trashedAt || 0)), ul = $("#trList");
+    $("#trInfo").textContent = tr.length
+      ? `${tr.length} borttagna kort i ${cfg().name}. De ligger kvar här tills du tömmer papperskorgen – tryck ↩ för att få tillbaka ett kort.`
+      : `Papperskorgen är tom. Kort du tar bort i ${cfg().name} hamnar här, så att du kan ångra dig.`;
+    $("#trRestoreAll").disabled = $("#trEmpty").disabled = !tr.length;
+    ul.innerHTML = "";
+    tr.forEach((c, i) => {
+      const li = el("li", "crd tr-row");
+      li.style.setProperty("--i", Math.min(i, 20));
+      const cols = el("div", "cols");
+      cols.append(el("span", "sv", c.sv || "—"), el("span", "es", c.es || "—"));
+      const acts = el("div", "tr-acts");
+      const back = el("button", "btn-small good", "↩ Återställ"); back.type = "button";
+      back.onclick = () => { restoreFromTrash([c.id]); li.classList.add("gone"); toast("↩ Kortet är tillbaka i Mina kort"); setTimeout(draw, 200); };
+      const kill = el("button", "btn-small tr-kill", "✕"); kill.type = "button"; kill.title = "Radera för alltid";
+      kill.onclick = () => {
+        trashSave(trashLoad().filter(x => x.id !== c.id)); draw();
+        undoSnack("Kortet är raderat för alltid", () => { trashSave([c, ...trashLoad().filter(x => x.id !== c.id)]); draw(); });
+      };
+      acts.append(back, kill);
+      const when = el("small", "tr-when", "Borttaget " + (typeof dateLabel === "function" ? dateLabel(new Date(c.trashedAt || Date.now())) : new Date(c.trashedAt || Date.now()).toLocaleDateString("sv-SE")));
+      li.append(cols, acts, when);
+      ul.append(li);
+    });
+    if (!tr.length) { const e = el("li", "kl-empty tr-empty"); if (typeof mascotEl === "function") e.append(mascotEl("happy", "kl-empty-fig")); e.append(el("p", "", "Här är det tomt och fint! 🧹")); ul.append(e); }
+  };
+  $("#trRestoreAll").onclick = () => {
+    const n = restoreFromTrash(trashLoad().map(c => c.id));
+    toast(`↩ ${n} kort är tillbaka i Mina kort`); draw();
+  };
+  $("#trEmpty").onclick = async () => {
+    const n = trashLoad().length;
+    if (!n) return;
+    const yes = await confirmDialog({ title: "Töm papperskorgen?", icon: "🗑️", danger: true, ok: `Radera ${n} kort`, cancel: "Avbryt",
+      text: `${n} kort raderas för alltid. Det går inte att ångra.` });
+    if (!yes) return;
+    trashSave([]);
+    toast("🧹 Papperskorgen är tömd");
+    draw();
+  };
+  draw();
+}
+
 // Lägger <mark> runt varje träff i texten. Bryr sig inte om stora/små bokstäver eller accenter.
 function markMatches(elem, q) {
   const tn = [...elem.childNodes].find(n => n.nodeType === 3 && n.nodeValue.trim());
@@ -1202,6 +1393,24 @@ function markMatches(elem, q) {
 
 function cardRow(c) {
   const li = el("li", "crd");
+  if (selIds) {
+    // Markeringsläget: tryck på kortet för att markera/avmarkera det
+    li.classList.add("sel-mode");
+    const on = selIds.has(c.id);
+    li.classList.toggle("sel-on", on);
+    const box = el("span", "crd-sel"); box.setAttribute("aria-hidden", "true");
+    box.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>`;
+    li.append(box);
+    li.setAttribute("role", "checkbox"); li.setAttribute("aria-checked", String(on)); li.tabIndex = 0;
+    const toggle = () => {
+      if (selIds.has(c.id)) selIds.delete(c.id); else selIds.add(c.id);
+      const now = selIds.has(c.id);
+      li.classList.toggle("sel-on", now); li.setAttribute("aria-checked", String(now));
+      drawSelBar(filteredCards());
+    };
+    li.onclick = e => { if (!e.target.closest("a")) toggle(); };
+    li.onkeydown = e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); toggle(); } };
+  }
   // Importläge från en kortlek: ＋ för att kopiera kortet dit
   if (typeof klPickButton === "function") { const pb = klPickButton(c); if (pb) { li.classList.add("pickable"); li.append(pb); } }
   if (isWarn(c)) li.classList.add("warn");
@@ -1227,7 +1436,8 @@ function cardRow(c) {
     if (on) burst({ x: r.left + r.width / 2, y: r.top + r.height / 2 }, ["🟡", "✨"], 6);
   };
   const bTrash = el("button", "", "🗑"); bTrash.title = "Ta bort";
-  bTrash.onclick = () => { if (confirm(`Ta bort kortet "${c.sv} – ${c.es}"?`)) { deleteCard(c); renderCardList(); } };
+  bTrash.title = "Ta bort (hamnar i papperskorgen)";
+  bTrash.onclick = () => trashWithUndo([c], renderCardList);
   const bAi = el("button", c.check?.status === "pending" ? "ai-busy" : "", "🤖");
   bAi.title = "Låt AI:n översätta och kontrollera kortet";
   bAi.onclick = () => askAi([c]);
@@ -1304,11 +1514,7 @@ function cardEditRow(c) {
     editingId = null; renderCardList(); processQueue();
   };
   bCancel.onclick = () => { editingId = null; renderCardList(); };
-  bDel.onclick = () => {
-    if (!confirm(`Ta bort kortet "${c.sv} – ${c.es}"?`)) return;
-    cards = cards.filter(x => x.id !== c.id); saveCards();
-    editingId = null; renderCardList();
-  };
+  bDel.onclick = () => { editingId = null; trashWithUndo([c], renderCardList); };
   [sv, es].forEach(inp => inp.onkeydown = e => {
     if (e.key === "Enter") bSave.onclick();
     if (e.key === "Escape") bCancel.onclick();
@@ -1343,7 +1549,7 @@ function toggleYellow(c) {
   saveCards();
   return isWarn(c);
 }
-function deleteCard(c) { cards = cards.filter(x => x.id !== c.id); saveCards(); }
+function deleteCard(c) { trashCards([c]); }
 
 // =====================================================================
 //  Dubletter: AI:n föreslår par, du tar själv bort det du vill
@@ -1464,6 +1670,19 @@ let toastBusy = false;
 function toast(text) {
   toastQueue.push(text);
   if (!toastBusy) nextToast();
+}
+// En ruta längst ner med en Ångra-knapp (t.ex. när ett kort hamnar i papperskorgen)
+let undoEl = null, undoT = null;
+function undoSnack(text, onUndo, ms = 6000) {
+  undoEl?.remove(); clearTimeout(undoT);
+  const s = el("div", "undo-snack"); s.setAttribute("role", "status");
+  const b = el("button", "undo-btn", "↶ Ångra"); b.type = "button";
+  s.append(el("span", "undo-tx", text), b);
+  document.body.append(s); undoEl = s;
+  requestAnimationFrame(() => s.classList.add("show"));
+  const hide = () => { s.classList.remove("show"); setTimeout(() => s.remove(), 250); if (undoEl === s) undoEl = null; };
+  b.onclick = () => { clearTimeout(undoT); hide(); onUndo(); };
+  undoT = setTimeout(hide, ms);
 }
 function nextToast() {
   const t = document.getElementById("toast");
@@ -2084,7 +2303,7 @@ function practiceTools(getCur, onRemoved) {
     const cur = getCur(); if (!cur) return;
     if (!confirm(`Ta bort kortet "${cur.item.sv} – ${cur.item.es}"?`)) return;
     cur.item.remove();
-    toast("🗑 Kortet borttaget");
+    toast(cur.item.key?.startsWith("c:") ? "🗑 Kortet ligger i papperskorgen" : "🗑 Kortet borttaget");
     onRemoved(cur.item.id);
   };
   return refresh;

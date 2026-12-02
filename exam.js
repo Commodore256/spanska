@@ -715,6 +715,82 @@ function showExamRun() {
   draw();
 }
 
+// Ordbanken i en lucktext: dra ett ord till en lucka, eller tryck på ordet så hamnar det i den lucka som är vald
+// (den blå) – sen hoppar markeringen till nästa tomma lucka. Det går fortfarande att skriva själv.
+function examWordBank(words, blanks) {
+  const bk = el("div", "exr-bank");
+  bk.append(el("small", "", "Ordbank – dra ett ord till en lucka, eller tryck på det:"));
+  let target = blanks.find(b => !b.value.trim()) || blanks[0] || null, chosen = false;   // chosen = du har själv tryckt på luckan
+  const mark = () => {
+    blanks.forEach(b => b.classList.toggle("target", b === target));
+    const used = blanks.map(b => b.value.trim().toLowerCase()).filter(Boolean);
+    chips.forEach(c => c.classList.toggle("used", used.includes(c.dataset.w.toLowerCase())));
+  };
+  const nextEmpty = from => {
+    const i = Math.max(0, blanks.indexOf(from));
+    return [...blanks.slice(i + 1), ...blanks.slice(0, i + 1)].find(b => !b.value.trim()) || null;
+  };
+  const fill = (inp, w) => {
+    inp.value = w;
+    inp.dispatchEvent(new Event("input", { bubbles: true }));
+    playClass(inp, "pop");
+    target = blanks.find(b => !b.value.trim()) || inp; chosen = false;   // nästa: första tomma luckan
+    mark();
+  };
+  const pick = () => chosen ? target : target && !target.value.trim() ? target : nextEmpty(target) || target;
+  blanks.forEach(b => {
+    b.addEventListener("focus", () => { target = b; chosen = true; mark(); });
+    b.addEventListener("input", mark);
+  });
+  const chips = words.map(w => {
+    const c = el("button", "exr-chip", w); c.type = "button"; c.dataset.w = w;
+    c.title = "Dra till en lucka eller tryck för att fylla i";
+    let drag = null, sx = 0, sy = 0, over = null;
+    const blankAt = (x, y) => document.elementFromPoint(x, y)?.closest?.(".exr-blank");
+    c.addEventListener("pointerdown", e => {
+      if (e.button > 0) return;
+      sx = e.clientX; sy = e.clientY; drag = null;
+      c.setPointerCapture(e.pointerId);
+    });
+    c.addEventListener("pointermove", e => {
+      if (!c.hasPointerCapture(e.pointerId)) return;
+      if (!drag && Math.hypot(e.clientX - sx, e.clientY - sy) < 6) return;
+      if (!drag) {
+        drag = el("span", "exr-ghost", w);
+        document.body.append(drag);
+        c.classList.add("dragging");
+      }
+      drag.style.left = e.clientX + "px"; drag.style.top = e.clientY + "px";
+      drag.style.visibility = "hidden";
+      const b = blankAt(e.clientX, e.clientY);
+      drag.style.visibility = "";
+      if (b !== over) { over?.classList.remove("drop-over"); over = b; over?.classList.add("drop-over"); }
+    });
+    const end = e => {
+      if (!c.hasPointerCapture(e.pointerId)) return;
+      c.releasePointerCapture(e.pointerId);
+      over?.classList.remove("drop-over");
+      if (drag) {
+        drag.remove(); drag = null; c.classList.remove("dragging");
+        if (e.type === "pointerup" && over) fill(over, w);
+      } else if (e.type === "pointerup") {
+        // Tryck: fyll i den valda luckan (eller nästa tomma)
+        const inp = pick();
+        if (inp) fill(inp, w);
+      }
+      over = null;
+    };
+    c.addEventListener("pointerup", end);
+    c.addEventListener("pointercancel", end);
+    c.onclick = e => e.preventDefault();
+    c.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); const inp = pick(); if (inp) fill(inp, w); } };
+    return c;
+  });
+  bk.append(...chips);
+  mark();
+  return bk;
+}
+
 // Svarsfältet för en fråga
 function examInput(q, val, set, onFocus) {
   const box = el("div", "exr-ans t-" + q.type);
@@ -773,7 +849,7 @@ function examInput(q, val, set, onFocus) {
       }
     });
     box.append(p);
-    if (q.bank) { const bk = el("div", "exr-bank"); bk.append(el("small", "", "Ordbank:"), ...q.bank.map(w => el("span", "", w))); box.append(bk); }
+    if (q.bank) box.append(examWordBank(q.bank, [...p.querySelectorAll(".exr-blank")]));
   } else {
     // Text: kortsvar, översättning, beräkning, längre svar
     if (q.type === "translate") box.append(el("div", "exr-source", q.source));

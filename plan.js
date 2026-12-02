@@ -3,12 +3,88 @@
 // =====================================================================
 // Proven sparas i "app.exams" (synkas med kontot):
 //   { id, date: "YYYY-MM-DD", title, cfg, decks: [kortleks-id], all: bool, created }
+// Uppgifter (utan kortlekar, t.ex. "lämna in uppsatsen") i "app.tasks": [{ id, date, title, done, created, doneAt }]
+// Anteckningar på dagar i "app.calNotes": { "YYYY-MM-DD": "text" }
 
 const MONTHS_FULL = ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"];
 const DAYS_FULL = ["söndag", "måndag", "tisdag", "onsdag", "torsdag", "fredag", "lördag"];
 
 function examsLoad() { return load("app.exams", []) || []; }
 function examsSave(list) { save("app.exams", list); }
+
+// ---------- Uppgifter och anteckningar i kalendern ----------
+function tasksLoad() { const a = load("app.tasks", []); return Array.isArray(a) ? a.filter(t => t && t.id && t.date) : []; }
+function tasksSave(list) { save("app.tasks", list); }
+function tasksOn(k) { return tasksLoad().filter(t => t.date === k).sort((a, b) => (!!a.done - !!b.done) || (a.created || 0) - (b.created || 0)); }
+function tasksOpen() { return tasksLoad().filter(t => !t.done).sort((a, b) => a.date.localeCompare(b.date) || (a.created || 0) - (b.created || 0)); }
+function taskAdd(date, title) {
+  const t = { id: "tk" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), date, title: String(title).trim().slice(0, 120), done: false, created: Date.now() };
+  if (!t.title) return null;
+  tasksSave([...tasksLoad(), t]);
+  return t;
+}
+function taskUpdate(id, fn) { const list = tasksLoad(), t = list.find(x => x.id === id); if (!t) return null; fn(t); tasksSave(list); return t; }
+function calNotes() { const n = load("app.calNotes", {}); return n && typeof n === "object" && !Array.isArray(n) ? n : {}; }
+function calNoteGet(k) { return String(calNotes()[k] || ""); }
+function calNoteSet(k, text) {
+  const all = calNotes(), t = String(text || "").slice(0, 4000);
+  if (t.trim()) all[k] = t; else delete all[k];
+  save("app.calNotes", all);
+}
+// När en uppgift ska vara klar, i ord: "idag", "imorgon", "fredag 5 december", "2 dagar sen"
+function taskWhen(t) {
+  const n = daysUntil(t.date);
+  if (n === 0) return "idag";
+  if (n === 1) return "imorgon";
+  if (n < 0) return t.done ? dayLabel(t.date) : `försenad ${-n} ${-n === 1 ? "dag" : "dagar"}`;
+  return n < 7 ? DAYS_FULL[keyToDate(t.date).getDay()] : dayLabel(t.date);
+}
+// En uppgift som en rad med en bock. Tryck på texten för att ändra den.
+function taskRow(t, { showDate = false, onChange = () => {} } = {}) {
+  const late = !t.done && daysUntil(t.date) < 0;
+  const row = el("div", "tk-row" + (t.done ? " done" : "") + (late ? " late" : ""));
+  const cb = el("button", "tk-check"); cb.type = "button";
+  cb.setAttribute("role", "checkbox"); cb.setAttribute("aria-checked", String(!!t.done));
+  cb.title = t.done ? "Markera som inte klar" : "Markera som klar";
+  cb.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>`;
+  cb.onclick = e => {
+    e.stopPropagation();
+    const nt = taskUpdate(t.id, x => { x.done = !x.done; x.doneAt = x.done ? Date.now() : 0; });
+    if (nt?.done) { playClass(cb, "pop"); burst(cb, ["✅", "✨", "⭐"], 8); }
+    onChange();
+  };
+  const body = el("div", "tk-body");
+  const tx = el("span", "tk-text", t.title);
+  tx.title = "Tryck för att ändra";
+  body.append(tx);
+  if (showDate) body.append(el("small", "tk-date", (late ? "⚠️ " : "📅 ") + taskWhen(t)));
+  tx.onclick = e => {
+    e.stopPropagation();
+    const inp = el("input", "tk-edit"); inp.type = "text"; inp.maxLength = 120; inp.value = t.title;
+    inp.setAttribute("aria-label", "Ändra uppgiften");
+    tx.replaceWith(inp); inp.focus(); inp.select();
+    let done = false;
+    const finish = ok => {
+      if (done) return; done = true;
+      const v = inp.value.trim();
+      if (ok && v && v !== t.title) taskUpdate(t.id, x => { x.title = v.slice(0, 120); });
+      onChange();
+    };
+    inp.onkeydown = ev => { ev.stopPropagation(); if (ev.key === "Enter") { ev.preventDefault(); finish(true); } if (ev.key === "Escape") finish(false); };
+    inp.onblur = () => finish(true);
+    inp.onclick = ev => ev.stopPropagation();
+  };
+  const del = el("button", "tk-del", "🗑"); del.type = "button"; del.title = "Ta bort uppgiften";
+  del.onclick = e => {
+    e.stopPropagation();
+    const before = tasksLoad();
+    tasksSave(before.filter(x => x.id !== t.id));
+    onChange();
+    undoSnack("Uppgiften är borttagen", () => { const now = tasksLoad(); if (!now.some(x => x.id === t.id)) { tasksSave([...now, t]); onChange(); } });
+  };
+  row.append(cb, body, del);
+  return row;
+}
 function dayKey(d) { return todayKey(d); }
 function keyToDate(k) { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d, 12); }
 function daysUntil(k) { const t = new Date(); t.setHours(12, 0, 0, 0); return Math.round((keyToDate(k) - t) / 86400000); }
@@ -99,16 +175,39 @@ function showPlan() {
   render("tpl-plan", "plan");
   if (typeof klFillIcons === "function") klFillIcons();
   $("#plCal").onclick = () => showCalendar();
+  const sub = $("#plCal .kd-btn-text small"); if (sub) sub.textContent = "Tryck på en dag för prov, uppgifter och anteckningar";
   const up = upcomingExams(), list = $("#plList");
   $("#plHeroSub").textContent = up.length
     ? `${up.length} ${up.length === 1 ? "prov" : "prov"} framför dig. Närmast: ${up[0].title || "prov"} ${untilText(daysUntil(up[0].date))}.`
-    : "Inga prov inlagda. Öppna kalendern och tryck på en dag för att lägga in ett prov.";
+    : "Inga prov inlagda. Öppna kalendern och tryck på en dag för att lägga in ett prov, en uppgift eller en anteckning.";
   up.forEach((ex, i) => { const cd = examCard(ex, true); cd.style.setProperty("--i", i); list.append(cd); });
   if (!up.length) {
     const e = el("div", "kl-empty");
     if (typeof mascotEl === "function") e.append(mascotEl("think", "kl-empty-fig"));
     e.append(el("p", "", "När du lägger in ett prov räknar jag ut hur många kort du behöver öva varje dag för att hinna!"));
     list.append(e);
+  }
+  // Uppgifter som inte är klara (försenade först)
+  const tks = tasksOpen();
+  if (tks.length) {
+    const sec = el("div", "cal-sec tk-sec pl-tasks");
+    sec.append(el("b", "cal-sec-h", `✅ Uppgifter (${tks.length})`));
+    const tl = el("div", "tk-list");
+    const drawT = () => {
+      tl.innerHTML = "";
+      const open = tasksOpen();
+      sec.querySelector(".cal-sec-h").textContent = `✅ Uppgifter (${open.length})`;
+      open.slice(0, 30).forEach(t => {
+        const r = taskRow(t, { showDate: true, onChange: drawT });
+        r.classList.add("clickable"); r.title = "Öppna dagen i kalendern";
+        r.onclick = () => showCalendar(t.date);
+        tl.append(r);
+      });
+      if (!open.length) tl.append(el("small", "muted tk-empty", "Alla uppgifter är klara! 🎉"));
+    };
+    drawT();
+    sec.append(tl);
+    list.append(sec);
   }
   const past = examsLoad().filter(e => daysUntil(e.date) < 0).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 10);
   if (past.length) {
@@ -136,17 +235,25 @@ function showCalendar(selectKey) {
     ["Mån", "Tis", "Ons", "Tor", "Fre", "Lör", "Sön"].forEach(d => grid.append(el("span", "cal-wd", d)));
     const first = new Date(calMonth), start = (first.getDay() + 6) % 7;   // måndag först
     const day = new Date(first); day.setDate(1 - start);
-    const exams = examsLoad(), today = todayKey();
+    const exams = examsLoad(), today = todayKey(), tasks = tasksLoad(), notes = calNotes();
     for (let i = 0; i < 42; i++) {
       const k = dayKey(day), inMonth = day.getMonth() === calMonth.getMonth();
       const b = el("button", "cal-day" + (inMonth ? "" : " out") + (k === today ? " today" : "") + (k === selected ? " sel" : "") + (k < today ? " past" : ""));
       b.type = "button";
       b.append(el("span", "cal-num", String(day.getDate())));
       const dots = el("span", "cal-dots");
-      for (const ex of exams.filter(e => e.date === k).slice(0, 3)) { const dt = el("i"); dt.style.background = cfgColor(examCfg(ex)); dots.append(dt); }
-      if (dots.childElementCount) b.classList.add("has-exam");
+      const dayEx = exams.filter(e => e.date === k);
+      for (const ex of dayEx.slice(0, 3)) { const dt = el("i"); dt.style.background = cfgColor(examCfg(ex)); dots.append(dt); }
+      if (dayEx.length) b.classList.add("has-exam");
+      const dayTasks = tasks.filter(t => t.date === k);
+      if (dayTasks.length && dots.childElementCount < 4) {
+        const open = dayTasks.filter(t => !t.done).length;
+        dots.append(el("i", "tk-dot" + (open ? "" : " all-done")));
+        b.title = `${dayTasks.length} ${dayTasks.length === 1 ? "uppgift" : "uppgifter"}` + (open ? ` (${open} kvar)` : " – alla klara");
+      }
+      if (String(notes[k] || "").trim()) b.classList.add("has-note");
       b.append(dots);
-      b.onclick = () => { selected = k; if (!inMonth) calMonth = new Date(day.getFullYear(), day.getMonth(), 1, 12); drawMonth(); drawDay(true); };
+      b.onclick = () => { if (selected !== k) examOpen = false; selected = k; if (!inMonth) calMonth = new Date(day.getFullYear(), day.getMonth(), 1, 12); drawMonth(); drawDay(true); };
       grid.append(b);
       day.setDate(day.getDate() + 1);
       if (i >= 34 && day.getMonth() !== calMonth.getMonth() && day.getDay() === 1) break;
@@ -157,12 +264,13 @@ function showCalendar(selectKey) {
   $("#calNext").onclick = () => { calMonth.setMonth(calMonth.getMonth() + 1); drawMonth(1); };
   $("#calToday").onclick = () => { selected = todayKey(); calMonth = new Date(); calMonth.setDate(1); drawMonth(); drawDay(true); };
 
-  // Dagen du tryckt på: proven den dagen, och ett formulär för att lägga till ett nytt
+  // Dagen du tryckt på: proven, uppgifterna och anteckningen den dagen
+  let examOpen = false;
   function drawDay(scroll = false, editId = null) {
     const box = $("#calDay");
     box.innerHTML = "";
     const n = daysUntil(selected);
-    box.append(el("h3", "cal-day-h", `${dayLabel(selected, true)}`), el("small", "muted", n >= 0 ? untilText(n) : untilText(n)));
+    box.append(el("h3", "cal-day-h", `${dayLabel(selected, true)}`), el("small", "muted", untilText(n)));
     const exams = examsLoad().filter(e => e.date === selected);
     exams.forEach(ex => {
       if (ex.id === editId) return;
@@ -180,7 +288,65 @@ function showCalendar(selectKey) {
       row.append(tools);
       box.append(row);
     });
-    if (n >= 0 || editId) box.append(examForm(editId ? examsLoad().find(e => e.id === editId) : null));
+    if (editId) box.append(examForm(examsLoad().find(e => e.id === editId)));
+
+    // Uppgifter – saker att göra som inte är plugg (lämna in, ta med, boka …)
+    const tsec = el("div", "cal-sec tk-sec");
+    tsec.append(el("b", "cal-sec-h", "✅ Uppgifter"));
+    const tlist = el("div", "tk-list");
+    const redraw = () => { drawTasks(); drawMonth(); };
+    const drawTasks = () => {
+      tlist.innerHTML = "";
+      const list = tasksOn(selected);
+      list.forEach(t => tlist.append(taskRow(t, { onChange: redraw })));
+      if (!list.length) tlist.append(el("small", "muted tk-empty", "Inga uppgifter den här dagen."));
+    };
+    drawTasks();
+    const add = el("form", "tk-add"); add.autocomplete = "off";
+    const inp = el("input", "tk-add-in"); inp.type = "text"; inp.maxLength = 120;
+    inp.placeholder = "Lägg till en uppgift… t.ex. Lämna in uppsatsen";
+    inp.setAttribute("aria-label", "Ny uppgift");
+    const addBtn = el("button", "tk-add-btn", "＋"); addBtn.type = "submit"; addBtn.title = "Lägg till uppgiften";
+    add.append(inp, addBtn);
+    add.onsubmit = e => {
+      e.preventDefault();
+      const t = taskAdd(selected, inp.value);
+      if (!t) { inp.focus(); playClass(inp, "shake"); return; }
+      inp.value = ""; drawTasks(); drawMonth();
+      playClass(tlist.lastElementChild, "pop-in");
+      inp.focus();
+    };
+    tsec.append(tlist, add);
+    box.append(tsec);
+
+    // Anteckning för dagen – sparas medan du skriver
+    const nsec = el("div", "cal-sec nt-day");
+    const nhead = el("div", "cal-sec-head");
+    const nstat = el("small", "cal-note-stat", "");
+    nhead.append(el("b", "cal-sec-h", "📝 Anteckning"), nstat);
+    const ta = el("textarea", "cal-note"); ta.maxLength = 4000; ta.rows = 3;
+    ta.placeholder = "Skriv något om dagen… t.ex. vad läraren sa, vad du ska ta med eller hur det gick.";
+    ta.value = calNoteGet(selected);
+    const grow = () => { ta.style.height = "auto"; ta.style.height = Math.min(360, ta.scrollHeight + 2) + "px"; };
+    let nt = null; const key = selected;
+    const saveNote = () => { clearTimeout(nt); nt = null; calNoteSet(key, ta.value); nstat.textContent = ta.value.trim() ? "✓ Sparat" : ""; drawMonth(); };
+    ta.oninput = () => { grow(); nstat.textContent = "Sparar…"; clearTimeout(nt); nt = setTimeout(saveNote, 600); };
+    ta.onblur = () => { if (nt) saveNote(); };
+    ta.onkeydown = e => e.stopPropagation();
+    nsec.append(nhead, ta);
+    box.append(nsec);
+    setTimeout(grow, 0);
+
+    // Lägg in ett prov (fälls ut när du trycker)
+    if (!editId && n >= 0) {
+      const openBtn = el("button", "cal-add-exam" + (examOpen ? " hidden" : ""));
+      openBtn.type = "button";
+      openBtn.innerHTML = `<span class="cal-add-ic">📚</span><span><b>＋ Lägg in ett prov</b><small>Välj kortlekarna du ska kunna – appen räknar ut hur mycket du ska plugga varje dag</small></span>`;
+      const form = examForm(null);
+      form.classList.toggle("hidden", !examOpen);
+      openBtn.onclick = () => { examOpen = true; openBtn.classList.add("hidden"); form.classList.remove("hidden"); playClass(form, "pop-in"); form.querySelector("input")?.focus(); };
+      box.append(openBtn, form);
+    }
     if (scroll) setTimeout(() => box.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
   }
 
@@ -246,10 +412,13 @@ function showCalendar(selectKey) {
       examsSave(list);
       toast(ex ? "Sparat" : `📅 ${t} – ${dayLabel(selected)}`);
       burst(saveBtn, ["📅", "✨", "📚"], 10);
+      examOpen = false;
       drawMonth(); drawDay();
     };
     row.append(saveBtn);
-    if (ex) { const cancel = el("button", "btn secondary", "Avbryt"); cancel.onclick = () => drawDay(); row.append(cancel); }
+    const cancel = el("button", "btn secondary", "Avbryt"); cancel.type = "button";
+    cancel.onclick = () => { examOpen = false; drawDay(); };
+    row.append(cancel);
     f.append(row);
     return f;
   }
@@ -269,8 +438,18 @@ function renderHomePlan() {
       more.onclick = showPlan; box.append(more);
     }
   }
+  const due = tasksOpen().filter(t => daysUntil(t.date) <= 0);
+  if (due.length) {
+    const late = due.filter(t => daysUntil(t.date) < 0).length, today = due.length - late;
+    const tb = el("button", "home-tasks" + (late ? " late" : "")); tb.type = "button";
+    tb.append(el("span", "home-tasks-ic", "✅"), el("span", "home-tasks-tx",
+      [today ? `${today} ${today === 1 ? "uppgift" : "uppgifter"} idag` : "", late ? `${late} försenad${late === 1 ? "" : "e"}` : ""].filter(Boolean).join(" · ")),
+      el("small", "", due.slice(0, 2).map(t => t.title).join(", ") + (due.length > 2 ? " …" : "")));
+    tb.onclick = () => showCalendar(todayKey());
+    box.append(tb);
+  }
   const btn = el("button", "kd-btn plan-btn"); btn.type = "button";
-  btn.innerHTML = `<span class="kd-btn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4"/></svg></span><span class="kd-btn-text"><b>${up.length ? "Plugga inför" : "Kalender & prov"}</b><small>${up.length ? "Alla prov och kalendern" : "Lägg in prov och vad du ska kunna"}</small></span><span class="kd-btn-go kl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14 M13 5l7 7-7 7"/></svg></span>`;
+  btn.innerHTML = `<span class="kd-btn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4"/></svg></span><span class="kd-btn-text"><b>${up.length ? "Plugga inför" : "Kalender & prov"}</b><small>${up.length ? "Alla prov, uppgifter och kalendern" : "Prov, uppgifter och anteckningar"}</small></span><span class="kd-btn-go kl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14 M13 5l7 7-7 7"/></svg></span>`;
   btn.onclick = showPlan;
   box.append(btn);
   anchor.after(box);

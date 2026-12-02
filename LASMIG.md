@@ -117,6 +117,11 @@ Stäng och öppna appen på enheterna för att få den nya versionen.
 - **AI**: se `..\ai-worker\AI-INSTALLATION.md`. Kopplas in under ⚙ på varje enhet.
 - **Uttal**: 🔊 läser upp på spanska med webbläsarens röst.
 - **Helskärm**: knappen ⛶ uppe till höger.
+- **Kalendern**: tryck på en dag för att lägga in ett prov, uppgifter utan kortlekar (bocka av när de är klara)
+  och en anteckning för dagen. Uppgifter idag eller försenade syns på startsidan.
+- **Mina kort**: ☑️ Markera alla (ta bort, öva, flytta till kategori eller kortlek) och 🗑 Papperskorg
+  (borttagna kort – återställ eller töm).
+- **AI i anteckningarna**: 🤖 Fråga AI i dokumentet. Ändringarna blir förslag som du godkänner med ✓ eller avvisar med ✗.
 - **Kistor 🎁** (under ugglan på startsidan): all XP fyller kistmätaren, 100 XP per kista. Siffran över kistan
   visar hur många du har att öppna. Var 5:e är en Stor kista, var 20:e en Megakista. Prylarna har raritet:
   Common, Rare, Super Rare, Epic, Mythic och Legendary (med färg som i Fortnite). 19 prylar finns bara i kistor.

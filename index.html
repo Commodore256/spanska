@@ -195,6 +195,10 @@
         <span id="listCount" class="muted"></span>
         <button id="btnAiAll" class="btn-small hidden"></button>
       </div>
+      <div class="sel-tools">
+        <button id="btnSelAll" class="btn-small sel-all-btn" type="button" title="Markera alla kort som visas – sedan kan du ta bort, flytta eller öva på dem">☑️ Markera alla</button>
+        <button id="btnTrash" class="btn-small trash-btn" type="button" title="Kort du har tagit bort">🗑 Papperskorg <b></b></button>
+      </div>
 
       <ul id="cardList" class="card-list"></ul>
     </section>
@@ -549,6 +553,18 @@
         <button id="calToday" class="cal-today" type="button">Idag</button>
       </div>
       <div id="calDay" class="cal-day-box"></div>
+    </section>
+  </template>
+
+  <!-- Papperskorgen i Mina kort -->
+  <template id="tpl-trash">
+    <section class="trash">
+      <p id="trInfo" class="muted small"></p>
+      <div class="tr-tools">
+        <button id="trRestoreAll" class="btn-small good" type="button">↩ Återställ alla</button>
+        <button id="trEmpty" class="btn-small bad" type="button">🗑 Töm papperskorgen</button>
+      </div>
+      <ul id="trList" class="card-list tr-list"></ul>
     </section>
   </template>
 
