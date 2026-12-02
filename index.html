@@ -571,6 +571,7 @@
 
       <h2>Utseende</h2>
       <button id="btnBg" class="kd-btn bg-btn" type="button"><span class="kd-btn-icon" data-ic="palette"></span><span class="kd-btn-text"><b>Bakgrund</b><small>Färger, toningar, egen bild och frostad effekt</small></span><span class="kd-btn-go" data-ic="arrow"></span></button>
+      <button id="btnSkin" class="kd-btn skin-btn" type="button"><span class="kd-btn-icon">🎨</span><span class="kd-btn-text"><b>Tema</b><small>Färger på alla knappar och menyer, kantlinjer</small></span><span class="kd-btn-go" data-ic="arrow"></span></button>
       <div class="setting-row">
         <span class="setting-text"><b>🌙 Mörkt läge</b><small class="muted">Mörk bakgrund och ljus text</small></span>
         <label class="switch"><input id="darkToggle" type="checkbox" role="switch" aria-label="Mörkt läge"><span class="slider"></span></label>
@@ -962,6 +963,23 @@
     </section>
   </template>
 
+  <!-- Tema -->
+  <template id="tpl-skin">
+    <section class="skin-page">
+      <p class="muted small">Välj hur knapparna och menyerna ska se ut. Bakgrunden ställer du in under Bakgrund.</p>
+      <div id="skinList" class="skin-list"></div>
+      <h2>Kantlinje</h2>
+      <div id="skinOlBox" class="skin-ol">
+        <div class="setting-row">
+          <span class="setting-text"><b>▢ Kantlinje runt knapparna</b><small class="muted">Som "block outline" i Minecraft</small></span>
+          <label class="switch"><input id="skinOl" type="checkbox" role="switch" aria-label="Kantlinje"><span class="slider"></span></label>
+        </div>
+        <label class="skin-olw">Tjocklek <input id="skinOlw" type="range" min="1" max="8" step="1"> <b id="skinOlwV">3 px</b></label>
+        <div class="skin-olc-row"><span>Färg</span><div id="skinOlc" class="skin-olcs"></div></div>
+      </div>
+    </section>
+  </template>
+
   <!-- Inloggning -->
   <template id="tpl-login">
     <section class="login">
@@ -1249,6 +1267,7 @@
   <script src="studytime.js"></script>
   <script src="pager.js"></script>
   <script src="timer.js"></script>
+  <script src="skin.js"></script>
   <script src="mathcore.js"></script>
   <script src="math.js"></script>
 </body>

@@ -15,6 +15,7 @@ gör en commit och pushar till GitHub. Versionen syns uppe i appens titelrad.
 Stäng och öppna appen på enheterna för att få den nya versionen.
 
 ## Funktioner
+- **🎨 Tema** (`skin.js`): Inställningar → Tema. Nio teman för alla knappar och menyer (Original, Original outline, Midnatt, Pastell, Havet, Solnedgång, Skogen, Neon, Svart & guld) och kantlinje av/på med tjocklek och färg. Varje färgglad knapp mäts när den visas och får temats färg för sin färgfamilj.
 - **⏲ Timer** (`timer.js`): rund knapp på startsidan. Dra runt ratten, tryck i mitten för att starta/pausa, ljud av/på. Notis inne i appen när tiden är ute.
 - **🚀 XP-boost**: mer än 1 h plugg en dag → 1,5× XP resten av dagen, 2 h → 2×, 4 h → 4×.
 - **🧮 Matte** (konfigtypen Matte, logik i `math.js`, mattemotorn i `mathcore.js`): skapa en konfig med Typ 🧮 Matte
