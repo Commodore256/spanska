@@ -41,7 +41,7 @@ function skinTheme() { return SKINS.find(s => s.id === skinPrefs().theme) || SKI
 
 // ---------- Mäta knapparna ----------
 const SK_SEL = "button, [role=button], .sp-level, .sp-tile, .mch-hero, .mch-res-head, .kl-hero";
-const SK_SKIP = ".mk, .mtb, .adv-node, .pg-dots, .chip, .m-stage, .inv-grid, .shop-pic, .ml, .cdlg, .app-note, .mink, .mp-tool, .mm-chip, .topbar, .drawer-head, .mwait, .skin-view, .chat-panel, .notes-panel, .mpop";
+const SK_SKIP = ".mk, .mtb, .adv-node, .pg-dots, .chip, .m-stage, .inv-grid, .shop-pic, .ml, .cdlg, .app-note, .mink, .mp-tool, .mm-chip, .topbar, .drawer-head, .mwait, .skin-view, .chat-panel, .notes-panel, .mpop, .chest-bg, .shop-grid";
 function skHue(css) {
   const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(css);
   if (!m) return null;

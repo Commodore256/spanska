@@ -133,7 +133,7 @@ function pgSwipe() {
 // Piltangenterna byter sida på datorn (när du inte skriver något)
 document.addEventListener("keydown", e => {
   if (currentView !== "home" || !pgEl || !alive(pgEl) || e.target.closest?.("input, textarea, select, [contenteditable]")) return;
-  if (document.querySelector(".chat-panel.open, .notes-panel.open, .cdlg-bg, .mpop-bg")) return;
+  if (document.querySelector(".chat-panel.open, .notes-panel.open, .cdlg-bg, .mpop-bg, .chest-bg")) return;
   if (e.key === "ArrowLeft") pgGo(pgIndex - 1);
   if (e.key === "ArrowRight") pgGo(pgIndex + 1);
 });

@@ -439,11 +439,23 @@ const notesUI = (function () {
     if (allMarked || markOf(r.startContainer)) {
       hits.forEach(unwrap);
     } else {
-      const m = document.createElement("mark");
-      m.append(r.extractContents());
-      m.querySelectorAll("mark").forEach(unwrap);
-      r.insertNode(m);
-      sel.removeAllRanges(); const nr = document.createRange(); nr.selectNodeContents(m); sel.addRange(nr);
+      // Varje textbit för sig – då behålls listor, stycken och rubriker även när markeringen går över flera punkter
+      const root = r.commonAncestorContainer.nodeType === 3 ? r.commonAncestorContainer.parentNode : r.commonAncestorContainer;
+      const tw2 = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const parts = [];
+      for (let n = tw2.currentNode.nodeType === 3 ? tw2.currentNode : tw2.nextNode(); n; n = tw2.nextNode()) if (r.intersectsNode(n) && !markOf(n)) parts.push(n);
+      const sc = r.startContainer, so = r.startOffset, ec = r.endContainer, eo = r.endOffset;
+      const made = [];
+      for (let n of parts) {
+        let a0 = n === sc ? so : 0, a1 = n === ec ? eo : n.nodeValue.length;
+        if (a1 <= a0) continue;
+        if (a1 < n.nodeValue.length) n.splitText(a1);
+        if (a0 > 0) n = n.splitText(a0);
+        if (!n.nodeValue.trim()) continue;
+        const m = document.createElement("mark");
+        n.parentNode.insertBefore(m, n); m.append(n); made.push(m);
+      }
+      if (made.length) { sel.removeAllRanges(); const nr = document.createRange(); nr.setStartBefore(made[0]); nr.setEndAfter(made[made.length - 1]); sel.addRange(nr); }
     }
     ed.dispatchEvent(new Event("input", { bubbles: true }));
   }

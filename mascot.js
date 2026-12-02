@@ -182,6 +182,7 @@ function earnCoins(n) { n = Math.round(n || 0); if (n > 0) save("app.coins", coi
 function owns(id) { return !!getWardrobe().owned[id]; }
 function challengesDone() { return Object.keys(getRew()?.chal || {}).length; }
 function unlockText(it) {
+  if (it.chest) return "finns bara i kistor 🎁";
   if (it.ach) { const a = ACHIEVEMENTS.find(x => x.id === it.ach); return a ? `märket ${a.icon} ${a.name} (${a.desc.toLowerCase()})` : "ett märke"; }
   if (it.chal) return `klara ${it.chal} ${it.chal === 1 ? "utmaning" : "utmaningar"}`;
   return `${it.price} 🪙`;
@@ -359,9 +360,13 @@ function setMood(elem, mood, equip) {
   elem.innerHTML = mascotSVG(mood, equip);
 }
 function mascotMini(mood) { return mascotEl(mood, "mini"); }
+// Raritetens färg som bakgrund (chest.js)
+function rarCls(it) { return typeof itemRarity === "function" ? " r-" + itemRarity(it).id : ""; }
+function rarTag(it) { return typeof itemRarity === "function" ? el("span", "rar-tag r-" + itemRarity(it).id, itemRarity(it).name) : ""; }
+function rarLvl(it) { return typeof itemRarity === "function" ? itemRarity(it).lvl : 0; }
 function itemIcon(it) {
   const d = el("span", "item-icon");
-  d.innerHTML = `<svg viewBox="${SLOT_VIEW[it.slot]}" aria-hidden="true">${it.back || ""}${it.svg.replaceAll("{U}", "i" + (++mascotUid))}</svg>`;
+  d.innerHTML = `<svg viewBox="${it.view || SLOT_VIEW[it.slot]}" aria-hidden="true">${it.back || ""}${it.svg.replaceAll("{U}", "i" + (++mascotUid))}</svg>`;
   return d;
 }
 
@@ -447,7 +452,7 @@ function homeMood() {
 }
 // Vad hon säger när du klappar henne – på konfigens språk, svenska för ämnen
 function tapLines() {
-  const base = ["Pssst… butiken har nya grejer 👀", "Smart som en uggla – det är du också snart 🦉", "Hoo-hoo! 🦉", "Visste du att ugglor kan vrida huvudet nästan ett helt varv? 🦉", phr("hi"), ...phr("cheer")];
+  const base = ["Pssst… butiken har nya grejer 👀", "Plugga lite till så fylls kistan 🎁", "Smart som en uggla – det är du också snart 🦉", "Hoo-hoo! 🦉", "Visste du att ugglor kan vrida huvudet nästan ett helt varv? 🦉", phr("hi"), ...phr("cheer")];
   if (phraseLang() === "es") base.push("¡Qué guay!", "¿Qué tal?", "¡Uhu! … menar jag, ¡olé!");
   return base;
 }
@@ -464,17 +469,9 @@ function renderHomeMascot() {
   figBtn.append(fig);
   const side = el("div", "hm-side");
   const bubble = el("div", "hm-bubble", text);
+  // Kistan med XP-mätaren (chest.js). Mynt, garderob och utmaningar finns när du sveper åt höger.
   const row = el("div", "hm-row");
-  const coins = el("span", "coin-chip", "");
-  coins.append(el("span", "", "🪙"), el("b", "", String(getCoins())));
-  coins.title = "Dina mynt";
-  const chs = todaysChallenges(), d = getDays()[todayKey()] || {}, done = chs.filter(c => c.val(d) >= c.goal).length;
-  const chal = el("button", "hm-chal", `🎯 ${done}/3 utmaningar`);
-  chal.onclick = () => showMascot("chal");
-  const open = el("button", "hm-open");
-  open.innerHTML = `<span class="hm-open-ic" aria-hidden="true">👕</span><span>Garderob & butik</span>`;
-  open.onclick = () => showMascot("inv");
-  row.append(coins, chal, open);
+  if (typeof chestHomeEl === "function") row.append(chestHomeEl());
   side.append(bubble, row);
   box.append(figBtn, side);
   figBtn.onclick = () => {
@@ -531,15 +528,15 @@ function showMascot(tab = "inv") {
     return row;
   }
   function drawInv() {
-    const w = getWardrobe(), mine = ITEMS.filter(it => w.owned[it.id] && (filter === "all" || it.slot === filter));
+    const w = getWardrobe(), mine = ITEMS.filter(it => w.owned[it.id] && (filter === "all" || it.slot === filter)).sort((a, b) => rarLvl(b) - rarLvl(a));
     const total = ITEMS.filter(it => filter === "all" || it.slot === filter).length;
     body.append(filterChips(), el("p", "muted small", `Du har ${mine.length} av ${total} prylar. Tryck för att ta på eller av – en per plats, precis som rustningen i Minecraft.`));
     const grid = el("div", "inv-grid");
     for (const [i, it] of mine.entries()) {
       const on = w.equip[it.slot] === it.id;
-      const b = el("button", "inv-cell" + (on ? " on" : ""));
+      const b = el("button", "inv-cell" + rarCls(it) + (on ? " on" : ""));
       b.style.setProperty("--i", Math.min(i, 18));
-      b.title = `${it.name} (${SLOTS.find(s => s.id === it.slot).name})` + (on ? " – på" : "");
+      b.title = `${it.name} (${SLOTS.find(s => s.id === it.slot).name}, ${typeof itemRarity === "function" ? itemRarity(it).name : ""})` + (on ? " – på" : "");
       b.append(itemIcon(it), el("small", "", it.name));
       b.onclick = () => { equipItem(it.id, !on); setMood(fig, on ? "think" : "happy", equipWith()); playClass(fig, "pop"); };
       grid.append(b);
@@ -548,7 +545,7 @@ function showMascot(tab = "inv") {
     const pad = Math.max(12, Math.ceil((mine.length + 1) / 6) * 6) - mine.length;
     for (let i = 0; i < pad; i++) grid.append(el("div", "inv-cell empty"));
     body.append(grid);
-    if (!mine.length) body.append(el("p", "muted", "Tomt än så länge – köp något i 🛒 Butiken eller lås upp prylar med märken och utmaningar."));
+    if (!mine.length) body.append(el("p", "muted", "Tomt än så länge – öppna kistor 🎁, köp något i 🛒 Butiken eller lås upp prylar med märken och utmaningar."));
   }
   function drawShop() {
     const w = getWardrobe();
@@ -558,25 +555,41 @@ function showMascot(tab = "inv") {
     if (!forSale.length) body.append(el("p", "muted", "Du har köpt allt här! 🎉"));
     const grid = el("div", "shop-grid");
     for (const [i, it] of forSale.entries()) {
-      const b = el("button", "shop-cell" + (tryOn?.id === it.id ? " trying" : "") + (getCoins() < it.price ? " poor" : ""));
+      const b = el("button", "shop-cell" + rarCls(it) + (tryOn?.id === it.id ? " trying" : "") + (getCoins() < it.price ? " poor" : ""));
       b.style.setProperty("--i", Math.min(i, 18));
       const pic = el("span", "shop-pic"); pic.append(itemIcon(it));
       if (tryOn?.id === it.id) pic.append(el("span", "shop-try", "Provar"));
-      b.append(pic, el("b", "", it.name), el("span", "price", `🪙 ${it.price}`));
+      b.append(pic, rarTag(it), el("b", "", it.name), el("span", "price", `🪙 ${it.price}`));
       b.onclick = () => { tryOn = tryOn?.id === it.id ? null : it; drawTabs(); playClass(fig, "pop"); };
       grid.append(b);
     }
     body.append(grid);
-    const locked = ITEMS.filter(it => !it.price && !w.owned[it.id] && (filter === "all" || it.slot === filter));
+    // Prylar som bara finns i kistor
+    const inChest = ITEMS.filter(it => it.chest && !w.owned[it.id] && (filter === "all" || it.slot === filter)).sort((a, b) => rarLvl(a) - rarLvl(b));
+    if (inChest.length) {
+      body.append(el("h3", "shop-h", "🎁 Bara i kistor"), el("p", "muted small", "De här går inte att köpa – de finns bara i kistorna du får när du pluggar. Tryck för att prova."));
+      const g3 = el("div", "shop-grid");
+      for (const [i, it] of inChest.entries()) {
+        const b = el("button", "shop-cell chest-only" + rarCls(it) + (tryOn?.id === it.id ? " trying" : ""));
+        b.style.setProperty("--i", Math.min(i, 18));
+        const pic = el("span", "shop-pic"); pic.append(itemIcon(it));
+        if (tryOn?.id === it.id) pic.append(el("span", "shop-try", "Provar"));
+        b.append(pic, rarTag(it), el("b", "", it.name), el("span", "price", "🎁 Kista"));
+        b.onclick = () => { tryOn = tryOn?.id === it.id ? null : it; drawTabs(); playClass(fig, "pop"); };
+        g3.append(b);
+      }
+      body.append(g3);
+    }
+    const locked = ITEMS.filter(it => !it.price && !it.chest && !w.owned[it.id] && (filter === "all" || it.slot === filter));
     if (locked.length) {
       body.append(el("h3", "shop-h", "🔒 Belöningar"), el("p", "muted small", "De här går inte att köpa – de låses upp med märken och utmaningar."));
       const g2 = el("div", "shop-grid");
       for (const [i, it] of locked.entries()) {
-        const b = el("button", "shop-cell locked" + (tryOn?.id === it.id ? " trying" : ""));
+        const b = el("button", "shop-cell locked" + rarCls(it) + (tryOn?.id === it.id ? " trying" : ""));
         b.style.setProperty("--i", Math.min(i, 18));
         const pic = el("span", "shop-pic"); pic.append(itemIcon(it), el("span", "shop-lock", "🔒"));
         if (tryOn?.id === it.id) pic.append(el("span", "shop-try", "Provar"));
-        b.append(pic, el("b", "", it.name), el("span", "price", unlockText(it)));
+        b.append(pic, rarTag(it), el("b", "", it.name), el("span", "price", unlockText(it)));
         b.onclick = () => { tryOn = tryOn?.id === it.id ? null : it; drawTabs(); };
         g2.append(b);
       }
@@ -591,7 +604,7 @@ function showMascot(tab = "inv") {
     const it = tryOn;
     bar.append(itemIcon(it));
     const info = el("div", "buy-info");
-    info.append(el("b", "", it.name), el("small", "muted", it.price ? "Du provar den nu" : "Lås upp: " + unlockText(it)));
+    info.append(el("b", "", it.name), el("small", "muted", it.price ? "Du provar den nu" : it.chest ? `${typeof itemRarity === "function" ? itemRarity(it).name + " – " : ""}finns bara i kistor 🎁` : "Lås upp: " + unlockText(it)));
     bar.append(info);
     if (it.price) {
       const lack = it.price - getCoins();
@@ -714,7 +727,7 @@ function mascotGreet(afterLogin = false) {
   const first = mascotFirstRun();
   if (first) {
     mascotEvent({ mood: "wave", big: true, title: `${phr("hi")} Jag är ${mascotName()} 🦉`,
-      text: "En liten uggla som pluggar med dig – smart som en uggla! Du tjänar 🪙 mynt när du övar – köp kläder till mig i butiken och lås upp specialprylar med märken och utmaningar!",
+      text: "En liten uggla som pluggar med dig – smart som en uggla! När du övar fylls kistan 🎁 med XP – öppna den för coola prylar till mig! Du tjänar också 🪙 mynt till butiken och låser upp specialprylar med märken och utmaningar.",
       coins: coinsEarned(), button: phr("go") });
     mascotIntroShown = true;
     save("app.mGreet", todayKey());

@@ -117,6 +117,10 @@ Stäng och öppna appen på enheterna för att få den nya versionen.
 - **AI**: se `..\ai-worker\AI-INSTALLATION.md`. Kopplas in under ⚙ på varje enhet.
 - **Uttal**: 🔊 läser upp på spanska med webbläsarens röst.
 - **Helskärm**: knappen ⛶ uppe till höger.
+- **Kistor 🎁** (under ugglan på startsidan): all XP fyller kistmätaren, 150 XP per kista. Siffran över kistan
+  visar hur många du har att öppna. Var 5:e är en Stor kista, var 20:e en Megakista. Prylarna har raritet:
+  Common, Rare, Super Rare, Epic, Mythic och Legendary (med färg som i Fortnite). 19 prylar finns bara i kistor.
+  Dubbletter blir mynt. Mynt, garderob och utmaningar finns när du sveper åt höger.
 
 Progress sparas i webbläsaren på varje enhet (localStorage).
 
@@ -130,6 +134,7 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
 | `smart.js` | Smart pluggande: minnesmodellen (FSRS), kunskapskartan och övningen |
 | `notes.js` / `chat.js` | Notes med flikar och chattarna med AI:n |
 | `exam.js` | Provläget: provet, låsningen, rättningen och resultatet |
+| `chest.js` | Kistorna: XP-mätaren, raritet, kistprylarna och öppningsanimationen |
 | `pager.js` | Startsidans tre sidor (garderob ← hem → äventyr) och svepet |
 | `studytime.js` | Plugg-tiden: räknar tiden i övningarna och ritar diagrammet |
 | `mathcore.js` | Mattemotorn: läser/ritar matte, räknar, rättar svar och kör uppgiftsmallarna (+ exempelkapitlet) |
