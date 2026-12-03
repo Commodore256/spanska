@@ -607,6 +607,10 @@
       </div>
 
       <h2>Övning</h2>
+      <div class="setting-row voice-row">
+        <span class="setting-text"><b>🎙️ Röstläge</b><small id="voiceInfo" class="muted">Appen läser upp frågan och lyssnar på ditt svar – i Skrivförhör under Öva</small></span>
+        <label class="switch"><input id="voiceToggle" type="checkbox" role="switch" aria-label="Röstläge"><span class="slider"></span></label>
+      </div>
       <div class="setting-row">
         <span class="setting-text"><b>🎯 Dagsmål</b><small class="muted">Hur många kort du vill öva per dag</small></span>
         <input id="goalInput" class="num-input" type="number" min="1" max="500" inputmode="numeric">
@@ -1303,5 +1307,6 @@
   <script src="math.js"></script>
   <script src="perks.js"></script>
   <script src="fx.js"></script>
+  <script src="voice.js"></script>
 </body>
 </html>

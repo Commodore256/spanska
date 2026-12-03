@@ -131,6 +131,17 @@ Stäng och öppna appen på enheterna för att få den nya versionen.
   visar hur många du har att öppna. Var 5:e är en Stor kista, var 20:e en Megakista. Prylarna har raritet:
   Common, Rare, Super Rare, Epic, Mythic och Legendary (med färg som i Fortnite). 19 prylar finns bara i kistor.
   Dubbletter blir mynt. Mynt, garderob och utmaningar finns när du sveper åt höger.
+- **🎙️ Röstläge** (⚙ Inställningar → Övning, gäller bara den enheten): i Skrivförhör läser appen upp frågan och
+  lyssnar på svaret. Mikrofonen är av medan appen pratar och slås på direkt efteråt. Det du säger skrivs i rutan.
+  Säg **"klar"** (eller "listo") när du är färdig och **"börja om"** (eller "otra vez") för att tömma svaret –
+  knapparna ✓ Klar, ↺ Börja om, ⏸ Pausa och 🔊 Läs igen gör samma sak. Rättningen ger procent rätt och tål att
+  taligenkänningen hör fel (ord som låter likadant, böjningar, siffror som ord, accenter). Från 70 % räknas det som
+  rätt (ljust ljud), under 70 % fel (mörkt ljud). Långa svar rättas av AI:n. Appen läser upp procenten och vad du
+  behöver förbättra, och 2 sekunder efter kommer nästa fråga. Med röstläget på är de andra lägena i Öva-menyn grå
+  (Skrivförhör finns då även i ämnen). Röstläget pausas när en meny öppnas och stängs av när du lämnar Skrivförhöret.
+  Kräver Chrome eller Edge (dator, Android, Chromebook); delvis iPhone. Appen sparar och skickar inget ljud – men
+  själva taligenkänningen sköts av webbläsaren, som i Chrome och Edge skickar ljudet till Googles respektive
+  Microsofts tjänst (om språket inte finns nedladdat på enheten, då görs det lokalt).
 
 Progress sparas i webbläsaren på varje enhet (localStorage).
 
@@ -149,6 +160,7 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
 | `studytime.js` | Plugg-tiden: räknar tiden i övningarna och ritar diagrammet |
 | `mathcore.js` | Mattemotorn: läser/ritar matte, räknar, rättar svar och kör uppgiftsmallarna (+ exempelkapitlet) |
 | `math.js` | Matte-konfigen: kapitel, kartan, uppgiftsvyn, formelskrivaren, knappsatsen och ritplattan |
+| `voice.js` | Röstläget: uppläsning, taligenkänning, kodorden och rättningen i procent |
 | `manifest.json` | Gör den installerbar, helskärm, ikon |
 | `sw.js` | Offline-stöd (cachen följer versionsnumret) |
 | `version.js` | Versionsnumret – räknas upp av `publicera.bat` |

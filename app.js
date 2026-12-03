@@ -2437,6 +2437,13 @@ function runWrite(deck) {
   const promptCard = view.querySelector(".card.static");
   const refreshTools = practiceTools(() => cur, id => { dropFromQueue(queue, id); next(); });
   const dk = addDontKnow(() => { if (answered) return; input.value = ""; $("#writeForm").requestSubmit(); });
+  // 🎙️ Röstläget (voice.js): läser upp frågan, lyssnar på svaret och rättar i procent
+  const vo = typeof voiceOn === "function" && voiceOn() ? voiceWrite({
+    input, card: promptCard,
+    submit: () => $("#writeForm").requestSubmit(),
+    goNext: () => { if (alive(btnNext) && !btnNext.classList.contains("hidden")) btnNext.click(); }
+  }) : null;
+  let grading = false;
 
   function next() {
     if (!queue.length) return showDone(deck, `Du hade ${right} av ${total} rätt på första försöket.`, () => runWrite(deck), right, total);
@@ -2446,32 +2453,50 @@ function runWrite(deck) {
     const L = sideLabels();
     $("#promptLang").textContent = promptLabel(showSv);
     $("#prompt").textContent = showSv ? item.sv : item.es;
-    input.placeholder = showSv ? `Skriv på ${langInfo().name.toLowerCase()}…` : "Skriv på svenska…";
-    input.lang = showSv ? cfg().lang : "sv";
+    input.placeholder = isLanguage()
+      ? (showSv ? `Skriv på ${langInfo().name.toLowerCase()}…` : "Skriv på svenska…")
+      : `Skriv ${(showSv ? L.es : L.sv).toLowerCase()}…`;
+    input.lang = showSv && isLanguage() ? cfg().lang : "sv";
     $("#progress").textContent = `${total - queue.length} / ${total}`;
     setPbar(done, total);
     playClass(promptCard, "deal-in");
     input.value = ""; input.disabled = false;
     feedback.className = "feedback hidden";
     btnNext.classList.add("hidden");
+    if (vo) {
+      const prompt = showSv ? item.sv : item.es, answer = showSv ? item.es : item.sv;
+      vo.ask({ prompt, answer, ...voLangs(prompt, answer, showSv) });
+      return;
+    }
     input.focus();
     if (!showSv) speak(item.es);
   }
 
-  $("#writeForm").onsubmit = e => {
+  $("#writeForm").onsubmit = async e => {
     e.preventDefault();
     if (answered) return next();
-    answered = true; dk.hide();
+    if (grading) return;
     const { item, showSv } = cur;
     const correct = showSv ? item.es : item.sv;
-    const result = check(input.value, correct, showSv ? "es" : "sv");
-    sess.log(histEntry(cur, input.value.trim(), result !== "no"));
+    // Röstläget rättar i procent (från 70 % räknas det som rätt) och tål att taligenkänningen hör fel
+    let vres = null;
+    if (vo) {
+      const asked = cur;
+      grading = true; input.disabled = true; dk.hide();
+      try { vres = await vo.grade(input.value, correct, { question: showSv ? item.sv : item.es }); }
+      finally { grading = false; }
+      if (cur !== asked || !alive(feedback)) return;
+    }
+    answered = true; dk.hide();
+    const result = vres ? vres.result : check(input.value, correct, showSv ? "es" : "sv");
+    sess.log(histEntry(cur, vres ? vres.said : input.value.trim(), result !== "no"));
     input.disabled = true;
     if (result !== "no") {
       if (!cur.retry) right++;
       sess.answer(item, true, promptCard, "write", cur.retry);
       feedback.className = "feedback " + (result === "ok" ? "ok" : "almost");
-      feedback.textContent = result === "ok" ? `✓ Rätt! ${correct}` : almostText(correct);
+      if (vres) vo.showResult(feedback, vres);
+      else feedback.textContent = result === "ok" ? `✓ Rätt! ${correct}` : almostText(correct);
       done++;
       playClass(promptCard, "pop");
       burst(promptCard, result === "ok" ? ["✨", "⭐", "🎉", "💫"] : ["⭐", "✨"], result === "ok" ? 12 : 6);
@@ -2479,12 +2504,14 @@ function runWrite(deck) {
       sess.answer(item, false, promptCard, "write", cur.retry);
       requeueWrong(queue, cur, deck);
       feedback.className = "feedback no";
-      feedback.textContent = `Rätt svar: ${correct}`;
+      if (vres) vo.showResult(feedback, vres);
+      else feedback.textContent = `Rätt svar: ${correct}`;
       playClass(promptCard, "shake");
     }
     setPbar(done, total);
     playClass(feedback, "pop-in");
-    speak(item.es);
+    if (vres) vo.after(vres, { retry: !!cur.retry });
+    else speak(item.es);
     btnNext.classList.remove("hidden");
     btnNext.focus();
   };
@@ -2499,7 +2526,7 @@ const MODES = [
   { id: "cards", icon: "🃏", name: "Flashcards", desc: "Vänd korten och säg om du kunde", run: d => runCards(d) },
   { id: "hard", icon: "💪", name: "Svårt läge", desc: "Bara flashcards och skrivfrågor – ingen uteslutningsmetod. AI:n rättar långa svar", run: d => runHard(d) },
   { id: "mc", icon: "🔘", name: "Flerval", desc: "Välj rätt bland fyra – felsvaren är luriga", run: d => runMC(d), min: 2 },
-  { id: "write", icon: "⌨️", name: "Skrivförhör", desc: "Skriv översättningen", run: d => runWrite(d), lang: true },
+  { id: "write", icon: "⌨️", name: "Skrivförhör", desc: "Skriv översättningen", run: d => runWrite(d), lang: true, voice: true },
   { id: "memory", icon: "🧠", name: "Memory", desc: "Vänd två kort i taget och hitta paren", run: d => runMemory(d), min: 3 },
   { id: "listen", icon: "🎧", name: "Lyssna och skriv", desc: "Hör ordet och skriv det du hör", run: d => runListen(d), lang: true, tts: true },
   { id: "speak", icon: "🎤", name: "Uttal", desc: "Säg ordet – appen lyssnar och rättar", run: d => runSpeak(d), lang: true, mic: true },
@@ -2525,7 +2552,8 @@ function showPracticeMenu(deck) {
   const sub = { ...deck, back: () => showPracticeMenu(deck) };
   $("#pmAdventure").onclick = () => showAdventure({ back: () => showPracticeMenu(deck) });
   MODES.forEach((m, i) => {
-    if (m.lang && !isLanguage()) return;
+    // Skrivförhör finns för ämnen bara med röstläget på (då rättas svaren i procent)
+    if (m.lang && !isLanguage() && !(m.voice && typeof voiceOn === "function" && voiceOn())) return;
     if (m.es && !(isLanguage() && cfg().lang === "es")) return;
     let why = "";
     if (!m.noDeck && n < (m.min || 1)) why = n ? `Behöver minst ${m.min} kort` : "Lägg till kort först";
