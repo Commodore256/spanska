@@ -91,6 +91,12 @@ const notesUI = (function () {
       <span class="chat-head-blob b1"></span><span class="chat-head-blob b2"></span>
       <span class="notes-avatar">${ICON}</span>
       <div class="chat-head-text"><b class="notes-name"></b><small class="chat-sub notes-sub"></small></div>
+      <button class="chat-hbtn pf-full" type="button" title="Helskärm" aria-label="Visa i helskärm">
+        <svg viewBox="0 0 24 24"><path d="M4 9V4h5 M20 9V4h-5 M4 15v5h5 M20 15v5h-5"/></svg></button>
+      <button class="chat-hbtn pf-home" type="button" title="Hem" aria-label="Gå till startsidan">
+        <svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5 M5.5 9.5V20h5v-6h3v6h5V9.5"/></svg></button>
+      <button class="chat-hbtn pf-min" type="button" title="Minimera" aria-label="Lämna helskärm">
+        <svg viewBox="0 0 24 24"><path d="M9 4v5H4 M15 4v5h5 M9 20v-5H4 M15 20v-5h5"/></svg></button>
       <button class="chat-hbtn notes-big" type="button" title="Större / mindre" aria-label="Ändra storlek">
         <svg viewBox="0 0 24 24"><path d="M14 4h6v6 M20 4l-7 7 M10 20H4v-6 M4 20l7-7"/></svg></button>
       <button class="chat-hbtn chat-close notes-close" type="button" title="Stäng" aria-label="Stäng anteckningarna">
@@ -822,13 +828,14 @@ const notesUI = (function () {
   function close() {
     saveNow(); open = false; closeMenu();
     panel.classList.remove("open"); fab.classList.remove("active");
-    document.body.classList.remove("notes-open");
+    document.body.classList.remove("notes-open", "notes-full");
+    panel.classList.remove("fullscreen");
     pop.classList.add("hidden");
   }
   fab.onclick = () => open ? close() : show();
   panel.querySelector(".notes-close").onclick = close;
   // Bred panel: flikarna som en lista till vänster, som i Google Docs (på breda skärmar)
-  const wide = () => innerWidth >= 900 && (panel.style.width ? parseFloat(panel.style.width) >= 640 : panel.classList.contains("big"));
+  const wide = () => innerWidth >= 900 && (panel.classList.contains("fullscreen") || (panel.style.width ? parseFloat(panel.style.width) >= 640 : panel.classList.contains("big")));
   const drawSide = () => panel.classList.toggle("side", wide());
   panel.querySelector(".notes-big").onclick = () => {
     // Stor/liten tar bort storleken du har dragit fram
@@ -838,6 +845,17 @@ const notesUI = (function () {
     try { localStorage.setItem("app.notesBig", panel.classList.contains("big") ? "1" : ""); } catch {}
   };
   try { if (localStorage.getItem("app.notesBig")) panel.classList.add("big"); } catch {}
+  // Helskärm: dokumentet över hela skärmen, med bara Hem och Minimera
+  function setFull(on) {
+    panel.classList.toggle("fullscreen", on);
+    document.body.classList.toggle("notes-full", on);
+    drawSide(); closeMenu?.();
+  }
+  panel.querySelector(".pf-full").onclick = () => setFull(true);
+  panel.querySelector(".pf-min").onclick = () => setFull(false);
+  panel.querySelector(".pf-home").onclick = () => { setFull(false); close(); if (typeof showHome === "function") showHome(); };
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && panel.classList.contains("fullscreen")) { e.preventDefault(); e.stopPropagation(); setFull(false); } }, true);
+  addEventListener("resize", () => { if (panel.classList.contains("fullscreen")) drawSide(); });
 
   // Dra i kanterna för att ändra storlek – precis som AI-rutan. Rutan sitter fast nere till höger,
   // så den växer åt vänster och uppåt. Dubbelklicka på en kant för att återställa. Sparas på enheten.

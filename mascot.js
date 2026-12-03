@@ -498,7 +498,7 @@ function showMascot(tab = "inv") {
   titleEl.textContent = `${mascotName()} 🦉`;
   goBack = showHome; reopen = () => showMascot(tab);
   render("tpl-mascot", "mascot");
-  let filter = "all", tryOn = null;      // tryOn = pryl du provar i butiken
+  let filter = "all", tryOn = null, shopMode = "items";      // tryOn = pryl du provar i butiken
   const fig = $("#mvFig"), body = $("#mvBody");
   const stageMood = () => tryOn ? "happy" : "idle";
   function equipWith() { const e = { ...getWardrobe().equip }; if (tryOn) e[tryOn.slot] = tryOn.id; return e; }
@@ -549,6 +549,17 @@ function showMascot(tab = "inv") {
   }
   function drawShop() {
     const w = getWardrobe();
+    // Prylar eller uppgraderingar
+    if (typeof perksPanel === "function") {
+      const seg = el("div", "shop-seg");
+      for (const [id, label] of [["items", "🛍️ Prylar"], ["perks", "⬆ Uppgraderingar"]]) {
+        const b = el("button", "shop-seg-b" + (shopMode === id ? " on" : ""), label); b.type = "button";
+        b.onclick = () => { if (shopMode === id) return; shopMode = id; tryOn = null; drawTabs(); };
+        seg.append(b);
+      }
+      body.append(seg);
+      if (shopMode === "perks") { body.append(perksPanel(() => drawTabs())); return; }
+    }
     body.append(filterChips());
     const forSale = ITEMS.filter(it => it.price && !w.owned[it.id] && (filter === "all" || it.slot === filter)).sort((a, b) => a.price - b.price);
     body.append(el("h3", "shop-h", "🛒 Till salu"));

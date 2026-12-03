@@ -219,11 +219,14 @@ function fxOnAnswer(ok, combo, from) {
   fxRound.n++;
   fxRound.best = Math.max(fxRound.best, combo || 0);
   // Kombon ritas om efter att övningen har uppdaterat sin egen text
+  // Kombo-skölden (uppgradering) räddade kombon: ingen spricka
+  const kept = !ok && typeof perkShieldHit !== "undefined" && perkShieldHit;
+  if (kept) perkShieldHit = false;
   queueMicrotask(() => {
-    if (!ok && fxPrevCombo >= 3) fxShatter(fxComboRect, fxTier(fxPrevCombo));
-    fxDrawCombo(ok ? combo : 0);
+    if (!ok && !kept && fxPrevCombo >= 3) fxShatter(fxComboRect, fxTier(fxPrevCombo));
+    fxDrawCombo(ok || kept ? combo : 0);
     if (ok && FX_MILESTONES[combo]) fxBanner(FX_MILESTONES[combo], fxTier(combo));
-    fxPrevCombo = ok ? combo : 0;
+    fxPrevCombo = ok || kept ? combo : 0;
   });
 }
 

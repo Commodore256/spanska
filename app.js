@@ -2258,7 +2258,7 @@ function practiceSession() {
   return {
     // Svar på ett kort. retry = kortet kom tillbaka efter fel (ger ingen XP)
     answer(item, ok, fromEl, mode, retry = false, xpOnly = false) {
-      combo = ok ? combo + 1 : 0;
+      combo = ok ? combo + 1 : (typeof perkShield === "function" && perkShield(combo) ? combo : 0);   // uppgraderingen Kombo-sköld kan rädda kombon
       let res = null;
       if (!retry) {
         const opt = { mult: ok ? mult() : 1, mode, combo };

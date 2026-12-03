@@ -30,6 +30,7 @@ const FILES = [
   "./skin.js",
   "./mathcore.js",
   "./math.js",
+  "./perks.js",
   "./fx.js",
   "./manifest.json",
   "./icons/icon.svg",

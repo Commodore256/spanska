@@ -37,6 +37,8 @@ Matte (en konfig med typen 🧮 Matte – ☰ → ＋ Skapa ny konfig → Typ: M
 Anteckningar: den röda dokument-bubblan ovanför ugglan nere till höger. Egna anteckningar för varje konfig, kortlek och underlek, med flikar (＋ ny flik, dubbelklicka för att byta namn, ⋮ för ikon/duplicera/flytta/ta bort). ⤢ gör rutan stor; dra i vänster- eller överkanten för att ändra storlek (dubbelklicka på kanten = återställ). Markera text → "✨ Föreslå kort". 🤖 Fråga AI (längst ner i anteckningarna): en AI-ruta i dokumentet. Man kan fråga om det man skriver eller be den t.ex. "svara på begreppen jag skrivit", "förklara det markerade", "rätta stavfel", "sammanfatta" eller "gör frågor att plugga på". Allt AI:n ändrar blir förslag i texten (grönt = ny text, rött överstruket = text som tas bort) som man godkänner med ✓ eller avvisar med ✗, en i taget eller alla på en gång. Markerar man text först gäller frågan den delen.
 Chatten (jag): ugglebubblan nere till höger. ☰ = dina chattar (sök, fäst, byt namn, ta bort), ✎ = ny chatt, 📷 = läs av en bild eller PDF, snabbknappar som Sammanfatta och 🃏 Gör ett kort. Rutan går att dra större i kanterna.
 Kistor 🎁: under ugglan på startsidan finns en kista med en XP-mätare (100 XP per kista). All XP du får fyller mätaren; när den är full får du en kista (siffran över kistan visar hur många du har att öppna) och mätaren börjar om, så man kan samla kistor och öppna dem när det passar. Var 5:e kista är en Stor kista (4 prylar, minst en Super Rare) och var 20:e en Megakista (6 prylar, minst en Epic); vanliga kistor ger 2 prylar och mynt. Tryck på kistan för att öppna, tryck sedan för att vända varje kort. Alla prylar har en raritet med egen färg: Common (grå), Rare (grön), Super Rare (blå), Epic (lila), Mythic (röd) och Legendary (guld). Vissa prylar finns bara i kistor (t.ex. Eldkrona, Laserögon, Änglavingar, Ljussvärd, Diamantkrona, Jetpack, Kristallkula). Får man en pryl man redan har blir den till mynt. Tryck på kistan när den inte är full för att se hur det funkar.
+Uppgraderingar: i Butiken finns fliken ⬆ Uppgraderingar som köps för mynt och gäller för alltid: Dubbla mynt (chans att få dubbla mynt), Myntmagnet (fler mynt), Dubbel XP (chans till dubbel XP på ett svar), Kombo-sköld (chans att behålla kombon vid fel), Snabbare kistor (kistmätaren fylls snabbare), Tur i kistor (chans att en pryl blir en raritet bättre) och Extra pryl (chans till en extra pryl i kistan). Varje nivå ger lite mer och nästa nivå kostar lite mer.
+Helskärm: knappen med fyra hörn uppe i Notes-rutan och i AI-chatten visar den i helskärm. Där finns bara 🏠 Hem (stänger och går till startsidan) och Minimera (tillbaka till vanlig storlek, eller Esc).
 Garderob & butik: svep åt höger på startsidan (eller tryck "Garderob & butik" längst ner). Här syns även dina mynt och dagens utmaningar. Inventory (tryck för att ta på/av, en sak per plats: huvud, ansikte, kropp, tillbehör), Butik (tryck på en pryl för att prova, sedan Köp) och Utmaningar (tre nya varje dag som ger mynt). Mynt får man av att öva, utmaningar och märken. Tryck på namnet för att döpa om ugglan.
 Inställningar (⚙ uppe till höger): Konto (synka nu, logga ut) och 💾 Säkerhetskopia: "Ladda ner säkerhetskopia" sparar all data som en fil, "Återställ från fil" läser in en sådan fil (allt ersätts, även på kontot – en kopia av det man har laddas ner först). Utseende: Bakgrund (färger, toningar, egen bild och frostad effekt – det är här man byter bakgrund), Mörkt läge, Animationer. Övning: Dagsmål, Smart repetition (kort kommer tillbaka efter 1, 3, 7, 14, 30 dagar), Öva mer på det du ofta får fel. AI-koppling (worker-adress och appnyckel). Flashcards: vilket håll korten visas (Standard, Slump, Tvärtom). Memory: hur länge korten ligger uppvända. Övningsriktning för andra övningar. Nollställ progress. Kategorier.
 Konfigar: ☰ uppe till vänster → välj konfig, ✏️ för att ändra (namn, ikon, färg, språk eller ämne), 🗂️ för kortlekarna, ＋ Skapa ny konfig.
@@ -207,6 +209,12 @@ const chatUI = (() => {
       <div class="chat-head-text"><b>Fråga ${mNameHtml()}</b><small class="chat-sub"></small></div>
       <button class="chat-hbtn chat-new" type="button" title="Ny chatt" aria-label="Starta en ny chatt">
         <svg viewBox="0 0 24 24"><path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6 M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z"/></svg></button>
+      <button class="chat-hbtn pf-full" type="button" title="Helskärm" aria-label="Visa i helskärm">
+        <svg viewBox="0 0 24 24"><path d="M4 9V4h5 M20 9V4h-5 M4 15v5h5 M20 15v5h-5"/></svg></button>
+      <button class="chat-hbtn pf-home" type="button" title="Hem" aria-label="Gå till startsidan">
+        <svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5 M5.5 9.5V20h5v-6h3v6h5V9.5"/></svg></button>
+      <button class="chat-hbtn pf-min" type="button" title="Minimera" aria-label="Lämna helskärm">
+        <svg viewBox="0 0 24 24"><path d="M9 4v5H4 M15 4v5h5 M9 20v-5H4 M15 20v-5h5"/></svg></button>
       <button class="chat-hbtn chat-close" type="button" title="Stäng" aria-label="Stäng chatten">
         <svg viewBox="0 0 24 24"><path d="M6 6l12 12 M18 6L6 18"/></svg></button>
     </div>
@@ -790,12 +798,19 @@ const chatUI = (() => {
   function close() {
     open = false;
     hideList();
-    panel.classList.remove("open");
+    panel.classList.remove("open", "fullscreen");
+    document.body.classList.remove("chat-full");
     fab.classList.remove("active");
     document.body.classList.remove("chat-open");
   }
   fab.onclick = () => open ? close() : show();
   panel.querySelector(".chat-close").onclick = close;
+  // Helskärm: chatten över hela skärmen, med bara Hem och Minimera
+  const setFull = on => { panel.classList.toggle("fullscreen", on); document.body.classList.toggle("chat-full", on); if (on) hideList(); };
+  panel.querySelector(".pf-full").onclick = () => setFull(true);
+  panel.querySelector(".pf-min").onclick = () => setFull(false);
+  panel.querySelector(".pf-home").onclick = () => { setFull(false); close(); if (typeof showHome === "function") showHome(); };
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && panel.classList.contains("fullscreen")) { e.preventDefault(); e.stopPropagation(); setFull(false); } }, true);
   panel.querySelector(".chat-new").onclick = () => { newChat(); playClass(panel.querySelector(".chat-new"), "pop"); };
   panel.querySelector(".cd-new").onclick = () => newChat();
   // Maskoten blinkar ibland med ögonen på knappen

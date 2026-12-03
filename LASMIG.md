@@ -117,6 +117,9 @@ Stäng och öppna appen på enheterna för att få den nya versionen.
 - **AI**: se `..\ai-worker\AI-INSTALLATION.md`. Kopplas in under ⚙ på varje enhet.
 - **Uttal**: 🔊 läser upp på spanska med webbläsarens röst.
 - **Helskärm**: knappen ⛶ uppe till höger.
+- **Uppgraderingar** (Butiken → ⬆ Uppgraderingar): köps för mynt och gäller för alltid, t.ex. Dubbla mynt,
+  Dubbel XP, Kombo-sköld och Tur i kistor. Varje nivå ger lite mer och kostar lite mer.
+- **Helskärm** i Notes och AI-chatten: knappen med fyra hörn. I helskärm finns bara Hem och Minimera.
 - **Säkerhetskopia** (⚙ Inställningar → Konto): ladda ner all data som en fil, eller återställ från en sådan fil.
   AI-nyckeln och egna bakgrundsbilder följer inte med. Vid återställning laddas en kopia av det du har nu ner först.
 - **Kalendern**: tryck på en dag för att lägga in ett prov, uppgifter utan kortlekar (bocka av när de är klara)

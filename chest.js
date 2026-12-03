@@ -129,7 +129,7 @@ let chBackfill = false;
 })();
 function chAdd(n) {
   const s = chState(), before = chEarned(s);
-  s.xp += Math.round(n);
+  s.xp += Math.round(n * (1 + (typeof perkVal === "function" ? perkVal("chestxp") : 0) / 100));   // uppgraderingen Snabbare kistor
   chSave(s);
   const got = chEarned(s) - before;
   if (got > 0) {
@@ -150,22 +150,31 @@ function chRollRarity(w) {
 function chRoll(type) {
   const w = getWardrobe(), pool = chDroppable(), taken = new Set();
   let lv = Array.from({ length: type.rolls }, () => chRollRarity(type.w));
+  // Uppgraderingar: Extra pryl och Tur i kistor
+  const perk = id => typeof perkRoll === "function" && perkRoll(id);
+  let extra = false;
+  if (perk("extra")) { lv.push(chRollRarity(type.w)); extra = true; }
+  const lucky = new Set();
+  lv = lv.map((l, i) => { if (l < 5 && perk("luck")) { lucky.add(i); return l + 1; } return l; });
   if (type.min && Math.max(...lv) < RAR_BY_ID[type.min].lvl) lv[lv.length - 1] = RAR_BY_ID[type.min].lvl;
+  const luckyLv = lv.filter((l, i) => lucky.has(i));
   lv.sort((a, b) => a - b);   // bästa sist, som i spelen
   const out = [{ kind: "coins", n: chRand(...type.coins) }];
   for (let l of lv) {
+    const wasLucky = luckyLv.includes(l) && (luckyLv.splice(luckyLv.indexOf(l), 1), true);
     // Finns det ingen pryl alls med den rariteten, ta närmaste lägre
     let cands = [];
     for (let k = l; k >= 0 && !cands.length; k--) cands = pool.filter(it => itemRarity(it).lvl === k);
     const fresh = cands.filter(it => !w.owned[it.id] && !taken.has(it.id));
     if (fresh.length) {
       const it = mPick(fresh); taken.add(it.id);
-      out.push({ kind: "item", it, rar: itemRarity(it) });
+      out.push({ kind: "item", it, rar: itemRarity(it), lucky: wasLucky });
     } else if (cands.length) {
       const it = mPick(cands), rar = itemRarity(it);
-      out.push({ kind: "item", it, rar, dupe: rar.dupe });
+      out.push({ kind: "item", it, rar, dupe: rar.dupe, lucky: wasLucky });
     }
   }
+  if (extra && out.length > 1) out[out.length - 1].extra = true;
   return out;
 }
 function chApply(loot) {
@@ -320,6 +329,7 @@ function chCard(d) {
     front.append(pic, el("b", "ch-name", d.it.name), el("span", "ch-rar", r.name));
     front.append(el("span", "ch-tag" + (d.dupe ? " dupe" : ""), d.dupe ? `Dubblett → +${d.dupe} 🪙` : "NY!"));
     front.append(el("small", "ch-slot", SLOTS.find(s => s.id === d.it.slot)?.name || ""));
+    if (d.lucky || d.extra) front.append(el("span", "ch-perk", d.lucky ? "TUR! +1 raritet" : "EXTRA PRYL!"));
   }
   inner.append(back, front);
   card.append(inner);
