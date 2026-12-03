@@ -287,15 +287,18 @@ function backupInfoText() {
   return last ? `Senaste säkerhetskopian på den här enheten: ${new Date(last).toLocaleString("sv-SE", { dateStyle: "medium", timeStyle: "short" })}. Spara filen någon annanstans också, t.ex. i molnet.`
     : "Spara all din data som en fil – kort, kortlekar, XP, anteckningar, kalender, garderob och inställningar. Spara filen någon säker plats, t.ex. i molnet.";
 }
-async function backupNow(btn) {
-  btn.disabled = true; const old = btn.textContent; btn.textContent = "Förbereder…";
+function backupNow(btn) {
+  // Laddas ner direkt i klicket (vissa webbläsare stoppar nedladdningar som startar efter en väntan).
+  // Datan på enheten är redan synkad med kontot.
   try {
-    // Hämta det senaste från kontot först, så att kopian är aktuell
-    if (syncOn() && syncToken() && navigator.onLine) { try { await syncNow({ force: true }); } catch { /* kopiera det som finns */ } }
     const n = backupDownload();
     toast(`💾 Säkerhetskopian är nedladdad (${n} delar)`);
     const info = document.getElementById("backupInfo"); if (info) info.textContent = backupInfoText();
-  } finally { btn.disabled = false; btn.textContent = old; }
+    if (btn) playClass(btn, "pop");
+  } catch (e) {
+    console.warn("Säkerhetskopia misslyckades:", e);
+    toast("Det gick inte att ladda ner säkerhetskopian: " + (e.message || e));
+  }
 }
 async function backupRestore(fileObj) {
   let file;
@@ -330,18 +333,18 @@ async function backupRestore(fileObj) {
     toast("Det gick inte att återställa: " + (e.message || e));
   }
 }
-// Kopplas in när alla filer har laddats (decks.js definierar klViewChange senare och skulle annars skriva över kopplingen)
-setTimeout(function backupHook() {
-  const prev = typeof klViewChange === "function" ? klViewChange : null;
-  window.klViewChange = function (name) {
-    if (prev) prev(name);
-    if (name !== "settings") return;
-    const b = document.getElementById("btnBackup"), r = document.getElementById("btnRestore"), f = document.getElementById("restoreFile");
-    if (!b || !r || !f) return;
-    document.getElementById("backupInfo").textContent = backupInfoText();
-    b.onclick = () => backupNow(b);
-    r.onclick = () => { f.value = ""; f.click(); };
-    f.onchange = () => { if (f.files && f.files[0]) backupRestore(f.files[0]); };
-  };
-  if (currentView === "settings") window.klViewChange("settings");
-}, 0);
+// Knapparna kopplas via document, så att det fungerar oavsett i vilken ordning appens filer laddas
+document.addEventListener("click", e => {
+  const b = e.target.closest?.("#btnBackup, #btnRestore");
+  if (!b) return;
+  if (b.id === "btnBackup") backupNow(b);
+  else { const f = document.getElementById("restoreFile"); if (f) { f.value = ""; f.click(); } }
+});
+document.addEventListener("change", e => {
+  if (e.target?.id === "restoreFile" && e.target.files && e.target.files[0]) backupRestore(e.target.files[0]);
+});
+// Texten om senaste säkerhetskopian (när Inställningar öppnas)
+new MutationObserver(() => {
+  const info = document.getElementById("backupInfo");
+  if (info && !info.dataset.set) { info.dataset.set = "1"; info.textContent = backupInfoText(); }
+}).observe(document.documentElement, { childList: true, subtree: true });
