@@ -54,12 +54,16 @@ function skHue(css) {
   return { h, s, l, rgb: [r, g, b] };
 }
 function skBucket(h) { return h < 15 || h >= 345 ? 0 : h < 40 ? 1 : h < 65 ? 2 : h < 160 ? 3 : h < 195 ? 4 : h < 250 ? 5 : h < 300 ? 6 : 7; }
-function skTag(e) {
-  if (e.dataset.sk || e.closest(SK_SKIP)) return;
-  const cs = getComputedStyle(e);
-  const bg = cs.backgroundImage;
-  const r = e.getBoundingClientRect();
-  if (!bg.includes("gradient") || r.width < 44 || r.height < 34) { if (r.width) e.dataset.sk = "0"; return; }
+// Mätningen (läsa) och märkningen (skriva) görs i två omgångar: att växla mellan dem för varje knapp
+// tvingade webbläsaren att räkna om hela sidans layout en gång per knapp (startsidan hackade på mobilen)
+function skMeasure(e) {
+  if (e.dataset.sk || e.closest(SK_SKIP)) return null;
+  const bg = getComputedStyle(e).backgroundImage, r = e.getBoundingClientRect();
+  return { e, bg, w: r.width, h: r.height };
+}
+function skTag(e) { const m = skMeasure(e); if (m) skMark(m); }
+function skMark({ e, bg, w, h }) {
+  if (!bg.includes("gradient") || w < 44 || h < 34) { if (w) e.dataset.sk = "0"; return; }
   const c = skHue(bg);
   if (!c || c.s < 0.28 || c.l < 0.15 || c.l > 0.9) { e.dataset.sk = "0"; return; }
   e.dataset.sk = "1";
@@ -75,16 +79,25 @@ function skPaint(e) {
   const [a, b, d] = t.pal[Number(e.dataset.skb) || 0];
   e.style.setProperty("--sk1", a); e.style.setProperty("--sk2", b); e.style.setProperty("--skd", d || b);
 }
-function skScan(root = document.body) {
-  if (root.nodeType !== 1) return;
-  if (root.matches?.(SK_SEL)) skTag(root);
-  root.querySelectorAll?.(SK_SEL).forEach(skTag);
+function skScan(root = document.body) { skScanAll([root]); }
+function skScanAll(roots) {
+  const els = new Set();
+  for (const root of roots) {
+    if (root.nodeType !== 1 || !root.isConnected) continue;
+    if (root.matches?.(SK_SEL)) els.add(root);
+    root.querySelectorAll?.(SK_SEL).forEach(x => els.add(x));
+  }
+  const found = [];
+  for (const e of els) { const m = skMeasure(e); if (m) found.push(m); }   // först alla mätningar …
+  found.forEach(skMark);                                                    // … sedan alla ändringar
 }
-// Nya knappar mäts när de har ritats (en gång per bildruta)
-let skQueue = new Set(), skRaf = 0;
+// Nya knappar mäts när de har ritats (en gång per bildruta). Med Original-temat utan kantlinje behövs
+// ingen mätning alls – då mäts knapparna först när du byter tema (skinApply)
+let skQueue = new Set(), skRaf = 0, skOn = true;
 new MutationObserver(list => {
+  if (!skOn) return;
   for (const m of list) for (const n of m.addedNodes) if (n.nodeType === 1) skQueue.add(n);
-  if (!skRaf && skQueue.size) skRaf = requestAnimationFrame(() => { skRaf = 0; const q = [...skQueue]; skQueue = new Set(); q.forEach(n => n.isConnected && skScan(n)); });
+  if (!skRaf && skQueue.size) skRaf = requestAnimationFrame(() => { skRaf = 0; const q = [...skQueue]; skQueue = new Set(); skScanAll(q); });
 }).observe(document.body, { childList: true, subtree: true });
 
 // ---------- Använda temat ----------
@@ -101,9 +114,12 @@ function skinApply() {
   root.dataset.skinLine = t.line === "orig" ? "orig" : "pal";
   root.dataset.skinGlow = t.glow ? "on" : "off";
   document.querySelectorAll('[data-sk="1"]').forEach(skPaint);
+  const was = skOn;
+  skOn = !!p.ol || t.mode !== "orig";
+  if (skOn && !was) requestAnimationFrame(() => skScan());
 }
 skinApply();
-requestAnimationFrame(() => skScan());
+requestAnimationFrame(() => { if (skOn) skScan(); });
 
 // ---------- Tema-sidan (Inställningar → Tema) ----------
 function showSkin() {

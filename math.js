@@ -1162,7 +1162,8 @@ function mathPlay(run) {
   const queue = run.queue.map(x => ({ ...x, tries: 0 }));
   const total = queue.length;
   const t0 = Date.now();
-  let done = 0, firstWrong = 0, combo = 0, xp = 0, coins = 0, cur = null, inst = null, field = null, checked = false, hintsUsed = 0, mcSel = null, ink = null;
+  let done = 0, firstWrong = 0, combo = typeof comboLoad === "function" ? comboLoad() : 0, xp = 0, coins = 0, cur = null, inst = null, field = null, checked = false, hintsUsed = 0, mcSel = null, ink = null;
+  if (typeof comboCarry === "function") comboCarry(combo);   // kombon från förra övningen fortsätter
   const log = [];          // { tid, sid, q, given, correct, ok, first, hints }
   mathLive = { run, log };
   hintBtn.classList.toggle("hidden", isTest);
@@ -1320,6 +1321,7 @@ function mathPlay(run) {
     mathProgSave(p);
     // XP – mer för matte än för ett kort, mindre med ledtrådar eller om uppgiften kom tillbaka
     combo = r.ok ? combo + 1 : (typeof perkShield === "function" && perkShield(combo) ? combo : 0);
+    if (typeof comboSave === "function") comboSave(combo);
     const mult = r.ok ? (cur.retry ? 1 : hintsUsed ? 2 : 3) + (combo >= 10 ? 2 : combo >= 5 ? 1 : 0) : 1;
     const res = awardPractice("m:" + cur.tid, r.ok, 0, { mult, mode: "math", isCard: false, noBox: true, combo });
     if (res) { xp += res.gained; coins += res.coins || 0; showXP(res, checkBtn); }

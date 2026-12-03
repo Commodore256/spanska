@@ -3666,6 +3666,8 @@ body.is-scrolling *, body.is-scrolling *::before, body.is-scrolling *::after { a
 .pager.dragging .pg-track, .pager.moving .pg-track { will-change: transform; }
 /* Sidorna som inte syns ritas inte (sparar minne på mobilen) */
 .pager:not(.dragging):not(.moving) .pg-slide[inert] { visibility: hidden; }
+/* … och deras animationer står still: dolda animationer räknades ändå om varje bildruta (startsidan hackade) */
+.pg-slide[inert] *, .pg-slide[inert] *::before, .pg-slide[inert] *::after { animation-play-state: paused !important; }
 
 /* ---------- Plugg-tid på startsidan: bara diagrammet ---------- */
 .tt-compact { cursor: pointer; padding-top: 12px; }
@@ -4572,3 +4574,72 @@ html[data-theme="dark"] .feedback .vo-pct { background: rgba(0,0,0,.25); }
   .write.vo-on .card-text { font-size: 1.5rem; }
   .vo-btns { flex-wrap: nowrap; }
 }
+
+/* =====================================================================
+   ⚡ Mjukare startsida (framför allt på mobilen)
+   Animationer av SVG-delar, bakgrundsbilder, skuggor och filter räknas av processorn i varje bildruta.
+   Transform och opacity på vanliga element räknas av grafikkortet och kostar nästan inget.
+   ===================================================================== */
+/* Chatten och anteckningarna: inget rör sig medan rutorna är stängda */
+.chat-panel:not(.open) *, .notes-panel:not(.open) * { animation-play-state: paused !important; }
+
+@media (pointer: coarse) {
+  /* Glidande färger och ränder står still på mobilen */
+  .sp-level, .sp3 .xp-bar > i, .ch-bar2.fx-bar i, .mview .m-stage, .mview .chal-bar i, .tt-hand, .tt-hand2,
+  .pv-ic-pen, .mc3-pen, .fx-streak svg, .ch-home::after { animation: none !important; }
+  .pv-ic-check { animation: none !important; stroke-dashoffset: 0; }
+  .ch-home::after { opacity: 0; }
+  .pv-home, .mc3, .mh-go, .pm-smart { animation-name: viewIn !important; }
+  /* Kistan vickar som en helhet i stället för SVG-bilden med skugga */
+  .ch-home.ready .ch-home-ic .chest-svg, .ch-done-btn .ch-home-ic .chest-svg { animation: none !important; }
+  .ch-home.ready .ch-home-ic, .ch-done-btn .ch-home-ic { animation: ch-wiggle 1.6s ease-in-out infinite; transform-origin: 50% 90%; }
+  /* Pulsen utan skugga (skuggan ritades om i varje bildruta) */
+  @keyframes kl-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+  /* Glansen på belöningsknappar glider som en bit i stället för att bakgrunden ritas om */
+  .fx-shine { background-size: 100% 100%; transform: translateX(-100%); animation: fx-shine-t 2.8s ease-in-out infinite; }
+
+  /* Ugglan: hela kroppen andas och hoppar mjukt (grafikkortet), och ögon, öron, svans och gnistor
+     rör sig i korta omgångar några sekunder i taget (mascot.js) i stället för hela tiden */
+  .mascot .m-all { animation: none !important; }
+  .mascot:not(.m-burst) svg * { animation: none !important; }
+  .mascot { transform-origin: 50% 94%; animation: mc-breathe 3.2s ease-in-out infinite; }
+  .mascot[data-mood="happy"], .mascot[data-mood="love"] { animation: mc-hop .7s ease-in-out infinite; }
+  .mascot[data-mood="celebrate"] { animation: mc-jump .9s ease-in-out infinite; }
+  .mascot[data-mood="sad"] { animation: mc-slump 3s ease-in-out infinite; }
+  .mascot[data-mood="proud"] { animation: mc-puff 1.6s ease-in-out infinite; }
+  .mascot[data-mood="sleepy"] { animation: mc-sway 3.5s ease-in-out infinite; }
+  .mascot[data-mood="shock"] { animation: mc-shake .35s linear 3; }
+  .mascot[data-mood="celebrate"]:not(.m-burst) .m-arm-l { transform: rotate(120deg); }
+  .mascot[data-mood="celebrate"]:not(.m-burst) .m-arm-r { transform: rotate(-120deg); }
+  .mascot[data-mood="wave"]:not(.m-burst) .m-arm-r { transform: rotate(-115deg); }
+  .mascot.m-burst .m-blink { animation: m-blink 2.4s 1 !important; }
+  .mascot.m-burst:not([data-mood="sad"]) .m-ear { animation: m-tuft 2.4s ease-in-out 1 !important; }
+  .mascot.m-burst[data-mood="idle"] .m-head { animation: m-owl-tilt 2.4s ease-in-out 1 !important; }
+}
+@keyframes mc-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.015, .985); } }
+@keyframes mc-hop { 0%, 100% { transform: translateY(0) scale(1, 1); } 15% { transform: translateY(0) scale(1.05, .94); } 50% { transform: translateY(-4.8%) scale(.97, 1.03); } }
+@keyframes mc-jump { 0%, 100% { transform: translateY(0) scale(1.06, .92); } 40% { transform: translateY(-10%) rotate(-4deg); } 70% { transform: translateY(-5.5%) rotate(4deg); } }
+@keyframes mc-slump { 0%, 100% { transform: scale(1, .97); } 50% { transform: scale(1.01, .95); } }
+@keyframes mc-puff { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+@keyframes mc-sway { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+@keyframes mc-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-3%); } 75% { transform: translateX(3%); } }
+@keyframes fx-shine-t { 0%, 55% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+
+/* ---------- Importera direkt till en kortlek ---------- */
+.kli-hero { flex-direction: column; align-items: stretch; margin-bottom: 16px; }
+.kli-hero p { margin: 0; opacity: .92; font-weight: 600; }
+.kd-btn.photo { background: linear-gradient(120deg, #e64980, #f76707); box-shadow: 0 6px 0 #a61e4d, 0 12px 20px rgba(230,73,128,.3); }
+.kd-btn.mine { background: linear-gradient(120deg, #0ca678, #15aabf); box-shadow: 0 6px 0 #087f5b, 0 12px 20px rgba(12,166,120,.28); }
+.kli-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; align-items: end; padding: 14px; margin-bottom: 22px; border-radius: 20px;
+  background: var(--card); border: 2px solid var(--border); box-shadow: 0 5px 0 var(--border); }
+.kli-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.kli-field > span { font-size: .75rem; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.kli-field input, .kli-field textarea { width: 100%; font: inherit; font-size: 1.05rem; padding: 11px 12px; border-radius: 14px; border: 2px solid var(--input-border);
+  border-bottom-width: 4px; background: var(--bg); color: var(--text); resize: vertical; }
+.kli-field input:focus, .kli-field textarea:focus { outline: none; border-color: #1c7ed6; box-shadow: 0 0 0 4px rgba(28,126,214,.15); }
+.kli-form .btn { grid-column: 1 / -1; border-radius: 14px; font-weight: 900; background: linear-gradient(120deg, #51cf66, #2f9e44); box-shadow: 0 4px 0 #1b6e30; }
+.kli-form .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #1b6e30; }
+.kli-form .btn:disabled { opacity: .6; }
+.kli-form p { grid-column: 1 / -1; margin: 0; }
+.kli-more { list-style: none; text-align: center; padding: 6px 0; }
+@media (max-width: 560px) { .kli-form { grid-template-columns: 1fr; } }

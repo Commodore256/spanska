@@ -16,6 +16,7 @@ let pgIndex = 1, pgEl = null, pgTrack = null, pgFromAdv = false, pgFilling = fal
 function pgFill(slide, fn) {
   const realRender = render, keep = { title: titleEl.textContent, goBack, reopen }, bodyAdv = document.body.classList.contains("adv-bg");
   pgFilling = true;
+  slide.dataset.filled = "1";
   render = tplId => { slide.replaceChildren(document.getElementById(tplId).content.cloneNode(true)); };
   try { fn(); } catch (e) { console.warn("Sidan kunde inte ritas:", e); }
   finally {
@@ -29,10 +30,25 @@ function pgTitle(i) {
   if (PG_PAGES[i].id === "mascot") return `${mascotName()} 🦉`;
   return homeTitle();
 }
+// Sidorna bredvid ritas när telefonen har tid över (inte samtidigt som startsidan) – eller direkt om du sveper dit
+const PG_FILL = {
+  adv: s => { pgFill(s, () => showAdventure({ back: showHome })); const coins = s.querySelector("#advCoins"); if (coins) coins.textContent = getCoins(); },
+  mascot: s => pgFill(s, () => showMascot("inv"))
+};
+function pgEnsure(i) {
+  const s = pgTrack && alive(pgTrack) ? pgTrack.children[i] : null;
+  if (!s || s.dataset.filled || !PG_FILL[s.dataset.page]) return;
+  PG_FILL[s.dataset.page](s);
+}
+function pgIdle(fn) {
+  const run = () => { if (pgTrack && alive(pgTrack) && currentView === "home") fn(); };
+  if ("requestIdleCallback" in window) requestIdleCallback(run, { timeout: 1500 }); else setTimeout(run, 400);
+}
 // Går till en sida. instant = utan animation.
 function pgGo(i, instant = false) {
   if (!pgTrack || !alive(pgTrack)) return;
   pgIndex = Math.max(0, Math.min(PG_PAGES.length - 1, i));
+  pgEnsure(pgIndex);
   pgTrack.style.transition = instant || !animOn() ? "none" : "";
   pgTrack.style.transform = `translateX(${-pgIndex * 100}%)`;
   pgEl.classList.add("moving"); clearTimeout(pgGo.t); pgGo.t = setTimeout(() => pgEl?.classList.remove("moving"), instant ? 30 : 500);
@@ -64,16 +80,18 @@ function pgBuild() {
   view.append(pgEl);
   document.body.classList.add("pager-on");
   pgIndex = 1; pgGo(1, true);
-  // Sidorna bredvid ritas direkt, så att de redan finns där när du sveper
-  pgFill(slides[2], () => showAdventure({ back: showHome }));
-  const coins = slides[2].querySelector("#advCoins"); if (coins) coins.textContent = getCoins();
-  pgFill(slides[0], () => showMascot("inv"));
   // Klick i äventyret: kom tillbaka hit (till äventyrssidan) efter lektionen
   slides[2].addEventListener("click", () => { pgFromAdv = true; }, true);
   pgHomeButtons();
   pgSwipe();
   if (pgStart !== null) { const s = pgStart; pgStart = null; pgGo(s, true); }
+  // Sidorna bredvid ritas en i taget när startsidan har ritats klart, så att den inte hackar när den visas.
+  // När appen startar visas laddningsskärmen tills allt är ritat (index.html).
+  pgIdle(() => { pgEnsure(2); pgIdle(() => { pgEnsure(0); pgSplashDone(); }); });
 }
+function pgSplashDone() { requestAnimationFrame(() => requestAnimationFrame(() => window.splashDone?.())); }
+// Startar appen på något annat än startsidan (t.ex. inloggningen): göm laddningsskärmen när sidan har laddat
+addEventListener("load", () => setTimeout(() => { if (!document.querySelector(".pager")) window.splashDone?.(); }, 300));
 // Knapparna på startsidan sveper till garderoben i stället för att öppna en ny vy
 function pgHomeButtons() {
   const open = view.querySelector(".hm-open"), chal = view.querySelector(".hm-chal");
@@ -96,7 +114,7 @@ function pgSwipe() {
     if (!mode) {
       if (Math.abs(mx) < 10 && Math.abs(my) < 10) return;
       mode = Math.abs(mx) > Math.abs(my) * 1.2 ? "x" : "y";
-      if (mode === "x") { try { box.setPointerCapture(id); } catch { /* inget */ } track.style.transition = "none"; box.classList.add("dragging"); }
+      if (mode === "x") { pgEnsure(pgIndex - 1); pgEnsure(pgIndex + 1); try { box.setPointerCapture(id); } catch { /* inget */ } track.style.transition = "none"; box.classList.add("dragging"); }
     }
     if (mode !== "x") return;
     moved = true;

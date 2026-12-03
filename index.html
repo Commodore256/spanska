@@ -8,6 +8,18 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <style>
+    /* Laddningsskärmen när appen startar (göms av pager.js när startsidan och sidorna bredvid är färdigritade) */
+    #splash { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 16px; background: #fdf8f0; color: #777; font: 600 .95rem system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; transition: opacity .35s ease; }
+    html[data-theme="dark"] #splash { background: #1d1b19; color: #b9b0a5; }
+    #splash.out { opacity: 0; pointer-events: none; }
+    #splash .spl-owl { width: 104px; height: 112px; animation: spl-bob 1.3s ease-in-out infinite; }
+    #splash .spl-bar { width: 150px; height: 8px; border-radius: 99px; background: rgba(127,127,127,.2); overflow: hidden; }
+    #splash .spl-bar i { display: block; width: 45%; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #ff6b6b, #f06595, #845ef7); animation: spl-run 1.1s ease-in-out infinite; }
+    @keyframes spl-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    @keyframes spl-run { from { transform: translateX(-110%); } to { transform: translateX(230%); } }
+  </style>
   <link rel="stylesheet" href="style.css">
   <script>
     // Sätt ljust/mörkt läge direkt, innan sidan ritas (ingen blinkning).
@@ -25,6 +37,30 @@
   </script>
 </head>
 <body>
+  <div id="splash" role="status" aria-label="Appen laddar">
+    <svg class="spl-owl" viewBox="0 0 104 112" aria-hidden="true">
+      <path d="M22 30 14 8l24 14M82 30l8-22-24 14" fill="#8a5a3c"/>
+      <ellipse cx="52" cy="64" rx="40" ry="44" fill="#a0694a"/>
+      <ellipse cx="52" cy="80" rx="24" ry="24" fill="#f3d9b1"/>
+      <circle cx="36" cy="50" r="16" fill="#fff"/><circle cx="68" cy="50" r="16" fill="#fff"/>
+      <circle cx="38" cy="52" r="7" fill="#2c2c2c"/><circle cx="66" cy="52" r="7" fill="#2c2c2c"/>
+      <circle cx="40" cy="49" r="2.4" fill="#fff"/><circle cx="68" cy="49" r="2.4" fill="#fff"/>
+      <path d="M46 64h12l-6 9z" fill="#f59f00"/>
+      <path d="M36 106c4-6 10-6 14 0M54 106c4-6 10-6 14 0" stroke="#f59f00" stroke-width="5" stroke-linecap="round" fill="none"/>
+    </svg>
+    <div class="spl-bar"><i></i></div>
+    <span>Laddar…</span>
+  </div>
+  <script>
+    // Göms när startsidan är klar (pager.js) – men aldrig längre än några sekunder
+    window.splashDone = function () {
+      var s = document.getElementById("splash");
+      if (!s || s.classList.contains("out")) return;
+      s.classList.add("out");
+      setTimeout(function () { s.remove(); }, 400);
+    };
+    setTimeout(window.splashDone, 5000);
+  </script>
   <header class="topbar">
     <button id="btnHome" class="icon-btn" title="Tillbaka" aria-label="Tillbaka">⌂</button>
     <button id="btnMenu" class="icon-btn" title="Konfigar" aria-label="Konfigar">☰</button>
@@ -400,7 +436,7 @@
       <div class="kd-actions">
         <button id="kdPractice" class="kd-btn play"><span class="kd-btn-icon" data-ic="play"></span><span><b>Öva kortleken</b><small></small></span></button>
         <button id="kdExam" class="kd-btn exam"><span class="kd-btn-icon" data-ic="exam"></span><span><b>Provläge</b><small>Ett prov på lekens kort</small></span></button>
-        <button id="kdImport" class="kd-btn import"><span class="kd-btn-icon" data-ic="download"></span><span><b>Importera kort från Mina kort</b><small>Välj kort med plusknappen</small></span></button>
+        <button id="kdImport" class="kd-btn import"><span class="kd-btn-icon" data-ic="download"></span><span><b>Importera kort</b><small>Text, bild/PDF, skriv in – eller från Mina kort</small></span></button>
         <button id="kdNewSub" class="kd-btn sub"><span class="kd-btn-icon" data-ic="plus"></span><span><b>Ny underkortlek</b><small>Med egen typ, färg och ikon</small></span></button>
         <button id="kdEdit" class="kd-btn edit"><span class="kd-btn-icon" data-ic="pen"></span><span><b>Ändra leken</b><small>Namn, typ, färg – eller ta bort</small></span></button>
       </div>
@@ -408,6 +444,36 @@
       <div id="kdSubs" class="kl-grid subs"></div>
       <h3 class="kd-h"><span class="kd-h-ic" data-ic="book"></span><span id="kdCardsHead"></span></h3>
       <ul id="kdCards" class="kd-cards"></ul>
+    </section>
+  </template>
+
+  <!-- Importera kort direkt till en kortlek (korten hamnar inte i Mina kort) -->
+  <template id="tpl-kl-import">
+    <section class="kli">
+      <div id="kliHero" class="kl-hero kli-hero">
+        <span class="kl-blob b1"></span><span class="kl-blob b2"></span>
+        <div class="kd-hero-main">
+          <span id="kliIcon" class="kl-hero-icon"></span>
+          <div class="kl-hero-text">
+            <h2 id="kliName"></h2>
+            <p>Korten hamnar bara i den här kortleken – inte i Mina kort.</p>
+          </div>
+        </div>
+      </div>
+      <div class="kd-actions kli-actions">
+        <button id="kliText" class="kd-btn import"><span class="kd-btn-icon" data-ic="clipboard"></span><span><b>Från text</b><small>Klistra in en text – AI:n plockar ut begreppen och du sveper</small></span></button>
+        <button id="kliPhoto" class="kd-btn photo"><span class="kd-btn-icon" data-ic="camera"></span><span><b>Från bild eller PDF</b><small>Fota en sida eller välj en PDF</small></span></button>
+        <button id="kliMine" class="kd-btn mine"><span class="kd-btn-icon" data-ic="inbox"></span><span><b>Från Mina kort</b><small>Lägg kopior av kort du redan har</small></span></button>
+      </div>
+      <h3 class="kd-h"><span class="kd-h-ic" data-ic="pen"></span>Skriv in kort</h3>
+      <form id="kliForm" class="kli-form" autocomplete="off">
+        <label class="kli-field"><span id="kliSvLabel"></span><input id="kliSv" type="text"></label>
+        <label class="kli-field"><span id="kliEsLabel"></span><input id="kliEs" type="text"></label>
+        <button id="kliAdd" class="btn good" type="submit">＋ Lägg till i leken</button>
+        <p id="kliStatus" class="muted small"></p>
+      </form>
+      <h3 class="kd-h"><span class="kd-h-ic" data-ic="book"></span><span id="kliRecentHead"></span></h3>
+      <ul id="kliRecent" class="kd-cards"></ul>
     </section>
   </template>
 

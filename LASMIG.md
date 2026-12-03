@@ -131,6 +131,14 @@ Stäng och öppna appen på enheterna för att få den nya versionen.
   visar hur många du har att öppna. Var 5:e är en Stor kista, var 20:e en Megakista. Prylarna har raritet:
   Common, Rare, Super Rare, Epic, Mythic och Legendary (med färg som i Fortnite). 19 prylar finns bara i kistor.
   Dubbletter blir mynt. Mynt, garderob och utmaningar finns när du sveper åt höger.
+- **Kortlekar → Importera kort**: Från text, Från bild eller PDF, Skriv in kort (en ruta räcker – AI:n skriver den andra)
+  eller Från Mina kort. Med de tre första hamnar korten bara i leken/underleken, inte i Mina kort.
+- **Kombon följer med**: har du t.ex. 10 i rad när en övning blir klar börjar nästa övning på 10 i rad (och samma
+  XP-bonus). Den nollställs först när du svarar fel. Sparas bara på enheten.
+- **Laddningsskärm**: när appen startar visas ugglan tills startsidan och sidorna bredvid är färdigritade.
+- **Mjukare på mobilen**: animationer som processorn måste rita om i varje bildruta (SVG-delar, glidande färger,
+  skuggor) körs inte hela tiden på mobilen. Ugglan andas och hoppar som en helhet, och ögon, öron och svans rör sig
+  i korta omgångar. Sidorna bredvid startsidan ritas när telefonen har tid över, och deras animationer står still.
 - **🎙️ Röstläge** (⚙ Inställningar → Övning, gäller bara den enheten): i Skrivförhör läser appen upp frågan och
   lyssnar på svaret. Mikrofonen är av medan appen pratar och slås på direkt efteråt. Det du säger skrivs i rutan.
   Säg **"klar"** (eller "listo") när du är färdig och **"börja om"** (eller "otra vez") för att tömma svaret –

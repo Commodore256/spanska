@@ -908,7 +908,10 @@ const notesUI = (function () {
     }
     drawSide();
   }
-  new MutationObserver(place).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  // Bara när chatten öppnas eller stängs (body byter klass ofta – att räkna om varje gång fick startsidan att hacka)
+  let chatWas = null;
+  new MutationObserver(() => { const c = document.body.classList.contains("chat-open"); if (c !== chatWas) { chatWas = c; place(); } })
+    .observe(document.body, { attributes: true, attributeFilter: ["class"] });
   addEventListener("resize", place);
   if (chatPanel) new ResizeObserver(place).observe(chatPanel);
 

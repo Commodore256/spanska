@@ -750,3 +750,26 @@ function mascotGreet(afterLogin = false) {
   if (currentView === "home") renderHomeMascot();
   setTimeout(pumpMascot, 900);
 })();
+
+// ---------- Ugglan på mobilen: små rörelser i korta omgångar ----------
+// På mobilen rör sig hela ugglan mjukt hela tiden (räknas av grafikkortet), medan ögon, öron, svans och
+// gnistor bara rör sig när hon har klassen m-burst (style.css). Varje uggla som syns får en sådan
+// omgång på 2,4 sekunder med några sekunders mellanrum – annars fick processorn rita om henne i varje bildruta.
+(function mascotBursts() {
+  const coarse = matchMedia("(pointer: coarse)"), BURST = 2400;
+  setInterval(() => {
+    if (!coarse.matches || !animOn() || document.hidden) return;
+    const now = Date.now();
+    for (const m of document.querySelectorAll(".mascot")) {
+      if (m.classList.contains("m-burst")) continue;
+      if (!m._mbNext) { m._mbNext = now + 400 + Math.random() * 1200; continue; }   // en ny uggla rör sig snart
+      if (now < m._mbNext) continue;
+      m._mbNext = now + BURST + 3500 + Math.random() * 4000;
+      if (m.closest(".pg-slide[inert], .chat-panel:not(.open), .notes-panel:not(.open)")) continue;
+      const r = m.getBoundingClientRect();
+      if (!r.width || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue;
+      m.classList.add("m-burst");
+      setTimeout(() => m.classList.remove("m-burst"), BURST);
+    }
+  }, 700);
+})();

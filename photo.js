@@ -67,8 +67,9 @@ async function photoOcr(files) {
 }
 
 function showPhoto() {
+  const kd = typeof klDirectDeck === "function" ? klDirectDeck() : null;   // import direkt till en kortlek
   titleEl.textContent = "Från bild eller PDF";
-  goBack = showMyCards; reopen = showPhoto;
+  goBack = kd ? () => showKlImport(kd.id) : showMyCards; reopen = showPhoto;
   render("tpl-photo", "photo");
   for (const n of document.querySelectorAll("#view .m-name")) n.textContent = mascotName();
   const c = cfg();

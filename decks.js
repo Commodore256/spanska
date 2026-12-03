@@ -50,7 +50,9 @@ const KL_SVG = {
   check: "M5 12.5l4.5 4.5L19 7",
   arrow: "M5 12h14 M13 5l7 7-7 7",
   inbox: "M22 12h-6l-2 3h-4l-2-3H2 M5.5 5h13L22 12v7a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-7z",
-  exam: "M9 2h6v4H9z M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3 M8.5 14.5l2.5 2.5 4.5-5"
+  exam: "M9 2h6v4H9z M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3 M8.5 14.5l2.5 2.5 4.5-5",
+  clipboard: "M9 2h6v4H9z M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3 M8 11h8 M8 15h6",
+  camera: "M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z M12 9a4 4 0 1 0 0 8a4 4 0 1 0 0-8z"
 };
 const KL_ICONS = ["book", "bookopen", "pen", "bulb", "scale", "landmark", "briefcase", "chart", "coins", "globe", "speech", "type",
   "flask", "target", "star", "flame", "rocket", "palette", "music", "calendar", "layers", "graduation", "map", "heart", "code"];
@@ -174,7 +176,7 @@ function showKortlekar(back) {
   if (!tops.length) {
     const empty = el("div", "kl-empty");
     if (typeof mascotEl === "function") empty.append(mascotEl("think", "kl-empty-fig"));
-    empty.append(el("p", "", "Inga kortlekar än! Skapa en lek, t.ex. ett kapitel i boken, och importera kort till den från Mina kort."));
+    empty.append(el("p", "", "Inga kortlekar än! Skapa en lek, t.ex. ett kapitel i boken, och importera kort till den – från en text, en bild, Mina kort eller genom att skriva in dem."));
     grid.after(empty);
   }
 }
@@ -212,7 +214,7 @@ function showKortlek(id) {
     showPracticeMenu(deck);
   };
   $("#kdPractice").querySelector("small").textContent = st.n ? `${st.n} kort${klChildren(id).length ? " inkl. underlekar" : ""}` : "Inga kort än";
-  $("#kdImport").onclick = () => klStartPick(id);
+  $("#kdImport").onclick = () => showKlImport(id);
   $("#kdEdit").onclick = () => showKlEdit(id, d.parent || null);
   const subBtn = $("#kdNewSub");
   subBtn.classList.toggle("hidden", !!d.parent);
@@ -237,7 +239,7 @@ function drawKlCardList(id) {
   ul.innerHTML = "";
   if (!own.length) {
     const li = el("li", "kd-empty");
-    li.append(klIconEl("inbox", "kd-empty-ic"), el("span", "", "Inga kort här än. Tryck ”Importera kort från Mina kort” och sedan plus vid korten du vill ha med."));
+    li.append(klIconEl("inbox", "kd-empty-ic"), el("span", "", "Inga kort här än. Tryck ”Importera kort” – från en text, en bild eller PDF, genom att skriva in dem, eller från Mina kort."));
     ul.append(li);
     return;
   }
@@ -250,11 +252,20 @@ function drawKlCardList(id) {
     lvl.title = `Nivå ${c.box || 0} av ${MAX_BOX}`;
     for (let b = 1; b <= MAX_BOX; b++) lvl.append(el("i", (c.box || 0) >= b ? "on" : ""));
     const del = el("button", "kd-del", "✕");
-    del.title = "Ta bort ur leken (kortet finns kvar i Mina kort)";
+    del.title = c.src ? "Ta bort ur leken (kortet finns kvar i Mina kort)" : "Ta bort kortet (det finns bara i den här leken)";
     del.onclick = () => {
-      saveKlCards(klCards().filter(x => x.id !== c.id));
+      const all = klCards(), at = all.findIndex(x => x.id === c.id);
+      if (at < 0) return;
+      const [gone] = all.splice(at, 1);
+      saveKlCards(all);
       li.classList.add("gone");
-      setTimeout(() => { if (currentView === "kl-deck") { drawKlCardList(id); refreshKlHero(id); } }, 220);
+      const redraw = () => { if (currentView === "kl-deck") { drawKlCardList(id); refreshKlHero(id); } };
+      setTimeout(redraw, 220);
+      if (typeof undoSnack === "function") undoSnack(`🗑 ”${c.sv || c.es}” är borttaget ur leken`, () => {
+        const list = klCards();
+        if (!list.some(x => x.id === gone.id)) { list.splice(Math.min(at, list.length), 0, gone); saveKlCards(list); }
+        redraw();
+      });
     };
     li.append(txt, lvl, del);
     if (c.yellow) li.classList.add("yellow");
@@ -364,6 +375,113 @@ function showKlEdit(id, parentId) {
     toast("🗑 Kortleken är borttagen");
     if (existing.parent) showKortlek(existing.parent); else showKortlekar();
   };
+}
+
+// ---------- Importera direkt till en kortlek (inte till Mina kort) ----------
+// klDirect = leken som Importera från text / bild (app.js, photo.js) lägger korten i. Gäller bara
+// medan du är i importvyerna (nollställs i klViewChange).
+let klDirect = null;
+function klDirectDeck() { return klDirect ? klDeck(klDirect) || null : null; }
+// Ett kort som bara finns i leken (src: null = ingen kopia av ett kort i Mina kort)
+function klAddDirect(deckId, sv, es) {
+  const list = klCards(), id = klNewId();
+  list.push({ id, src: null, deck: deckId, sv: sv || "", es: es || "", added: Date.now(), box: 0, seen: 0, right: 0, wrong: 0, lastSeen: 0 });
+  saveKlCards(list);
+  return id;
+}
+// Fyller i en sida som saknas – med AI:n, annars gratisöversättningen (samma som i Mina kort)
+async function klFill(sv, es) {
+  const t = { sv: sv || "", es: es || "", check: {} };
+  if (t.sv && t.es) return t;
+  try { await processCard(t); } catch (e) { console.warn("Kunde inte fylla i kortet:", e); }
+  return t;
+}
+// Ett kort lades till utan ena sidan: fyll i den i bakgrunden
+async function klFillLater(id) {
+  const c0 = klCards().find(x => x.id === id);
+  if (!c0 || (c0.sv && c0.es)) return;
+  const t = await klFill(c0.sv, c0.es);
+  const list = klCards(), c = list.find(x => x.id === id);
+  if (!c) return;
+  if (!c.sv && t.sv) c.sv = t.sv;
+  if (!c.es && t.es) c.es = t.es;
+  saveKlCards(list);
+  if (currentView === "kl-deck") drawKlCardList(c.deck);
+}
+function klHasCard(deckId, sv, es) {
+  return klDeckCards(deckId, false).some(c => (sv && sameText(c.sv, sv)) || (es && sameText(c.es, es)));
+}
+function showKlImport(id) {
+  const d = klDeck(id);
+  if (!d) return showKortlekar();
+  klDirect = null;
+  titleEl.textContent = "Importera kort";
+  goBack = () => showKortlek(id); reopen = () => showKlImport(id);
+  render("tpl-kl-import", "kl-import");
+  klPaint($("#kliHero"), d.color);
+  $("#kliIcon").replaceChildren(klIconEl(d.icon));
+  $("#kliName").textContent = `Till ${d.name}`;
+  klFillIcons();
+  playClass($("#kliHero"), "pop-in");
+  $("#kliText").onclick = () => { klDirect = id; showImport(); };
+  $("#kliPhoto").onclick = () => { klDirect = id; showPhoto(); };
+  $("#kliMine").onclick = () => klStartPick(id);
+
+  // Skriv in kort direkt
+  const L = sideLabels(), form = $("#kliForm"), status = $("#kliStatus"), add = $("#kliAdd");
+  $("#kliSvLabel").textContent = L.sv; $("#kliEsLabel").textContent = L.es;
+  const sv = $("#kliSv");
+  let es = $("#kliEs");
+  if (!isLanguage()) {     // förklaringar är långa: en större ruta
+    const ta = el("textarea"); ta.id = "kliEs"; ta.rows = 3; es.replaceWith(ta); es = ta;
+  }
+  sv.placeholder = isLanguage() ? "t.ex. hund" : "t.ex. Likviditet";
+  es.placeholder = isLanguage() ? `t.ex. ${({ es: "el perro", en: "the dog", de: "der Hund", fr: "le chien", it: "il cane", pt: "o cão" })[cfg().lang] || ""}` : "t.ex. Förmågan att betala sina skulder i tid";
+  status.textContent = aiEnabled() ? "Fyller du bara i en ruta skriver AI:n den andra." : "Fyll i båda rutorna (eller en ruta så försöker appen översätta).";
+  form.onsubmit = async e => {
+    e.preventDefault();
+    let a = sv.value.trim(), b = es.value.trim();
+    if (!a && !b) { sv.focus(); playClass(sv, "shake"); return; }
+    if (klHasCard(id, a, b)) { toast("Kortet finns redan i leken"); playClass(form, "shake"); return; }
+    if (!a || !b) {
+      add.disabled = true;
+      status.textContent = aiEnabled() ? "🤖 AI:n fyller i den andra rutan…" : "Översätter…";
+      const t = await klFill(a, b);
+      if (!alive(form)) return;
+      add.disabled = false;
+      a = t.sv.trim(); b = t.es.trim();
+      if (!a || !b) { status.textContent = "Kunde inte fylla i den andra rutan – skriv in den själv."; (a ? es : sv).focus(); return; }
+    }
+    klAddDirect(id, a, b);
+    sv.value = ""; es.value = "";
+    status.textContent = `✓ Tillagt i leken: ${a} – ${b}`;
+    burst(add, ["✨", "⭐", "🃏"], 8);
+    floatText("+1", add);
+    drawRecent(true);
+    sv.focus();
+  };
+  // Enter i första rutan hoppar till den andra
+  sv.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); es.focus(); } };
+
+  function drawRecent(pop = false) {
+    const ul = $("#kliRecent");
+    if (!ul) return;
+    const own = klDeckCards(id, false).sort((x, y) => (y.added || 0) - (x.added || 0));
+    $("#kliRecentHead").textContent = `Kort i leken (${own.length})`;
+    ul.innerHTML = "";
+    if (!own.length) { const li = el("li", "kd-empty"); li.append(klIconEl("inbox", "kd-empty-ic"), el("span", "", "Inga kort än – välj ett sätt ovanför.")); ul.append(li); return; }
+    own.slice(0, 8).forEach((c, i) => {
+      const li = el("li", "kd-card");
+      li.style.setProperty("--i", i);
+      const txt = el("div", "kd-card-text");
+      txt.append(el("b", "", c.sv || "—"), el("span", "", c.es || "—"));
+      li.append(txt);
+      if (pop && i === 0) playClass(li, "row-new");
+      ul.append(li);
+    });
+    if (own.length > 8) { const more = el("li", "kli-more"); const b = el("button", "btn-small", `Visa alla ${own.length} kort i leken ›`); b.onclick = () => showKortlek(id); more.append(b); ul.append(more); }
+  }
+  drawRecent();
 }
 
 // ---------- Importera från Mina kort ----------
@@ -484,6 +602,7 @@ function klPracticeBanner(deck) {
 function klViewChange(name) {
   if (name !== "mycards") klPick = null;
   if (!["import", "swipe", "swipe-done"].includes(name)) klImportTarget = null;
+  if (!["kl-import", "import", "swipe", "swipe-done", "photo"].includes(name)) klDirect = null;
   setTimeout(() => {
     if (currentView !== name) return;
     const tops = klDecks().filter(d => !d.parent), n = klCards().length;

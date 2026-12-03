@@ -730,10 +730,13 @@ function render(tplId, name) {
   document.onkeydown = null;
   view.onclick = null;
   document.body.classList.remove("adv-lesson", "adv-bg");   // lektionsläget döljer toppraden
+  // Skrolla upp innan innehållet byts (då är sidan redan uträknad) och glid in utan att tvinga fram en
+  // ny uträkning av layouten – båda gjorde sidbytena (t.ex. till startsidan) tröga på mobilen
+  if (view.scrollTop) view.scrollTop = 0;
   view.innerHTML = "";
   view.appendChild(document.getElementById(tplId).content.cloneNode(true));
-  view.scrollTop = 0;
-  playClass(view, "view-enter");
+  view.classList.remove("view-enter");
+  if (animOn()) view.animate([{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], { duration: 280, easing: "ease-out" });
   document.body.classList.remove("login-mode");
   if (typeof onViewChange === "function") onViewChange(name);
   currentView = name;
@@ -758,9 +761,11 @@ function wait(ms) { return new Promise(r => setTimeout(r, animOn() ? ms : 0)); }
 const ONE_SHOT = ["pop", "pop-in", "shake", "deal-in", "lift", "bounce-in", "row-new", "view-enter"];
 function playClass(elem, cls) {
   if (!elem || !animOn()) return;
-  // Bara en engångsanimation åt gången på samma element
+  // Bara en engångsanimation åt gången på samma element. Att starta om samma animation kräver att
+  // webbläsaren räknar ut layouten emellan – det görs bara då (förut varje gång, vilket gjorde sidbytena tröga)
+  const restart = elem.classList.contains(cls);
   elem.classList.remove(...ONE_SHOT.filter(c => c !== "lift" || cls === "lift"));
-  void elem.offsetWidth;
+  if (restart) void elem.offsetWidth;
   elem.classList.add(cls);
   const done = ev => {
     if (ev.target !== elem || !ev.animationName) return;
@@ -1879,11 +1884,14 @@ async function translateTerms(terms, onProgress) {
 }
 
 function showImport() {
-  titleEl.textContent = "Importera";
-  goBack = showMyCards; reopen = showImport;
+  // Import direkt till en kortlek (decks.js): korten hamnar bara i leken, inte i Mina kort
+  const kd = typeof klDirectDeck === "function" ? klDirectDeck() : null;
+  titleEl.textContent = kd ? "Importera till kortleken" : "Importera";
+  goBack = kd ? () => showKlImport(kd.id) : showMyCards; reopen = showImport;
   render("tpl-import", "import");
   const ta = $("#importText"), count = $("#importCount"), status = $("#importStatus"), submit = $("#btnSubmitText");
-  $("#importCat").textContent = catForNew() ? `📁 Korten hamnar i: ${catLabel(catForNew())}` : "📁 Korten hamnar utan kategori (välj kategori i Mina kort).";
+  $("#importCat").textContent = kd ? `🗂️ Korten hamnar bara i kortleken ${kd.name} – inte i Mina kort.`
+    : catForNew() ? `📁 Korten hamnar i: ${catLabel(catForNew())}` : "📁 Korten hamnar utan kategori (välj kategori i Mina kort).";
   ta.value = load(lsKey("importDraft"), "");
   const updateCount = () => {
     const n = ta.value.length;
@@ -1912,13 +1920,13 @@ function showImport() {
       }
     } finally { submit.disabled = false; }
 
-    // Ta bort dubbletter och ord som redan finns i Mina kort
-    const seen = new Set();
+    // Ta bort dubbletter och ord som redan finns i Mina kort (eller i kortleken man importerar till)
+    const seen = new Set(), have = kd ? klDeckCards(kd.id, false) : cards;
     terms = terms.filter(t => {
       const k = (t.es || t.sv || "").trim().toLowerCase();
       if (!k || seen.has(k)) return false;
       seen.add(k);
-      return !cards.some(c => (t.es && sameText(c.es, t.es)) || (t.sv && sameText(c.sv, t.sv)));
+      return !have.some(c => (t.es && sameText(c.es, t.es)) || (t.sv && sameText(c.sv, t.sv)));
     });
     if (!terms.length) { status.textContent = notice + "Hittade inga nya begrepp i texten."; return; }
     if (!usedAi && isLanguage() && terms.some(t => !t.sv || !t.es)) {
@@ -1933,7 +1941,8 @@ function showImport() {
 }
 
 function runSwipe(terms, usedAi, notice) {
-  titleEl.textContent = "Välj kort";
+  const kd = typeof klDirectDeck === "function" ? klDirectDeck() : null;   // import direkt till en kortlek
+  titleEl.textContent = kd ? `Välj kort till ${kd.name}` : "Välj kort";
   goBack = showImport; reopen = showImport;
   render("tpl-swipe", "swipe");
   const stack = $("#swipeStack"), info = $("#swipeInfo");
@@ -1986,7 +1995,13 @@ function runSwipe(terms, usedAi, notice) {
     }
     setTimeout(() => {
       const t = terms[index];
-      if (add) {
+      if (add && kd) {
+        // Bara i kortleken – fattas en sida fylls den i efteråt
+        const klId = klAddDirect(kd.id, t.sv, t.es);
+        if (!t.sv || !t.es) klFillLater(klId);
+        history.push({ cardId: null, klId }); added++;
+        burst(stack, ["💚", "✨", "⭐", "💛"], 10);
+      } else if (add) {
         const c = newCard(t.sv, t.es); c.cat = catForNew();
         if (usedAi && t.sv && t.es) { c.check = { status: "ok", byAi: true }; c.filledBy = "ai"; }
         else if (t.sv && t.es) { c.check = { status: "unchecked" }; c.filled = t.filled || null; c.filledBy = t.by || null; }
@@ -2006,6 +2021,7 @@ function runSwipe(terms, usedAi, notice) {
     if (busy || !history.length) return;
     const h = history.pop();
     if (h.cardId) { cards = cards.filter(c => c.id !== h.cardId); saveCards(); added--; }
+    else if (h.klId && kd) added--;
     if (h.klId && typeof klCards === "function") saveKlCards(klCards().filter(c => c.id !== h.klId));
     index--;
     show();
@@ -2043,12 +2059,13 @@ function runSwipe(terms, usedAi, notice) {
 
   function finish() {
     render("tpl-swipe-done", "swipe-done");
-    goBack = showMyCards;
+    goBack = kd ? () => showKortlek(kd.id) : showMyCards;
     $("#swipeDoneTitle").textContent = added ? `${added} nya kort!` : "Inga kort tillagda";
     $("#swipeDoneText").textContent = added
-      ? `Du valde ${added} av ${terms.length} begrepp. De finns nu i Mina kort.`
+      ? `Du valde ${added} av ${terms.length} begrepp. De finns nu ${kd ? `i kortleken ${kd.name}` : "i Mina kort"}.`
       : "Du hoppade över alla begrepp.";
-    $("#btnToMyCards").onclick = showMyCards;
+    if (kd) $("#btnToMyCards").textContent = "Till kortleken";
+    $("#btnToMyCards").onclick = kd ? () => showKortlek(kd.id) : showMyCards;
     $("#btnImportMore").onclick = () => { save(lsKey("importDraft"), ""); showImport(); };
     processQueue();
   }
@@ -2242,8 +2259,20 @@ function practiceHistory() {
   };
 }
 
+// Kombon (rätt i rad) sparas och fortsätter i nästa övning – tills du svarar fel
+function comboLoad() { const n = Math.floor(Number(load("app.combo", 0))); return n > 0 ? n : 0; }
+function comboSave(n) { save("app.combo", n); }
+// Visar kombon som följde med från förra övningen (fx.js ritar flamman)
+function comboCarry(combo) {
+  if (combo < 2) return;
+  setTimeout(() => {
+    if (typeof fxDrawCombo === "function") { fxDrawCombo(combo); if (typeof fxPrevCombo !== "undefined") fxPrevCombo = combo; }
+    else { const b = view.querySelector("#combo"); if (b) { b.classList.remove("hidden"); b.textContent = `🔥 ${combo} i rad`; } }
+  }, 0);
+}
 function practiceSession() {
-  let combo = 0;
+  let combo = comboLoad();
+  comboCarry(combo);
   const history = practiceHistory();
   const mult = () => combo >= 10 ? 3 : combo >= 5 ? 2 : 1;
   function show() {
@@ -2259,6 +2288,7 @@ function practiceSession() {
     // Svar på ett kort. retry = kortet kom tillbaka efter fel (ger ingen XP)
     answer(item, ok, fromEl, mode, retry = false, xpOnly = false) {
       combo = ok ? combo + 1 : (typeof perkShield === "function" && perkShield(combo) ? combo : 0);   // uppgraderingen Kombo-sköld kan rädda kombon
+      comboSave(combo);
       let res = null;
       if (!retry) {
         const opt = { mult: ok ? mult() : 1, mode, combo };
@@ -2268,7 +2298,7 @@ function practiceSession() {
       show();
       return res;
     },
-    breakCombo() { combo = 0; show(); },
+    breakCombo() { combo = 0; comboSave(0); show(); },
     log(entry) { history.log(entry); }
   };
 }
@@ -3903,11 +3933,20 @@ function replaceFlags(root) {
   }
 }
 (function watchFlags() {
-  let queued = false;
-  const run = () => { queued = false; replaceFlags(document.body); };
-  new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(run); } })
-    .observe(document.body, { childList: true, subtree: true, characterData: true });
-  run();
+  // Bara det som har ändrats letas igenom (förut hela sidan efter varje ändring – även när siffror räknade upp)
+  let queued = false, todo = new Set();
+  const run = () => { queued = false; const roots = [...todo]; todo = new Set(); for (const r of roots) if (r.isConnected) replaceFlags(r); };
+  new MutationObserver(list => {
+    for (const m of list) {
+      if (m.type === "characterData") { if (FLAG_TEST.test(m.target.nodeValue) && m.target.parentElement) todo.add(m.target.parentElement); continue; }
+      for (const n of m.addedNodes) {
+        if (n.nodeType === 3) { if (FLAG_TEST.test(n.nodeValue) && n.parentElement) todo.add(n.parentElement); }
+        else if (n.nodeType === 1 && FLAG_TEST.test(n.textContent)) todo.add(n);
+      }
+    }
+    if (todo.size && !queued) { queued = true; requestAnimationFrame(run); }
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  replaceFlags(document.body);
 })();
 // Medan du skrollar pausas animationerna (mjukare på mobilen)
 (function scrollCalm() {

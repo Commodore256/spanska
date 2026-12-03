@@ -217,7 +217,10 @@ function showAdventure(opts = {}) {
   // Scrolla till där du är, och animera det du nyss klarade
   const curBtn = current && view.querySelector(`.adv-node[data-id="${CSS.escape(current.id)}"]`);
   requestAnimationFrame(() => {
-    curBtn?.scrollIntoView({ block: "center", behavior: animOn() && opts.justDone ? "smooth" : "auto" });
+    // På startsidan (sidan bredvid hemsidan) skrollas bara den sidan – scrollIntoView flyttade även sidorna runt om
+    const slide = curBtn?.closest(".pg-slide");
+    if (slide) { const r = curBtn.getBoundingClientRect(), s = slide.getBoundingClientRect(); slide.scrollTop += r.top - s.top - (slide.clientHeight - r.height) / 2; }
+    else curBtn?.scrollIntoView({ block: "center", behavior: animOn() && opts.justDone ? "smooth" : "auto" });
     if (opts.justDone) {
       const doneBtn = view.querySelector(`.adv-node[data-id="${CSS.escape(opts.justDone)}"]`);
       setTimeout(() => {
