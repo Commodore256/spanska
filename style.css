@@ -2261,6 +2261,8 @@ html[data-theme="dark"] .sm-exam { background: linear-gradient(120deg, #4d4321, 
 .sm-start::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; z-index: -1;
   background: linear-gradient(100deg, transparent, rgba(255,255,255,.35), transparent); animation: shine 3.2s ease-in-out infinite; }
 .sm-start:hover:not(:disabled) { transform: translateY(-2px); }
+.sm-restart { display: block; margin: 10px auto 0; background: none; border: 0; color: var(--muted); font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; padding: 6px; }
+.sm-lens-off { opacity: .45; pointer-events: none; }
 .sm-start:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 2px 0 #237032; }
 .sm-start:disabled { opacity: .5; cursor: not-allowed; }
 .sm-start-ic { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-size: 1.4rem; background: rgba(255,255,255,.25); animation: kl-pulse 1.8s ease-in-out infinite; flex: none; }

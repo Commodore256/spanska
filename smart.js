@@ -599,7 +599,38 @@ function showSmart(deck) {
   }
   $("#smStart").onclick = () => { if (ctx.list.length >= 2) smartPlay(deck, smLen(), ctx); };
   draw();
+  const run = smRunGet(deck);
+  if (run && ctx.list.length >= 2) {
+    const L0 = SM_LENS.find(l => l.id === run.len);
+    $("#smStart").querySelector("b").textContent = "Fortsätt där du var";
+    $("#smStartSub").textContent = `💾 Sparad omgång · steg ${run.S.step} av ≈ ${L0 ? L0.steps : "?"} · ${run.S.stats.answers} svar`;
+    const again = el("button", "sm-restart", "Börja om med en ny omgång");
+    again.type = "button";
+    again.onclick = () => smartPlay(deck, smLen(), ctx, { fresh: true });
+    $("#smStart").after(again);
+    $("#smLens").classList.add("sm-lens-off");
+  }
   runAi(false);
+}
+
+// =====================================================================
+//  Sparad omgång – samma sätt som i Äventyr
+//  Efter SM_RUN_MIN svar sparas omgången efter varje steg. Går man ut och in igen
+//  fortsätter man där man var (eller börjar om). Bara på den här enheten, i 7 dagar.
+// =====================================================================
+const SM_RUN_MIN = 2, SM_RUN_DAYS = 7, SM_RUN_MAX = 6;
+function smRunId(deck) { return (deck.id || "") + "|" + (deck.name || ""); }
+function smRuns() {
+  const r = load(lsKey("smartRun"), {}) || {}, now = Date.now();
+  for (const k of Object.keys(r)) if (!r[k] || !r[k].S || now - (r[k].ts || 0) > SM_RUN_DAYS * 864e5) delete r[k];
+  return r;
+}
+function smRunGet(deck) { return smRuns()[smRunId(deck)] || null; }
+function smRunPut(deck, run) {
+  const r = smRuns(), id = smRunId(deck);
+  if (run) r[id] = run; else if (r[id]) delete r[id]; else return;
+  Object.keys(r).sort((a, b) => r[b].ts - r[a].ts).slice(SM_RUN_MAX).forEach(k => delete r[k]);
+  save(lsKey("smartRun"), r);
 }
 
 // =====================================================================
@@ -610,10 +641,17 @@ const SM_TAGS = {
   recall: ["t-learn", "🧠 Minns du?"], pretest: ["t-pre", "✋ Testa dig"], review: ["t-rev", "🔁 Repetition"],
   again: ["t-again", "↩ En gång till"], base: ["t-base", "🧱 Grund"], warm: ["t-warm", "🔥 Uppvärmning"], extra: ["t-extra", "💪 Förstärk"]
 };
-function smartPlay(deck, len, ctx0) {
+function smartPlay(deck, len, ctx0, opts = {}) {
+  if (opts.fresh) smRunPut(deck, null);
+  const saved = opts.fresh ? null : smRunGet(deck);
+  if (saved) len = SM_LENS.find(l => l.id === saved.len) || len;
   titleEl.textContent = "Smart pluggande";
   render("tpl-smart-play", "smart-play");
-  goBack = deck.back; reopen = deck.back;
+  const quit = () => {
+    if (!S.finished && S.stats.answers >= SM_RUN_MIN) toast("💾 Sparat – du fortsätter där du var nästa gång");
+    (deck.back || showHome)();
+  };
+  goBack = quit; reopen = deck.back;
   const ctx = ctx0 && ctx0.deck === deck ? ctx0 : smBuild(deck);
   ctx.mem = smMemAll();
   const mem = ctx.mem, lang = ctx.lang, L = sideLabels();
@@ -625,6 +663,31 @@ function smartPlay(deck, len, ctx0) {
     introduced: 0, reviewsDone: 0, newCap: plan.newCap, bonusNew: 0, ns: new Map(), cur: null, finished: false, credited: new Set(),
     stats: { learned: [], reviewed: new Set(), right: 0, answers: 0, implicit: new Set(), unlocked: [], firstOk: 0, firstN: 0, start: Date.now(), before: smCounts(ctx) }
   };
+  // Fortsätt en sparad omgång
+  if (saved) {
+    const o = saved.S;
+    Object.assign(S, { step: o.step, pending: o.pending || [], newQ: o.newQ || [], dueQ: o.dueQ || [], extraQ: o.extraQ || [],
+      introduced: o.introduced || 0, reviewsDone: o.reviewsDone || 0, newCap: o.newCap ?? S.newCap, bonusNew: o.bonusNew || 0,
+      ns: new Map(o.ns || []), credited: new Set(o.credited || []) });
+    const t = o.stats || {};
+    Object.assign(S.stats, { learned: t.learned || [], reviewed: new Set(t.reviewed || []), right: t.right || 0, answers: t.answers || 0,
+      implicit: new Set(t.implicit || []), unlocked: t.unlocked || [], firstOk: t.firstOk || 0, firstN: t.firstN || 0,
+      start: Date.now() - (t.elapsed || 0), before: t.before || S.stats.before });
+    // Steget man var på (om det inte var besvarat) kommer först
+    if (o.cur) { S.step = Math.max(0, S.step - 1); S.pending.unshift({ ...o.cur, at: -1 }); }
+    S.pending = S.pending.filter(x => x && ctx.nodes.has(x.key));
+    toast(`💾 Du fortsätter där du var – steg ${S.step + 1}`);
+  }
+  // Sparar läget (när man har kommit en bit in i omgången). cur = steget som visas och inte är besvarat än
+  function persist(cur) {
+    if (S.finished || S.stats.answers < SM_RUN_MIN) return;
+    const t = S.stats;
+    smRunPut(deck, { len: len.id, ts: Date.now(), S: {
+      step: S.step, pending: S.pending, newQ: S.newQ, dueQ: S.dueQ, extraQ: S.extraQ, introduced: S.introduced,
+      reviewsDone: S.reviewsDone, newCap: S.newCap, bonusNew: S.bonusNew, ns: [...S.ns], credited: [...S.credited], cur: cur || null,
+      stats: { learned: t.learned, reviewed: [...t.reviewed], right: t.right, answers: t.answers, implicit: [...t.implicit],
+        unlocked: t.unlocked, firstOk: t.firstOk, firstN: t.firstN, elapsed: Date.now() - t.start, before: t.before } } });
+  }
   const nsOf = k => { if (!S.ns.has(k)) S.ns.set(k, { phase: null, mcWrong: false, tries: 0, recorded: false, graded: false, lastOk: -99 }); return S.ns.get(k); };
   const push = st => { if (ctx.nodes.has(st.key)) S.pending.push(st); };
   const refreshTools = practiceTools(() => S.cur && ctx.nodes.get(S.cur.key) ? { item: ctx.nodes.get(S.cur.key).item } : null, () => {
@@ -702,6 +765,7 @@ function smartPlay(deck, len, ctx0) {
     const node = ctx.nodes.get(st.key);
     if (!node) return next();
     S.cur = st; S.step++;
+    persist(st);
     refreshTools();
     $("#progress").textContent = `Steg ${S.step} av ≈ ${estTotal()}`;
     setPbar(S.step - 1, estTotal());
@@ -1081,6 +1145,7 @@ function smartPlay(deck, len, ctx0) {
     if (lang) speak(node.es);
     x.nextRow.classList.remove("hidden");
     setPbar(S.step, estTotal());
+    persist(null);
     if (x.auto && !got.length) setTimeout(() => { if (S.cur === st && alive(x.nextBtn)) next(); }, 1100);
     else x.nextBtn.focus();
     document.onkeydown = e => {
@@ -1129,6 +1194,7 @@ function smartPlay(deck, len, ctx0) {
   function finish() {
     if (S.finished) return;
     S.finished = true;
+    smRunPut(deck, null);
     showSmartDone(deck, len, ctx, S);
   }
   next();
@@ -1216,6 +1282,7 @@ function smMenuButton(deck0) {
     if (q.due) pills.append(el("span", "p-due", `🔁 ${q.due} att repetera`));
     if (q.fresh) pills.append(el("span", "p-new", `✨ ${q.fresh} nya`));
     if (!q.due && !q.fresh) pills.append(el("span", "p-ok", "✓ Allt sitter – förstärk"));
+    if (smRunGet(sub)) pills.prepend(el("span", "p-saved", "💾 Fortsätt där du var"));
   }
   text.append(pills);
   b.append(wrap, text, el("span", "pm-adv-go", "▶"));

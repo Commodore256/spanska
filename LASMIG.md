@@ -95,6 +95,8 @@ Stäng och öppna appen på enheterna för att få den nya versionen.
   - **＋ Skapa ny plattform** sist på stigen (`advCreatePlatform`, workerläget `advGen`): AI gör 2 kapitel × 10 nya ord,
     ett svårighetssteg upp per plattform (`advNextStep`, A1→C1; Spanska börjar på A2). Sparas i `advExtra` (synkas).
     🗑 i bannern tar bort en AI-plattform (med Ångra).
+- **🧠 Smart pluggande sparar omgången** (`smartRun` i `smart.js`, samma regler som `advRun`): efter 2 svar sparas hela
+  läget (köer, steg, statistik) efter varje steg, per kortlek. "Fortsätt där du var" / "Börja om med en ny omgång".
 - **▶ Öva** öppnar en meny med sätt att öva: Flashcards, Flerval (felsvaren liknar det rätta), Skrivförhör, Memory,
   Lyssna och skriv, Uttal (mikrofon, Chrome) och Verbböjning (spanska, 39 verb i presens/preteritum/imperfekt/futurum
   – finns i `verbs.js`). Nya sätt läggs till i listan `MODES` i `app.js`.
