@@ -257,7 +257,8 @@ if (syncOn()) {
 //  Säkerhetskopia: ladda ner all data som en fil, och återställ från en fil
 // =====================================================================
 // Med: allt som synkas och den här enhetens egna inställningar (tema, mörkt läge …).
-// Inte med: AI-nyckeln (hemlig), inloggningen och egna bakgrundsbilder (för stora).
+// Egna bakgrundsbilder ("app.bgimg.*") följer med i en egen del, "images" (de synkas inte – för stora).
+// Inte med: AI-inställningen och inloggningen.
 function backupKeyOk(k) {
   return !!k && SYNC_PREFIXES.some(p => k.startsWith(p)) && k !== "spanska.ai" && !k.startsWith("app.bgimg.");
 }
@@ -269,10 +270,18 @@ function backupData() {
   }
   return data;
 }
+function backupImages() {
+  const imgs = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith("app.bgimg.")) { try { imgs[k] = JSON.parse(localStorage.getItem(k)); } catch { /* hoppa över */ } }
+  }
+  return imgs;
+}
 function backupDownload(suffix = "") {
-  const now = new Date(), day = todayKey(now), data = backupData();
+  const now = new Date(), day = todayKey(now), data = backupData(), images = backupImages();
   const file = { app: "Spanska", kind: "backup", format: 1, created: now.toISOString(), appVersion: typeof APP_VERSION !== "undefined" ? APP_VERSION : null,
-    configs: (load("app.configs", []) || []).map(c => c.name), data };
+    configs: (load("app.configs", []) || []).map(c => c.name), data, images };
   const blob = new Blob([JSON.stringify(file)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
@@ -280,12 +289,12 @@ function backupDownload(suffix = "") {
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   try { localStorage.setItem("backup.last", String(Date.now())); } catch { /* full */ }
-  return Object.keys(data).length;
+  return Object.keys(data).length + Object.keys(images).length;
 }
 function backupInfoText() {
   const last = Number(localStorage.getItem("backup.last")) || 0;
   return last ? `Senaste säkerhetskopian på den här enheten: ${new Date(last).toLocaleString("sv-SE", { dateStyle: "medium", timeStyle: "short" })}. Spara filen någon annanstans också, t.ex. i molnet.`
-    : "Spara all din data som en fil – kort, kortlekar, XP, anteckningar, kalender, garderob och inställningar. Spara filen någon säker plats, t.ex. i molnet.";
+    : "Spara all din data som en fil – kort, kortlekar, XP, anteckningar, kalender, garderob, inställningar och dina bakgrundsbilder. Spara filen någon säker plats, t.ex. i molnet.";
 }
 function backupNow(btn) {
   // Laddas ner direkt i klicket (vissa webbläsare stoppar nedladdningar som startar efter en väntan).
@@ -326,6 +335,14 @@ async function backupRestore(fileObj) {
     }
     for (const k of Object.keys(backupData())) localStorage.removeItem(k);
     for (const k of keys) localStorage.setItem(k, JSON.stringify(file.data[k]));
+    // Bakgrundsbilderna (bara på den här enheten). Får inte alla plats hoppas de som inte ryms över.
+    const imgs = file.images && typeof file.images === "object" && !Array.isArray(file.images) ? file.images : {};
+    let imgFail = 0;
+    for (const [k, v] of Object.entries(imgs)) {
+      if (!k.startsWith("app.bgimg.") || typeof v !== "string") continue;
+      try { localStorage.setItem(k, JSON.stringify(v)); } catch { imgFail++; }
+    }
+    if (imgFail) toast(`⚠ ${imgFail} bakgrundsbild${imgFail === 1 ? "" : "er"} fick inte plats på enheten`);
     if (base) { localStorage.setItem("sync.base", JSON.stringify(base)); await syncNow({ force: true }); }
     toast("✓ Säkerhetskopian är återställd – appen startar om");
     setTimeout(() => location.reload(), 900);

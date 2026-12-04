@@ -134,7 +134,7 @@ Stäng och öppna appen på enheterna för att få den nya versionen.
   Dubbel XP, Kombo-sköld och Tur i kistor. Varje nivå ger lite mer och kostar lite mer.
 - **Helskärm** i Notes och AI-chatten: knappen med fyra hörn. I helskärm finns bara Hem och Minimera.
 - **Säkerhetskopia** (⚙ Inställningar → Konto): ladda ner all data som en fil, eller återställ från en sådan fil.
-  AI-nyckeln och egna bakgrundsbilder följer inte med. Vid återställning laddas en kopia av det du har nu ner först.
+  Egna bakgrundsbilder följer med i en egen del (`images`); AI-inställningen och inloggningen följer inte med. Vid återställning laddas en kopia av det du har nu ner först.
 - **Kalendern**: tryck på en dag för att lägga in ett prov, uppgifter utan kortlekar (bocka av när de är klara)
   och en anteckning för dagen. Uppgifter idag eller försenade syns på startsidan.
 - **Mina kort**: ☑️ Markera alla (ta bort, öva, flytta till kategori eller kortlek) och 🗑 Papperskorg
