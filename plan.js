@@ -228,7 +228,20 @@ function showCalendar(selectKey) {
   if (selectKey || !calMonth) { const d = keyToDate(selected); calMonth = new Date(d.getFullYear(), d.getMonth(), 1, 12); }
   if (typeof klPaint === "function") klPaint($("#calHero"), cfgColor(cfg()));
 
+  // Alla kommande prov, närmast först (ett prov försvinner dagen efter provdagen)
+  function drawExams() {
+    const box = $("#calExams"), up = upcomingExams();
+    box.innerHTML = "";
+    if (!up.length) return;
+    box.append(el("b", "cal-exams-h", `📝 Kommande prov (${up.length})`));
+    up.forEach((ex, i) => {
+      const cd = examCard(ex); cd.style.setProperty("--i", i);
+      cd.onclick = () => { selected = ex.date; const d = keyToDate(ex.date); calMonth = new Date(d.getFullYear(), d.getMonth(), 1, 12); drawMonth(); drawDay(true); };
+      box.append(cd);
+    });
+  }
   function drawMonth(dir = 0) {
+    drawExams();
     $("#calMonth").textContent = `${MONTHS_FULL[calMonth.getMonth()]} ${calMonth.getFullYear()}`;
     const grid = $("#calGrid");
     grid.innerHTML = "";
@@ -425,8 +438,8 @@ function showCalendar(selectKey) {
   drawMonth(); drawDay();
 }
 
-// ---------- Startsidan: kalendern, och under den alla kommande prov i datumordning ----------
-// (Ersätter knappen "Plugga inför". Prov försvinner från listan dagen efter provdagen.)
+// ---------- Startsidan: knappen till kalendern (+ uppgifter för idag) ----------
+// Proven visas inne i kalendern, under själva kalendern.
 function renderHomePlan() {
   const slot = view.querySelector("#homePlanSlot");
   if (!slot || slot.querySelector(".home-plan")) return;
@@ -452,7 +465,6 @@ function renderHomePlan() {
     box.append(tb);
   }
   // Alla kommande prov, närmast först
-  up.forEach((ex, i) => { const cd = examCard(ex); cd.style.setProperty("--i", i); box.append(cd); });
   slot.append(box);
 }
 (function planInit() {
