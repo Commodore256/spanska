@@ -739,6 +739,32 @@ html[data-theme="dark"] .adv-stat.level b { color: var(--yellow); }
   border-radius: 12px; padding: 8px 10px; cursor: pointer; font-size: .85rem;
 }
 .adv-jump:active { transform: scale(.94); }
+/* AI-plattformar: ta bort-knapp i bannern och kortet sist på stigen */
+.adv-plat-del {
+  flex: none; margin-left: auto; border: 2px solid rgba(255,255,255,.55); background: rgba(255,255,255,.14); color: #fff;
+  border-radius: 12px; width: 38px; height: 38px; font-size: 1rem; cursor: pointer;
+}
+.adv-plat-del:active { transform: scale(.92); }
+.adv-banner:has(.adv-plat-del) .adv-banner-text { flex: 1; min-width: 0; }
+.adv-addplat {
+  margin: 6px auto 30px; max-width: 420px; text-align: center; background: var(--card); border: 2px dashed var(--border);
+  border-radius: 18px; padding: 18px 16px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+.adv-addplat-icon { font-size: 2rem; line-height: 1; }
+.adv-addplat > b { font-size: 1.15rem; }
+.adv-addplat p { margin: 0; font-size: .9rem; color: var(--muted); }
+.adv-addplat-theme {
+  width: 100%; margin-top: 4px; padding: 11px 12px; border-radius: 12px; border: 2px solid var(--border);
+  background: var(--bg); color: var(--text); font: inherit;
+}
+.adv-addplat .adv-btn { width: 100%; }
+.adv-addplat.busy .adv-btn { background: #8b5cf6; color: #fff; box-shadow: 0 5px 0 #6a3fd0; animation: adv-busy 1.2s ease-in-out infinite; }
+@keyframes adv-busy { 50% { opacity: .65; } }
+.adv-pop-saved { font-weight: 800; font-size: .88rem; background: rgba(255,255,255,.2); border-radius: 10px; padding: 6px 10px; margin: -4px 0 12px; }
+.adv-pop-restart {
+  display: block; width: 100%; margin-top: 10px; background: none; border: 0; color: #fff; font-weight: 800;
+  text-decoration: underline; cursor: pointer; padding: 4px; font-size: .9rem;
+}
 .adv-path-col { display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 26px 0 10px; }
 .adv-label {
   font-weight: 800; font-size: .85rem; color: var(--c); border: 2px solid var(--c); border-radius: 99px;
@@ -897,6 +923,10 @@ body.adv-lesson .topbar { display: none; }
 
 /* ---------- Klart-skärmen ---------- */
 .adv-done { text-align: center; padding-top: 30px; padding-bottom: 120px; }
+.adv-done:has(.adv-footer.two) { padding-bottom: 180px; }
+.adv-footer.two > .adv-btn { display: block; width: 100%; }
+.adv-footer.two > .adv-btn.ghost { margin-top: 12px; background: var(--card); color: var(--text); border: 2px solid var(--border); box-shadow: 0 4px 0 var(--border); padding: 11px 18px; }
+.adv-footer.two > .adv-btn.ghost:active { box-shadow: 0 1px 0 var(--border); }
 .adv-done-fig { font-size: 6rem; line-height: 1.1; }
 .adv-done h2 { font-size: 1.8rem; color: #f5b700; margin-top: 10px; }
 .adv-done-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 10px; margin-top: 22px; }

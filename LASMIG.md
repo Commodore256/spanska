@@ -83,10 +83,18 @@ Stäng och öppna appen på enheterna för att få den nya versionen.
   och alla som loggar in delar samma kort, XP, streak och märken. Ändringar från olika enheter slås ihop.
   ☁️ vid versionsnumret = synkat. ⚙ → Konto: Synka nu / Logga ut. Se `ai-worker/AI-INSTALLATION.md`.
 - **🗺️ Äventyr** (startsidan och Öva-menyn, logik i `adventure.js`): en stig med delar (Grundord, Spanska steg 3,
-  dina kategorier), lektioner om 5 ord, skattkistor och en kontrollpunkt 🏆 per del. Nästa nivå låses upp först när
+  dina kategorier, AI-plattformar), korta nivåer om 2–4 ord (de gamla 5-ordslektionerna delade i två – id `L1a`/`L1b`,
+  en gammal klar `L1` räknas som båda klara), skattkistor och en kontrollpunkt 🏆 sist i varje del (dubbelt så många
+  nivåer bort som förut). Nästa nivå låses upp först när
   alla övningar i lektionen är rätt – fel kommer tillbaka på slutet. Övningar: flerval, lyssna, skriv, ordbank,
   prata och para ihop. 🔊/🎤 uppe i lektionen stänger av ljud/prat – samma fråga kommer då utan att höra/prata.
   "⏩ Hoppa hit" på en låst del ger ett test med 3 hjärtan.
+  - **Nästa nivå ▶** på klar-skärmen startar nästa öppna nivå direkt (`advDoneNav`); "Till stigen" går tillbaka.
+  - **Sparad progress** (`advRun`, bara den här enheten, 7 dagar, högst 6 nivåer): efter 2 besvarade övningar sparas
+    kön, förloppet, XP och hjärtan efter varje svar. Öppnar man nivån igen fortsätter man där man var (eller "Börja om").
+  - **＋ Skapa ny plattform** sist på stigen (`advCreatePlatform`, workerläget `advGen`): AI gör 2 kapitel × 10 nya ord,
+    ett svårighetssteg upp per plattform (`advNextStep`, A1→C1; Spanska börjar på A2). Sparas i `advExtra` (synkas).
+    🗑 i bannern tar bort en AI-plattform (med Ångra).
 - **▶ Öva** öppnar en meny med sätt att öva: Flashcards, Flerval (felsvaren liknar det rätta), Skrivförhör, Memory,
   Lyssna och skriv, Uttal (mikrofon, Chrome) och Verbböjning (spanska, 39 verb i presens/preteritum/imperfekt/futurum
   – finns i `verbs.js`). Nya sätt läggs till i listan `MODES` i `app.js`.

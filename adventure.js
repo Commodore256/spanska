@@ -50,20 +50,66 @@ function advChunks(items) {
   if (out.length > 1 && out[out.length - 1].length < 3) { const last = out.pop(); out[out.length - 1].push(...last); }
   return out;
 }
+// Varje nivå är hälften så lång som förut: de gamla lektionerna (5 ord) delas i två halvor.
+// Halvorna får a/b i id:t, och en gammal klar lektion räknas som att båda halvorna är klara.
+// Kontrollpunkten ligger kvar i slutet av delen – alltså dubbelt så många nivåer bort.
+function advLessons(items) {
+  const out = [];
+  advChunks(items).forEach((words, k) => {
+    if (words.length < 4) { out.push({ words, id: `L${k + 1}`, k, last: true }); return; }
+    const h = Math.ceil(words.length / 2);
+    out.push({ words: words.slice(0, h), id: `L${k + 1}a`, legacy: `L${k + 1}`, k, last: false });
+    out.push({ words: words.slice(h), id: `L${k + 1}b`, legacy: `L${k + 1}`, k, last: true });
+  });
+  return out;
+}
+function advDone(st, n) { return !!(st[n.id]?.done || (n.legacy && st[n.legacy]?.done)); }
+
+// ---------- Fler plattformar (delar) som AI skapar ----------
+function advExtras() { const a = load(lsKey("advExtra"), []); return Array.isArray(a) ? a.filter(p => p && Array.isArray(p.chapters)) : []; }
+function advExtrasSave(a) { save(lsKey("advExtra"), a); }
+// Svårighetssteg för nästa AI-plattform: ett steg upp för varje plattform som redan finns (jämn kurva)
+function advNextStep() { return advExtras().length + (hasBuiltinDecks() ? 3 : 0); }
+const ADV_STEP_NAMES = ["A1", "A1", "A1+", "A2", "A2", "A2+", "B1", "B1", "B1+", "B2", "B2+", "C1"];
+function advStepName(step) {
+  return isLanguage() ? "nivå " + ADV_STEP_NAMES[Math.min(step, ADV_STEP_NAMES.length - 1)] : `steg ${step + 1}`;
+}
+async function advCreatePlatform(theme = "") {
+  const ai = aiConfig();
+  if (!aiEnabled()) throw new Error("AI är inte inkopplad");
+  const lang = isLanguage(), step = advNextStep();
+  const known = [...new Set([...advUnits().flatMap(u => u.words), ...cards].map(w => lang ? w.es : w.sv).filter(Boolean))].slice(-600);
+  const titles = advUnits().map(u => u.title);
+  const r = await fetchJson(ai.url.replace(/\/+$/, ""), {
+    method: "POST", headers: aiHeaders(ai),
+    body: JSON.stringify({ mode: "advGen", step, theme: String(theme || "").slice(0, 80), titles, known, cfg: aiCfgPayload() })
+  }, 90000);
+  if (r.error) throw new Error(r.error);
+  const chapters = (Array.isArray(r.chapters) ? r.chapters : [])
+    .map(c => ({ label: String(c.label || "Kapitel").slice(0, 60), words: (c.words || []).filter(w => w && w.sv && w.es).map(w => ({ sv: String(w.sv), es: String(w.es) })) }))
+    .filter(c => c.words.length);
+  if (!chapters.length) throw new Error("AI:n gav inga ord – försök igen");
+  const p = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: String(r.title || "Ny plattform").slice(0, 60),
+    desc: String(r.desc || "").slice(0, 80), step, theme: String(theme || "").slice(0, 80), chapters, ts: Date.now() };
+  advExtrasSave([...advExtras(), p]);
+  return p;
+}
+
 function advUnits() {
   const units = [];
-  const make = (key, title, desc, groups) => {
+  const make = (key, title, desc, groups, extra = null) => {
     const u = { key, idx: units.length, title, desc, color: ADV_COLORS[units.length % ADV_COLORS.length],
-      mascot: ADV_MASCOTS[units.length % ADV_MASCOTS.length], nodes: [] };
+      mascot: ADV_MASCOTS[units.length % ADV_MASCOTS.length], nodes: [], extra };
     let lessons = 0;
     for (const g of groups) {
       u.nodes.push({ type: "label", text: g.label, words: g.items, idBase: g.idBase, catId: g.catId || null });
       if (!g.items.length) { u.nodes.push({ type: "empty", id: g.idBase + ":empty", group: g }); continue; }
-      const chunks = advChunks(g.items);
-      chunks.forEach((words, k) => {
-        u.nodes.push({ type: "lesson", id: `${g.idBase}:L${k + 1}`, words, title: g.label, no: k + 1, of: chunks.length });
-        lessons++;
-        if (lessons % 3 === 0) u.nodes.push({ type: "chest", id: `${g.idBase}:C${k + 1}` });
+      const ls = advLessons(g.items);
+      ls.forEach((l, j) => {
+        u.nodes.push({ type: "lesson", id: `${g.idBase}:${l.id}`, legacy: l.legacy ? `${g.idBase}:${l.legacy}` : null,
+          words: l.words, title: g.label, no: j + 1, of: ls.length });
+        // Kistorna ligger kvar där de låg förut (efter var tredje gammal lektion)
+        if (l.last && ++lessons % 3 === 0) u.nodes.push({ type: "chest", id: `${g.idBase}:C${l.k + 1}` });
       });
     }
     u.words = u.nodes.filter(n => n.type === "lesson").flatMap(n => n.words);
@@ -93,6 +139,13 @@ function advUnits() {
   }
   const loose = sorted.filter(c => ready(c) && (!c.cat || !catById(c.cat)));
   if (loose.length) make("mina", "Mina kort", "Kort utan kategori", [{ label: "Mina kort", items: myCardsDeck(loose).items, idBase: "mina" }]);
+  // AI-plattformarna sist – de blir svårare och svårare
+  for (const p of advExtras()) {
+    make("x:" + p.id, p.title, p.desc || "Skapad av AI", p.chapters.map((c, ci) => {
+      const deck = { id: `x:${p.id}:${ci}`, name: c.label, words: c.words.map(w => [w.es, w.sv]) };
+      return { label: c.label, items: builtinDeck(deck).items, idBase: deck.id };
+    }), p);
+  }
   return units;
 }
 // Räknar ut vilka noder som är klara, öppna och låsta
@@ -105,7 +158,7 @@ function advStatus(units) {
     for (const n of u.nodes) {
       if (n.type === "label") continue;
       if (n.type === "empty") { n.state = "empty"; continue; }
-      const done = !!st[n.id]?.done;
+      const done = advDone(st, n);
       n.state = done ? "done" : open ? "open" : "locked";
       if (first) { u.locked = n.state === "locked"; first = false; }
       if (n.type !== "chest" && !done) {
@@ -139,6 +192,7 @@ function showAdventure(opts = {}) {
   const path = $("#advPath");
   if (!units.length) {
     path.append(el("p", "muted center", "Lägg till kort i Mina kort, så blir det lektioner här."));
+    path.append(advAddPlatformCard());
     return;
   }
   let nodeIdx = 0;
@@ -148,8 +202,23 @@ function showAdventure(opts = {}) {
     // Banner för delen
     const ban = el("div", "adv-banner");
     const bt = el("div", "adv-banner-text");
-    bt.append(el("small", "", `DEL ${u.idx + 1}`), el("b", "", u.title), el("span", "", u.desc));
+    bt.append(el("small", "", `DEL ${u.idx + 1}` + (u.extra ? ` · ✨ AI · ${advStepName(u.extra.step || 0).toUpperCase()}` : "")), el("b", "", u.title), el("span", "", u.desc));
     ban.append(bt);
+    if (u.extra) {
+      const del = el("button", "adv-plat-del", "🗑");
+      del.type = "button"; del.title = "Ta bort plattformen"; del.setAttribute("aria-label", `Ta bort ${u.title}`);
+      del.onclick = async e => {
+        e.stopPropagation();
+        const ok = await confirmDialog({ title: `Ta bort ${u.title}?`, text: "Plattformen och dess nivåer försvinner från äventyret. Ord du har lagt till i Mina kort finns kvar.", ok: "Ta bort", danger: true, icon: "🗑" });
+        if (!ok) return;
+        const before = advExtras();
+        advExtrasSave(before.filter(p => p.id !== u.extra.id));
+        showAdventure();
+        if (typeof undoSnack === "function") undoSnack(`${u.title} borttagen`, () => { advExtrasSave(before); showAdventure(); });
+        else toast(`🗑 ${u.title} borttagen`);
+      };
+      ban.append(del);
+    }
     if (u.locked) {
       const jump = el("button", "adv-jump", "⏩ Hoppa hit");
       jump.title = "Gör ett test på det du hoppar över";
@@ -164,7 +233,7 @@ function showAdventure(opts = {}) {
       if (n.type === "label") {
         // Kapitelnamnet är också en knapp för att repetera hela kapitlet
         const st = advState();
-        const started = n.words.length && u.nodes.some(x => x.type === "lesson" && x.id.startsWith(n.idBase + ":L") && st[x.id]?.done);
+        const started = n.words.length && u.nodes.some(x => x.type === "lesson" && x.id.startsWith(n.idBase + ":L") && advDone(st, x));
         const lab = el("button", "adv-label" + (started ? " can-repeat" : ""));
         lab.append(el("span", "", n.text));
         if (started) lab.append(el("span", "adv-label-rep", "🔁 Repetera"));
@@ -190,7 +259,7 @@ function showAdventure(opts = {}) {
       btn.setAttribute("aria-label", nodeLabel(n));
       if (n === current) {
         btn.classList.add("current");
-        const bub = el("div", "adv-bubble", st0(n) ? "REPETERA" : "BÖRJA");
+        const bub = el("div", "adv-bubble", advRunGet(n.id) ? "FORTSÄTT" : st0(n) ? "REPETERA" : "BÖRJA");
         wrap.append(bub);
       }
       btn.onclick = e => { e.stopPropagation(); openNodePop(wrap, n, u, units); };
@@ -212,6 +281,7 @@ function showAdventure(opts = {}) {
     sec.append(col);
     path.append(sec);
   }
+  path.append(advAddPlatformCard());
   view.onclick = e => { if (!e.target.closest(".adv-pop")) closeNodePops(); };
 
   // Scrolla till där du är, och animera det du nyss klarade
@@ -232,7 +302,46 @@ function showAdventure(opts = {}) {
     }
   });
 }
-function st0(n) { return !!advState()[n.id]?.done; }
+function st0(n) { return advDone(advState(), n); }
+
+// Sist på stigen: skapa en ny plattform med AI (när dina egna kort inte räcker till fler nivåer)
+function advAddPlatformCard() {
+  const box = el("section", "adv-addplat");
+  const step = advNextStep();
+  box.append(el("div", "adv-addplat-icon", "✨"), el("b", "", "Fler plattformar"));
+  if (!aiEnabled()) {
+    box.append(el("p", "", "Dina egna kort blir plattformar av sig själva (en per kategori). Koppla in AI i Inställningar, så kan den skapa nya plattformar med nya ord när korten inte räcker."));
+    return box;
+  }
+  box.append(el("p", "", `Dina egna kort blir plattformar av sig själva. När de inte räcker skapar AI en ny plattform med 20 nya ord på ${advStepName(step)} – lite svårare för varje plattform.`));
+  const inp = el("input", "adv-addplat-theme");
+  inp.type = "text"; inp.maxLength = 80; inp.placeholder = "Tema (valfritt), t.ex. resor eller fotboll";
+  const btn = el("button", "adv-btn", "＋ SKAPA NY PLATTFORM");
+  btn.type = "button";
+  btn.onclick = async () => {
+    btn.disabled = true; inp.disabled = true; btn.textContent = "SKAPAR…"; box.classList.add("busy");
+    try {
+      const p = await advCreatePlatform(inp.value.trim());
+      toast(`✨ Ny plattform: ${p.title}`);
+      if (!document.body.contains(box)) return;   // har gått vidare under tiden
+      showAdventure();
+      const ban = [...view.querySelectorAll(".adv-banner b")].find(b => b.textContent === p.title)?.closest(".adv-banner");
+      if (ban) requestAnimationFrame(() => requestAnimationFrame(() => {
+        // Visa den nya plattformen (bara sidan skrollas när äventyret ligger bredvid hemsidan)
+        const slide = ban.closest(".pg-slide"), sec = ban.closest(".adv-unit");
+        if (slide) slide.scrollTop += sec.getBoundingClientRect().top - slide.getBoundingClientRect().top - 60;
+        else sec.scrollIntoView({ block: "start" });
+        playClass(ban, "pop"); setTimeout(() => burst(ban, ["✨", "⭐", "💫"], 14), 300);
+      }));
+    } catch (e) {
+      toast("Kunde inte skapa plattformen: " + (e.message || e));
+      btn.disabled = false; inp.disabled = false; btn.textContent = "＋ SKAPA NY PLATTFORM"; box.classList.remove("busy");
+    }
+  };
+  inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); btn.click(); } };
+  box.append(inp, btn);
+  return box;
+}
 function nodeLabel(n) {
   if (n.type === "chest") return "Skattkista";
   if (n.type === "check") return n.title;
@@ -273,9 +382,19 @@ function openNodePop(wrap, n, u, units) {
     add("adv-pop-sub", n.type === "check"
       ? `${Math.min(10, n.words.length)} ord från hela delen · klara alla för att ta dig vidare`
       : `Lektion ${n.no} av ${n.of} · ${n.words.length} ord: ` + n.words.map(w => isLanguage() ? w.es : w.sv).join(", "));
-    const b = el("button", "adv-btn", done ? "REPETERA +XP" : n.type === "check" ? "STARTA TESTET" : "STARTA +10 XP");
-    b.onclick = e => { e.stopPropagation(); runAdvLesson(n, u); };
-    pop.append(b);
+    const run = advRunGet(n.id);
+    if (run) {
+      add("adv-pop-saved", `💾 Sparad: ${run.completed} av ${run.total} klara`);
+      const b = el("button", "adv-btn", "FORTSÄTT DÄR DU VAR");
+      b.onclick = e => { e.stopPropagation(); runAdvLesson(n, u); };
+      const r = el("button", "adv-pop-restart", "Börja om");
+      r.onclick = e => { e.stopPropagation(); runAdvLesson(n, u, { fresh: true }); };
+      pop.append(b, r);
+    } else {
+      const b = el("button", "adv-btn", done ? "REPETERA +XP" : n.type === "check" ? "STARTA TESTET" : "STARTA +10 XP");
+      b.onclick = e => { e.stopPropagation(); runAdvLesson(n, u); };
+      pop.append(b);
+    }
   }
   wrap.append(pop);
   playClass(pop, "pop-in");
@@ -301,6 +420,25 @@ function openChest(wrap, n) {
 }
 
 // =====================================================================
+//  Sparad progress inne i en nivå
+//  Efter ADV_RUN_MIN besvarade övningar sparas nivån efter varje svar. Går man ut
+//  och in igen fortsätter man där man var (eller börjar om). Bara på den här enheten.
+// =====================================================================
+const ADV_RUN_MIN = 2, ADV_RUN_DAYS = 7, ADV_RUN_MAX = 6;
+function advRuns() {
+  const r = load(lsKey("advRun"), {}) || {}, now = Date.now();
+  for (const k of Object.keys(r)) if (!r[k] || !Array.isArray(r[k].queue) || now - (r[k].ts || 0) > ADV_RUN_DAYS * 864e5) delete r[k];
+  return r;
+}
+function advRunGet(id) { return advRuns()[id] || null; }
+function advRunPut(id, run) {
+  const r = advRuns();
+  if (run) r[id] = run; else if (r[id]) delete r[id]; else return;
+  Object.keys(r).sort((a, b) => r[b].ts - r[a].ts).slice(ADV_RUN_MAX).forEach(k => delete r[k]);
+  save(lsKey("advRun"), r);
+}
+
+// =====================================================================
 //  Lektionen
 // =====================================================================
 function advPool() {
@@ -322,7 +460,7 @@ function advPlan(node) {
   if (node.type === "lesson") {
     const words = node.words;
     const ex = shuffle(words).map(w => ({ t: lang ? rnd(["pick", "listen"]) : "pick", w }));
-    if (words.length >= 3) ex.push({ t: "match", words: shuffle(words).slice(0, 5) });
+    if (words.length >= 4) ex.push({ t: "match", words: shuffle(words).slice(0, 5) });
     ex.push(...shuffle(words).map(w => ({ t: prod(w), w })));
     // undvik samma ord två gånger i rad
     for (let i = 1; i < ex.length; i++) if (ex[i].w && ex[i].w === ex[i - 1].w && i + 1 < ex.length) [ex[i], ex[i + 1]] = [ex[i + 1], ex[i]];
@@ -332,7 +470,7 @@ function advPlan(node) {
   let words = node.words || [];
   if (node.type === "jump") {
     const st = advState();
-    words = node.units.slice(0, node.unit.idx).flatMap(u => u.nodes.filter(n => n.type === "lesson" && !st[n.id]?.done).flatMap(n => n.words));
+    words = node.units.slice(0, node.unit.idx).flatMap(u => u.nodes.filter(n => n.type === "lesson" && !advDone(st, n)).flatMap(n => n.words));
     if (!words.length) words = node.units.slice(0, node.unit.idx).flatMap(u => u.words);
   }
   const sample = shuffle(words).slice(0, 10);
@@ -341,22 +479,51 @@ function advPlan(node) {
   return ex;
 }
 
-function runAdvLesson(node, unit) {
+function runAdvLesson(node, unit, opts = {}) {
   const lang = isLanguage(), L = sideLabels(), langName = lang ? langInfo().name.toLowerCase() : "";
-  const plan = advPlan(node);
-  if (!plan.length) { toast("Det finns inga ord att öva på här än"); return; }
+  // Fortsätt en sparad nivå? Orden letas upp igen (de kan ha ändrats sen dess)
+  const lookup = node.type === "jump" ? (node.units || []).flatMap(u => u.words) : (node.words || []);
+  const findW = p => p && (lookup.find(x => sameText(x.es, p[0]) && sameText(x.sv, p[1])) || lookup.find(x => sameText(x.es, p[0])));
+  const enc = e => ({ t: e.t, w: e.w ? [e.w.es, e.w.sv] : null, words: e.words ? e.words.map(x => [x.es, x.sv]) : null, retry: !!e.retry, first: e.first });
+  const dec = e => {
+    if (!e || !e.t) return null;
+    if (e.t === "match") { const ws = (e.words || []).map(findW).filter(Boolean); return ws.length >= 2 ? { t: "match", words: ws, retry: e.retry, first: e.first } : null; }
+    const w = findW(e.w); return w ? { t: e.t, w, retry: e.retry, first: e.first } : null;
+  };
+  if (opts.fresh) advRunPut(node.id, null);
+  const saved = opts.fresh ? null : advRunGet(node.id);
+  let restored = saved ? saved.queue.map(dec).filter(Boolean) : null;
+  if (saved && !restored.length && saved.queue.length) restored = null;   // orden finns inte längre
+  const plan = restored || advPlan(node);
+  if (!plan.length && !restored) { toast("Det finns inga ord att öva på här än"); return; }
   render("tpl-adv-lesson", "adv-lesson");
   document.body.classList.add("adv-lesson", "adv-bg");
   titleEl.textContent = "Äventyr";
-  const quit = () => { if (confirm("Vill du avsluta? Du förlorar det du gjort i den här lektionen.")) showAdventure(); };
+  const quit = () => {
+    if (answered >= ADV_RUN_MIN) { toast("💾 Sparat – du fortsätter där du var nästa gång"); return showAdventure(); }
+    if (!answered || confirm(`Vill du avsluta? Nivån sparas först när du har gjort ${ADV_RUN_MIN} övningar.`)) showAdventure();
+  };
   goBack = quit; reopen = () => showAdventure();
   unit && view.style.setProperty("--c", unit.color.c);
   unit && view.style.setProperty("--cd", unit.color.d);
 
   const pool = advPool(), sess = practiceSession();
-  const queue = [...plan], total = plan.length, isJump = node.type === "jump";
-  let cur = null, checked = false, completed = 0, firstWrong = 0, xpEarned = 0, coinsWon = 0, hearts = 3;
-  const t0 = Date.now();
+  const queue = [...plan], isJump = node.type === "jump";
+  let total = plan.length, cur = null, checked = false, completed = 0, firstWrong = 0, xpEarned = 0, coinsWon = 0, hearts = 3, answered = 0;
+  let t0 = Date.now();
+  if (restored) {
+    total = Math.max(saved.total || 0, saved.completed + queue.length, 1);
+    completed = saved.completed || 0; firstWrong = saved.firstWrong || 0; xpEarned = saved.xpEarned || 0;
+    coinsWon = saved.coinsWon || 0; hearts = saved.hearts ?? 3; answered = saved.answered || 0;
+    t0 = Date.now() - (saved.elapsed || 0);
+    toast(`💾 Du fortsätter där du var – ${completed} av ${total} klara`);
+  }
+  // Sparar läget efter varje svar (när man har kommit en bit in i nivån)
+  const persist = () => {
+    if (answered < ADV_RUN_MIN) return;
+    if (isJump && hearts <= 0) return advRunPut(node.id, null);
+    advRunPut(node.id, { queue: queue.map(enc), total, completed, firstWrong, xpEarned, coinsWon, hearts, answered, elapsed: Date.now() - t0, ts: Date.now() });
+  };
   const body = $("#advBody"), checkBtn = $("#advCheck"), sheet = $("#advSheet"), bar = $("#advBar");
   let ex = null;   // aktuell övning: { ready, evaluate(), el }
   // "Jag vet inte": visar svaret och räknas som fel. Ligger uppe under förloppet, långt från skrivfältet.
@@ -672,6 +839,8 @@ function runAdvLesson(node, unit) {
     }
     bar.style.width = Math.round(100 * completed / total) + "%";
     if (r.ok) playClass(bar.parentElement, "pop");
+    answered++;
+    persist();
   }
   function next() {
     sheet.className = "adv-sheet";
@@ -693,9 +862,12 @@ function runAdvLesson(node, unit) {
     const n = Number(e.key);
     if (!checked && n >= 1 && n <= 4 && !e.target.closest("input")) body.querySelectorAll(".adv-opt")[n - 1]?.click();
   };
+  bar.style.width = Math.round(100 * completed / total) + "%";
+  if (isJump) drawHearts();
   next();   // starta första övningen
 
   function advFinish() {
+    advRunPut(node.id, null);
     const secs = Math.round((Date.now() - t0) / 1000);
     const acc = Math.round(100 * (total - Math.min(firstWrong, total)) / total);
     let bonus = 0;
@@ -707,7 +879,7 @@ function runAdvLesson(node, unit) {
       }
       bonus = 20;
     } else {
-      const was = !!st[node.id]?.done;
+      const was = advDone(st, node);
       st[node.id] = { done: true, ts: Date.now(), acc: Math.max(acc, st[node.id]?.acc || 0) };
       bonus = node.type === "check" ? 30 : was ? 5 : 10;
       if (firstWrong === 0) bonus += 5;
@@ -743,11 +915,50 @@ function runAdvLesson(node, unit) {
       box.append(d);
       if (typeof val === "number") countUp(v, val); else v.textContent = val;
     });
-    $("#advDoneBtn").onclick = () => showAdventure({ justDone: node.type === "jump" ? null : node.id });
+    advDoneNav(node.type === "jump" ? null : node.id, unit);
   }
 }
 
+// Efter en klarad nivå: gå direkt vidare till nästa nivå/plattform – eller tillbaka till stigen
+function advNextNode() {
+  const units = advUnits(), node = advStatus(units);
+  if (!node) return null;
+  return { node, unit: units.find(u => u.nodes.includes(node)), units };
+}
+function advDoneNav(justDone, unit) {
+  const btn = $("#advDoneBtn"), foot = btn.parentElement;
+  const toPath = () => showAdventure({ justDone });
+  const nx = advNextNode();
+  btn.textContent = "FORTSÄTT"; btn.onclick = toPath;
+  if (nx) {
+    const newUnit = !unit || nx.unit.key !== unit.key;
+    btn.textContent = nx.node.type === "check" ? "TILL KONTROLLPUNKTEN ▶" : newUnit ? "NÄSTA PLATTFORM ▶" : "NÄSTA NIVÅ ▶";
+    btn.title = `${nx.unit.title} · ${nodeLabel(nx.node)}`;
+    btn.onclick = () => runAdvLesson(nx.node, nx.unit);
+  } else if (aiEnabled()) {
+    // Allt är klart: skapa en ny plattform och börja på den direkt
+    btn.textContent = "✨ NY PLATTFORM ▶";
+    btn.title = `AI skapar en ny plattform på ${advStepName(advNextStep())}`;
+    btn.onclick = async () => {
+      btn.disabled = true; btn.textContent = "SKAPAR…";
+      try {
+        const p = await advCreatePlatform();
+        toast(`✨ Ny plattform: ${p.title}`);
+        const n2 = advNextNode();
+        if (n2) runAdvLesson(n2.node, n2.unit); else toPath();
+      } catch (e) {
+        toast("Kunde inte skapa plattformen: " + (e.message || e));
+        btn.disabled = false; btn.textContent = "✨ NY PLATTFORM ▶";
+      }
+    };
+  } else return;
+  const back = el("button", "adv-btn ghost", "TILL STIGEN");
+  back.type = "button"; back.onclick = toPath;
+  foot.classList.add("two"); foot.append(back);
+}
+
 function advFail(node) {
+  advRunPut(node.id, null);
   render("tpl-adv-done", "adv-done");
   document.body.classList.add("adv-lesson", "adv-bg");
   goBack = () => showAdventure(); reopen = goBack;
