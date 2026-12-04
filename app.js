@@ -1158,6 +1158,7 @@ function showMyCards() {
     renderCardList();
     justAdded = null;
     playClass(e.submitter || view.querySelector("#addForm .btn.good"), "pop");
+    sfx("add");
     processQueue();
   };
 
@@ -1684,6 +1685,7 @@ function undoSnack(text, onUndo, ms = 6000) {
   const b = el("button", "undo-btn", "↶ Ångra"); b.type = "button";
   s.append(el("span", "undo-tx", text), b);
   document.body.append(s); undoEl = s;
+  sfx("delete");
   requestAnimationFrame(() => s.classList.add("show"));
   const hide = () => { s.classList.remove("show"); setTimeout(() => s.remove(), 250); if (undoEl === s) undoEl = null; };
   b.onclick = () => { clearTimeout(undoT); hide(); onUndo(); };
@@ -1988,6 +1990,7 @@ function runSwipe(terms, usedAi, notice) {
     if (busy || index >= terms.length) return;
     busy = true;
     const top = stack.querySelector(".swipe-card:not(.behind)");
+    sfx(add ? "add" : "flip");
     if (top) {
       top.style.transition = "transform .25s ease-out, opacity .25s";
       top.style.transform = `translateX(${add ? 140 : -140}%) rotate(${add ? 25 : -25}deg)`;
@@ -2294,7 +2297,7 @@ function practiceSession() {
         const opt = { mult: ok ? mult() : 1, mode, combo };
         res = xpOnly && item.touch ? item.touch(ok, opt) : item.record(ok, opt);
         showXP(res, fromEl);
-      }
+      } else if (typeof fxOnAnswer === "function") fxOnAnswer(ok, combo, fromEl);   // ingen XP – men ljud, effekt och kombo ändå
       show();
       return res;
     },
@@ -2401,7 +2404,8 @@ function runCards(deck) {
   function setFace(toBack) {
     flipped = toBack;
     card.classList.toggle("flipped", toBack);
-    playClass(card, "lift");                       // kortet lyfts lite medan det vänds
+    playClass(card, "lift");
+    sfx("flip");                       // kortet lyfts lite medan det vänds
   }
   function next() {
     if (!queue.length) return showDone(deck, `Du kunde ${right} av ${total} på första försöket.` + (deck.doneNote ? " " + deck.doneNote() : ""), () => runCards(deck.restart ? deck.restart() : deck), right, total);
@@ -2910,7 +2914,8 @@ function mcHits(w, toks) {
 // Döljer begreppet i en förklaring. Korta svar (enstaka ord) lämnas orörda.
 function mcMask(text, term) {
   const s = String(text || "");
-  if (!term || wordCount(s) < 4) return s;
+  // Bara ämnen: i språk står fråga och svar på olika språk (namn och lånord ska inte döljas i en mening)
+  if (!term || wordCount(s) < 4 || isLanguage()) return s;
   const toks = mcTermToks(term);
   if (!toks.length) return s;
   let hit = false;
@@ -3132,6 +3137,7 @@ function runMemory(deck) {
     if (skipWait && b.classList.contains("open")) { skipWait(); return; }
     if (lock || b.classList.contains("open") || b.classList.contains("matched")) return;
     b.classList.add("open");
+    sfx("flip");
     open.push({ b, t });
     if (t.side === "es") speak(t.text);
     if (open.length < 2) return;
@@ -3154,6 +3160,7 @@ function runMemory(deck) {
       }
     } else {
       sess.breakCombo();
+      sfx("nope");
       const ms = memDelay() * 1000;
       [x.b, y.b].forEach(tb => { tb.classList.add("waiting"); tb.style.setProperty("--wait", ms + "ms"); });
       await new Promise(res => { const tm = setTimeout(res, ms); skipWait = () => { clearTimeout(tm); res(); }; });

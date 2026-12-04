@@ -1524,6 +1524,7 @@ function mathDone(o) {
     : `${run.tag} · ${run.title}`;
   playClass(fig, "bounce-in");
   if (o.passed) setTimeout(() => burst(fig, ["🎉", "⭐", "✨", "🎊", "💛"], 22), 250);
+  if (o.passed) sfx("complete", (o.acc || 0) / 100); else sfx("fail");
   const tiles = [["TOTAL XP", o.xp, "⚡", "xp"], ["RÄTT FÖRSTA GÅNGEN", o.acc + " %", "🎯", "acc"], ["TID", `${Math.floor(o.secs / 60)}:${String(o.secs % 60).padStart(2, "0")}`, "⏱", "time"]];
   if (o.coins) tiles.push(["MYNT", o.coins, "🪙", "coins"]);
   const box = $("#advDoneStats");

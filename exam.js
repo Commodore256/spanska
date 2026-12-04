@@ -986,6 +986,7 @@ function showExamResult(ex) {
   const badge = $("#exsGrade");
   badge.textContent = R.grade; badge.style.setProperty("--g1", g1); badge.style.setProperty("--g2", g2);
   playClass(badge, "bounce-in");
+  sfx(R.grade === "F" ? "fail" : "complete", "AB".includes(R.grade) ? 1 : "CD".includes(R.grade) ? .75 : .55);
   $("#exsTitle").textContent = ex.title;
   $("#exsMeta").textContent = `${ex.cfgName} · ${new Date(ex.submittedAt || ex.doneAt).toLocaleString("sv-SE", { dateStyle: "medium", timeStyle: "short" })}` +
     (ex.startedAt && ex.submittedAt ? ` · ${Math.max(1, Math.round((ex.submittedAt - ex.startedAt) / 60000))} min` : "");

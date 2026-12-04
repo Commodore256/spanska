@@ -50,7 +50,7 @@ function taskRow(t, { showDate = false, onChange = () => {} } = {}) {
   cb.onclick = e => {
     e.stopPropagation();
     const nt = taskUpdate(t.id, x => { x.done = !x.done; x.doneAt = x.done ? Date.now() : 0; });
-    if (nt?.done) { playClass(cb, "pop"); burst(cb, ["✅", "✨", "⭐"], 8); }
+    if (nt?.done) { playClass(cb, "pop"); burst(cb, ["✅", "✨", "⭐"], 8); sfx("correct", 3); }
     onChange();
   };
   const body = el("div", "tk-body");

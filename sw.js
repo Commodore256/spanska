@@ -9,6 +9,7 @@ const FILES = [
   "./version.js",
   "./config.js",
   "./style.css",
+  "./sfx.js",
   "./app.js",
   "./words.js",
   "./verbs.js",

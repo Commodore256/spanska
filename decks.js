@@ -455,6 +455,7 @@ function showKlImport(id) {
       if (!a || !b) { status.textContent = "Kunde inte fylla i den andra rutan – skriv in den själv."; (a ? es : sv).focus(); return; }
     }
     klAddDirect(id, a, b);
+    sfx("add");
     sv.value = ""; es.value = "";
     status.textContent = `✓ Tillagt i leken: ${a} – ${b}`;
     burst(add, ["✨", "⭐", "🃏"], 8);

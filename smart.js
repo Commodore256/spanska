@@ -1200,6 +1200,7 @@ function showSmartDone(deck, len, ctx, S) {
   render("tpl-smart-done", "smart-done");
   goBack = deck.back; reopen = deck.back;
   const st = S.stats, share = st.answers ? st.right / st.answers : 0, mins = Math.max(1, Math.round((Date.now() - st.start) / 60000));
+  sfx("complete", st.answers ? share : 1);
   if (st.firstN >= 5 && st.firstOk === st.firstN) announceAch(addTotal("perfect"));
   const fig = $("#smDoneFig");
   if (typeof mascotEl === "function") fig.append(mascotEl(share >= 0.8 ? "celebrate" : share >= 0.5 ? "happy" : "think", "done-fig"));

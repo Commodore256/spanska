@@ -1277,6 +1277,12 @@ button.adv-label:not(.can-repeat) { opacity: .85; }
 .search-box input { flex: 1; border: 0; background: none; outline: none; font: inherit; font-size: 1rem; padding: 10px 0; color: var(--text); min-width: 0; }
 .dupes-btn { white-space: nowrap; font-weight: 700; }
 .clean-btn { white-space: nowrap; font-weight: 700; }
+/* Ljudinställningar */
+.sfx-sub { padding-left: 14px; }
+.sfx-vol { display: flex; gap: 6px; flex: none; }
+.sfx-vol .chip { min-width: 62px; }
+.sfx-test-row { display: flex; justify-content: flex-end; margin: -4px 0 10px; }
+.sfx-test { font-weight: 800; }
 .clean-btn.busy, .kd-btn.clean.busy { animation: adv-busy 1.2s ease-in-out infinite; }
 .kd-btn.clean { background: linear-gradient(120deg, #0ca678, #20c997 55%, #3bc9db); box-shadow: 0 6px 0 #087f5b, 0 12px 20px rgba(12,166,120,.3); }
 .cl-res { max-width: 520px; text-align: left; }

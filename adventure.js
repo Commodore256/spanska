@@ -311,7 +311,7 @@ function showAdventure(opts = {}) {
       setTimeout(() => {
         if (doneBtn) { playClass(doneBtn, "pop"); burst(doneBtn, ["⭐", "✨", "💛"], 10); }
         if (curBtn && curBtn !== doneBtn) {
-          setTimeout(() => { playClass(curBtn, "unlock"); burst(curBtn, ["🔓", "✨", "⭐"], 12); toast("🔓 Ny nivå upplåst!"); }, 650);
+          setTimeout(() => { playClass(curBtn, "unlock"); burst(curBtn, ["🔓", "✨", "⭐"], 12); sfx("unlock"); toast("🔓 Ny nivå upplåst!"); }, 650);
         }
       }, 350);
     }
@@ -358,6 +358,7 @@ function advAddPlatformCard() {
     try {
       const p = await advCreatePlatform(inp.value.trim(), level);
       toast(`✨ Ny plattform: ${p.title}`);
+      sfx("unlock");
       if (!document.body.contains(box)) return;   // har gått vidare under tiden
       showAdventure();
       const ban = [...view.querySelectorAll(".adv-banner b")].find(b => b.textContent === p.title)?.closest(".adv-banner");
@@ -442,7 +443,9 @@ function openChest(wrap, n) {
   const amount = 10 + Math.floor(Math.random() * 4) * 5;   // 10–25 XP
   closeNodePops();
   playClass(btn, "shake");
+  sfx("chest", { kind: "thud", lvl: 1 });
   setTimeout(() => {
+    sfx("chest", { kind: "reveal", lvl: 2 });
     btn.querySelector(".adv-node-icon").textContent = "📭";
     btn.classList.remove("open"); btn.classList.add("done");
     playClass(btn, "pop");
@@ -625,7 +628,7 @@ function runAdvLesson(node, unit, opts = {}) {
         if (checked) return;
         wrap.querySelectorAll(".adv-opt").forEach(x => x.classList.remove("sel"));
         b.classList.add("sel"); chosen = o; setReady(true);
-        playClass(b, "pop");
+        playClass(b, "pop"); sfx("select");
         if (side === "es" && lang && advAudioOn()) speak(o);
       };
       wrap.append(b);
@@ -728,7 +731,7 @@ function runAdvLesson(node, unit, opts = {}) {
           if (checked) return;
           if (tile.parentElement === bank) { line.append(tile); picked.push(tile); }
           else { bank.append(tile); picked.splice(picked.indexOf(tile), 1); }
-          playClass(tile, "pop");
+          playClass(tile, "pop"); sfx("select");
           if (advAudioOn() && tile.parentElement === line) speak(wd);
           setReady(picked.length > 0);
         };
@@ -788,7 +791,7 @@ function runAdvLesson(node, unit, opts = {}) {
           if (side === "es" && lang && advAudioOn()) speak(w2.es);
           if (!sel || sel.side === side) {
             colEl.querySelectorAll(".adv-mtile").forEach(x => x.classList.remove("sel"));
-            b.classList.add("sel"); sel = { b, side, w: w2 }; return;
+            b.classList.add("sel"); sel = { b, side, w: w2 }; sfx("select"); return;
           }
           const a = sel; sel = null;
           if (a.w === w2) {
@@ -801,7 +804,7 @@ function runAdvLesson(node, unit, opts = {}) {
             a.b.classList.remove("sel");
             a.b.classList.add("bad"); b.classList.add("bad");
             playClass(a.b, "shake"); playClass(b, "shake");
-            sess.breakCombo();
+            sess.breakCombo(); sfx("nope");
             setTimeout(() => { a.b.classList.remove("bad"); b.classList.remove("bad"); }, 500);
           }
         };
@@ -873,7 +876,7 @@ function runAdvLesson(node, unit, opts = {}) {
       if (!cur.retry) firstWrong++;
       playClass(ex.el, "shake");
       queue.push({ ...cur, retry: true });   // kommer tillbaka i slutet
-      if (isJump) { hearts--; drawHearts(); playClass(hb, "shake"); }
+      if (isJump) { hearts--; drawHearts(); playClass(hb, "shake"); setTimeout(() => sfx("heart"), 380); }
     }
     bar.style.width = Math.round(100 * completed / total) + "%";
     if (r.ok) playClass(bar.parentElement, "pop");
@@ -936,6 +939,7 @@ function runAdvLesson(node, unit, opts = {}) {
     render("tpl-adv-done", "adv-done");
     document.body.classList.add("adv-lesson", "adv-bg");
     goBack = () => showAdventure(); reopen = goBack;
+    sfx("complete", acc / 100);
     const big = $("#advDoneFig");
     big.textContent = node.type === "check" || node.type === "jump" ? "🏆" : (unit?.mascot || "🦎");
     $("#advDoneTitle").textContent = node.type === "check" ? "Kontrollpunkt klar!" : node.type === "jump" ? "Du hoppade fram!" : firstWrong === 0 ? "Felfri lektion!" : "Lektion klar!";
@@ -1001,6 +1005,7 @@ function advFail(node) {
   document.body.classList.add("adv-lesson", "adv-bg");
   goBack = () => showAdventure(); reopen = goBack;
   $("#advDoneFig").textContent = "💔";
+  sfx("fail");
   $("#advDoneTitle").textContent = "Slut på hjärtan";
   $("#advDoneSub").textContent = "Testet blev inte godkänt den här gången. Öva på delarna innan, eller försök igen.";
   playClass($("#advDoneFig"), "shake");

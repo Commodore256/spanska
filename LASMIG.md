@@ -104,6 +104,14 @@ Stäng och öppna appen på enheterna för att få den nya versionen.
 - **🧹 Städa korten** (`clean.js`, workerläget `cleanCards`): flaggar kort lokalt (`clNeedsFix`, `clLoose`), skickar bara
   dem (40 per anrop, `MODEL_WORD`) med övriga kort som korta `ref`, skriver om förklaringar och sparar grupper i
   `mcGroups` (synkas). `c.cl` = hash av kortet när det är kollat. Ångra efteråt.
+- **🔊 Ljudeffekter** (`sfx.js`, laddas före app.js): egna syntetiserade ljud med Web Audio – inga ljudfiler.
+  `sfx(namn, arg)` spelar ett ljud (`correct` med kombo, `wrong`, `shatter`, `milestone`, `xp`, `coin`, `star`, `complete`,
+  `fail`, `levelup`, `achievement`, `mastered`, `goal`, `streak`, `heart`, `unlock`, `popup`, `buy`, `powerup`, `add`,
+  `delete`, `select`, `flip`, `tap`, `tick`, `alarm`, `chest`). Instrument: FM-klocka, marimba, brus, ackord, efterklang och
+  kompressor. Prioritet: ett större ljud dämpar mindre (inga krockar). Ljudmotorn startas vid första trycket (mobilen
+  kräver det) och pausas efter 15 s utan ljud. `sfxRender` spelar in ett ljud offline (för test). Inställningar bara på
+  enheten: `app.chestSound` (på/av), `app.sfxVol` (low/mid/high), `app.sfxTap` (knappklick). Omförsök (kort som kommer
+  tillbaka efter fel) ger inget XP men spelar ljud och visar kombon (`practiceSession`).
 - **Startsidan:** ordningen efter Öva är Mina kort → Kalender (`#homePlanSlot`, `renderHomePlan` i `plan.js`: knappen,
   uppgifter för idag; proven ligger i kalendervyn under månaden, `drawExams` i `showCalendar`) → Kortlekar → plugg-tidsgrafen. "Plugga inför" är borta från
   startsidan. Provläget ligger i Öva-menyn (`#pmExam`, `examOnPractice` i `exam.js`).

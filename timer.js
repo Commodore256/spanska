@@ -73,6 +73,8 @@ function tmSoundOn() { return load("app.timerSound", "on") !== "off"; }
 function tmFmt(ms) { const t = Math.ceil(ms / 1000), m = Math.floor(t / 60), s = t % 60; return `${m}:${String(s).padStart(2, "0")}`; }
 function tmBeep() {
   if (!tmSoundOn()) return;
+  // En mjuk klocka via ljudmotorn (sfx.js) – timerns ljud har en egen inställning, så den ringer även om ljudeffekterna är av
+  if (typeof sfx === "function" && sfx("alarm", null, { force: true })) return;
   try {
     const ac = new (window.AudioContext || window.webkitAudioContext)();
     [0, 0.35, 0.7, 1.4, 1.75, 2.1].forEach(t => {

@@ -85,7 +85,7 @@ function perkPop(text, id) {
   document.querySelectorAll(".perk-pop").forEach((o, i) => o.style.setProperty("--off", (i + 1) * 46 + "px"));
   document.body.append(b);
   if (typeof burst === "function") setTimeout(() => burst(b, p ? [p.c[0], p.c[1], "#ffffff"] : "gold", 10), 120);
-  if (typeof fxTone === "function") { fxTone(988, 0, .12, "square", .05); fxTone(1319, .08, .2, "triangle", .08); fxTone(1760, .16, .25, "sine", .06); }
+  sfx("powerup");
   setTimeout(() => b.remove(), 1700);
 }
 
@@ -121,7 +121,7 @@ function perksPanel(onChange) {
       save("app.perkSpent", perkSpent() + price);
       save("app.perks", l2);
       if (typeof burst === "function") burst(buy, [p.c[0], p.c[1], "#ffffff", "#ffd43b"], 16);
-      if (typeof fxSnd === "object") fxSnd.milestone();
+      sfx("buy");
       toast(`⬆ ${p.name} – nivå ${l2[p.id]}!`);
       // Rita om utan att sidan hoppar upp till toppen
       let sc = box.parentElement;

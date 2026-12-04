@@ -91,26 +91,17 @@ function fxConfetti(n = 70, pal = FX_PAL.mix) {
 }
 
 // ---------- Ljud ----------
-let fxAC = null;
-function fxSoundOn() { return load("app.chestSound", "on") !== "off"; }
-function fxTone(f, start, dur, type = "triangle", vol = .12, f2 = 0) {
-  if (!fxSoundOn()) return;
-  try { fxAC = fxAC || new (window.AudioContext || window.webkitAudioContext)(); if (fxAC.state === "suspended") fxAC.resume(); } catch { return; }
-  const t0 = fxAC.currentTime + start, o = fxAC.createOscillator(), g = fxAC.createGain();
-  o.type = type; o.frequency.setValueAtTime(f, t0);
-  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
-  g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + .012); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
-  o.connect(g).connect(fxAC.destination); o.start(t0); o.stop(t0 + dur + .05);
-}
-const FX_SCALE = [523, 587, 659, 698, 784, 880, 988, 1047, 1175, 1319, 1397, 1568, 1760];
+// Ljuden finns i sfx.js (egna, syntetiserade ljud med prioritet och dämpning). Här bara kopplingarna.
+function fxSoundOn() { return sfxOn(); }
+function fxTone(f, start, dur, type = "triangle", vol = .12, f2 = 0) { sfx("raw", { f, start, dur, type, vol, f2 }); }
 const fxSnd = {
-  right(combo) { const f = FX_SCALE[Math.min(FX_SCALE.length - 1, Math.max(0, combo - 1))]; fxTone(f, 0, .16, "triangle", .11); fxTone(f * 1.5, .06, .2, "sine", .07); },
-  wrong() { fxTone(220, 0, .22, "sine", .1, 160); },
-  shatter() { fxTone(1400, 0, .08, "square", .04, 600); fxTone(900, .05, .12, "triangle", .06, 300); },
-  milestone() { [659, 784, 988, 1319].forEach((f, i) => fxTone(f, i * .07, .26, "triangle", .1)); },
-  star(i) { fxTone([784, 988, 1319][i] || 1319, 0, .3, "triangle", .12); fxTone(([784, 988, 1319][i] || 1319) * 2, .04, .2, "sine", .05); },
-  fanfare() { [[523, 0], [659, .12], [784, .24], [1047, .4]].forEach(([f, t]) => fxTone(f, t, .5, "sawtooth", .045)); [523, 659, 784, 1047].forEach(f => fxTone(f, .58, 1.1, "triangle", .07)); },
-  land() { fxTone(1568, 0, .1, "sine", .06); }
+  right(combo) { sfx("correct", combo || 1); },
+  wrong() { sfx("wrong"); },
+  shatter() { sfx("shatter"); },
+  milestone(tier) { sfx("milestone", tier); },
+  star(i) { sfx("star", i); },
+  fanfare() { sfx("levelup"); },
+  land() { sfx("xp"); }
 };
 
 // ---------- XP-chippet: dit XP:n flyger ----------
@@ -126,7 +117,7 @@ function fxHud() {
   return h;
 }
 let fxRound = { xp: 0, best: 0, right: 0, n: 0, start: Date.now() };
-function fxXpFly(n, from) {
+function fxXpFly(n, from, quiet = false) {
   const hud = fxHud();
   const add = () => {
     fxRound.xp += n;
@@ -145,7 +136,7 @@ function fxXpFly(n, from) {
     { transform: "translate(-50%,-110%) scale(1.15)", opacity: 1, offset: .22 },
     { transform: "translate(-50%,-110%) scale(1)", opacity: 1, offset: .4 },
     { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.45)`, opacity: .9 }
-  ], { duration: 900, easing: "cubic-bezier(.5,0,.6,1)" }).onfinish = () => { chip.remove(); add(); fxSnd.land(); burst(b, FX_PAL.gold, 5); };
+  ], { duration: 900, easing: "cubic-bezier(.5,0,.6,1)" }).onfinish = () => { chip.remove(); add(); if (!quiet) fxSnd.land(); burst(b, FX_PAL.gold, 5); };
 }
 
 // ---------- Kombo ----------
@@ -166,19 +157,19 @@ function fxDrawCombo(combo) {
 }
 const FX_MILESTONES = { 5: "SNYGGT!", 10: "OSTOPPBAR!", 20: "LEGENDARISK!", 30: "OMÖJLIG!", 50: "GUDOMLIG!" };
 function fxBanner(text, tier) {
+  fxSnd.milestone(tier);
   if (!animOn()) return;
   const b = el("div", "fx-banner t-" + tier);
   b.append(el("span", "fx-banner-tx", text));
   document.body.append(b);
-  fxSnd.milestone();
   const r = b.getBoundingClientRect();
   setTimeout(() => burst({ x: r.left + r.width / 2, y: r.top + r.height / 2 }, tier === "rainbow" ? FX_PAL.mix : tier === "purple" ? FX_PAL.purple : FX_PAL.fire, 18), 260);
   setTimeout(() => b.remove(), 1500);
 }
 // Kombon går sönder: chippet spricker som glas
 function fxShatter(rect, tier) {
-  if (!animOn() || !rect || !rect.width) return;
   fxSnd.shatter();
+  if (!animOn() || !rect || !rect.width) return;
   const col = { rainbow: "#cc5de8", purple: "#9775fa", red: "#ff6b6b", orange: "#ff922b" }[tier] || "#ff922b";
   const crack = el("div", "fx-crack");
   Object.assign(crack.style, { left: rect.left + "px", top: rect.top + "px", width: rect.width + "px", height: rect.height + "px" });
@@ -235,7 +226,13 @@ let fxPending = null;
 (function fxHookAward() {
   const real = awardPractice;
   awardPractice = function (key, ok, box, opt = {}) {
+    const first = todayCount() === 0;
     const res = real(key, ok, box, opt);
+    // Dagens första svar: streaken växer – flamman tar fyr
+    if (first && todayCount() > 0 && load("app.fxStreakDay", "") !== todayKey()) {
+      save("app.fxStreakDay", todayKey());
+      setTimeout(() => sfx("streak"), 700);
+    }
     fxPending = { res, ok, combo: opt.combo || 0 };
     // showXP brukar komma direkt efter (med knappen svaret kom från) – annars sköter vi det själva
     queueMicrotask(() => { if (fxPending) { const p = fxPending; fxPending = null; fxAfterAward(p, null); } });
@@ -244,16 +241,17 @@ let fxPending = null;
 })();
 function fxAfterAward(p, from) {
   fxOnAnswer(p.ok, p.combo, from);
-  if (p.res?.gained) fxXpFly(p.res.gained, fxAnswerEl(from) || from || fxLastTap);
+  if (p.res?.gained) fxXpFly(p.res.gained, fxAnswerEl(from) || from || fxLastTap, !p.ok);   // inget belöningspling efter fel svar
 }
 showXP = function (res, from) {
   if (!res) return;
   if (fxPending && fxPending.res === res) { const p = fxPending; fxPending = null; fxAfterAward(p, from); }
   else fxXpFly(res.gained, from);
-  if (res.coins) floatText(`+${res.coins} mynt`, from, "coin");
-  if (res.mastered) { toast(`Fullt inlärt! +${XP_MASTER} XP`); burst(from, FX_PAL.gold, 18); }
+  // Ett par mynt per svar hörs inte (plinget räcker) – större myntregn klingar
+  if (res.coins) { floatText(`+${res.coins} mynt`, from, "coin"); if (res.coins >= 3) setTimeout(() => sfx("coin", res.coins), 260); }
+  if (res.mastered) { toast(`Fullt inlärt! +${XP_MASTER} XP`); burst(from, FX_PAL.gold, 18); setTimeout(() => sfx("mastered"), 200); }
   if (res.levelUp) fxLevelUp(res.levelUp);
-  if (res.goalReached) { toast(`Dagsmålet nått! ${getGoal()} kort idag`); setTimeout(() => burst({ x: innerWidth / 2, y: innerHeight / 3 }, FX_PAL.green, 22), 300); }
+  if (res.goalReached) { toast(`Dagsmålet nått! ${getGoal()} kort idag`); setTimeout(() => { sfx("goal"); burst({ x: innerWidth / 2, y: innerHeight / 3 }, FX_PAL.green, 22); }, 300); }
   announceAch(res.newAch);
 };
 // Ny nivå oavsett var XP:n kom ifrån (övningar, äventyr, matte, kistor …)
@@ -262,12 +260,19 @@ showXP = function (res, from) {
   addXP = function (n) { const lv = real(n); if (lv) setTimeout(() => fxLevelUp(lv), 350); return lv; };
 })();
 
+// Nya märken: klockspel
+(function fxHookAch() {
+  const real = announceAch;
+  announceAch = function (list) { if (list && list.length) setTimeout(() => sfx("achievement"), 150); return real(list); };
+})();
+
 // ---------- Nivå upp: helskärm ----------
 let fxLevelShown = 0;
 function fxLevelUp(level) {
   if (!level || level <= fxLevelShown) return;
   fxLevelShown = level;
   sessionStorage.setItem("fxLvlGlow", "1");
+  fxSnd.fanfare();
   if (!animOn()) { toast(`Ny nivå: ${level}!`); return; }
   document.querySelector(".fx-lvl")?.remove();
   const bg = el("div", "fx-lvl");
@@ -279,7 +284,6 @@ function fxLevelUp(level) {
     <b class="fx-lvl-tx">NIVÅ ${level}!</b><small class="fx-lvl-sub">Ny nivå – fortsätt så!</small>`;
   document.body.append(bg);
   requestAnimationFrame(() => bg.classList.add("show"));
-  fxSnd.fanfare();
   setTimeout(() => { fxConfetti(60, FX_PAL.gold); burst(bg.querySelector(".fx-lvl-badge"), FX_PAL.gold, 26); }, 380);
   const close = () => { bg.classList.remove("show"); setTimeout(() => bg.remove(), 300); };
   bg.onclick = close;
@@ -310,13 +314,14 @@ function fxNearLines() {
   showDone = function (deck, text, again, right = 0, total = 0, opt) {
     const r = real(deck, text, again, right, total, opt);
     const share = total ? right / total : 0, stars = share >= .9 ? 3 : share >= .65 ? 2 : share >= .35 ? 1 : 0;
+    sfx("complete", total ? share : 1);
     // Stjärnorna landar en i taget under ugglan (ugglan läser fortfarande stämningen från .big)
     const big = view.querySelector(".big");
     if (big && total) {
       const row = el("div", "fx-stars");
       for (let i = 0; i < 3; i++) { const s = el("span", "fx-star" + (i < stars ? " on" : "")); s.innerHTML = fxStarsSvg(i < stars); s.style.setProperty("--d", (0.25 + i * .32) + "s"); row.append(s); }
       big.after(row);
-      if (animOn()) [...row.querySelectorAll(".fx-star.on")].forEach((s, i) => setTimeout(() => { fxSnd.star(i); burst(s, FX_PAL.gold, 10); }, 250 + i * 320 + 330));
+      [...row.querySelectorAll(".fx-star.on")].forEach((s, i) => setTimeout(() => { if (!alive(s)) return; fxSnd.star(i); if (animOn()) burst(s, FX_PAL.gold, 10); }, 250 + i * 320 + 330));
     }
     // Siffrorna räknas upp
     const st = el("div", "fx-stats");
@@ -331,6 +336,8 @@ function fxNearLines() {
       requestAnimationFrame(step);
     };
     setTimeout(() => { run(bx, roundXp, v => "+" + v); run(br, right, v => `${v}/${total}`); bt.textContent = fxFmtTime(time); run(bc, best); }, 200);
+    // Små tick medan XP:n räknas upp (som en räknare)
+    if (roundXp > 0 && animOn()) for (let i = 0; i < 10; i++) setTimeout(() => { if (alive(bx)) sfx("tick", i / 9); }, 200 + i * 85);
     const near = fxNearLines();
     if (near.length) {
       const box = el("div", "fx-near");
@@ -412,6 +419,8 @@ function fxChestFill() {
     const card = [...document.querySelectorAll(".mpop")].pop();
     if (!card) return r;
     const rare = ev.item && typeof itemRarity === "function" && itemRarity(ev.item).lvl >= 3;
+    sfx("popup");
+    if (ev.coins) setTimeout(() => sfx("coin", ev.coins), 320);
     card.classList.add(rare ? "glow-purple" : ev.coins || ev.item || ev.mood === "celebrate" ? "glow-gold" : "glow-green");
     const coins = card.querySelector(".mpop-coins");
     if (coins && ev.coins) { coins.innerHTML = `<span class="fx-coin">${FX_SHAPES.coin}</span><b>+${ev.coins}</b>`; }
@@ -445,15 +454,49 @@ function fxChestFill() {
   };
   if (currentView === "home") setTimeout(fxHome, 120);
 })();
-// Inställningar → Utseende: ljudeffekter av/på (gäller även kistorna)
+// Inställningar → Utseende: ljudeffekter av/på, volym, klick på knappar och "Testa" (bara på den här enheten)
 function fxSettingsRow() {
   const anim = view.querySelector("#animToggle")?.closest(".setting-row");
   if (!anim || view.querySelector("#fxSoundToggle")) return;
   const row = anim.cloneNode(true);
-  row.querySelector(".setting-text").innerHTML = `<b>🔊 Ljudeffekter</b><small class="muted">Ljud när du svarar rätt, i kombon, när du går upp en nivå och när du öppnar kistor</small>`;
+  row.querySelector(".setting-text").innerHTML = `<b>🔊 Ljudeffekter</b><small class="muted">Pling när du svarar rätt (högre för varje rätt i rad), mynt, stjärnor, märken, ny nivå, kistor och fanfar när du är klar</small>`;
   const inp = row.querySelector("input");
   inp.id = "fxSoundToggle"; inp.setAttribute("aria-label", "Ljudeffekter");
   inp.checked = fxSoundOn();
-  inp.onchange = () => { save("app.chestSound", inp.checked ? "on" : "off"); if (inp.checked) fxSnd.right(5); };
-  anim.after(row);
+  // Volym: låg / mellan / hög
+  const vol = el("div", "setting-row sfx-sub");
+  vol.append(Object.assign(el("span", "setting-text"), { innerHTML: `<b>🔉 Volym</b><small class="muted">Hur starka ljudeffekterna är</small>` }));
+  const seg = el("div", "sfx-vol"); seg.setAttribute("role", "radiogroup"); seg.setAttribute("aria-label", "Volym");
+  const level = () => sfxGet("app.sfxVol", "mid");
+  [["low", "Låg"], ["mid", "Mellan"], ["high", "Hög"]].forEach(([k, label]) => {
+    const b = el("button", "chip" + (level() === k ? " active" : ""), label);
+    b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", String(level() === k));
+    b.onclick = () => {
+      sfxSetVolume(k);
+      seg.querySelectorAll("button").forEach(x => { const on = x === b; x.classList.toggle("active", on); x.setAttribute("aria-checked", String(on)); });
+      sfx("correct", 3);
+    };
+    seg.append(b);
+  });
+  vol.append(seg);
+  // Klick på knappar
+  const tap = anim.cloneNode(true);
+  tap.classList.add("sfx-sub");
+  tap.querySelector(".setting-text").innerHTML = `<b>👆 Klick på knappar</b><small class="muted">Ett mjukt klick när du trycker på en knapp</small>`;
+  const tin = tap.querySelector("input");
+  tin.id = "sfxTapToggle"; tin.setAttribute("aria-label", "Klick på knappar");
+  tin.checked = sfxTapOn();
+  tin.onchange = () => { sfxSet("app.sfxTap", tin.checked ? "on" : "off"); if (tin.checked) sfx("tap"); };
+  // Testa: några rätt i rad, mynt och fanfaren
+  const test = el("button", "btn-small sfx-test", "▶ Testa ljuden");
+  test.type = "button"; test.id = "fxSoundTest";
+  test.onclick = () => {
+    [[0, "correct", 1], [380, "correct", 2], [760, "correct", 5], [1150, "coin", 1], [1600, "complete", 1]].forEach(([t, n, a]) => setTimeout(() => sfx(n, a), t));
+    playClass(test, "pop");
+  };
+  const testRow = el("div", "sfx-sub sfx-test-row"); testRow.append(test);
+  const sync = () => [vol, tap, testRow].forEach(r => r.classList.toggle("hidden", !inp.checked));
+  inp.onchange = () => { save("app.chestSound", inp.checked ? "on" : "off"); sync(); if (inp.checked) setTimeout(() => sfx("correct", 5), 30); };
+  sync();
+  anim.after(row, vol, tap, testRow);
 }

@@ -152,6 +152,7 @@ function clResult(scope, changed, nGroups, failed, S) {
   const bg = el("div", "cdlg-bg"), box = el("div", "cdlg cl-res");
   box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true");
   box.append(el("div", "cdlg-icon", "🧹"), el("h3", "", changed.length || nGroups ? "Korten är städade!" : "Klart"));
+  sfx(changed.length || nGroups ? "mastered" : "popup");
   const lines = [];
   lines.push(changed.length ? `${changed.length} ${changed.length === 1 ? "förklaring skrevs om" : "förklaringar skrevs om"} så att ordet inte syns.` : "Inga förklaringar behövde skrivas om.");
   lines.push(nGroups ? `${nGroups} ${nGroups === 1 ? "grupp" : "grupper"} med kort som betyder samma sak – de blir aldrig svarsalternativ till varandra.` : "Inga kort betydde samma sak.");

@@ -280,39 +280,9 @@ function chestInfo() {
 }
 
 // ---------- Ljud ----------
-let chAC = null;
-function chSoundOn() { return load("app.chestSound", "on") !== "off"; }
-function chSnd(kind, lvl = 0) {
-  if (!chSoundOn()) return;
-  try { chAC = chAC || new (window.AudioContext || window.webkitAudioContext)(); if (chAC.state === "suspended") chAC.resume(); } catch { return; }
-  const ac = chAC, t0 = ac.currentTime;
-  const tone = (f, s, d, type = "sine", v = 0.16, f2 = 0) => {
-    const o = ac.createOscillator(), g = ac.createGain();
-    o.type = type; o.frequency.setValueAtTime(f, t0 + s);
-    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + s + d);
-    g.gain.setValueAtTime(0.0001, t0 + s); g.gain.exponentialRampToValueAtTime(v, t0 + s + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t0 + s + d);
-    o.connect(g).connect(ac.destination); o.start(t0 + s); o.stop(t0 + s + d + 0.05);
-  };
-  const noise = (s, d, v = 0.2) => {
-    const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * d), ac.sampleRate), ch = buf.getChannelData(0);
-    for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / ch.length);
-    const src = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter();
-    f.type = "lowpass"; f.frequency.value = 1800; src.buffer = buf; g.gain.value = v;
-    src.connect(f).connect(g).connect(ac.destination); src.start(t0 + s);
-  };
-  if (kind === "drop") { tone(140, 0, 0.25, "triangle", 0.3, 55); noise(0, 0.12, 0.15); }
-  if (kind === "thud") { tone(110 + lvl * 20, 0, 0.16, "triangle", 0.26, 60); noise(0, 0.06, 0.1); }
-  if (kind === "open") { noise(0, 0.5, 0.25); tone(180, 0, 0.45, "sawtooth", 0.08, 1200); tone(523, 0.28, 0.3, "triangle", 0.14); tone(659, 0.36, 0.3, "triangle", 0.14); tone(784, 0.44, 0.5, "triangle", 0.14); }
-  if (kind === "out") tone(420, 0, 0.14, "sine", 0.12, 880);
-  if (kind === "coin") { tone(988, 0, 0.08, "square", 0.06); tone(1319, 0.07, 0.3, "square", 0.06); }
-  if (kind === "tease") { for (let i = 0; i < 5; i++) tone(200 + i * 60 + lvl * 40, i * 0.11, 0.1, "triangle", 0.12); }
-  if (kind === "reveal") {
-    const scale = [523, 659, 784, 1047, 1319, 1568, 2093];
-    for (let i = 0; i <= lvl + 1; i++) tone(scale[i], i * 0.07, 0.35, "triangle", 0.13);
-    if (lvl >= 4) { tone(523, 0.45, 1.1, "sawtooth", 0.05); tone(659, 0.45, 1.1, "sawtooth", 0.05); tone(784, 0.45, 1.1, "sawtooth", 0.05); }
-    if (lvl >= 5) { tone(1047, 0.45, 1.3, "triangle", 0.1); noise(0.45, 0.6, 0.08); }
-  }
-}
+function chSoundOn() { return sfxOn(); }
+// Kistans ljud finns i sfx.js (släpps, skakar, öppnas, saker flyger ut, spänning, avslöjande)
+function chSnd(kind, lvl = 0) { sfx("chest", { kind, lvl }); }
 
 // ---------- Kort för en sak ur kistan ----------
 function chCard(d) {

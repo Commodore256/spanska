@@ -697,8 +697,7 @@ function voiceWrite({ input, card, submit, goNext }) {
   function after(r, { retry = false } = {}) {
     if (dead) return;
     tok++;
-    // Kort som kommer tillbaka efter fel ger ingen XP och inget ljud i vanliga fall – i röstläget hörs det ändå
-    if (retry && typeof fxSnd !== "undefined") { if (r.result !== "no") fxSnd.right(1); else fxSnd.wrong(); }
+    // (Kort som kommer tillbaka efter fel ger inget XP – ljudet spelas ändå av övningen, se practiceSession)
     if (failed) return;
     fbParts = r.sayParts;
     state = "feedback";
