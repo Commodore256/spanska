@@ -1248,14 +1248,24 @@ function examWhyChat(ex, q, i, r) {
 // Startsidan: provknappen (med senaste betyget) – och ett prov som pågår fortsätter
 function examOnHome() {
   if (currentView !== "home") return;
-  const b = view.querySelector("#btnHomeExam");
-  if (b) {
-    const h = examHist()[0];
-    if (h) b.querySelector("small").textContent = `Senast: betyg ${h.grade} (${examFmt(h.points)}/${examFmt(h.max)} p) – testa dig igen`;
-    b.onclick = () => showExamSetup({ kind: "cfg" });
-  }
   examResume();
 }
+// Öva-menyn: Provläget (för en kortlek blir provet på den leken, annars på hela ämnet/språket)
+function examOnPractice(deck) {
+  const b = view.querySelector("#pmExam");
+  if (!b) return;
+  const scope = deck && deck.klId && typeof klDeck === "function" && klDeck(deck.klId) ? { kind: "deck", id: deck.klId } : { kind: "cfg" };
+  const h = examHist().find(x => scope.kind === "deck" ? x.scope?.kind === "deck" && x.scope.id === scope.id : true);
+  if (h) b.querySelector("small").textContent = `Senast: betyg ${h.grade} (${examFmt(h.points)}/${examFmt(h.max)} p) – testa dig igen`;
+  b.onclick = () => showExamSetup(scope, () => showPracticeMenu(deck));
+}
+(function examPracticeHook() {
+  const orig = showPracticeMenu;
+  showPracticeMenu = function (deck) {
+    orig(deck);
+    try { examOnPractice(deck.refresh ? deck.refresh() : deck); } catch (e) { console.warn("Provläge:", e); }
+  };
+})();
 // Ett prov som pågår fortsätter direkt – även om appen har laddats om
 function examResume() {
   const ex = examCur();

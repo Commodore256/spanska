@@ -133,7 +133,7 @@ function practiceExam(ex) {
   const make = () => {
     const deck = klPracticeDeckIds(examDeckIds(ex), {
       id: "exam:" + ex.id, name: ex.title || "Prov", kind: kinds.size === 1 ? [...kinds][0] : "mixed",
-      back: () => showPlan(), refresh: make
+      back: () => showHome(), refresh: make
     });
     if (ex.all) deck.items.push(...myCardsDeck(cards.filter(c => c.sv && c.es)).items);
     return deck;
@@ -153,7 +153,7 @@ function examCard(ex, big = false) {
   if (past) count.append(el("b", "", String(-n)), el("small", "", -n === 1 ? "dag sedan" : "dagar sedan"));
   else count.append(el("b", "", n === 0 ? "🍀" : String(n)), el("small", "", n === 0 ? "idag" : n === 1 ? "dag kvar" : "dagar kvar"));
   const info = el("div", "ex-info");
-  info.append(el("small", "ex-kicker", past ? "TIDIGARE PROV" : "PLUGGA INFÖR"), el("b", "ex-title", ex.title || "Prov"),
+  info.append(el("small", "ex-kicker", past ? "TIDIGARE PROV" : "PROV"), el("b", "ex-title", ex.title || "Prov"),
     el("span", "ex-when", `${c.icon || ""} ${c.name} · ${past ? "var" : "till"} ${dayLabel(ex.date)} (${untilText(n)})`));
   const decks = examDeckNames(ex);
   if (decks.length) info.append(el("small", "ex-decks", "🗂️ " + decks.join(", ")));
@@ -222,7 +222,7 @@ function showPlan() {
 let calMonth = null;   // första dagen i månaden som visas
 function showCalendar(selectKey) {
   titleEl.textContent = "Kalender";
-  goBack = showPlan; reopen = () => showCalendar(selected);
+  goBack = showHome; reopen = () => showCalendar(selected);
   render("tpl-cal", "cal");
   let selected = selectKey || todayKey();
   if (selectKey || !calMonth) { const d = keyToDate(selected); calMonth = new Date(d.getFullYear(), d.getMonth(), 1, 12); }
@@ -425,19 +425,22 @@ function showCalendar(selectKey) {
   drawMonth(); drawDay();
 }
 
-// ---------- Startsidan: närmaste provet + knapp till kalendern ----------
+// ---------- Startsidan: kalendern, och under den alla kommande prov i datumordning ----------
+// (Ersätter knappen "Plugga inför". Prov försvinner från listan dagen efter provdagen.)
 function renderHomePlan() {
-  const anchor = view.querySelector(".home-practice");
-  if (!anchor || view.querySelector(".home-plan")) return;
+  const slot = view.querySelector("#homePlanSlot");
+  if (!slot || slot.querySelector(".home-plan")) return;
   const box = el("div", "home-plan");
   const up = upcomingExams();
-  if (up.length) {
-    box.append(examCard(up[0]));
-    if (up.length > 1) {
-      const more = el("button", "home-plan-more", `+ ${up.length - 1} prov till – visa alla`); more.type = "button";
-      more.onclick = showPlan; box.append(more);
-    }
-  }
+  const btn = el("button", "kd-btn plan-btn"); btn.type = "button"; btn.id = "btnHomeCal";
+  const next = up[0];
+  btn.innerHTML = `<span class="kd-btn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4"/></svg></span><span class="kd-btn-text"><b>Kalender</b><small></small></span><span class="kd-btn-go kl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14 M13 5l7 7-7 7"/></svg></span>`;
+  btn.querySelector("small").textContent = up.length
+    ? `${up.length} ${up.length === 1 ? "prov" : "prov"} framför dig · närmast ${untilText(daysUntil(next.date))}`
+    : "Tryck på en dag för prov, uppgifter och anteckningar";
+  btn.onclick = () => showCalendar();
+  box.append(btn);
+  // Uppgifter som ska göras idag eller är försenade
   const due = tasksOpen().filter(t => daysUntil(t.date) <= 0);
   if (due.length) {
     const late = due.filter(t => daysUntil(t.date) < 0).length, today = due.length - late;
@@ -448,11 +451,9 @@ function renderHomePlan() {
     tb.onclick = () => showCalendar(todayKey());
     box.append(tb);
   }
-  const btn = el("button", "kd-btn plan-btn"); btn.type = "button";
-  btn.innerHTML = `<span class="kd-btn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4"/></svg></span><span class="kd-btn-text"><b>${up.length ? "Plugga inför" : "Kalender & prov"}</b><small>${up.length ? "Alla prov, uppgifter och kalendern" : "Prov, uppgifter och anteckningar"}</small></span><span class="kd-btn-go kl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14 M13 5l7 7-7 7"/></svg></span>`;
-  btn.onclick = showPlan;
-  box.append(btn);
-  anchor.after(box);
+  // Alla kommande prov, närmast först
+  up.forEach((ex, i) => { const cd = examCard(ex); cd.style.setProperty("--i", i); box.append(cd); });
+  slot.append(box);
 }
 (function planInit() {
   const prev = typeof klViewChange === "function" ? klViewChange : null;

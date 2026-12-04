@@ -95,6 +95,9 @@ Stäng och öppna appen på enheterna för att få den nya versionen.
   - **＋ Skapa ny plattform** sist på stigen (`advCreatePlatform`, workerläget `advGen`): AI gör 2 kapitel × 10 nya ord,
     ett svårighetssteg upp per plattform (`advNextStep`, A1→C1; Spanska börjar på A2). Sparas i `advExtra` (synkas).
     🗑 i bannern tar bort en AI-plattform (med Ångra).
+- **Startsidan:** ordningen efter Öva är Mina kort → Kalender (`#homePlanSlot`, `renderHomePlan` i `plan.js`: knappen,
+  uppgifter för idag och alla kommande prov i datumordning) → Kortlekar → plugg-tidsgrafen. "Plugga inför" är borta från
+  startsidan. Provläget ligger i Öva-menyn (`#pmExam`, `examOnPractice` i `exam.js`).
 - **🧠 Smart pluggande sparar omgången** (`smartRun` i `smart.js`, samma regler som `advRun`): efter 2 svar sparas hela
   läget (köer, steg, statistik) efter varje steg, per kortlek. "Fortsätt där du var" / "Börja om med en ny omgång".
 - **▶ Öva** öppnar en meny med sätt att öva: Flashcards, Flerval (felsvaren liknar det rätta), Skrivförhör, Memory,

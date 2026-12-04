@@ -2513,6 +2513,8 @@ html[data-theme="dark"] .sm-exam { background: linear-gradient(120deg, #4d4321, 
 .pv-home:active { transform: translateY(5px); box-shadow: 0 1px 0 #101a30; }
 @media (hover: hover) { .pv-home:hover { transform: translateY(-2px); } }
 .pv-home .pm-adv-text small { font-size: .86rem; line-height: 1.35; }
+.pv-home.pm-exam { margin: 0 0 14px; }
+.home-plan .ex-card { margin: 0; }
 .pv-home-ic { flex: none; width: 64px; height: 64px; border-radius: 18px; background: rgba(255,255,255,.96); display: grid; place-items: center; box-shadow: inset 0 -3px 0 rgba(0,0,0,.12); }
 .pv-ic { width: 50px; height: 50px; overflow: visible; }
 .pv-ic-check { stroke-dasharray: 24; stroke-dashoffset: 24; animation: ex-check 3.2s ease-in-out infinite; }
