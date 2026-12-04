@@ -918,17 +918,8 @@ function smartPlay(deck, len, ctx0, opts = {}) {
     const pool = [...ctx.nodes.values()].map(n => ({ key: n.key, sv: n.sv, es: n.es }));
     for (const c of cards) if (c.sv && c.es) pool.push({ key: "c:" + c.id, sv: c.sv, es: c.es });
     if (lang && hasBuiltinDecks()) for (const d of BUILTIN_DECKS) for (const [es, sv] of d.words) pool.push({ key: "", sv, es });
-    const seen = new Set([A]), cands = [];
-    for (const p of pool) {
-      const c = (p[side] || "").trim(), C = c.toLowerCase();
-      if (!c || seen.has(C)) continue;
-      seen.add(C);
-      cands.push({ text: c, score: distractorScore(C, A) + (rel.has(p.key) ? 6 : 0) });
-    }
-    cands.sort((x, y) => y.score - x.score);
-    const picked = cands.slice(0, 3).map(c => c.text);
-    if (picked.length < 3) for (const f of nearMisses(correct)) if (picked.length < 3 && !picked.some(p => sameText(p, f))) picked.push(f);
-    return shuffle([correct, ...picked]);
+    // Gemensam regel (app.js): inga svar som betyder samma sak, och begreppet döljs i förklaringarna
+    return mcChoices(correct, side, pool, { prompt: node[side === "sv" ? "es" : "sv"], bonus: p => (rel.has(p.key) ? 6 : 0) });
   }
 
   // ---------- Övningar ----------
@@ -939,7 +930,7 @@ function smartPlay(deck, len, ctx0, opts = {}) {
     let opts = fmt.type === "mc" ? options(node, fmt.ans) : null;
     if (opts && opts.length < 2) { fmt = { ...fmt, type: isLongAnswer(correct) ? "explain" : "write" }; opts = null; }
     const head = fmt.type === "listen" ? "🎧 Lyssna och skriv det du hör" : `${labelOf(fmt.ask)} → ${labelOf(fmt.ans)}`;
-    const card = promptCard(fmt.type === "listen" ? "🔊" : askText, head, lang && (fmt.ask === "es" || fmt.type === "listen") ? node.es : null);
+    const card = promptCard(fmt.type === "listen" ? "🔊" : mcPrompt(askText, correct), head, lang && (fmt.ask === "es" || fmt.type === "listen") ? node.es : null);
     if (fmt.type === "listen") { card.querySelector(".card-text").classList.add("sm-listen"); card.querySelector(".card-text").onclick = () => speak(node.es); }
     const dk = el("button", "btn dontknow sm-dk", "🤷 Jag vet inte"); dk.type = "button";
     dk.title = "Visa svaret – kortet kommer tillbaka";
@@ -963,16 +954,17 @@ function smartPlay(deck, len, ctx0, opts = {}) {
 
     if (fmt.type === "mc") {
       const box = el("div", "mc-options");
-      opts.forEach((text, i) => {
+      opts.forEach((c, i) => {
+        const text = c.text;
         const b = el("button", "mc-opt"); b.type = "button";
-        b.append(el("span", "mc-key", String(i + 1)), el("span", "mc-text", text));
-        if (text.length > 40) b.classList.add("long");
+        b.append(el("span", "mc-key", String(i + 1)), el("span", "mc-text", c.label));
+        if (c.label.length > 40) b.classList.add("long");
         b.style.setProperty("--i", i);
-        b.dataset.correct = text === correct ? "1" : "";
+        b.dataset.correct = c.ok ? "1" : "";
         b.onclick = () => {
           if (answered) return;
           box.querySelectorAll(".mc-opt").forEach(x => { x.disabled = true; if (x.dataset.correct) x.classList.add("right"); });
-          const ok = text === correct;
+          const ok = c.ok;
           if (!ok) { b.classList.add("wrong"); playClass(b, "shake"); } else { playClass(b, "pop"); burst(b); }
           done(ok ? 3 : 1, text, { fromEl: b, auto: ok });
         };

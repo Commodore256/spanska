@@ -94,7 +94,16 @@ Stäng och öppna appen på enheterna för att få den nya versionen.
     kön, förloppet, XP och hjärtan efter varje svar. Öppnar man nivån igen fortsätter man där man var (eller "Börja om").
   - **＋ Skapa ny plattform** sist på stigen (`advCreatePlatform`, workerläget `advGen`): AI gör 2 kapitel × 10 nya ord,
     ett svårighetssteg upp per plattform (`advNextStep`, A1→C1; Spanska börjar på A2). Sparas i `advExtra` (synkas).
+    Man väljer nivå (`advLevels`: A1–C1 eller Grund/E/C/A, förval `advDefaultLevel`) och skriver ett eget område (`theme`);
+    workern får `level` + `step` + `theme`. Bannern: "✨ AI · nivå · område".
     🗑 i bannern tar bort en AI-plattform (med Ångra).
+- **Flerval utan fusk** (`mcChoices` i `app.js`, används av Flerval, Smart pluggande och Äventyr): `mcSame` stoppar
+  alternativ som betyder samma sak (artikel/böjning/ordning, förklaringar med ≥70 % samma viktiga ord, AI-grupper i
+  `mcGroups`), `mcMask` döljer begreppet (och tydliga delar av sammansatta ord) med "–" i förklaringar, och felsvar med
+  ungefär samma längd väljs först. `mcPrompt` döljer svaret i en fråga som visar en förklaring. Korten ändras inte.
+- **🧹 Städa korten** (`clean.js`, workerläget `cleanCards`): flaggar kort lokalt (`clNeedsFix`, `clLoose`), skickar bara
+  dem (40 per anrop, `MODEL_WORD`) med övriga kort som korta `ref`, skriver om förklaringar och sparar grupper i
+  `mcGroups` (synkas). `c.cl` = hash av kortet när det är kollat. Ångra efteråt.
 - **Startsidan:** ordningen efter Öva är Mina kort → Kalender (`#homePlanSlot`, `renderHomePlan` i `plan.js`: knappen,
   uppgifter för idag; proven ligger i kalendervyn under månaden, `drawExams` i `showCalendar`) → Kortlekar → plugg-tidsgrafen. "Plugga inför" är borta från
   startsidan. Provläget ligger i Öva-menyn (`#pmExam`, `examOnPractice` i `exam.js`).

@@ -74,15 +74,30 @@ const ADV_STEP_NAMES = ["A1", "A1", "A1+", "A2", "A2", "A2+", "B1", "B1", "B1+",
 function advStepName(step) {
   return isLanguage() ? "nivå " + ADV_STEP_NAMES[Math.min(step, ADV_STEP_NAMES.length - 1)] : `steg ${step + 1}`;
 }
-async function advCreatePlatform(theme = "") {
+// Nivåer man kan välja själv (språk: A1–C1, ämnen: Grund/E/C/A) och vilket steg i kurvan de motsvarar
+function advLevels() {
+  return isLanguage() ? [["A1", 1], ["A2", 4], ["B1", 7], ["B2", 9], ["C1", 11]] : [["Grund", 1], ["E", 3], ["C", 5], ["A", 7]];
+}
+// Förvalet: nivån som motsvarar nästa steg i den jämna kurvan
+function advDefaultLevel(step = advNextStep()) {
+  if (isLanguage()) return ADV_STEP_NAMES[Math.min(step, ADV_STEP_NAMES.length - 1)].replace("+", "");
+  return step <= 1 ? "Grund" : step <= 3 ? "E" : step <= 5 ? "C" : "A";
+}
+function advLevelLabel(p) {
+  if (p.level) return isLanguage() ? p.level : p.level === "Grund" ? "Grundnivå" : p.level + "-nivå";
+  return advStepName(p.step || 0);
+}
+async function advCreatePlatform(theme = "", level = "") {
   const ai = aiConfig();
   if (!aiEnabled()) throw new Error("AI är inte inkopplad");
-  const lang = isLanguage(), step = advNextStep();
+  const lang = isLanguage(), chosen = advLevels().find(([l]) => l === level);
+  // Förvalet följer den jämna kurvan exakt; en annan nivå hoppar till den nivåns steg
+  const step = chosen && chosen[0] !== advDefaultLevel() ? chosen[1] : advNextStep();
   const known = [...new Set([...advUnits().flatMap(u => u.words), ...cards].map(w => lang ? w.es : w.sv).filter(Boolean))].slice(-600);
   const titles = advUnits().map(u => u.title);
   const r = await fetchJson(ai.url.replace(/\/+$/, ""), {
     method: "POST", headers: aiHeaders(ai),
-    body: JSON.stringify({ mode: "advGen", step, theme: String(theme || "").slice(0, 80), titles, known, cfg: aiCfgPayload() })
+    body: JSON.stringify({ mode: "advGen", step, level: chosen ? chosen[0] : "", theme: String(theme || "").slice(0, 80), titles, known, cfg: aiCfgPayload() })
   }, 90000);
   if (r.error) throw new Error(r.error);
   const chapters = (Array.isArray(r.chapters) ? r.chapters : [])
@@ -90,7 +105,7 @@ async function advCreatePlatform(theme = "") {
     .filter(c => c.words.length);
   if (!chapters.length) throw new Error("AI:n gav inga ord – försök igen");
   const p = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: String(r.title || "Ny plattform").slice(0, 60),
-    desc: String(r.desc || "").slice(0, 80), step, theme: String(theme || "").slice(0, 80), chapters, ts: Date.now() };
+    desc: String(r.desc || "").slice(0, 80), step, level: chosen ? chosen[0] : "", theme: String(theme || "").slice(0, 80), chapters, ts: Date.now() };
   advExtrasSave([...advExtras(), p]);
   return p;
 }
@@ -202,7 +217,7 @@ function showAdventure(opts = {}) {
     // Banner för delen
     const ban = el("div", "adv-banner");
     const bt = el("div", "adv-banner-text");
-    bt.append(el("small", "", `DEL ${u.idx + 1}` + (u.extra ? ` · ✨ AI · ${advStepName(u.extra.step || 0).toUpperCase()}` : "")), el("b", "", u.title), el("span", "", u.desc));
+    bt.append(el("small", "", `DEL ${u.idx + 1}` + (u.extra ? ` · ✨ AI · ${advLevelLabel(u.extra)}${u.extra.theme ? " · " + u.extra.theme : ""}` : "")), el("b", "", u.title), el("span", "", u.desc));
     ban.append(bt);
     if (u.extra) {
       const del = el("button", "adv-plat-del", "🗑");
@@ -313,15 +328,35 @@ function advAddPlatformCard() {
     box.append(el("p", "", "Dina egna kort blir plattformar av sig själva (en per kategori). Koppla in AI i Inställningar, så kan den skapa nya plattformar med nya ord när korten inte räcker."));
     return box;
   }
-  box.append(el("p", "", `Dina egna kort blir plattformar av sig själva. När de inte räcker skapar AI en ny plattform med 20 nya ord på ${advStepName(step)} – lite svårare för varje plattform.`));
+  const lang = isLanguage();
+  box.append(el("p", "", `Dina egna kort blir plattformar av sig själva. När de inte räcker skapar AI en ny plattform med 20 nya ${lang ? "ord" : "begrepp"} – välj nivå och skriv vilket område du vill öva på.`));
+  // Nivå: förvald till nästa steg i den jämna kurvan
+  let level = advDefaultLevel(step);
+  const lv = el("div", "adv-addplat-levels");
+  lv.setAttribute("role", "radiogroup"); lv.setAttribute("aria-label", "Nivå");
+  for (const [l] of advLevels()) {
+    const c = el("button", "adv-lv" + (l === level ? " on" : ""), lang || l === "Grund" ? l : l + "-nivå");
+    c.type = "button"; c.setAttribute("role", "radio"); c.setAttribute("aria-checked", String(l === level));
+    if (l === advDefaultLevel(step)) c.append(el("small", "", "nästa"));
+    c.onclick = () => {
+      level = l;
+      lv.querySelectorAll(".adv-lv").forEach(x => { const on = x === c; x.classList.toggle("on", on); x.setAttribute("aria-checked", String(on)); });
+      playClass(c, "pop");
+    };
+    lv.append(c);
+  }
+  box.append(el("small", "adv-addplat-lbl", "Nivå"), lv, el("small", "adv-addplat-lbl", "Område"));
   const inp = el("input", "adv-addplat-theme");
-  inp.type = "text"; inp.maxLength = 80; inp.placeholder = "Tema (valfritt), t.ex. resor eller fotboll";
+  inp.type = "text"; inp.maxLength = 80;
+  inp.placeholder = lang ? "Skriv vad du vill, t.ex. verb, oregelbundna verb i dåtid, mat" : "Skriv vad du vill, t.ex. bolagsformer, budget, kalkyler";
+  inp.setAttribute("aria-label", "Område (valfritt)");
   const btn = el("button", "adv-btn", "＋ SKAPA NY PLATTFORM");
   btn.type = "button";
   btn.onclick = async () => {
     btn.disabled = true; inp.disabled = true; btn.textContent = "SKAPAR…"; box.classList.add("busy");
+    lv.querySelectorAll("button").forEach(x => { x.disabled = true; });
     try {
-      const p = await advCreatePlatform(inp.value.trim());
+      const p = await advCreatePlatform(inp.value.trim(), level);
       toast(`✨ Ny plattform: ${p.title}`);
       if (!document.body.contains(box)) return;   // har gått vidare under tiden
       showAdventure();
@@ -336,10 +371,11 @@ function advAddPlatformCard() {
     } catch (e) {
       toast("Kunde inte skapa plattformen: " + (e.message || e));
       btn.disabled = false; inp.disabled = false; btn.textContent = "＋ SKAPA NY PLATTFORM"; box.classList.remove("busy");
+      lv.querySelectorAll("button").forEach(x => { x.disabled = false; });
     }
   };
   inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); btn.click(); } };
-  box.append(inp, btn);
+  box.append(inp, el("small", "adv-addplat-hint", "Tomt område: AI:n väljer ett nytt område åt dig."), btn);
   return box;
 }
 function nodeLabel(n) {
@@ -574,14 +610,16 @@ function runAdvLesson(node, unit, opts = {}) {
     b.onclick = () => { speak(text); playClass(b, "pop"); };
     return b;
   }
-  function options(answer, side) {
-    const opts = shuffle([answer, ...pickDistractors(answer, side, pool, 3)]);
+  function options(answer, side, prompt = "") {
+    // Gemensam regel (app.js): inga svar som betyder samma sak, och begreppet döljs i förklaringarna
+    const opts = mcChoices(answer, side, pool, { prompt });
     const wrap = el("div", "adv-opts");
     let chosen = null;
-    opts.forEach((o, i) => {
+    opts.forEach((c, i) => {
+      const o = c.text;
       const b = el("button", "adv-opt");
-      b.append(el("span", "adv-opt-key", String(i + 1)), el("span", "", o));
-      if (o.length > 40) b.classList.add("long");
+      b.append(el("span", "adv-opt-key", String(i + 1)), el("span", "", c.label));
+      if (c.label.length > 40) b.classList.add("long");
       b.style.setProperty("--i", i);
       b.onclick = () => {
         if (checked) return;
@@ -625,15 +663,15 @@ function runAdvLesson(node, unit, opts = {}) {
       if (lang && advAudioOn()) q.append(speakBtn(w.es));
       q.append(el("span", "adv-prompt-text", lang ? w.es : w.sv));
       body.append(q);
-      const o = options(lang ? w.sv : w.es, lang ? "sv" : "es");
+      const o = options(lang ? w.sv : w.es, lang ? "sv" : "es", lang ? w.es : w.sv);
       if (lang && advAudioOn()) setTimeout(() => speak(w.es), 250);
       ex = { evaluate: () => ({ ok: sameText(o.get(), lang ? w.sv : w.es), correct: lang ? w.sv : w.es }), el: o.wrap };
     } else if (t === "pickRev") {
       title(lang ? `Hur säger man det på ${langName}?` : `Vilket ${L.sv.toLowerCase()} passar?`);
       const q = el("div", "adv-prompt");
-      q.append(el("span", "adv-prompt-text" + ((lang ? w.sv : w.es).length > 40 ? " long" : ""), lang ? w.sv : w.es));
+      q.append(el("span", "adv-prompt-text" + ((lang ? w.sv : w.es).length > 40 ? " long" : ""), mcPrompt(lang ? w.sv : w.es, lang ? w.es : w.sv)));
       body.append(q);
-      const o = options(lang ? w.es : w.sv, lang ? "es" : "sv");
+      const o = options(lang ? w.es : w.sv, lang ? "es" : "sv", lang ? w.sv : w.es);
       ex = { evaluate: () => ({ ok: sameText(o.get(), lang ? w.es : w.sv), correct: lang ? w.es : w.sv }), el: o.wrap };
     } else if (t === "listen") {
       title("Vad hör du?");
@@ -641,7 +679,7 @@ function runAdvLesson(node, unit, opts = {}) {
       const big = speakBtn(w.es, true), slow = el("button", "adv-sound slow", "🐢");
       slow.type = "button"; slow.title = "Långsamt"; slow.onclick = () => { speak(w.es, 0.5); playClass(slow, "pop"); };
       q.append(big, slow); body.append(q);
-      const o = options(w.es, "es");
+      const o = options(w.es, "es", w.sv);
       body.append(cantLink("Kan inte lyssna nu", "app.advAudio"));
       setTimeout(() => speak(w.es), 250);
       ex = { evaluate: () => ({ ok: sameText(o.get(), w.es), correct: w.es }), el: o.wrap };
@@ -649,7 +687,7 @@ function runAdvLesson(node, unit, opts = {}) {
       // Språk: svenska → skriv på målspråket. Ämne: förklaring → skriv begreppet
       title(lang ? `Skriv på ${langName}` : `Vilket ${L.sv.toLowerCase()} förklaras?`);
       const q = el("div", "adv-prompt");
-      q.append(el("span", "adv-prompt-text" + ((lang ? w.sv : w.es).length > 40 ? " long" : ""), lang ? w.sv : w.es));
+      q.append(el("span", "adv-prompt-text" + ((lang ? w.sv : w.es).length > 40 ? " long" : ""), mcPrompt(lang ? w.sv : w.es, lang ? w.es : w.sv)));
       body.append(q);
       const inp = typeBox(lang ? cfg().lang : "sv");
       ex = {
@@ -938,7 +976,7 @@ function advDoneNav(justDone, unit) {
   } else if (aiEnabled()) {
     // Allt är klart: skapa en ny plattform och börja på den direkt
     btn.textContent = "✨ NY PLATTFORM ▶";
-    btn.title = `AI skapar en ny plattform på ${advStepName(advNextStep())}`;
+    btn.title = `AI skapar en ny plattform på ${advDefaultLevel()}`;
     btn.onclick = async () => {
       btn.disabled = true; btn.textContent = "SKAPAR…";
       try {

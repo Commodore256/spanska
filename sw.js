@@ -23,6 +23,7 @@ const FILES = [
   "./notes.js",
   "./smart.js",
   "./exam.js",
+  "./clean.js",
   "./studytime.js",
   "./pager.js",
   "./timer.js",

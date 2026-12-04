@@ -52,6 +52,7 @@ const KL_SVG = {
   inbox: "M22 12h-6l-2 3h-4l-2-3H2 M5.5 5h13L22 12v7a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-7z",
   exam: "M9 2h6v4H9z M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3 M8.5 14.5l2.5 2.5 4.5-5",
   clipboard: "M9 2h6v4H9z M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3 M8 11h8 M8 15h6",
+  broom: "M19.5 2.5l-7 7 M10 9.5l4.5 4.5 M10 9.5c-2-.5-4.5 0-6 2.5l8.5 8.5c2.5-1.5 3-4 2.5-6.5z M6.5 15l-2.5 2.5 M9 17.5l-2 2.5",
   camera: "M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z M12 9a4 4 0 1 0 0 8a4 4 0 1 0 0-8z"
 };
 const KL_ICONS = ["book", "bookopen", "pen", "bulb", "scale", "landmark", "briefcase", "chart", "coins", "globe", "speech", "type",
@@ -216,6 +217,7 @@ function showKortlek(id) {
   $("#kdPractice").querySelector("small").textContent = st.n ? `${st.n} kort${klChildren(id).length ? " inkl. underlekar" : ""}` : "Inga kort än";
   $("#kdImport").onclick = () => showKlImport(id);
   $("#kdEdit").onclick = () => showKlEdit(id, d.parent || null);
+  if (typeof cleanKlButton === "function") cleanKlButton(id);   // 🧹 Städa korten med AI (clean.js)
   const subBtn = $("#kdNewSub");
   subBtn.classList.toggle("hidden", !!d.parent);
   subBtn.onclick = () => showKlEdit(null, id);

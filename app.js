@@ -2482,7 +2482,7 @@ function runWrite(deck) {
     const { item, showSv } = cur;
     const L = sideLabels();
     $("#promptLang").textContent = promptLabel(showSv);
-    $("#prompt").textContent = showSv ? item.sv : item.es;
+    $("#prompt").textContent = mcPrompt(showSv ? item.sv : item.es, showSv ? item.es : item.sv);
     input.placeholder = isLanguage()
       ? (showSv ? `Skriv på ${langInfo().name.toLowerCase()}…` : "Skriv på svenska…")
       : `Skriv ${(showSv ? L.es : L.sv).toLowerCase()}…`;
@@ -2814,21 +2814,155 @@ function mcPool(deck) {
   if (hasBuiltinDecks()) for (const d of BUILTIN_DECKS) for (const [es, sv] of d.words) pairs.push({ sv, es });
   return pairs;
 }
-function pickDistractors(answer, side, pool, n = 3) {
-  const A = answer.trim().toLowerCase();
-  const alts = A.split("/").map(x => x.trim());
-  const seen = new Set([A]), cands = [];
+// =====================================================================
+//  Felsvar som är rättvisa (används av Flerval, Smart pluggande och Äventyr)
+//  • Inga två alternativ som betyder samma sak: samma ord med/utan artikel, böjning
+//    eller annan ordning, förklaringar som delar de flesta viktiga orden, och kort som
+//    AI:n har grupperat som "betyder samma sak" (🧹 Städa korten med AI).
+//  • Inget alternativ innehåller frågan: ordet som frågas om (och tydliga delar av det)
+//    döljs i förklaringar – i felsvaren döljs deras egna ord, så att inget sticker ut.
+//  • Felsvar av ungefär samma längd som det rätta svaret väljs först.
+//  Bara det som visas ändras – korten är som de är och rättningen är densamma.
+// =====================================================================
+const MC_STOP = new Set(["eller", "till", "från", "inte", "efter", "under", "över", "andra", "annan", "annat", "vilket", "vilken", "vilka",
+  "också", "mellan", "sina", "sitt", "dess", "deras", "detta", "denna", "dessa", "olika", "genom", "utan", "både", "samt", "hela",
+  "mycket", "även", "något", "några", "någon", "eftersom", "medan", "finns", "fanns", "varit", "blir", "blev", "hade", "vara",
+  "para", "como", "pero", "este", "esta", "esto", "unos", "unas", "sobre", "entre", "desde", "hasta", "with", "that", "from", "this"]);
+const MC_NEG = /(^|\s)(inte|ej|icke|aldrig|utan|no|nunca|sin|not)(\s|$)/i;
+function mcNorm(s) {
+  let t = String(s || "").toLowerCase().replace(/[¿¡?!.,;:…"'()\[\]«»]/g, " ").replace(/\s+/g, " ").trim();
+  for (let i = 0; i < 2; i++) { const w = t.split(" "); if (w.length > 1 && LEAD_WORDS.includes(w[0])) t = w.slice(1).join(" "); }
+  return t;
+}
+function mcStems(s) {
+  return new Set(stripAccents(mcNorm(s)).split(" ").filter(w => w.length >= 4 && !MC_STOP.has(w)).map(w => w.slice(0, 5)));
+}
+// Grupper med kort som betyder samma sak (AI:n sätter dem). Nyckel: normaliserad text → grupp-id.
+let mcGroupCache = null, mcGroupKey = "";
+function mcGroups() {
+  const k = lsKey("mcGroups");
+  if (mcGroupCache && mcGroupKey === k) return mcGroupCache;
+  mcGroupKey = k; mcGroupCache = load(k, {}) || {};
+  return mcGroupCache;
+}
+function mcGroupsSave(g) { save(lsKey("mcGroups"), g); mcGroupCache = g; mcGroupKey = lsKey("mcGroups"); }
+function mcGKey(text) { return stripAccents(mcNorm(text)).slice(0, 120); }
+function mcGroupOf(text) { return mcGroups()[mcGKey(text)] || null; }
+// Betyder a och b (nästan) samma sak?
+function mcSame(a, b) {
+  const altsA = String(a || "").split("/").map(x => x.trim()).filter(Boolean), altsB = String(b || "").split("/").map(x => x.trim()).filter(Boolean);
+  if (altsA.length > 1 || altsB.length > 1) { for (const x of altsA) for (const y of altsB) if (mcSame(x, y)) return true; return false; }
+  const ga = mcGroupOf(a); if (ga && ga === mcGroupOf(b)) return true;
+  const A = mcNorm(a), B = mcNorm(b);
+  if (!A || !B) return false;
+  if (A === B) return true;
+  const wa = A.split(" "), wb = B.split(" ");
+  if (wa.length <= 3 && wb.length <= 3) {
+    if (wa.length === wb.length && [...wa].sort().join(" ") === [...wb].sort().join(" ")) return true;   // annan ordning
+    // Böjning: samma stam (hund – hunden – hundar, rojo – roja)
+    const sa = stripAccents(A), sb = stripAccents(B);
+    if (sa.length >= 4 && sb.length >= 4) {
+      const [lo, hi] = sa.length <= sb.length ? [sa, sb] : [sb, sa];
+      if (hi.length - lo.length <= 3 && hi.startsWith(lo.length > 5 ? lo.slice(0, -1) : lo)) return true;
+      if (lo.length >= 4 && hi.length === lo.length && lo.slice(0, -1) === hi.slice(0, -1) && /[aoe]$/.test(lo) && /[aoe]$/.test(hi)) return true;
+    }
+    return false;
+  }
+  // Förklaringar: de flesta viktiga orden är desamma (men inte om bara den ena säger "inte")
+  if (MC_NEG.test(A) !== MC_NEG.test(B)) return false;
+  const ca = mcStems(A), cb = mcStems(B);
+  const small = Math.min(ca.size, cb.size);
+  if (small < 2) return false;
+  let both = 0; for (const x of ca) if (cb.has(x)) both++;
+  return both / small >= 0.7;
+}
+// Längsta gemensamma delsträng (för sammansatta ord: kommandit|delägare)
+function mcLcs(a, b) {
+  let best = 0; const row = new Array(b.length + 1).fill(0);
+  for (let i = 1; i <= a.length; i++) {
+    let diag = 0;
+    for (let j = 1; j <= b.length; j++) {
+      const tmp = row[j];
+      row[j] = a[i - 1] === b[j - 1] ? diag + 1 : 0;
+      if (row[j] > best) best = row[j];
+      diag = tmp;
+    }
+  }
+  return best;
+}
+function mcTermToks(term) {
+  return [...new Set(stripAccents(mcNorm(withoutParens(term))).split(/[\s\-–\/]+/).filter(w => w.length >= 4 && !MC_STOP.has(w)))];
+}
+// Är ordet w (eller en tydlig del av det) en del av begreppet?
+function mcHits(w, toks) {
+  const W = stripAccents(w.toLowerCase());
+  if (W.length < 4) return false;
+  for (const t of toks) {
+    if (W === t) return true;
+    const stem = t.slice(0, Math.max(4, t.length - 2));
+    if (W.startsWith(stem) && Math.abs(W.length - t.length) <= 4) return true;   // böjning: kostnad – kostnaden
+    if (W.length >= 5 && t.length > W.length && (t.endsWith(W) || t.startsWith(W))) return true;   // bolag i aktiebolag
+    const l = mcLcs(W, t);
+    if (l >= 6 && l >= 0.6 * Math.min(W.length, t.length)) return true;      // del av ett sammansatt ord: delägare i kommanditdelägare
+  }
+  return false;
+}
+// Döljer begreppet i en förklaring. Korta svar (enstaka ord) lämnas orörda.
+function mcMask(text, term) {
+  const s = String(text || "");
+  if (!term || wordCount(s) < 4) return s;
+  const toks = mcTermToks(term);
+  if (!toks.length) return s;
+  let hit = false;
+  let out = s.replace(/[\p{L}\p{N}][\p{L}\p{N}\-]*/gu, w => (mcHits(w, toks) ? (hit = true, "–") : w));
+  if (!hit) return s;
+  out = out.replace(/–(\s*[-–]?\s*–)+/g, "–");
+  // "Kommanditdelägare är en delägare som …" → "En – som …"
+  const m = out.match(/^\s*–\s*(?:är|betyder|kallas|innebär|=|:|-)\s+(.+)$/i);
+  if (m && m[1].length > 8) out = m[1].charAt(0).toUpperCase() + m[1].slice(1);
+  return out.trim();
+}
+function mcHasTerm(text, term) { return mcMask(text, term) !== String(text || ""); }
+function mcLong(t) { return wordCount(t) >= 4 || String(t || "").length > 30; }
+// Väljer felsvar. pool: [{sv, es, key?}], side: sidan som svaren står på, prompt: det som frågas.
+// Ger [{text, label, ok}] i blandad ordning – text = kortets text, label = det som visas.
+function mcChoices(correct, side, pool, o = {}) {
+  const n = o.n || 3, other = side === "sv" ? "es" : "sv", prompt = o.prompt || "";
+  const A = String(correct || "").trim(), Al = A.toLowerCase(), long = mcLong(A);
+  const seen = new Set([Al]), cands = [];
   for (const p of pool) {
     const c = (p[side] || "").trim(), C = c.toLowerCase();
     if (!c || seen.has(C)) continue;
     seen.add(C);
-    if (C.split("/").map(x => x.trim()).some(x => alts.includes(x))) continue;
-    cands.push({ text: c, score: distractorScore(C, A) });
+    if (prompt && sameText(p[other], prompt)) continue;              // ett annat kort med samma fråga – det svaret är också rätt
+    let score = distractorScore(C, Al) + (o.bonus ? o.bonus(p) : 0);
+    if (long) {
+      const r = Math.abs(c.length - A.length) / Math.max(A.length, 1);
+      score += 6 * (1 - Math.min(1, r));                              // ungefär lika långt
+      if (mcHasTerm(c, p[other]) === mcHasTerm(A, prompt)) score += 2;  // döljs något i alla – inget sticker ut
+    }
+    cands.push({ text: c, own: p[other] || "", score });
   }
   cands.sort((x, y) => y.score - x.score);
-  const picked = cands.slice(0, n).map(c => c.text);
-  if (picked.length < n) for (const f of nearMisses(answer)) if (picked.length < n && !picked.some(p => sameText(p, f))) picked.push(f);
-  return picked;
+  const picked = [];
+  for (const c of cands) {
+    if (picked.length >= n) break;
+    if (mcSame(c.text, A) || picked.some(p => mcSame(p.text, c.text))) continue;
+    if (long && mcSame(mcMask(c.text, c.own), mcMask(A, prompt))) continue;
+    picked.push(c);
+  }
+  if (picked.length < n && !long) for (const f of nearMisses(A)) {
+    if (picked.length < n && !sameText(f, A) && !picked.some(p => sameText(p.text, f))) picked.push({ text: f, own: "" });
+  }
+  // Begreppet som frågas om döljs i alla alternativ – och varje felsvars eget begrepp i det felsvaret
+  const label = (t, own) => (long ? mcMask(own ? mcMask(t, own) : t, prompt) : t);
+  return shuffle([{ text: A, label: label(A, ""), ok: true }, ...picked.map(c => ({ text: c.text, label: label(c.text, c.own), ok: false }))]);
+}
+// Frågan visar en förklaring och svaret är begreppet: dölj begreppet i frågan
+function mcPrompt(promptText, answer) { return mcLong(promptText) ? mcMask(promptText, answer) : promptText; }
+// Äldre anrop: bara felsvarens texter
+function pickDistractors(answer, side, pool, n = 3) {
+  return mcChoices(answer, side, pool, { n }).filter(c => !c.ok).map(c => c.text);
 }
 
 function runMC(deck) {
@@ -2860,21 +2994,21 @@ function runMC(deck) {
     const { item, showSv } = cur, L = sideLabels();
     const answerSide = showSv ? "es" : "sv", correct = item[answerSide];
     $("#promptLang").textContent = promptLabel(showSv);
-    $("#prompt").textContent = showSv ? item.sv : item.es;
+    $("#prompt").textContent = mcPrompt(showSv ? item.sv : item.es, showSv ? item.es : item.sv);
     $("#prompt").classList.toggle("long", (showSv ? item.sv : item.es).length > 40);
     $("#progress").textContent = `${total - queue.length} / ${total}`;
     setPbar(done, total);
     playClass(promptCard, "deal-in");
     btnNext.classList.add("hidden");
-    const choices = shuffle([correct, ...pickDistractors(correct, answerSide, pool)]);
+    const choices = mcChoices(correct, answerSide, pool, { prompt: showSv ? item.sv : item.es });
     opts.innerHTML = "";
-    choices.forEach((text, i) => {
+    choices.forEach((c, i) => {
       const b = el("button", "mc-opt");
-      b.append(el("span", "mc-key", String(i + 1)), el("span", "mc-text", text));
-      if (text.length > 40) b.classList.add("long");
+      b.append(el("span", "mc-key", String(i + 1)), el("span", "mc-text", c.label));
+      if (c.label.length > 40) b.classList.add("long");
       b.style.setProperty("--i", i);
-      b.onclick = () => choose(b, text === correct);
-      b.dataset.correct = text === correct ? "1" : "";
+      b.onclick = () => choose(b, c.ok);
+      b.dataset.correct = c.ok ? "1" : "";
       opts.append(b);
     });
     if (!showSv) speak(item.es);
