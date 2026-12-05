@@ -321,6 +321,35 @@
     </section>
   </template>
 
+  <!-- ✍️ Meningsbyggaren -->
+  <template id="tpl-sentence">
+    <section class="write sentence">
+      <div class="practice-head"><p id="progress" class="muted"></p><span id="combo" class="combo hidden"></span>
+      <div class="practice-tools">
+        <button id="btnMark" class="tool" title="Gulmarkera kortet">🟡 <span>Gulmarkera</span></button>
+        <button id="btnTrash" class="tool" title="Ta bort kortet">🗑 <span>Ta bort</span></button>
+      </div>
+      </div>
+      <div class="pbar"><i id="pbarFill"></i></div>
+      <div class="card static sb-card">
+        <small class="lang-tag sb-kicker">✍️ Skriv en egen mening med</small>
+        <div class="sb-word"><span id="sbWord" class="card-text"></span><button id="sbSpeak" class="tool sb-speak" type="button" title="Lyssna">🔊</button></div>
+        <div id="sbMeaning" class="sb-meaning muted"></div>
+        <div id="sbChallenge" class="sb-chal hidden"></div>
+      </div>
+      <form id="sbForm" class="write-form sb-form" autocomplete="off">
+        <textarea id="sbInput" rows="3" autocapitalize="sentences" spellcheck="false" enterkeyhint="done"></textarea>
+        <div class="accents" data-target="sbInput"></div>
+        <div class="row tight sb-btns">
+          <button id="sbSkip" class="btn ghost" type="button">Hoppa över</button>
+          <button class="btn good" type="submit">✍️ Rätta</button>
+        </div>
+      </form>
+      <div id="sbResult" class="sb-result hidden"></div>
+      <div class="row"><button id="btnNext" class="btn secondary hidden">Nästa →</button></div>
+    </section>
+  </template>
+
   <template id="tpl-write">
     <section class="write">
       <div class="practice-head"><p id="progress" class="muted"></p><span id="combo" class="combo hidden"></span>

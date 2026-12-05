@@ -147,6 +147,9 @@ Stäng och öppna appen på enheterna för att få den nya versionen.
 - **Byt upp 5 → 1** (`drawTrade`/`tradeGo` i `showMascot`, `mascot.js`): fem ägda prylar med samma raritet blir en
   slumpad pryl med raritet +1 som man inte har (`chDroppable`). Köpta prylars pris läggs i `wardrobe.gone`, så att
   `getCoins` inte ger tillbaka mynten.
+- **✍️ Meningsbyggare** (`runSentence` i `app.js`, vyn `tpl-sentence`, workerläget `sentence` med `MODEL_SENTENCE`):
+  eleven skriver en egen mening med ett ord; svaret `{ ok, usesWord, score, corrected, translation, errors, tip, praise }`
+  visas med `sbDiff` (ord-för-ord-skillnad). Finns i Öva för språk när AI är inkopplad (`ai: true` i `MODES`).
 - **🔊 Ljudeffekter** (`sfx.js`, laddas före app.js): egna syntetiserade ljud med Web Audio – inga ljudfiler.
   `sfx(namn, arg)` spelar ett ljud (`correct` med kombo, `wrong`, `shatter`, `milestone`, `xp`, `coin`, `star`, `complete`,
   `fail`, `levelup`, `achievement`, `mastered`, `goal`, `streak`, `heart`, `unlock`, `popup`, `buy`, `powerup`, `add`,

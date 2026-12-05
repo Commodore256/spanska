@@ -86,7 +86,7 @@ function saveConfigs() { save("app.configs", configs); }
 // =====================================================================
 // Vilken sorts material du övar på just nu (sätts av kortlekar): "mixed", "grammar", "terms" eller "questions"
 let practiceKind = "mixed";
-const KIND_KEEP_VIEWS = new Set(["practice", "cards", "mc", "write", "listen", "speak", "memory", "hard", "done", "settings"]);
+const KIND_KEEP_VIEWS = new Set(["practice", "cards", "mc", "write", "sentence", "listen", "speak", "memory", "hard", "done", "settings"]);
 let progress = {}, hidden = {}, cards = [], listFilter = "all", listSort = "new", listSearch = "";
 let cats = [], listCat = "all";   // kategorier i Mina kort och vald kategori ("all", "none" eller id)
 
@@ -2678,6 +2678,153 @@ function runWrite(deck) {
 }
 
 // =====================================================================
+//  ✍️ Meningsbyggaren: skriv en egen mening med ordet – AI:n rättar grammatiken och förklarar felen
+//  (workerläget "sentence"). Ger XP som de andra övningarna och räknas för svåra ord.
+// =====================================================================
+const SB_CHALLENGES = ["Skriv en fråga", "Berätta något om dig själv", "Skriv i dåtid", "Använd ordet \"porque\"", "Skriv en mening med minst 6 ord",
+  "Använd ett adjektiv", "Skriv något om skolan", "Skriv något om helgen", "Använd \"no\" (en nekande mening)", "Skriv om något du vill göra"];
+function sbToks(s) { return String(s || "").split(/\s+/).filter(Boolean); }
+function sbNorm(t) { return stripAccents(t.toLowerCase()).replace(/[¿¡?!.,;:…"«»()]/g, ""); }
+// Visar ändringarna ord för ord: borttaget (rött, överstruket) och tillagt/rättat (grönt)
+function sbDiff(from, to) {
+  const a = sbToks(from), b = sbToks(to), A = a.map(t => t.toLowerCase()), B = b.map(t => t.toLowerCase());
+  const n = a.length, m = b.length, L = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = A[i] === B[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const mine = el("div", "sb-line"), fixed = el("div", "sb-line");
+  let i = 0, j = 0;
+  const put = (box, t, cls) => { if (box.childNodes.length) box.append(" "); box.append(cls ? el("span", cls, t) : document.createTextNode(t)); };
+  while (i < n || j < m) {
+    if (i < n && j < m && A[i] === B[j]) { put(mine, a[i]); put(fixed, b[j]); i++; j++; }
+    else if (j < m && (i >= n || L[i][j + 1] >= L[i + 1][j])) { put(fixed, b[j], "sb-ins"); j++; }
+    else { put(mine, a[i], "sb-del"); i++; }
+  }
+  return { mine, fixed };
+}
+async function sbGrade(item, sentence, challenge) {
+  const ai = aiConfig();
+  return fetchJson(ai.url.replace(/\/+$/, ""), {
+    method: "POST", headers: aiHeaders(ai),
+    body: JSON.stringify({ mode: "sentence", word: item.es, meaning: item.sv, sentence, challenge, cfg: aiCfgPayload() })
+  }, 40000);
+}
+function runSentence(deck) {
+  titleEl.textContent = "Meningsbyggare";
+  render("tpl-sentence", "sentence");
+  goBack = deck.back; reopen = deck.back;
+  setupAccents(view);
+  // Ord och korta fraser (hela meningar som kort passar inte – då finns det inget att bygga med)
+  let base = buildSession(deck);
+  const short = base.filter(q => wordCount(q.item.es) <= 4);
+  if (short.length >= Math.min(3, base.length)) base = short;
+  const queue = base.map(q => ({ ...q, showSv: false })), total = queue.length;
+  let right = 0, cur = null, answered = false, done = 0, busy = false;
+  const sess = practiceSession();
+  const input = $("#sbInput"), result = $("#sbResult"), btnNext = $("#btnNext"), form = $("#sbForm"), card = view.querySelector(".sb-card");
+  const langName = langInfo().name.toLowerCase();
+  input.lang = cfg().lang;
+  view.querySelector(".sb-kicker").textContent = `✍️ Skriv en egen mening på ${langName} med`;
+  const refreshTools = practiceTools(() => cur, id => { dropFromQueue(queue, id); next(); });
+  $("#sbSpeak").onclick = () => { if (cur) { speak(cur.item.es); playClass($("#sbSpeak"), "pop"); } };
+  $("#sbSkip").onclick = () => { if (!answered && !busy) next(); };
+  function next() {
+    autoNextStop();
+    if (!queue.length) return showDone(deck, `Du skrev ${right} av ${total} meningar rätt på första försöket.`, () => runSentence(deck), right, total);
+    cur = queue.shift(); answered = false; busy = false;
+    refreshTools();
+    cur.challenge = cur.challenge ?? (Math.random() < .5 ? mPick(SB_CHALLENGES) : "");
+    $("#sbWord").textContent = cur.item.es;
+    $("#sbMeaning").textContent = `= ${cur.item.sv}`;
+    const ch = $("#sbChallenge");
+    ch.textContent = cur.challenge ? `🎯 Utmaning (om du vill): ${cur.challenge}` : "";
+    ch.classList.toggle("hidden", !cur.challenge);
+    $("#progress").textContent = `${total - queue.length} / ${total}`;
+    setPbar(done, total);
+    playClass(card, "deal-in");
+    input.value = ""; input.disabled = false;
+    form.classList.remove("answered");
+    form.querySelector("button[type=submit]").disabled = false;
+    $("#sbSkip").classList.remove("hidden");
+    result.className = "sb-result hidden"; result.innerHTML = "";
+    btnNext.classList.add("hidden");
+    input.placeholder = `T.ex. en mening där "${cur.item.es}" finns med…`;
+    if (!matchMedia("(pointer: coarse)").matches) input.focus();
+  }
+  input.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } };
+  form.onsubmit = async e => {
+    e.preventDefault();
+    if (answered) return next();
+    if (busy) return;
+    const sentence = input.value.trim();
+    if (!sentence) { toast("Skriv en mening först"); input.focus(); return; }
+    if (!aiEnabled() || !navigator.onLine) { toast(navigator.onLine ? "Meningsbyggaren behöver AI-kopplingen" : "Ingen internetanslutning – AI:n behövs för att rätta"); return; }
+    busy = true; input.disabled = true;
+    const sub = form.querySelector("button[type=submit]"); sub.disabled = true;
+    result.className = "sb-result pending"; result.textContent = "🤖 AI:n läser din mening…";
+    const asked = cur;
+    let r;
+    try { r = await sbGrade(cur.item, sentence, cur.challenge); }
+    catch (err) {
+      if (cur !== asked || !alive(result)) return;
+      busy = false; input.disabled = false; sub.disabled = false;
+      const old = /Inget ord/.test(err.message);   // workern är inte uppdaterad med Meningsbyggaren
+      result.className = "sb-result error";
+      result.textContent = old ? "AI-workern behöver uppdateras för Meningsbyggaren (klistra in nya worker.js i Cloudflare)." : `AI:n kunde inte rätta just nu: ${err.message}. Försök igen.`;
+      return;
+    }
+    if (cur !== asked || !alive(result)) return;
+    busy = false; answered = true;
+    form.classList.add("answered"); $("#sbSkip").classList.add("hidden");
+    const ok = !!r.ok && r.usesWord !== false;
+    sess.log({ q: `✍️ ${cur.item.es}`, label: "Meningsbyggare", given: sentence, correct: r.corrected || sentence, ok, note: r.errors?.map(x => x.why).filter(Boolean).join(" ") || null });
+    sess.answer(cur.item, ok, card, "sentence", !!cur.retry);
+    if (ok) { if (!cur.retry) right++; done++; playClass(card, "pop"); burst(card, ["✨", "⭐", "💫", "🎉"], 12); }
+    else { if (!cur.retry && queue.length) queue.splice(Math.min(3, queue.length), 0, { ...cur, retry: true, challenge: "" }); else done++; playClass(card, "shake"); }
+    setPbar(done, total);
+    drawResult(r, sentence, ok);
+    speak(r.corrected || sentence);
+    revealNext(btnNext, ok, result);
+  };
+  function drawResult(r, sentence, ok) {
+    result.className = "sb-result " + (ok ? "ok" : "no");
+    result.innerHTML = "";
+    const head = el("div", "sb-head");
+    head.append(el("b", "", ok ? `✓ ${r.praise || phrPick("praise")}` : r.usesWord === false ? "✗ Ordet saknas" : "✗ Nästan – kolla rättelsen"));
+    const bar = el("span", "sb-score"); const fill = el("i"); fill.style.width = (r.score || 0) + "%"; bar.append(fill, el("small", "", `${r.score || 0} %`));
+    head.append(bar);
+    result.append(head);
+    if (r.usesWord === false) result.append(el("p", "sb-miss", `Du använde inte "${cur.item.es}" i meningen.`));
+    const changed = sbNorm(r.corrected || "") !== sbNorm(sentence) || (r.corrected || "") !== sentence;
+    if (changed && r.corrected) {
+      const d = sbDiff(sentence, r.corrected);
+      const a = el("div", "sb-row"); a.append(el("small", "", "Din mening"), d.mine);
+      const c = el("div", "sb-row fixed"); c.append(el("small", "", "Rättad"), d.fixed);
+      const say = el("button", "tool sb-say", "🔊"); say.type = "button"; say.title = "Lyssna"; say.onclick = () => speak(r.corrected);
+      c.append(say);
+      result.append(a, c);
+    } else {
+      const c = el("div", "sb-row fixed"); c.append(el("small", "", "Din mening"), el("div", "sb-line", sentence));
+      const say = el("button", "tool sb-say", "🔊"); say.type = "button"; say.onclick = () => speak(sentence);
+      c.append(say); result.append(c);
+    }
+    if (r.translation) result.append(el("p", "sb-tr", `Betyder: ${r.translation}`));
+    if (r.errors?.length) {
+      const ul = el("ul", "sb-errors");
+      for (const x of r.errors) {
+        const li = el("li");
+        if (x.wrong || x.right) { const w = el("span", "sb-fix"); w.append(el("s", "", x.wrong || "–"), document.createTextNode(" → "), el("b", "", x.right || "–")); li.append(w); }
+        if (x.why) li.append(el("span", "sb-why", x.why));
+        ul.append(li);
+      }
+      result.append(ul);
+    }
+    if (r.tip) result.append(el("p", "sb-tip", `💡 ${r.tip}`));
+    playClass(result, "pop-in");
+  }
+  btnNext.onclick = next;
+  next();
+}
+
+// =====================================================================
 //  Öva-menyn
 // =====================================================================
 const MODES = [
@@ -2685,6 +2832,7 @@ const MODES = [
   { id: "hard", icon: "💪", name: "Svårt läge", desc: "Bara flashcards och skrivfrågor – ingen uteslutningsmetod. AI:n rättar långa svar", run: d => runHard(d) },
   { id: "mc", icon: "🔘", name: "Flerval", desc: "Välj rätt bland fyra – felsvaren är luriga", run: d => runMC(d), min: 2 },
   { id: "write", icon: "⌨️", name: "Skrivförhör", desc: "Skriv översättningen", run: d => runWrite(d), lang: true, voice: true },
+  { id: "sentence", icon: "✍️", name: "Meningsbyggare", desc: "Skriv en egen mening med ordet – AI:n rättar och förklarar", run: d => runSentence(d), lang: true, ai: true },
   { id: "memory", icon: "🧠", name: "Memory", desc: "Vänd två kort i taget och hitta paren", run: d => runMemory(d), min: 3 },
   { id: "listen", icon: "🎧", name: "Lyssna och skriv", desc: "Hör ordet och skriv det du hör", run: d => runListen(d), lang: true, tts: true },
   { id: "speak", icon: "🎤", name: "Uttal", desc: "Säg ordet – appen lyssnar och rättar", run: d => runSpeak(d), lang: true, mic: true },
@@ -2717,6 +2865,7 @@ function showPracticeMenu(deck) {
     if (!m.noDeck && n < (m.min || 1)) why = n ? `Behöver minst ${m.min} kort` : "Lägg till kort först";
     if (m.mic && !speechRecognitionClass()) why = "Stöds inte i den här webbläsaren – prova Chrome";
     if (m.tts && !("speechSynthesis" in window)) why = "Uppläsning stöds inte här";
+    if (m.ai && !aiEnabled()) why = "Behöver AI-kopplingen (logga in eller ⚙ Inställningar)";
     const b = el("button", "pm-mode");
     b.style.setProperty("--i", i);
     b.dataset.mode = m.id;

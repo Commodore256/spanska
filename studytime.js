@@ -9,7 +9,7 @@
 // Sparas i "app.days": dag.t = sekunder totalt, dag.c[konfig].t = sekunder per konfig (synkas).
 
 const STUDY_VIEWS = new Set(["cards", "write", "hard", "mc", "memory", "listen", "speak", "verbs",
-  "adv-lesson", "smart-play", "exam-run", "exam-result", "math-play"]);
+  "adv-lesson", "smart-play", "exam-run", "exam-result", "math-play", "sentence"]);
 // AI-chatten och dokumenten räknas oavsett vilken vy som ligger bakom
 function studyPanelOpen() { return !!document.querySelector(".chat-panel.open, .notes-panel.open"); }
 // Är du någonstans där man pluggar? (kistöppningen och inloggningen räknas inte)
