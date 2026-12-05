@@ -141,6 +141,12 @@ Stäng och öppna appen på enheterna för att få den nya versionen.
   mätaren (ljudet `xpOrb`, `chestGet` när en kista blir klar). Ny kista i en övning: `chPopNew` (popup i 1 s, ljud).
   Kistöppningen (`chRun`/`chOne`/`chSummary`) har inga knappar – ett tryck går vidare, och efter sammanfattningen öppnas
   nästa kista direkt.
+- **Gratis uppgraderingar** (`perkFree`/`perkFreeAdd` i `perks.js`, `app.perkFree`, synkas): kistor kan ge en
+  (`perk` i `CHEST_TYPES`: 7/20/50 %, `kind: "perk"` sist i `chRoll`). Med minst en visar alla uppgraderingar "Gratis"
+  och ett köp drar en gratis i stället för mynt.
+- **Byt upp 5 → 1** (`drawTrade`/`tradeGo` i `showMascot`, `mascot.js`): fem ägda prylar med samma raritet blir en
+  slumpad pryl med raritet +1 som man inte har (`chDroppable`). Köpta prylars pris läggs i `wardrobe.gone`, så att
+  `getCoins` inte ger tillbaka mynten.
 - **🔊 Ljudeffekter** (`sfx.js`, laddas före app.js): egna syntetiserade ljud med Web Audio – inga ljudfiler.
   `sfx(namn, arg)` spelar ett ljud (`correct` med kombo, `wrong`, `shatter`, `milestone`, `xp`, `coin`, `star`, `complete`,
   `fail`, `levelup`, `achievement`, `mastered`, `goal`, `streak`, `heart`, `unlock`, `popup`, `buy`, `powerup`, `add`,

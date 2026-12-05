@@ -95,9 +95,9 @@ function chDroppable() { return ITEMS.filter(it => it.chest || it.price); }
 // ---------- Kistornas typer ----------
 // w = vikter för Common … Legendary vid varje dragning. min = minst en pryl med den rariteten.
 const CHEST_TYPES = {
-  normal: { id: "normal", name: "Kista", rolls: 2, coins: [12, 25], w: [46, 28, 15, 7, 3, 1], c1: "#c97a34", c2: "#8a4b17", trim: "#fcc419", ink: "#4a2508" },
-  big: { id: "big", name: "Stor kista", rolls: 4, coins: [35, 60], w: [28, 30, 22, 12, 6, 2], min: "super", c1: "#8f63ff", c2: "#5a2fd6", trim: "#ffd43b", ink: "#2b1470" },
-  mega: { id: "mega", name: "Megakista", rolls: 6, coins: [90, 140], w: [12, 24, 28, 20, 11, 5], min: "epic", c1: "#ff4d5e", c2: "#b5122b", trim: "#ffd43b", ink: "#5c0614" }
+  normal: { id: "normal", name: "Kista", rolls: 2, perk: .07, coins: [12, 25], w: [46, 28, 15, 7, 3, 1], c1: "#c97a34", c2: "#8a4b17", trim: "#fcc419", ink: "#4a2508" },
+  big: { id: "big", name: "Stor kista", rolls: 4, perk: .2, coins: [35, 60], w: [28, 30, 22, 12, 6, 2], min: "super", c1: "#8f63ff", c2: "#5a2fd6", trim: "#ffd43b", ink: "#2b1470" },
+  mega: { id: "mega", name: "Megakista", rolls: 6, perk: .5, coins: [90, 140], w: [12, 24, 28, 20, 11, 5], min: "epic", c1: "#ff4d5e", c2: "#b5122b", trim: "#ffd43b", ink: "#5c0614" }
 };
 function chTypeOf(n) { return n % 20 === 0 ? CHEST_TYPES.mega : n % 5 === 0 ? CHEST_TYPES.big : CHEST_TYPES.normal; }
 
@@ -173,12 +173,17 @@ function chRoll(type) {
     }
   }
   if (extra && out.length > 1) out[out.length - 1].extra = true;
+  // Ibland en gratis uppgradering (valfri uppgradering +1 nivå) – sist, som det bästa
+  if (type.perk && typeof perkFreeAdd === "function" && !perkAllMaxed() && Math.random() < type.perk) out.push({ kind: "perk", n: 1, rar: CH_PERK_RAR });
   return out;
 }
+// Gratis uppgradering ser ut som en egen "raritet" (lila och guld)
+const CH_PERK_RAR = { id: "perk", name: "Gratis uppgradering", c1: "#b197fc", c2: "#5f3dc4", glow: "#e5dbff", lvl: 4 };
 function chApply(loot) {
   const w = getWardrobe();
   let coins = 0;
   for (const d of loot) {
+    if (d.kind === "perk") { perkFreeAdd(d.n); continue; }
     if (d.kind === "coins") coins += d.n;
     else if (d.dupe) coins += d.dupe;
     else w.owned[d.it.id] = { ts: Date.now(), paid: 0, src: "chest" };
@@ -270,7 +275,7 @@ function chestInfo() {
   box.append(types, el("p", "muted small", "Raritet – ju sällsyntare, desto coolare:"));
   const rr = el("div", "chi-rar");
   for (const r of RARITIES) { const t = el("span", "rar-tag r-" + r.id, r.name); rr.append(t); }
-  box.append(rr, el("p", "muted small", "Får du en pryl du redan har blir den till mynt. Vissa prylar finns bara i kistor."));
+  box.append(rr, el("p", "muted small", "Får du en pryl du redan har blir den till mynt. Vissa prylar finns bara i kistor. Ibland finns en gratis uppgradering i kistan (oftare i stora kistor och megakistor) – den höjer valfri uppgradering i butiken ett steg. I inventoryt kan du byta 5 prylar med samma raritet mot en med en raritet högre."));
   const row = el("div", "cdlg-row"), ok = el("button", "btn good", "Okej!");
   row.append(ok); box.append(row); bg.append(box); document.body.append(bg);
   requestAnimationFrame(() => bg.classList.add("show"));
@@ -293,6 +298,10 @@ function chCard(d) {
   front.append(el("span", "ch-rays"));
   if (d.kind === "coins") {
     front.append(el("span", "ch-coin-big", "🪙"), el("b", "ch-name", `+${d.n} mynt`), el("span", "ch-rar", "Mynt"));
+  } else if (d.kind === "perk") {
+    const pic = el("span", "ch-pic ch-perk-pic"); pic.innerHTML = PERK_FREE_ICON;
+    front.append(pic, el("b", "ch-name", "Gratis uppgradering"), el("span", "ch-rar", "Uppgradering"),
+      el("span", "ch-tag", "Valfri +1 nivå"));
   } else {
     const pic = el("span", "ch-pic"); pic.append(itemIcon(d.it));
     front.append(pic, el("b", "ch-name", d.it.name), el("span", "ch-rar", r.name));
@@ -441,6 +450,7 @@ function chSummary(bg, loot, hintText = "") {
     const c = el("div", "ch-mini " + (d.kind === "coins" ? "r-coins" : "r-" + d.rar.id));
     c.style.setProperty("--i", i);
     if (d.kind === "coins") { coins += d.n; c.append(el("span", "ch-mini-coin", "🪙"), el("b", "", `+${d.n}`), el("small", "", "Mynt")); }
+    else if (d.kind === "perk") { const ic = el("span", "ch-mini-perk"); ic.innerHTML = PERK_FREE_ICON; c.append(ic, el("b", "", "Gratis uppgradering"), el("small", "", "Valfri +1"), el("span", "ch-mini-new", "NY")); }
     else {
       if (d.dupe) coins += d.dupe;
       c.append(itemIcon(d.it), el("b", "", d.it.name), el("small", "", d.dupe ? `+${d.dupe} 🪙` : d.rar.name));

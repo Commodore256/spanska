@@ -166,7 +166,7 @@ function todaysChallenges(day = todayKey()) {
 // ---------- Sparat (synkas med kontot via app.*) ----------
 function getWardrobe() {
   const w = load("app.wardrobe", null) || {};
-  return { owned: w.owned || {}, equip: { head: "", face: "", body: "", hand: "", ...(w.equip || {}) }, name: w.name || MASCOT_DEFAULT_NAME };
+  return { owned: w.owned || {}, equip: { head: "", face: "", body: "", hand: "", ...(w.equip || {}) }, name: w.name || MASCOT_DEFAULT_NAME, gone: Number(w.gone) || 0 };
 }
 function saveWardrobe(w) { save("app.wardrobe", w); }
 function mascotName() { return getWardrobe().name; }
@@ -175,7 +175,9 @@ function saveRew(r) { save("app.mrew", r); }
 // Saldo = allt du har tjänat – det du har betalat för dina prylar
 function coinsEarned() { return Number(load("app.coins", 0)) || 0; }
 function getCoins() {
-  const spent = Object.values(getWardrobe().owned).reduce((n, o) => n + (Number(o?.paid) || 0), 0);
+  const w = getWardrobe();
+  // + mynt för köpta prylar som har bytts upp (de ska inte bli mynt igen)
+  const spent = Object.values(w.owned).reduce((n, o) => n + (Number(o?.paid) || 0), 0) + (Number(w.gone) || 0);
   return Math.max(0, coinsEarned() - spent);
 }
 function earnCoins(n) { n = Math.round(n || 0); if (n > 0) save("app.coins", coinsEarned() + n); return n; }
@@ -500,7 +502,8 @@ function showMascot(tab = "inv") {
   titleEl.textContent = `${mascotName()} 🦉`;
   goBack = showHome; reopen = () => showMascot(tab);
   render("tpl-mascot", "mascot");
-  let filter = "all", tryOn = null, shopMode = "items";      // tryOn = pryl du provar i butiken
+  let filter = "all", tryOn = null, shopMode = "items", invMode = "items";      // tryOn = pryl du provar i butiken
+  const trade = { picks: [], result: null };                                     // Byt upp: valda prylar och det du fick
   const fig = $("#mvFig"), body = $("#mvBody");
   const stageMood = () => tryOn ? "happy" : "idle";
   function equipWith() { const e = { ...getWardrobe().equip }; if (tryOn) e[tryOn.slot] = tryOn.id; return e; }
@@ -530,6 +533,17 @@ function showMascot(tab = "inv") {
     return row;
   }
   function drawInv() {
+    // Mina prylar eller Byt upp (5 → 1)
+    if (typeof itemRarity === "function") {
+      const seg = el("div", "shop-seg inv-seg");
+      for (const [id, label] of [["items", "🎒 Mina prylar"], ["trade", "🔄 Byt upp 5 → 1"]]) {
+        const b = el("button", "shop-seg-b" + (invMode === id ? " on" : ""), label); b.type = "button";
+        b.onclick = () => { if (invMode === id) return; invMode = id; trade.picks = []; trade.result = null; drawTabs(); };
+        seg.append(b);
+      }
+      body.append(seg);
+      if (invMode === "trade") return drawTrade();
+    }
     const w = getWardrobe(), mine = ITEMS.filter(it => w.owned[it.id] && (filter === "all" || it.slot === filter)).sort((a, b) => rarLvl(b) - rarLvl(a));
     const total = ITEMS.filter(it => filter === "all" || it.slot === filter).length;
     body.append(filterChips(), el("p", "muted small", `Du har ${mine.length} av ${total} prylar. Tryck för att ta på eller av – en per plats, precis som rustningen i Minecraft.`));
@@ -548,6 +562,117 @@ function showMascot(tab = "inv") {
     for (let i = 0; i < pad; i++) grid.append(el("div", "inv-cell empty"));
     body.append(grid);
     if (!mine.length) body.append(el("p", "muted", "Tomt än så länge – öppna kistor 🎁, köp något i 🛒 Butiken eller lås upp prylar med märken och utmaningar."));
+  }
+  // ---------- Byt upp: 5 prylar med samma raritet → 1 slumpad pryl med en raritet högre ----------
+  function drawTrade() {
+    const w = getWardrobe();
+    const picks = trade.picks.filter(id => w.owned[id]);
+    trade.picks = picks;
+    const rar = picks.length ? itemRarity(ITEM_BY_ID[picks[0]]) : null;
+    const nextRar = rar ? RARITIES[rar.lvl + 1] : null;
+    const box = el("div", "tu");
+    // Fem rutor = en ruta
+    const row = el("div", "tu-row");
+    for (let i = 0; i < 5; i++) {
+      const id = picks[i], it = id && ITEM_BY_ID[id];
+      const c = el("button", "tu-slot" + (it ? " filled" + rarCls(it) : ""));
+      c.type = "button";
+      if (it) { c.append(itemIcon(it)); c.title = `${it.name} – tryck för att ta bort`; c.onclick = () => { trade.picks.splice(i, 1); trade.result = null; drawTabs(); }; }
+      else { c.disabled = true; c.append(el("span", "tu-n", String(i + 1))); }
+      row.append(c);
+    }
+    row.append(el("span", "tu-eq", "="));
+    const res = el("div", "tu-slot tu-res");
+    const shown = trade.result && ITEM_BY_ID[trade.result];
+    if (shown) { res.classList.add("filled", ...rarCls(shown).trim().split(" ")); res.append(itemIcon(shown)); res.title = shown.name; }
+    else if (nextRar) { res.classList.add("r-" + nextRar.id, "tu-next"); res.append(el("span", "tu-q", "?")); }
+    else res.append(el("span", "tu-q", "?"));
+    row.append(res);
+    box.append(row);
+    // Vad som händer
+    const can = picks.length === 5 && nextRar && tradePool(nextRar.id).length;
+    const info = el("p", "tu-info muted small");
+    if (shown && !picks.length) { info.append(el("b", "", `Du fick ${shown.name}!`), document.createTextNode(` (${itemRarity(shown).name}) – den ligger i inventoryt.`)); info.classList.remove("muted"); }
+    else if (!rar) info.textContent = "Välj 5 prylar med samma raritet. Du får en slumpad pryl med en raritet högre som du inte har.";
+    else if (!nextRar) info.textContent = `${rar.name} är den högsta rariteten – den kan inte bytas upp.`;
+    else if (!tradePool(nextRar.id).length) info.textContent = `Du har redan alla ${nextRar.name}-prylar – det finns inget att byta till.`;
+    else info.textContent = picks.length < 5 ? `${rar.name} → ${nextRar.name}: välj ${5 - picks.length} till.` : `Tryck på Omvandla så blir de fem till en slumpad ${nextRar.name}-pryl.`;
+    const go = el("button", "adv-btn tu-go", "OMVANDLA");
+    go.type = "button"; go.disabled = !can;
+    go.onclick = () => tradeGo(row, res, go);
+    box.append(info, go);
+    // Dina prylar: alla – eller bara de som har samma raritet när du har valt en
+    const left = ITEMS.filter(it => w.owned[it.id] && !picks.includes(it.id) && (!rar || itemRarity(it).id === rar.id)).sort((a, b) => rarLvl(a) - rarLvl(b));
+    box.append(el("h3", "shop-h tu-h", rar ? `Dina ${rar.name}-prylar` : "Dina prylar"));
+    const grid = el("div", "inv-grid");
+    for (const [i, it] of left.entries()) {
+      const r = itemRarity(it), top = r.lvl >= RARITIES.length - 1, on = w.equip[it.slot] === it.id;
+      const b = el("button", "inv-cell" + rarCls(it) + (top ? " tu-off" : ""));
+      b.type = "button"; b.style.setProperty("--i", Math.min(i, 18));
+      b.title = top ? `${it.name} – ${r.name} kan inte bytas upp` : `${it.name} (${r.name})` + (on ? " – du har den på dig" : "");
+      b.append(itemIcon(it), el("small", "", it.name));
+      if (on) b.append(el("span", "tu-on", "PÅ"));
+      b.onclick = () => {
+        if (top) { toast(`${r.name} kan inte bytas upp`); playClass(b, "shake"); return; }
+        if (trade.picks.length >= 5) { playClass(row, "shake"); return; }
+        trade.picks.push(it.id); trade.result = null;
+        sfx("select");
+        drawTabs();
+        playClass(view.querySelectorAll(".tu-slot")[trade.picks.length - 1], "pop");
+      };
+      grid.append(b);
+    }
+    body.append(box, grid);
+    if (!left.length) body.append(el("p", "muted", rar ? `Du har inga fler ${rar.name}-prylar.` : "Du har inga prylar än – öppna kistor 🎁 eller köp något i 🛒 Butiken."));
+  }
+  // Prylar med rariteten som du inte har och som kan fås i kistor eller köpas
+  function tradePool(rid) {
+    const w = getWardrobe();
+    return chDroppable().filter(it => itemRarity(it).id === rid && !w.owned[it.id]);
+  }
+  async function tradeGo(row, res, go) {
+    const ids = trade.picks.slice(0, 5), first = ITEM_BY_ID[ids[0]];
+    if (ids.length < 5 || !first) return;
+    const r = itemRarity(first), next = RARITIES[r.lvl + 1];
+    if (!next || ids.some(id => itemRarity(ITEM_BY_ID[id]).id !== r.id)) return;
+    const pool = tradePool(next.id);
+    if (!pool.length) return;
+    const got = mPick(pool);
+    // Sparas direkt: de fem försvinner (tas av om du har dem på dig) och den nya läggs till
+    const w = getWardrobe();
+    for (const id of ids) {
+      const o = w.owned[id];
+      if (!o) return;
+      w.gone = (Number(w.gone) || 0) + (Number(o.paid) || 0);   // köpta prylar ger inte tillbaka mynt
+      delete w.owned[id];
+      const it = ITEM_BY_ID[id];
+      if (w.equip[it.slot] === id) w.equip[it.slot] = "";
+    }
+    w.owned[got.id] = { ts: Date.now(), paid: 0, src: "trade" };
+    saveWardrobe(w);
+    trade.picks = []; trade.result = got.id;
+    go.disabled = true;
+    view.querySelectorAll(".inv-cell").forEach(c => { c.disabled = true; });
+    // De fem flyger in i rutan till höger, som skakar – och visar den nya prylen
+    const slots = [...row.querySelectorAll(".tu-slot.filled:not(.tu-res)")], rr = res.getBoundingClientRect();
+    if (animOn()) {
+      sfx("chest", { kind: "out" });
+      await Promise.all(slots.map((s, i) => {
+        const sr = s.getBoundingClientRect();
+        return new Promise(ok => {
+          s.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${rr.left - sr.left}px, ${rr.top - sr.top}px) scale(.4)`, opacity: 0 }],
+            { duration: 420, delay: i * 70, easing: "cubic-bezier(.5,0,.7,.4)", fill: "forwards" }).onfinish = ok;
+        });
+      }));
+      res.classList.add("tu-shake");
+      sfx("chest", { kind: "tease", lvl: next.lvl });
+      await new Promise(ok => setTimeout(ok, 650));
+    }
+    sfx("chest", { kind: "reveal", lvl: next.lvl });
+    drawTabs();
+    const nr = view.querySelector(".tu-res");
+    if (nr) { playClass(nr, "tu-reveal"); if (animOn()) burst(nr, [next.c1, next.c2, "#ffffff", "#ffd43b"], 18); }
+    refreshMascotBits();
   }
   function drawShop() {
     const w = getWardrobe();

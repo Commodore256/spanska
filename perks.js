@@ -37,6 +37,11 @@ function perkVal(id) { return perkLevel(id) * (PERK_BY_ID[id]?.per || 0); }     
 function perkRoll(id) { const v = perkVal(id); return v > 0 && Math.random() * 100 < v; }
 function perkCost(p, lv = perkLevel(p.id)) { return Math.round(p.base * Math.pow(p.grow, lv) / 5) * 5; }
 function perkSpent() { return Math.max(0, Number(load("app.perkSpent", 0)) || 0); }
+// Gratis uppgraderingar (från kistor): höjer valfri uppgradering ett steg utan mynt. Sparas i app.perkFree (synkas).
+function perkFree() { return Math.max(0, Math.floor(Number(load("app.perkFree", 0)) || 0)); }
+function perkFreeAdd(n = 1) { save("app.perkFree", perkFree() + n); }
+function perkAllMaxed() { return PERKS.every(p => perkLevel(p.id) >= p.max); }
+const PERK_FREE_ICON = `<svg viewBox="0 0 32 32"><path d="M3 9a3 3 0 0 1 3-3h20a3 3 0 0 1 3 3v3a3 3 0 0 0 0 8v3a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-3a3 3 0 0 0 0-8z" fill="#9775fa" stroke="#3b1f8a" stroke-width="1.6"/><path d="M21 7v18" stroke="#e5dbff" stroke-width="1.4" stroke-dasharray="2 2"/><path d="M12 22v-8M8.5 17 12 13l3.5 4" stroke="#ffd43b" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25" cy="16" r="1.6" fill="#ffd43b"/></svg>`;
 
 // Mynten du har lagt på uppgraderingar dras av från plånboken
 (function perkHookCoins() {
@@ -97,8 +102,19 @@ function perksPanel(onChange) {
   const head = el("div", "perks-head");
   head.append(el("b", "", "⬆ Uppgraderingar"), el("small", "muted", `Gör dig starkare för alltid. Varje nivå ger lite mer – och kostar lite mer. ${total}/${maxAll} nivåer köpta.`));
   box.append(head);
+  // Gratis uppgraderingar från kistor: alla priser blir "Gratis" tills de är använda
+  const free = perkFree();
+  if (free) {
+    const fb = el("div", "perk-free");
+    const ic = el("span", "perk-free-ic"); ic.innerHTML = PERK_FREE_ICON;
+    const tx = el("div", "");
+    tx.append(el("b", "", free === 1 ? "Du har en gratis uppgradering!" : `Du har ${free} gratis uppgraderingar!`),
+      el("small", "", "Välj vilken uppgradering du vill höja ett steg – den kostar inga mynt."));
+    fb.append(ic, tx);
+    box.append(fb);
+  }
   for (const [i, p] of PERKS.entries()) {
-    const cur = perkLevel(p.id), maxed = cur >= p.max, cost = perkCost(p), can = !maxed && getCoins() >= cost;
+    const cur = perkLevel(p.id), maxed = cur >= p.max, cost = perkCost(p), can = !maxed && (free > 0 || getCoins() >= cost);
     const card = el("div", "perk" + (maxed ? " maxed" : "") + (cur ? " owned" : ""));
     card.style.setProperty("--p1", p.c[0]); card.style.setProperty("--p2", p.c[1]); card.style.setProperty("--i", i);
     const ic = el("span", "perk-ic"); ic.innerHTML = PERK_ICONS[p.id];
@@ -112,17 +128,20 @@ function perksPanel(onChange) {
     if (next) mid.append(el("small", "perk-next", next));
     const buy = el("button", "perk-buy" + (can ? "" : " poor")); buy.type = "button";
     buy.disabled = maxed;
-    buy.innerHTML = maxed ? "✓ MAX" : `<span>${cur ? "Uppgradera" : "Köp"}</span><b><i class="perk-coin"></i>${cost}</b>`;
+    if (free && !maxed) buy.classList.add("free");
+    buy.innerHTML = maxed ? "✓ MAX" : free ? `<b>Gratis</b><span>${free} gratis perk-${free === 1 ? "uppgradering" : "uppgraderingar"} kvar</span>`
+      : `<span>${cur ? "Uppgradera" : "Köp"}</span><b><i class="perk-coin"></i>${cost}</b>`;
     buy.onclick = () => {
       if (perkLevel(p.id) >= p.max) return;
-      const price = perkCost(p);
-      if (getCoins() < price) { toast(`Du behöver ${price - getCoins()} mynt till`); playClass(buy, "shake"); return; }
+      const useFree = perkFree() > 0, price = perkCost(p);
+      if (!useFree && getCoins() < price) { toast(`Du behöver ${price - getCoins()} mynt till`); playClass(buy, "shake"); return; }
       const l2 = perkLevels(); l2[p.id] = perkLevel(p.id) + 1;
-      save("app.perkSpent", perkSpent() + price);
+      if (useFree) save("app.perkFree", perkFree() - 1);   // gratis: inga mynt dras
+      else save("app.perkSpent", perkSpent() + price);
       save("app.perks", l2);
       if (typeof burst === "function") burst(buy, [p.c[0], p.c[1], "#ffffff", "#ffd43b"], 16);
       sfx("buy");
-      toast(`⬆ ${p.name} – nivå ${l2[p.id]}!`);
+      toast(`⬆ ${p.name} – nivå ${l2[p.id]}!` + (useFree ? " (gratis)" : ""));
       // Rita om utan att sidan hoppar upp till toppen
       let sc = box.parentElement;
       while (sc && sc !== document.body && !(sc.scrollHeight > sc.clientHeight && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
