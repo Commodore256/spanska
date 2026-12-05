@@ -1913,13 +1913,36 @@ function showImport() {
   ta.value = load(lsKey("importDraft"), "");
   const updateCount = () => {
     const n = ta.value.length;
-    count.textContent = n ? `${n} tecken` + (n > MAX_IMPORT_CHARS ? ` – bara de första ${MAX_IMPORT_CHARS} analyseras` : "") : "";
+    const list = n ? parseCardList(ta.value) : null;
+    count.textContent = list ? `📋 Färdig kortlista: ${list.length} kort` : n ? `${n} tecken` + (n > MAX_IMPORT_CHARS ? ` – bara de första ${MAX_IMPORT_CHARS} analyseras` : "") : "";
   };
   updateCount();
   ta.oninput = () => { save(lsKey("importDraft"), ta.value); updateCount(); };
   $("#btnClearText").onclick = () => { ta.value = ""; save(lsKey("importDraft"), ""); updateCount(); status.textContent = ""; ta.focus(); };
   submit.onclick = async () => {
-    const text = ta.value.trim().slice(0, MAX_IMPORT_CHARS);
+    const full = ta.value.trim();
+    // En färdig kortlista ("spanska = svenska" per rad): lägg in den direkt, eller svep igenom den
+    const list = parseCardList(full);
+    if (list) {
+      const seen = new Set(), have = kd ? klDeckCards(kd.id, false) : cards;
+      const fresh = list.filter(t => {
+        const k = (t.es + "|" + t.sv).toLowerCase();
+        if (seen.has(k)) return false;
+        seen.add(k);
+        return !have.some(c => sameText(c.es, t.es) && sameText(c.sv, t.sv));
+      });
+      if (!fresh.length) { status.textContent = "Alla kort i listan finns redan."; return; }
+      const all = await confirmDialog({ title: `En färdig kortlista med ${fresh.length} kort`, icon: "📋",
+        text: (list.length > fresh.length ? `${list.length - fresh.length} fanns redan och hoppas över. ` : "") + "Vill du lägga till alla direkt, eller svepa igenom dem och välja själv?",
+        ok: "Lägg till alla", cancel: "Välj själv" });
+      if (!all) return runSwipe(fresh, false, "");
+      const n = addCardList(fresh, kd);
+      save(lsKey("importDraft"), "");
+      toast(`📋 ${n} kort lades till` + (kd ? ` i ${kd.name}` : ""));
+      sfx("add");
+      return kd ? showKlImport(kd.id) : showMyCards();
+    }
+    const text = full.slice(0, MAX_IMPORT_CHARS);
     if (!text) { status.textContent = "Klistra in en text först."; ta.focus(); return; }
     submit.disabled = true;
     let terms = [], usedAi = false, notice = "";
@@ -1956,6 +1979,31 @@ function showImport() {
     }
     runSwipe(terms, usedAi, notice);
   };
+}
+
+// Färdiga kortlistor ("spanska = svenska" på varje rad, eller tabb emellan) läses in direkt – utan AI och utan gräns.
+// Rader som börjar med # är rubriker/kommentarer. Ger null om texten inte ser ut som en sådan lista.
+function parseCardList(text) {
+  const lines = String(text || "").split(/\r?\n/).map(l => l.trim()).filter(l => l && !/^(#|\/\/)/.test(l));
+  if (lines.length < 3) return null;
+  const terms = [];
+  for (const l of lines) {
+    const m = l.match(/^(.+?)\s+=\s+(.+)$/) || l.match(/^([^\t]+)\t+(.+)$/);
+    if (m) terms.push({ es: m[1].trim(), sv: m[2].trim(), note: null });
+  }
+  return terms.length >= 3 && terms.length >= lines.length * .8 ? terms : null;
+}
+function addCardList(terms, kd) {
+  let n = 0;
+  for (const t of terms) {
+    if (kd) { klAddDirect(kd.id, t.sv, t.es); n++; continue; }
+    const c = newCard(t.sv, t.es); c.cat = catForNew();
+    c.check = { status: "ok", byAi: false }; c.filledBy = "list";
+    cards.push(c); n++;
+    if (typeof klAddFromImport === "function") klAddFromImport(c);
+  }
+  if (!kd) saveCards();
+  return n;
 }
 
 function runSwipe(terms, usedAi, notice) {
