@@ -638,11 +638,23 @@ window.addEventListener("online", processQueue);
 //  Uttal
 // =====================================================================
 let voice = null;
+// Den mest naturliga rösten som finns på enheten: "Natural"/"Neural"/"Online" (t.ex. Edge), Google-röster
+// (Chrome/Android) och "Förbättrad"/"Premium" (iPhone/Mac) går före de robotiga standardrösterna.
+function voiceScore(v, tts) {
+  const lang = String(v.lang || "").replace("_", "-").toLowerCase(), want = tts.toLowerCase(), n = String(v.name || "").toLowerCase();
+  let s;
+  if (lang === want) s = 6; else if (lang.startsWith(want.slice(0, 2))) s = 2; else return -99;
+  if (/natural|neural|wavenet|online/.test(n)) s += 12;
+  if (/premium|enhanced|förbättrad|mejorada|siri/.test(n)) s += 10;
+  if (/google/.test(n)) s += 8;
+  if (/espeak|compact|robot|novelty/.test(n)) s -= 10;
+  return s;
+}
 function pickVoice() {
   if (!("speechSynthesis" in window)) return;
-  const tts = langInfo().tts, short = tts.slice(0, 2);
-  const voices = speechSynthesis.getVoices();
-  voice = voices.find(v => v.lang === tts) || voices.find(v => v.lang.startsWith(short)) || null;
+  const tts = langInfo().tts;
+  const ranked = speechSynthesis.getVoices().map(v => [v, voiceScore(v, tts)]).filter(([, sc]) => sc > -50).sort((a, b) => b[1] - a[1]);
+  voice = ranked.length ? ranked[0][0] : null;
 }
 if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
 function speak(text, rate = 0.85) {

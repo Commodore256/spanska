@@ -97,6 +97,14 @@ Stäng och öppna appen på enheterna för att få den nya versionen.
     Man väljer nivå (`advLevels`: A1–C1 eller Grund/E/C/A, förval `advDefaultLevel`) och skriver ett eget område (`theme`);
     workern får `level` + `step` + `theme`. Bannern: "✨ AI · nivå · område".
     🗑 i bannern tar bort en AI-plattform (med Ångra).
+- **Meningsövningar i Äventyr (språk, som i Duolingo):** typerna `sBank` (översätt till målspråket med ordbrickor),
+  `sListenBank` (tryck på det du hör), `sBankSv` (översätt till svenska), `sGap` (välj ordet som saknas), `sGapType`
+  (skriv ordet som saknas), `sWord` (betydelsen av ett markerat ord), `sMeaning` (vad betyder meningen), `sHear` (vad hör
+  du), `sListenType` (skriv det du hör) och `sSpeak` (läs högt). Blandas med ordövningarna i `advPlan`; `effective()` gör
+  om dem när ljud/mikrofon är av eller meningen saknas. Meningarna: workerläget `advSent` (2 per ord, `MODEL_WORD`),
+  sparas i `advSent` (synkas), hämtas i förväg när stigen visas och när en lektion startar (`advSentFetch`). Para ihop
+  finns i varje lektion (svenska vänster). Ordbrickor i annan ordning med samma ord: AI:n avgör (`aiGrade`).
+  `pickVoice` väljer den mest naturliga rösten (`voiceScore`).
 - **Flerval utan fusk** (`mcChoices` i `app.js`, används av Flerval, Smart pluggande och Äventyr): `mcSame` stoppar
   alternativ som betyder samma sak (artikel/böjning/ordning, förklaringar med ≥70 % samma viktiga ord, AI-grupper i
   `mcGroups`), `mcMask` döljer begreppet (och tydliga delar av sammansatta ord) med "–" i förklaringar, och felsvar med

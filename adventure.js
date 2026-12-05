@@ -194,6 +194,13 @@ function showAdventure(opts = {}) {
   render("tpl-adv", "adv");
   document.body.classList.add("adv-bg");
   const units = advUnits(), current = advStatus(units);
+  // Språk: hämta exempelmeningar till de närmaste nivåerna i förväg (så att meningsövningarna finns när man börjar)
+  if (isLanguage() && current) setTimeout(() => {
+    const u = units.find(x => x.nodes.includes(current));
+    if (!u || currentView !== "adv") return;
+    const ws = u.nodes.slice(u.nodes.indexOf(current)).filter(n => n.type === "lesson" || n.type === "check").slice(0, 3).flatMap(n => n.words || []);
+    advSentFetch(ws, advLevelFor(u));
+  }, 1500);
 
   // Statusrad: streak, nivå, XP och dagens mål
   const xp = getXP(), lvl = levelFromXP(xp), lo = xpForLevel(lvl), hi = xpForLevel(lvl + 1);
@@ -486,20 +493,138 @@ function advPool() {
   for (const c of cards) if (c.sv && c.es) pool.push({ sv: c.sv, es: c.es });
   return pool;
 }
-// Övningar: först känna igen (flerval/lyssna), sen para ihop, sen själv ta fram ordet (skriv/prata/ordbank)
-function advPlan(node) {
+// =====================================================================
+//  Meningar (som i Duolingo): exempelmeningar till orden – för ordbrickor, lucka, lyssna och läsa högt.
+//  AI:n skriver 2 meningar per ord (workerläget advSent, billigaste modellen) och de sparas (advSent).
+//  Kort som redan är meningar (minst 4 ord) används direkt. Finns ingen mening (än) blir det en vanlig ordövning.
+// =====================================================================
+const ADV_SENT_TYPES = new Set(["sBank", "sListenBank", "sBankSv", "sGap", "sGapType", "sWord", "sMeaning", "sHear", "sListenType", "sSpeak"]);
+const ADV_SENT_MAXKEYS = 1500;
+function advSentKey(es) { return stripAccents(String(es || "").toLowerCase()).replace(/[¿¡?!.,;:…"'«»()]/g, " ").replace(/\s+/g, " ").trim(); }
+function advToks(s) { return String(s || "").replace(/[¿¡?!.,;:…"«»()]/g, " ").split(/\s+/).filter(Boolean); }
+function advSentAll() { const a = load(lsKey("advSent"), {}); return a && typeof a === "object" && !Array.isArray(a) ? a : {}; }
+function advSentClean(x) {
+  if (!x || typeof x.es !== "string" || typeof x.sv !== "string") return null;
+  const es = x.es.trim(), sv = x.sv.trim(), te = advToks(es).map(t => t.toLowerCase()), ts = advToks(sv).map(t => t.toLowerCase());
+  if (te.length < 2 || ts.length < 2) return null;
+  const blank = String(x.blank || "").trim(), bl = blank.toLowerCase().replace(/[¿¡?!.,;:…"«»()]/g, "");
+  const okB = !!bl && te.includes(bl);
+  const arr = (a, n) => (Array.isArray(a) ? a : []).map(v => String(v || "").trim()).filter(Boolean).slice(0, n);
+  return {
+    es, sv, blank: okB ? blank.replace(/[¿¡?!.,;:…"«»()]/g, "") : "",
+    gap: okB ? arr(x.gap, 2).filter(g => !/\s/.test(g) && g.toLowerCase() !== bl) : [],
+    dEs: arr(x.dEs, 3).filter(d => !/\s/.test(d) && !te.includes(d.toLowerCase())),
+    dSv: arr(x.dSv, 3).filter(d => !/\s/.test(d) && !ts.includes(d.toLowerCase())),
+    fakeSv: arr(x.fakeSv, 2).filter(f => !sameText(f, sv)),
+    fakeEs: arr(x.fakeEs, 2).filter(f => !sameText(f, es))
+  };
+}
+// Meningarna till ett ord (kortet självt om det redan är en mening)
+function advSentFor(w) {
+  if (!w || !w.es || !isLanguage()) return [];
+  const own = wordCount(w.es) >= 4 && w.sv
+    ? [{ es: w.es.split("/")[0].trim(), sv: w.sv.split("/")[0].trim(), blank: "", gap: [], dEs: [], dSv: [], fakeSv: [], fakeEs: [], own: true }] : [];
+  return [...own, ...(advSentAll()[advSentKey(w.es)] || [])];
+}
+// Vad en övning behöver av meningen
+function advSentOk(s, t) {
+  if (t === "sGap") return !!s.blank && s.gap.length >= 2;
+  if (t === "sGapType" || t === "sWord") return !!s.blank;
+  if (t === "sMeaning") return s.fakeSv.length >= 2;
+  if (t === "sHear") return s.fakeEs.length >= 2;
+  return true;
+}
+// Samma mening hela tiden för en och samma övning (cur.k)
+function advSentPick(w, t, cur) {
+  const all = advSentFor(w);
+  if (cur && cur.k != null && all[cur.k] && advSentOk(all[cur.k], t)) return all[cur.k];
+  const ok = all.map((s, i) => (advSentOk(s, t) ? i : -1)).filter(i => i >= 0);
+  if (!ok.length) return null;
+  const k = ok[Math.floor(Math.random() * ok.length)];
+  if (cur) cur.k = k;
+  return all[k];
+}
+function advLevelFor(u) { return u?.extra ? (u.extra.level || advDefaultLevel(u.extra.step || 0)) : "A1–A2"; }
+// Hämtar meningar för ord som saknar dem, i bakgrunden – övningarna använder dem så fort de finns
+const advSentBusy = new Set();
+let advSentPause = 0;
+async function advSentFetch(words, level = "", known = null) {
+  if (!isLanguage() || !aiEnabled() || !navigator.onLine || Date.now() < advSentPause) return 0;
+  const all = advSentAll(), seen = new Set();
+  const need = (words || []).filter(w => {
+    if (!w || !w.es || !w.sv || wordCount(w.es) >= 4) return false;
+    const k = advSentKey(w.es);
+    if (all[k] || advSentBusy.has(k) || seen.has(k)) return false;
+    seen.add(k); return true;
+  }).slice(0, 12);
+  if (!need.length) return 0;
+  const keys = need.map(w => advSentKey(w.es));
+  keys.forEach(k => advSentBusy.add(k));
+  try {
+    const ai = aiConfig();
+    const kn = known || [...new Set(advPool().map(p => p.es).filter(Boolean))].slice(0, 300);
+    const r = await fetchJson(ai.url.replace(/\/+$/, ""), {
+      method: "POST", headers: aiHeaders(ai),
+      body: JSON.stringify({ mode: "advSent", cfg: aiCfgPayload(), level, words: need.map(w => ({ es: w.es, sv: w.sv })), known: kn })
+    }, 60000);
+    if (r.error) throw new Error(r.error);
+    const store = advSentAll();
+    let n = 0;
+    (r.items || []).forEach((it, i) => {
+      const ss = (it.sentences || []).map(advSentClean).filter(Boolean).slice(0, 2);
+      if (!ss.length) return;
+      let k = advSentKey(it.word);
+      if (!keys.includes(k)) k = keys[i];            // AI:n skrev ordet lite annorlunda – samma ordning som frågan
+      if (!k || (store[k] && store[k].length)) return;
+      store[k] = ss; n++;
+    });
+    for (const k of keys) if (!store[k]) store[k] = [];   // inga meningar till ordet – fråga inte igen
+    const all2 = Object.keys(store);
+    if (all2.length > ADV_SENT_MAXKEYS) all2.slice(0, all2.length - ADV_SENT_MAXKEYS).forEach(k => delete store[k]);
+    save(lsKey("advSent"), store);
+    return n;
+  } catch (e) {
+    advSentPause = Date.now() + 60000;   // försök igen om en minut
+    console.warn("Meningar till Äventyr:", e);
+    return 0;
+  } finally { keys.forEach(k => advSentBusy.delete(k)); }
+}
+// Rättar en skriven mening: små stavfel räknas som nästan rätt
+function advSentCheck(input, target) {
+  const n = s => String(s || "").toLowerCase().replace(/[¿¡?!.,;:…"'«»()]/g, " ").replace(/\s+/g, " ").trim();
+  const a = n(input), b = n(target);
+  if (!a) return "no";
+  if (a === b) return "ok";
+  if (stripAccents(a) === stripAccents(b)) return "almost";
+  if (a.split(" ").length === b.split(" ").length && similarity(stripAccents(a), stripAccents(b)) >= .9) return "almost";
+  return "no";
+}
+
+// Övningar: först känna igen (flerval/lyssna), sen para ihop, sen själv ta fram ordet (skriv/prata/ordbrickor).
+// Språk: blandat med Duolingo-övningar med meningar (s…) – de blir ordövningar om meningen saknas eller ljud/mikrofon är av.
+function advPlan(node, unit = null) {
   const lang = isLanguage(), rnd = a => a[Math.floor(Math.random() * a.length)];
   const prod = w => {
-    let t = lang ? rnd(["pickRev", "type", "type", "speak", "listenType", "bank"]) : rnd(["pickRev", "type"]);
+    let t = lang ? rnd(["sBank", "sBank", "sListenBank", "sListenBank", "sBankSv", "sGapType", "sListenType", "sSpeak", "pickRev", "type", "listenType", "speak", "bank"])
+      : rnd(["pickRev", "type"]);
     if (t === "bank" && wordCount(w.es) < 2) t = "type";
     if (lang && t === "type" && wordCount(w.es) >= 3) t = "bank";
     if (!lang && t === "type" && wordCount(w.sv) > 3) t = "pickRev";
     return t;
   };
+  // Känna igen: ett nytt ord visas först som vanligt flerval eller lyssna – ord man har sett förut även i meningar
+  const recog = w => !lang ? "pick" : (w.box && w.box() > 0) ? rnd(["pick", "listen", "sMeaning", "sWord", "sGap", "sHear"]) : rnd(["pick", "listen"]);
   if (node.type === "lesson") {
     const words = node.words;
-    const ex = shuffle(words).map(w => ({ t: lang ? rnd(["pick", "listen"]) : "pick", w }));
-    if (words.length >= 4) ex.push({ t: "match", words: shuffle(words).slice(0, 5) });
+    const ex = shuffle(words).map(w => ({ t: recog(w), w }));
+    // Para ihop i varje lektion (svenska till vänster) – fylls på med andra ord ur samma del så att det blir 3–5 par
+    const same = (a, b) => sameText(a.es, b.es) || sameText(a.sv, b.sv);
+    const pairs = [...words];
+    for (const x of shuffle((unit?.words || []).filter(x => x.sv && x.es))) {
+      if (pairs.length >= 5) break;
+      if (!pairs.some(y => y === x || same(x, y))) pairs.push(x);
+    }
+    if (pairs.length >= 3) ex.push({ t: "match", words: shuffle(pairs) });
     ex.push(...shuffle(words).map(w => ({ t: prod(w), w })));
     // undvik samma ord två gånger i rad
     for (let i = 1; i < ex.length; i++) if (ex[i].w && ex[i].w === ex[i - 1].w && i + 1 < ex.length) [ex[i], ex[i + 1]] = [ex[i + 1], ex[i]];
@@ -521,19 +646,19 @@ function advPlan(node) {
 function runAdvLesson(node, unit, opts = {}) {
   const lang = isLanguage(), L = sideLabels(), langName = lang ? langInfo().name.toLowerCase() : "";
   // Fortsätt en sparad nivå? Orden letas upp igen (de kan ha ändrats sen dess)
-  const lookup = node.type === "jump" ? (node.units || []).flatMap(u => u.words) : (node.words || []);
+  const lookup = node.type === "jump" ? (node.units || []).flatMap(u => u.words) : [...(node.words || []), ...(unit?.words || [])];
   const findW = p => p && (lookup.find(x => sameText(x.es, p[0]) && sameText(x.sv, p[1])) || lookup.find(x => sameText(x.es, p[0])));
-  const enc = e => ({ t: e.t, w: e.w ? [e.w.es, e.w.sv] : null, words: e.words ? e.words.map(x => [x.es, x.sv]) : null, retry: !!e.retry, first: e.first });
+  const enc = e => ({ t: e.t, w: e.w ? [e.w.es, e.w.sv] : null, words: e.words ? e.words.map(x => [x.es, x.sv]) : null, retry: !!e.retry, first: e.first, k: e.k ?? null });
   const dec = e => {
     if (!e || !e.t) return null;
     if (e.t === "match") { const ws = (e.words || []).map(findW).filter(Boolean); return ws.length >= 2 ? { t: "match", words: ws, retry: e.retry, first: e.first } : null; }
-    const w = findW(e.w); return w ? { t: e.t, w, retry: e.retry, first: e.first } : null;
+    const w = findW(e.w); return w ? { t: e.t, w, retry: e.retry, first: e.first, k: e.k ?? null } : null;
   };
   if (opts.fresh) advRunPut(node.id, null);
   const saved = opts.fresh ? null : advRunGet(node.id);
   let restored = saved ? saved.queue.map(dec).filter(Boolean) : null;
   if (saved && !restored.length && saved.queue.length) restored = null;   // orden finns inte längre
-  const plan = restored || advPlan(node);
+  const plan = restored || advPlan(node, unit);
   if (!plan.length && !restored) { toast("Det finns inga ord att öva på här än"); return; }
   render("tpl-adv-lesson", "adv-lesson");
   document.body.classList.add("adv-lesson", "adv-bg");
@@ -547,6 +672,7 @@ function runAdvLesson(node, unit, opts = {}) {
   unit && view.style.setProperty("--cd", unit.color.d);
 
   const pool = advPool(), sess = practiceSession();
+  if (lang) advSentFetch(plan.flatMap(e => e.w ? [e.w] : []), advLevelFor(unit), [...new Set(pool.map(p => p.es))].slice(0, 300));
   const queue = [...plan], isJump = node.type === "jump";
   let total = plan.length, cur = null, checked = false, completed = 0, firstWrong = 0, xpEarned = 0, coinsWon = 0, hearts = 3, answered = 0;
   let t0 = Date.now();
@@ -598,7 +724,20 @@ function runAdvLesson(node, unit, opts = {}) {
   drawToggles();
 
   // Vilken form en övning får just nu (beroende på av/på-knapparna)
-  const effective = t => {
+  const SENT_NOAUDIO = { sListenBank: "sBank", sListenType: "sGapType", sHear: "sMeaning" };
+  const SENT_FALLBACK = { sBank: w => (wordCount(w.es) >= 2 ? "bank" : "type"), sListenBank: () => "listenType", sBankSv: () => "pickRev", sGap: () => "pick",
+    sGapType: () => "type", sWord: () => "pick", sMeaning: () => "pick", sHear: () => "listen", sListenType: () => "listenType", sSpeak: () => "speak" };
+  const effective = c => {
+    let t = c.t;
+    if (ADV_SENT_TYPES.has(t)) {
+      if (!advAudioOn() && SENT_NOAUDIO[t]) t = SENT_NOAUDIO[t];
+      if (!advMicOn() && t === "sSpeak") t = "sBank";
+      if (!advSentPick(c.w, t, c)) {
+        t = SENT_FALLBACK[t](c.w);
+        // sListenType utan ljud → sGapType utan mening → type
+        if (t === "listenType" && !advAudioOn()) t = "type";
+      }
+    }
     if (t === "listen" && !advAudioOn()) return "pickRev";
     if (t === "listenType" && !advAudioOn()) return "type";
     if (t === "speak" && !advMicOn()) return "pickRev";
@@ -651,11 +790,137 @@ function runAdvLesson(node, unit, opts = {}) {
     return inp;
   }
 
+  // ---------- Hjälp för meningsövningarna ----------
+  // Vanlig och långsam uppläsning (sköldpaddan), som i Duolingo
+  function listenRow(text) {
+    const q = el("div", "adv-listen");
+    const big = speakBtn(text, true), slow = el("button", "adv-sound slow", "🐢");
+    slow.type = "button"; slow.title = "Långsamt"; slow.onclick = () => { speak(text, 0.55); playClass(slow, "pop"); };
+    q.append(big, slow); body.append(q);
+    setTimeout(() => speak(text), 250);
+  }
+  // En mening som fråga (med högtalare om den står på målspråket)
+  function sentPrompt(text, { audio = false, sub = "" } = {}) {
+    const q = el("div", "adv-prompt adv-sent");
+    if (audio && advAudioOn()) q.append(speakBtn(text));
+    q.append(el("span", "adv-prompt-text" + (text.length > 40 ? " long" : ""), text));
+    body.append(q);
+    if (sub) body.append(el("div", "adv-speak-sv muted", sub));
+    if (audio && advAudioOn()) setTimeout(() => speak(text), 250);
+  }
+  // Svarsknappar med färdiga texter
+  function choiceList(values, { onPick = null } = {}) {
+    const wrap = el("div", "adv-opts");
+    let chosen = null;
+    const long = values.some(v => v.length > 40);   // samma textstorlek på alla – annars sticker ett svar ut
+    values.forEach((v, i) => {
+      const b = el("button", "adv-opt"); b.type = "button";
+      b.append(el("span", "adv-opt-key", String(i + 1)), el("span", "", v));
+      if (long) b.classList.add("long");
+      b.style.setProperty("--i", i);
+      b.onclick = () => {
+        if (checked) return;
+        wrap.querySelectorAll(".adv-opt").forEach(x => x.classList.remove("sel"));
+        b.classList.add("sel"); chosen = v; setReady(true);
+        playClass(b, "pop"); sfx("select");
+        if (onPick) onPick(v);
+      };
+      wrap.append(b);
+    });
+    body.append(wrap);
+    return { wrap, get: () => chosen };
+  }
+  // Meningen med en lucka (eller ett markerat ord) där ordet "blank" står
+  function gapLine(text, blank, node = null) {
+    const line = el("div", "adv-gapline");
+    const esc = blank.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const m = text.match(new RegExp(`(^|[^\\p{L}\\p{N}])(${esc})(?=[^\\p{L}\\p{N}]|$)`, "iu"));
+    const slot = node || el("span", "adv-gap");
+    if (!node) slot.textContent = " ".repeat(Math.max(5, blank.length + 2));
+    else if (node.tagName !== "INPUT" && !node.textContent) node.textContent = m ? m[2] : blank;
+    if (!m) { line.append(document.createTextNode(text + " "), slot); return { line, slot }; }
+    const at = m.index + m[1].length;
+    line.append(document.createTextNode(text.slice(0, at)), slot, document.createTextNode(text.slice(at + m[2].length)));
+    return { line, slot };
+  }
+  // Ordbrickor: bygg meningen genom att trycka på orden – rätt ord blandat med några luriga extra
+  function wordBank(target, extras, { side = "es", other = "", question = "" } = {}) {
+    const toks = advToks(target);
+    // Första ordet med liten bokstav (annars avslöjar den vilket ord som kommer först) – utom namn som står likadant i den andra meningen
+    if (toks.length && /^\p{Lu}\p{Ll}/u.test(toks[0]) && !advToks(other).includes(toks[0])) toks[0] = toks[0].toLowerCase();
+    const lower = toks.map(t => t.toLowerCase());
+    const want = toks.length <= 4 ? 4 : 3, extra = [];
+    const addX = x => {
+      const lx = String(x || "").toLowerCase();
+      if (!lx || extra.length >= want || lower.includes(lx) || extra.some(e => e.toLowerCase() === lx)) return;
+      extra.push(x);
+    };
+    (extras || []).forEach(addX);
+    if (extra.length < want) shuffle(pool.flatMap(p => advToks(p[side]).filter(t => t.length > 1))).forEach(t => addX(t.toLowerCase()));
+    const line = el("div", "adv-bank-line"), bank = el("div", "adv-bank");
+    body.append(line, bank);
+    shuffle([...toks, ...extra]).forEach((wd, i) => {
+      const tile = el("button", "adv-tile", wd);
+      tile.type = "button"; tile.style.setProperty("--i", i);
+      tile.onclick = () => {
+        if (checked) return;
+        if (tile.parentElement === bank) line.append(tile); else bank.append(tile);
+        playClass(tile, "pop"); sfx("select");
+        if (side === "es" && advAudioOn() && tile.parentElement === line) speak(wd);
+        setReady(!!line.children.length);
+      };
+      bank.append(tile);
+    });
+    const evaluate = quick => {
+      const given = [...line.querySelectorAll(".adv-tile")].map(x => x.textContent), g = given.map(t => t.toLowerCase());
+      if (g.join(" ") === lower.join(" ")) return { ok: true };
+      // Samma ord i en annan ordning kan också vara rätt ("Idag äter jag" / "Jag äter idag") – då får AI:n avgöra
+      const sameWords = g.length === lower.length && [...g].sort().join(" ") === [...lower].sort().join(" ");
+      if (sameWords && !quick && aiEnabled() && navigator.onLine) {
+        return Promise.race([aiGrade(question || target, target, given.join(" ")), new Promise((_, no) => setTimeout(() => no(new Error("tid")), 7000))])
+          .then(gr => ({ ok: !!gr.ok, alt: !!gr.ok }), () => ({ ok: false }));
+      }
+      return { ok: false };
+    };
+    return { line, evaluate };
+  }
+  // Lägger till rätt svar och översättning på resultatet (även när AI:n avgör)
+  const withInfo = (r, info) => (r && typeof r.then === "function" ? r.then(x => ({ ...x, ...info })) : { ...r, ...info });
+  // Säg en mening i mikrofonen
+  function micExercise(text, sub, hint) {
+    const mic = el("button", "adv-mic", "🎤"); mic.type = "button";
+    const status = el("p", "adv-mic-status muted", hint);
+    body.append(mic, status, cantLink("Kan inte prata nu", "app.advMic"));
+    let tries = 0, result = null, rec = null;
+    mic.onclick = () => {
+      if (checked) return;
+      const SR = speechRecognitionClass();
+      rec?.abort?.();
+      rec = new SR(); rec.lang = langInfo().tts; rec.interimResults = false; rec.maxAlternatives = 5;
+      mic.classList.add("listening"); status.textContent = "🎙 Lyssnar…";
+      rec.onresult = e => {
+        const heard = [...e.results[0]].map(a => a.transcript);
+        mic.classList.remove("listening");
+        if (speechMatches(heard, text)) { result = true; status.textContent = `Jag hörde "${heard[0]}"`; doCheck(); }
+        else if (++tries >= 3) { result = false; status.textContent = `Jag hörde "${heard[0]}"`; doCheck(); }
+        else { status.textContent = `Jag hörde "${heard[0]}" – försök igen (${3 - tries} kvar)`; playClass(mic, "shake"); }
+      };
+      rec.onerror = e => {
+        mic.classList.remove("listening");
+        status.textContent = e.error === "not-allowed" ? "Mikrofonen är blockerad – tillåt den, eller tryck på 🎤 uppe till höger för att stänga av prata-övningar."
+          : e.error === "no-speech" ? "Jag hörde inget – försök igen." : "Något gick fel (" + e.error + ").";
+      };
+      rec.onend = () => mic.classList.remove("listening");
+      try { rec.start(); } catch { /* redan igång */ }
+    };
+    return { mic, get: () => result };
+  }
+
   // ---------- Övningstyperna ----------
   function show() {
     body.innerHTML = "";
     setReady(false);
-    const t = effective(cur.t), w = cur.w;
+    const t = effective(cur), w = cur.w;
     if (cur.retry) body.append(el("div", "adv-retry", "↻ TIDIGARE MISSTAG"));
     else if (w && t !== "match" && w.box && w.box() === 0 && node.type === "lesson" && cur.first) body.append(el("div", "adv-new", "✨ NYTT ORD"));
 
@@ -750,32 +1015,90 @@ function runAdvLesson(node, unit, opts = {}) {
       if (advAudioOn()) q.append(speakBtn(w.es));
       q.append(el("span", "adv-prompt-text", w.es));
       body.append(q, el("div", "adv-speak-sv muted", w.sv));
-      const mic = el("button", "adv-mic", "🎤"); mic.type = "button";
-      const status = el("p", "adv-mic-status muted", "Tryck på mikrofonen och säg ordet");
-      body.append(mic, status, cantLink("Kan inte prata nu", "app.advMic"));
-      let tries = 0, result = null, rec = null;
-      mic.onclick = () => {
-        if (checked) return;
-        const SR = speechRecognitionClass();
-        rec?.abort?.();
-        rec = new SR(); rec.lang = langInfo().tts; rec.interimResults = false; rec.maxAlternatives = 5;
-        mic.classList.add("listening"); status.textContent = "🎙 Lyssnar…";
-        rec.onresult = e => {
-          const heard = [...e.results[0]].map(a => a.transcript);
-          mic.classList.remove("listening");
-          if (speechMatches(heard, w.es)) { result = true; status.textContent = `Jag hörde "${heard[0]}"`; doCheck(); }
-          else if (++tries >= 3) { result = false; status.textContent = `Jag hörde "${heard[0]}"`; doCheck(); }
-          else { status.textContent = `Jag hörde "${heard[0]}" – försök igen (${3 - tries} kvar)`; playClass(mic, "shake"); }
-        };
-        rec.onerror = e => {
-          mic.classList.remove("listening");
-          status.textContent = e.error === "not-allowed" ? "Mikrofonen är blockerad – tillåt den, eller tryck på 🎤 uppe till höger för att stänga av prata-övningar."
-            : e.error === "no-speech" ? "Jag hörde inget – försök igen." : "Något gick fel (" + e.error + ").";
-        };
-        rec.onend = () => mic.classList.remove("listening");
-        try { rec.start(); } catch { /* redan igång */ }
+      const m = micExercise(w.es, w.sv, "Tryck på mikrofonen och säg ordet");
+      ex = { evaluate: () => ({ ok: !!m.get(), correct: w.es }), el: m.mic, auto: true };
+    } else if (t === "sBank" || t === "sListenBank" || t === "sBankSv") {
+      // Duolingo: "Översätt" med ordbrickor (åt båda hållen) och "Tryck på det du hör"
+      const s = advSentPick(w, t, cur), toSv = t === "sBankSv", listen = t === "sListenBank";
+      title(listen ? "Tryck på det du hör" : toSv ? "Översätt till svenska" : `Översätt till ${langName}`);
+      if (listen) listenRow(s.es); else sentPrompt(toSv ? s.es : s.sv, { audio: toSv });
+      const target = toSv ? s.sv : s.es;
+      const wb = wordBank(target, toSv ? s.dSv : s.dEs, { side: toSv ? "sv" : "es", other: toSv ? s.es : s.sv,
+        question: listen ? `Skriv det du hör på ${langName}: "${s.es}"` : toSv ? `Översätt till svenska: "${s.es}"` : `Översätt till ${langName}: "${s.sv}"` });
+      if (listen) body.append(cantLink("Kan inte lyssna nu", "app.advAudio"));
+      ex = { evaluate: q => withInfo(wb.evaluate(q), { correct: target, sub: toSv ? s.es : s.sv, say: s.es, note: listen ? `Betyder: ${s.sv}` : "" }), el: wb.line };
+    } else if (t === "sGap") {
+      // Duolingo: "Välj ordet som saknas"
+      const s = advSentPick(w, t, cur);
+      title("Välj ordet som saknas");
+      const { line, slot } = gapLine(s.es, s.blank);
+      body.append(line, el("div", "adv-speak-sv muted", s.sv));
+      const o = choiceList(shuffle([s.blank, ...s.gap.slice(0, 2)]), { onPick: v => { slot.textContent = v; slot.classList.add("filled"); playClass(slot, "pop"); } });
+      ex = { evaluate: () => ({ ok: sameText(o.get(), s.blank), correct: s.es, sub: s.sv, say: s.es }), el: o.wrap };
+    } else if (t === "sGapType") {
+      // Duolingo: "Fyll i översättningen" – skriv ordet som saknas
+      const s = advSentPick(w, t, cur);
+      title("Skriv ordet som saknas");
+      sentPrompt(s.sv);
+      const inp = el("input", "adv-gap-input"); inp.type = "text"; inp.id = "advInput"; inp.lang = cfg().lang;
+      inp.autocapitalize = "off"; inp.spellcheck = false; inp.style.width = Math.max(4, s.blank.length + 1.5) + "ch";
+      inp.setAttribute("aria-label", "Ordet som saknas");
+      const form = el("form", "adv-type adv-gapform"); form.autocomplete = "off";
+      const acc = el("div", "accents"); acc.dataset.target = "advInput";
+      form.append(gapLine(s.es, s.blank, inp).line, acc);
+      form.onsubmit = e => { e.preventDefault(); if (!checked && inp.value.trim()) doCheck(); else if (checked) next(); };
+      inp.oninput = () => setReady(!!inp.value.trim());
+      body.append(form); setupAccents(body);
+      setTimeout(() => inp.focus(), 60);
+      ex = {
+        evaluate: () => { const r = check(inp.value, s.blank, "es"); inp.disabled = true; return { ok: r !== "no", almost: r === "almost", correct: s.es, sub: s.sv, say: s.es }; },
+        el: inp
       };
-      ex = { evaluate: () => ({ ok: !!result, correct: w.es }), el: mic, auto: true };
+    } else if (t === "sWord") {
+      // Duolingo: "Läs och svara" – vad betyder det markerade ordet i meningen?
+      const s = advSentPick(w, t, cur);
+      title("Vad betyder det markerade ordet?");
+      const q = el("div", "adv-prompt adv-sent");
+      if (advAudioOn()) q.append(speakBtn(s.es));
+      const { line } = gapLine(s.es, s.blank, el("b", "adv-hl"));
+      q.append(line); body.append(q);
+      if (advAudioOn()) setTimeout(() => speak(s.es), 250);
+      const o = options(w.sv, "sv", w.es);
+      ex = { evaluate: () => ({ ok: sameText(o.get(), w.sv), correct: w.sv, sub: `${s.es} = ${s.sv}`, say: s.es }), el: o.wrap };
+    } else if (t === "sMeaning") {
+      // Duolingo: "Välj rätt betydelse"
+      const s = advSentPick(w, t, cur);
+      title("Vad betyder meningen?");
+      sentPrompt(s.es, { audio: true });
+      const o = choiceList(shuffle([s.sv, ...s.fakeSv.slice(0, 2)]));
+      ex = { evaluate: () => ({ ok: sameText(o.get(), s.sv), correct: s.sv, sub: s.es, say: s.es }), el: o.wrap };
+    } else if (t === "sHear") {
+      // Duolingo: "Vad hör du?" – välj meningen du hör
+      const s = advSentPick(w, t, cur);
+      title("Vad hör du?");
+      listenRow(s.es);
+      const o = choiceList(shuffle([s.es, ...s.fakeEs.slice(0, 2)]));
+      body.append(cantLink("Kan inte lyssna nu", "app.advAudio"));
+      ex = { evaluate: () => ({ ok: sameText(o.get(), s.es), correct: s.es, sub: s.sv, say: s.es, note: `Betyder: ${s.sv}` }), el: o.wrap };
+    } else if (t === "sListenType") {
+      // Duolingo: "Skriv det du hör" – hela meningen
+      const s = advSentPick(w, t, cur);
+      title("Skriv det du hör");
+      listenRow(s.es);
+      const inp = typeBox(cfg().lang);
+      body.append(cantLink("Kan inte lyssna nu", "app.advAudio"));
+      ex = {
+        evaluate: () => { const r = advSentCheck(inp.value, s.es); inp.disabled = true; return { ok: r !== "no", almost: r === "almost", correct: s.es, sub: s.sv, say: s.es, note: `Betyder: ${s.sv}` }; },
+        el: inp
+      };
+    } else if (t === "sSpeak") {
+      // Duolingo: "Läs den här meningen" – säg den i mikrofonen
+      const s = advSentPick(w, t, cur);
+      title("Läs meningen högt");
+      sentPrompt(s.es, { audio: true, sub: s.sv });
+      const m = micExercise(s.es, s.sv, "Tryck på mikrofonen och läs meningen");
+      ex = { evaluate: () => ({ ok: !!m.get(), correct: s.es, sub: s.sv, say: s.es }), el: m.mic, auto: true };
+
     } else if (t === "match") {
       title(lang ? "Para ihop orden" : `Para ihop ${L.sv.toLowerCase()} och ${L.es.toLowerCase()}`);
       const grid = el("div", "adv-match");
@@ -811,8 +1134,9 @@ function runAdvLesson(node, unit, opts = {}) {
         colEl.append(b);
       };
       let result = false;
-      shuffle(ws).forEach((w2, i) => mk(w2, lang ? "es" : "sv", left, i));
-      shuffle(ws).forEach((w2, i) => mk(w2, lang ? "sv" : "es", right, i));
+      // Svenska till vänster, målspråket (eller förklaringen) till höger
+      shuffle(ws).forEach((w2, i) => mk(w2, "sv", left, i));
+      shuffle(ws).forEach((w2, i) => mk(w2, "es", right, i));
       ex = { evaluate: () => ({ ok: result, correct: "" }), el: grid, auto: true, match: true };
     }
     checkBtn.classList.toggle("hidden", !!ex.auto);
@@ -842,7 +1166,18 @@ function runAdvLesson(node, unit, opts = {}) {
     if (checked || !ex) return;
     checked = true; dk.hide();
     const given = giveUp ? null : advGiven();
-    const r = giveUp ? { ...ex.evaluate(), ok: false, almost: false } : ex.evaluate(), w = cur.w;
+    const r0 = giveUp ? { ...ex.evaluate(true), ok: false, almost: false } : ex.evaluate();
+    // Ordbrickor i en annan ordning: AI:n avgör om det också är rätt (då väntar vi en kort stund)
+    if (r0 && typeof r0.then === "function") {
+      checkBtn.disabled = true; checkBtn.textContent = "KOLLAR…";
+      const mine = ex;
+      r0.then(r => { if (ex === mine) finishCheck(r, given, giveUp); }, () => { if (ex === mine) finishCheck({ ok: false }, given, giveUp); });
+      return;
+    }
+    finishCheck(r0, given, giveUp);
+  }
+  function finishCheck(r, given, giveUp) {
+    const w = cur.w;
     // Spara frågan i historiken, så att man kan svepa/bläddra tillbaka till den
     if (!ex.match) {
       const qText = body.querySelector(".adv-prompt-text")?.textContent || (w ? (lang ? w.es : w.sv) : "");
@@ -859,9 +1194,12 @@ function runAdvLesson(node, unit, opts = {}) {
     if (typeof mascotMini === "function") head.append(mascotMini(r.ok ? (r.almost ? "happy" : mPick(["happy", "love", "celebrate"])) : mPick(["sad", "shock"])));
     sheet.append(head);
     if (r.ok && r.almost) sheet.append(el("div", "adv-sheet-text", almostText(r.correct)));
+    if (r.ok && r.alt) sheet.append(el("div", "adv-sheet-text", `Också rätt! Vanligast är: ${r.correct}`));
+    if (r.ok && r.note) sheet.append(el("div", "adv-sheet-sub", r.note));
     if (!r.ok && r.correct) {
       sheet.append(el("div", "adv-sheet-label", "Rätt svar:"), el("div", "adv-sheet-text", r.correct));
-      if (w) sheet.append(el("div", "adv-sheet-sub", lang ? `${w.es} = ${w.sv}` : `${w.sv}: ${w.es}`));
+      if (r.sub) sheet.append(el("div", "adv-sheet-sub", r.sub));
+      else if (w) sheet.append(el("div", "adv-sheet-sub", lang ? `${w.es} = ${w.sv}` : `${w.sv}: ${w.es}`));
     }
     if (w && w.sv && w.es) sheet.append(addCardButton(w));
     checkBtn.classList.remove("hidden");
@@ -871,8 +1209,10 @@ function runAdvLesson(node, unit, opts = {}) {
     if (r.ok) {
       completed++;
       burst(ex.el, ["✨", "⭐", "💫"], 8);
-      if (w && lang && advAudioOn()) speak(w.es);
+      if (w && lang && advAudioOn()) speak(r.say || w.es);
     } else {
+      // Fel i en meningsövning: hör den rätta meningen
+      if (r.say && lang && advAudioOn()) setTimeout(() => speak(r.say), 450);
       if (!cur.retry) firstWrong++;
       playClass(ex.el, "shake");
       queue.push({ ...cur, retry: true });   // kommer tillbaka i slutet

@@ -894,6 +894,18 @@ body.adv-lesson .topbar { display: none; }
   padding: 9px 13px; font-size: 1.1rem; font-weight: 600; cursor: pointer; animation: popIn .3s ease-out backwards; animation-delay: calc(var(--i, 0) * 40ms);
 }
 .adv-tile:active { transform: translateY(2px); }
+/* Meningsövningar (som i Duolingo): lucka, markerat ord och mening som fråga */
+.adv-gapline { font-size: 1.35rem; font-weight: 700; line-height: 1.9; background: var(--card); border: 2px solid var(--border); border-radius: 14px; padding: 10px 16px; margin-bottom: 10px; }
+.adv-prompt .adv-gapline { margin: 0; flex: 1; min-width: 0; }
+.adv-gap { display: inline-block; min-width: 4ch; border-bottom: 3px dashed var(--muted); margin: 0 4px; color: var(--muted); text-align: center; line-height: 1.2; transition: color .15s, border-color .15s; }
+.adv-gap.filled { color: var(--text); border-bottom-style: solid; border-color: #1c9be6; }
+.adv-gap-input { font: inherit; font-weight: 800; border: 0; border-bottom: 3px solid #1c9be6; background: transparent; color: var(--text); padding: 0 4px; margin: 0 4px; min-width: 4ch; outline: none; text-align: center; }
+.adv-gap-input:focus { background: rgba(28,155,230,.08); border-radius: 6px 6px 0 0; }
+.adv-gapform { flex-direction: column; align-items: stretch; }
+.adv-type .adv-gap-input { font-size: inherit; padding: 0 4px; border: 0; border-bottom: 3px solid #1c9be6; border-radius: 0; background: transparent; }
+.adv-hl { color: #1c7ed6; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; background: rgba(28,155,230,.12); border-radius: 6px; padding: 0 4px; }
+.adv-sent .adv-prompt-text { font-size: 1.3rem; }
+.adv-sent .adv-prompt-text.long { font-size: 1.1rem; font-weight: 600; }
 .adv-speak-sv { margin: -8px 0 16px; font-size: 1.05rem; }
 .adv-mic { display: block; margin: 10px auto 6px; width: 104px; height: 104px; border-radius: 50%; border: 0; font-size: 2.8rem;
   background: #1c9be6; color: #fff; box-shadow: 0 7px 0 #1574ad; cursor: pointer; }
