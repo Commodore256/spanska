@@ -657,14 +657,17 @@ function pickVoice() {
   voice = ranked.length ? ranked[0][0] : null;
 }
 if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
-function speak(text, rate = 0.85) {
-  if (!("speechSynthesis" in window) || !text || !isLanguage()) return;
+// onend: anropas när uppläsningen är klar (eller avbröts). Ger uppläsningen tillbaka, eller null om inget läses upp.
+function speak(text, rate = 0.85, { onend = null } = {}) {
+  if (!("speechSynthesis" in window) || !text || !isLanguage()) return null;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text.replace(/…/g, ""));
   u.lang = langInfo().tts;
   if (voice) u.voice = voice;
   u.rate = rate;
+  if (onend) { let done = false; u.onend = u.onerror = () => { if (!done) { done = true; onend(); } }; }
   speechSynthesis.speak(u);
+  return u;
 }
 
 // =====================================================================
@@ -739,6 +742,7 @@ let currentView = "home";
 
 function render(tplId, name) {
   window.speechSynthesis?.cancel();
+  if (typeof autoNextStop === "function") autoNextStop();
   document.onkeydown = null;
   view.onclick = null;
   document.body.classList.remove("adv-lesson", "adv-bg");   // lektionsläget döljer toppraden
@@ -2304,6 +2308,8 @@ function practiceSession() {
     answer(item, ok, fromEl, mode, retry = false, xpOnly = false) {
       combo = ok ? combo + 1 : (typeof perkShield === "function" && perkShield(combo) ? combo : 0);   // uppgraderingen Kombo-sköld kan rädda kombon
       comboSave(combo);
+      // Svåra ord (många fel) övas mer i Äventyret och Smart pluggande. Para ihop i Äventyret (xpOnly) räknas inte.
+      if (!(mode === "adv" && xpOnly)) hardNote(item, ok, mode);
       let res = null;
       if (!retry) {
         const opt = { mult: ok ? mult() : 1, mode, combo };
@@ -2316,6 +2322,112 @@ function practiceSession() {
     breakCombo() { combo = 0; comboSave(0); show(); },
     log(entry) { history.log(entry); }
   };
+}
+
+// =====================================================================
+//  Svåra ord: ord och begrepp du har svarat fel på många gånger (i alla övningar)
+//  Svårt = minst HARD_WRONGS fel och ännu inte HARD_CLEAR rätt i rad. De övas mer:
+//  Äventyret blandar in dem på andra plattformar (och man kan göra en egen plattform av dem),
+//  Smart pluggande kräver fler rätt innan de räknas som inlärda och repeterar dem senast efter ett dygn.
+//  Sparas per konfig i lsKey("hard"): { nyckel: { w: fel totalt, a: fel i Äventyret, s: rätt i rad, p: senast övat (minuter) } }
+// =====================================================================
+const HARD_WRONGS = 3, HARD_CLEAR = 4, HARD_MAX = 900;
+// Samma nyckel som Smart pluggande använder: en kopia i en kortlek räknas som originalet i Mina kort
+function hardKeyOf(item) {
+  if (!item) return "";
+  let k = item.key || (item.sv && item.es ? "t:" + item.sv + "|" + item.es : "");
+  if (k.startsWith("k:") && typeof klCards === "function") {
+    const c = klCards().find(x => "k:" + x.id === k);
+    if (c?.src && cards.some(x => x.id === c.src)) k = "c:" + c.src;
+  }
+  return k;
+}
+function hardAll() { const h = load(lsKey("hard"), {}); return h && typeof h === "object" && !Array.isArray(h) ? h : {}; }
+function hardGet(key) { return key ? hardAll()[key] || null : null; }
+// Tar en nyckel eller en post
+function hardIs(k) { const e = typeof k === "string" ? hardGet(k) : k; return !!(e && e.w >= HARD_WRONGS && (e.s || 0) < HARD_CLEAR); }
+function hardNote(item, ok, mode) {
+  const key = hardKeyOf(item);
+  if (!key) return;
+  const all = hardAll();
+  let e = all[key];
+  if (!e && ok) return;                 // bara ord du har svarat fel på någon gång sparas
+  e = e || { w: 0, s: 0 };
+  if (ok) e.s = (e.s || 0) + 1;
+  else { e.w = (e.w || 0) + 1; e.s = 0; if (mode === "adv") e.a = (e.a || 0) + 1; }
+  e.p = Math.round(Date.now() / 60000);
+  all[key] = e;
+  const keys = Object.keys(all);
+  if (keys.length > HARD_MAX) {          // rensa bland de lättaste och äldsta
+    keys.sort((a, b) => (all[a].w - all[b].w) || ((all[a].p || 0) - (all[b].p || 0))).slice(0, keys.length - HARD_MAX).forEach(x => { if (x !== key) delete all[x]; });
+  }
+  save(lsKey("hard"), all);
+}
+// Orden du har haft svårast för, svåraste först: flest fel i Äventyret, sen flest fel totalt
+function hardRank(items) {
+  const all = hardAll(), seen = new Set();
+  return items.map(w => ({ w, k: hardKeyOf(w) })).filter(x => x.k && !seen.has(x.k) && seen.add(x.k) && all[x.k]?.w > 0)
+    .sort((a, b) => (all[b.k].a || 0) - (all[a.k].a || 0) || all[b.k].w - all[a.k].w || (all[b.k].p || 0) - (all[a.k].p || 0))
+    .map(x => x.w);
+}
+
+// =====================================================================
+//  Rätta direkt och Gå vidare automatiskt (Inställningar → Övning)
+// =====================================================================
+// Rätta direkt: ett tryck på ett svarsalternativ rättas på en gång (Äventyr och Matte – Flerval och Smart gör alltid så)
+function autoCheckOn() { return load("app.autoCheck", "off") === "on"; }
+// Gå vidare automatiskt: nästa fråga kommer efter några sekunder, som i röstläget. Vid fel visas svaret lite längre.
+const AUTO_NEXT_SECS = [1, 1.5, 2, 3, 5];
+function autoNextOn() { return load("app.autoNext", "off") === "on"; }
+function autoNextSec() { const v = Number(load("app.autoNextSec", 2)); return AUTO_NEXT_SECS.includes(v) ? v : 2; }
+function autoNextMs(wrong = false) { return Math.round(autoNextSec() * 1000 * (wrong ? 1.6 : 1)); }
+let autoNextT = null;
+function autoNextStop() { autoNextT?.stop(); autoNextT = null; }
+// Fyller knappen som en nedräkning och trycker på den när tiden är ute. Ett tryck i "hold" (rutan med svaret)
+// stoppar nedräkningen, så att man kan läsa i lugn och ro. Väntar medan chatten, en meny eller en ruta är öppen.
+function autoNext(btn, { wrong = false, hold = null } = {}) {
+  autoNextStop();
+  if (!btn || !autoNextOn()) return null;
+  const ms = autoNextMs(wrong);
+  let timer = 0, poll = 0, stopped = false;
+  const blocked = () => document.hidden || document.body.classList.contains("chat-open") || document.body.classList.contains("notes-open")
+    || !!document.querySelector(".mpop-bg, .cdlg-bg, .chest-bg, .fx-lvl, .exw-bg, .mwait-bg, .drawer-bg.open");
+  const usable = () => btn.isConnected && !btn.disabled && !btn.classList.contains("hidden") && btn.getClientRects().length > 0;
+  const start = () => {
+    btn.classList.remove("cd-run"); void btn.offsetWidth;
+    btn.style.setProperty("--cd", ms + "ms"); btn.classList.add("cd-run");
+    timer = setTimeout(fire, ms);
+  };
+  function fire() {
+    if (stopped) return;
+    if (!usable()) return stop();
+    if (blocked()) {
+      btn.classList.remove("cd-run");
+      poll = setInterval(() => { if (stopped || !btn.isConnected) return stop(); if (!blocked()) { clearInterval(poll); poll = 0; start(); } }, 400);
+      return;
+    }
+    stop(); btn.click();
+  }
+  const onHold = e => { if (!btn.contains(e.target)) { stop(); playClass(btn, "pop"); } };
+  function stop() {
+    if (stopped) return;
+    stopped = true; clearTimeout(timer); clearInterval(poll);
+    btn.classList.remove("cd-run");
+    hold?.removeEventListener("pointerdown", onHold, true);
+    btn.removeEventListener("click", stop, true);
+    if (autoNextT === api) autoNextT = null;
+  }
+  hold?.addEventListener("pointerdown", onHold, true);
+  btn.addEventListener("click", stop, true);    // trycker man själv går man vidare direkt
+  const api = { stop };
+  autoNextT = api;
+  start();
+  return api;
+}
+// Visar Nästa-knappen efter ett svar (och räknar ner om Gå vidare automatiskt är på)
+function revealNext(btn, ok, hold = null) {
+  btn.classList.remove("hidden"); btn.focus();
+  autoNext(btn, { wrong: !ok, hold });
 }
 
 function showDone(deck, text, again, right = 0, total = 0, { countPerfect = true } = {}) {
@@ -2558,8 +2670,8 @@ function runWrite(deck) {
     playClass(feedback, "pop-in");
     if (vres) vo.after(vres, { retry: !!cur.retry });
     else speak(item.es);
-    btnNext.classList.remove("hidden");
-    btnNext.focus();
+    if (vres) { btnNext.classList.remove("hidden"); btnNext.focus(); }   // röstläget går vidare själv
+    else revealNext(btnNext, result !== "no", feedback);
   };
   btnNext.onclick = next;
   next();
@@ -2698,7 +2810,7 @@ function runHard(deck) {
     sess.answer(cur.item, ok, fromEl || promptCard, mode, cur.retry);
     setPbar(done, total);
     if (isLanguage()) speak(cur.item.es);
-    btnNext.classList.remove("hidden"); btnNext.focus();
+    revealNext(btnNext, ok, feedback);
   }
   function showFacit(cls, title, extra) {
     feedback.className = "feedback " + cls; feedback.innerHTML = "";
@@ -3002,7 +3114,7 @@ function runMC(deck) {
     sess.answer(cur.item, false, promptCard, "mc", cur.retry);
     requeueWrong(queue, cur, deck);
     speak(cur.item.es);
-    btnNext.classList.remove("hidden"); btnNext.focus();
+    revealNext(btnNext, false, promptCard);
   });
   function next() {
     if (!queue.length) return showDone(deck, `Du hade ${right} av ${total} rätt på första försöket.`, () => runMC(deck), right, total);
@@ -3042,6 +3154,7 @@ function runMC(deck) {
       sess.answer(cur.item, true, btn, "mc", cur.retry);
       speak(cur.item.es);
       setPbar(done, total);
+      if (autoNextOn()) return revealNext(btnNext, true, promptCard);   // med nedräkning (Inställningar)
       await wait(900);
       if (alive(opts)) next();
     } else {
@@ -3049,7 +3162,7 @@ function runMC(deck) {
       sess.answer(cur.item, false, btn, "mc", cur.retry);
       requeueWrong(queue, cur, deck);
       speak(cur.item.es);
-      btnNext.classList.remove("hidden"); btnNext.focus();
+      revealNext(btnNext, false, promptCard);
     }
   }
   btnNext.onclick = next;
@@ -3242,7 +3355,7 @@ function runListen(deck) {
     }
     setPbar(done, total);
     playClass(feedback, "pop-in");
-    btnNext.classList.remove("hidden"); btnNext.focus();
+    revealNext(btnNext, result !== "no", feedback);
   };
   btnNext.onclick = next;
   next();
@@ -3303,8 +3416,8 @@ function runSpeak(deck) {
     sess.answer(cur.item, ok, mic, "speak", cur.retry);
     if (!ok && focusDeck(deck)) requeueWrong(queue, cur, deck);   // öva mer på det du får fel
     setPbar(done, total);
-    btnNext.classList.remove("hidden"); $("#btnSkip").classList.add("hidden");
-    btnNext.focus();
+    $("#btnSkip").classList.add("hidden");
+    revealNext(btnNext, ok, status);
   }
   mic.onclick = () => {
     if (finished || !SR) return;
@@ -3454,7 +3567,7 @@ function runVerbs(deck, tenses) {
     setPbar(done, total);
     showTable(q);
     playClass(feedback, "pop-in");
-    btnNext.classList.remove("hidden"); btnNext.focus();
+    revealNext(btnNext, feedback.classList.contains("ok"), feedback);
   };
   btnNext.onclick = next;
   next();
@@ -3751,6 +3864,27 @@ function showSettings() {
     toast(fw.checked ? "🎯 Kort du ofta får fel på övas mer" : "Alla kort övas lika mycket igen");
     if (fw.checked) burst(fw.closest(".setting-row"), ["🎯", "💪", "✨"], 10);
   };
+  // ⚡ Rätta direkt och ⏩ Gå vidare automatiskt (med hur snabbt)
+  const ac = $("#autoCheckToggle");
+  ac.checked = autoCheckOn();
+  ac.onchange = () => { save("app.autoCheck", ac.checked ? "on" : "off"); toast(ac.checked ? "⚡ Flerval rättas direkt när du trycker på ett svar" : "Välj ett svar och tryck på Kontrollera"); };
+  const an = $("#autoNextToggle"), speedRow = $("#autoNextSpeed"), secs = $("#autoNextSecs");
+  an.checked = autoNextOn();
+  const drawSpeed = () => {
+    speedRow.classList.toggle("hidden", !an.checked);
+    secs.querySelectorAll("button").forEach(b => { const on = Number(b.dataset.s) === autoNextSec(); b.classList.toggle("active", on); b.setAttribute("aria-checked", String(on)); });
+  };
+  for (const v of AUTO_NEXT_SECS) {
+    const b = el("button", "chip", String(v).replace(".", ",") + " s");
+    b.type = "button"; b.dataset.s = v; b.setAttribute("role", "radio");
+    b.onclick = () => { save("app.autoNextSec", v); drawSpeed(); playClass(b, "pop"); };
+    secs.append(b);
+  }
+  an.onchange = () => {
+    save("app.autoNext", an.checked ? "on" : "off"); drawSpeed();
+    toast(an.checked ? `⏩ Nästa fråga kommer efter ${String(autoNextSec()).replace(".", ",")} s` : "Du går vidare själv med Nästa/Fortsätt");
+  };
+  drawSpeed();
   const anim = $("#animToggle");
   anim.checked = animOn();
   anim.onchange = () => {
@@ -4108,4 +4242,68 @@ function replaceFlags(root) {
     if (!t) document.body.classList.add("is-scrolling");
     clearTimeout(t); t = setTimeout(() => { t = null; document.body.classList.remove("is-scrolling"); }, 180);
   }, { capture: true, passive: true });
+})();
+// Tangentbordet på mobilen: knappen Kontrollera/Rätta ska synas ovanför det, så att man slipper fälla ner tangentbordet först.
+// Android/Chrome: viewport-taggen har interactive-widget=resizes-content – sidan blir kortare när tangentbordet är uppe, och
+// knappar som sitter fast längst ner hamnar ovanför det. Där sidan inte blir kortare (iPhone) räknas --kb ut med visualViewport
+// och lyfter foten. Dessutom skrollas fältet och formulärets knapp fram om de hamnar bakom tangentbordet eller foten.
+(function kbWatch() {
+  const vv = window.visualViewport;
+  if (!vv) return;
+  const root = document.documentElement;
+  let maxH = innerHeight, lastW = innerWidth, raf = 0, wasOpen = false, lastFocus = null, kbNow = 0;
+  const typing = () => {
+    const a = document.activeElement;
+    if (!a || a.disabled || a.readOnly) return false;
+    if (a.tagName === "TEXTAREA" || a.isContentEditable) return true;
+    return a.tagName === "INPUT" && !/^(checkbox|radio|range|button|submit|reset|file|color|image|hidden)$/i.test(a.type);
+  };
+  const scrollerOf = e => {
+    for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) {
+      const oy = getComputedStyle(p).overflowY;
+      if ((oy === "auto" || oy === "scroll") && p.scrollHeight > p.clientHeight + 1) return p;
+    }
+    return document.scrollingElement || root;
+  };
+  function reveal() {
+    if (!typing()) return;
+    const a = document.activeElement;
+    if (a.closest(".chat-panel, .notes-panel, .mpop-bg, .cdlg-bg")) return;
+    const visTop = vv.offsetTop, visBot = vv.offsetTop + vv.height;
+    let limit = visBot;
+    // Fast fot med Kontrollera (Äventyr och Matte): fältet ska ligga ovanför den
+    const foot = [...document.querySelectorAll(".adv-footer")].find(f => f.getClientRects().length && getComputedStyle(f).position === "fixed");
+    if (foot) limit = Math.min(limit, foot.getBoundingClientRect().top);
+    const r = a.getBoundingClientRect();
+    let want = r.bottom + 12;
+    // Formulärets knapp (t.ex. Rätta) ska också synas, om den inte redan sitter i den fasta foten
+    const form = a.form || a.closest("form");
+    const btn = form && [...form.querySelectorAll("button[type=submit], button:not([type])")].find(b => b.getClientRects().length && !b.closest(".accents"));
+    if (btn && !btn.closest(".adv-footer")) want = Math.max(want, btn.getBoundingClientRect().bottom + 12);
+    const acc = form?.querySelector(".accents");   // accentknapparna under fältet
+    if (acc && acc.getClientRects().length) want = Math.max(want, acc.getBoundingClientRect().bottom + 8);
+    let delta = Math.min(want - limit, r.top - visTop - 12);   // men fältet får inte försvinna upptill
+    if (delta > 2) scrollerOf(a).scrollBy(0, Math.round(delta));
+  }
+  function update() {
+    raf = 0;
+    if (Math.abs(innerWidth - lastW) > 40) { lastW = innerWidth; maxH = innerHeight; }   // skärmen vreds
+    if (!typing()) maxH = Math.max(maxH, innerHeight);
+    const zoomed = Math.abs((vv.scale || 1) - 1) > 0.05;
+    const covered = zoomed ? 0 : Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop));   // sidan blev inte kortare (iPhone)
+    const shrunk = maxH - innerHeight;                                                                 // sidan blev kortare (Android)
+    const open = typing() && (covered > 90 || shrunk > 90);
+    const kb = open && covered > 90 ? covered : 0;
+    if (kb !== kbNow) { kbNow = kb; root.style.setProperty("--kb", kb + "px"); }
+    document.body.classList.toggle("kb-open", open);
+    const a = document.activeElement;
+    if (open && (!wasOpen || a !== lastFocus)) { setTimeout(reveal, 80); setTimeout(reveal, 380); }   // efter att tangentbordet har glidit upp
+    wasOpen = open; lastFocus = open ? a : null;
+  }
+  const soon = () => { if (!raf) raf = requestAnimationFrame(update); };
+  vv.addEventListener("resize", soon);
+  vv.addEventListener("scroll", soon);
+  addEventListener("resize", soon);
+  addEventListener("focusin", soon);
+  addEventListener("focusout", () => setTimeout(soon, 50));
 })();

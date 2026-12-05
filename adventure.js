@@ -69,7 +69,7 @@ function advDone(st, n) { return !!(st[n.id]?.done || (n.legacy && st[n.legacy]?
 function advExtras() { const a = load(lsKey("advExtra"), []); return Array.isArray(a) ? a.filter(p => p && Array.isArray(p.chapters)) : []; }
 function advExtrasSave(a) { save(lsKey("advExtra"), a); }
 // Svårighetssteg för nästa AI-plattform: ett steg upp för varje plattform som redan finns (jämn kurva)
-function advNextStep() { return advExtras().length + (hasBuiltinDecks() ? 3 : 0); }
+function advNextStep() { return advExtras().filter(p => p.kind !== "hard").length + (hasBuiltinDecks() ? 3 : 0); }
 const ADV_STEP_NAMES = ["A1", "A1", "A1+", "A2", "A2", "A2+", "B1", "B1", "B1+", "B2", "B2+", "C1"];
 function advStepName(step) {
   return isLanguage() ? "nivå " + ADV_STEP_NAMES[Math.min(step, ADV_STEP_NAMES.length - 1)] : `steg ${step + 1}`;
@@ -155,25 +155,51 @@ function advUnits() {
   const loose = sorted.filter(c => ready(c) && (!c.cat || !catById(c.cat)));
   if (loose.length) make("mina", "Mina kort", "Kort utan kategori", [{ label: "Mina kort", items: myCardsDeck(loose).items, idBase: "mina" }]);
   // AI-plattformarna sist – de blir svårare och svårare
+  const hardPs = [];
   for (const p of advExtras()) {
+    if (p.kind === "hard") { hardPs.push(p); continue; }
     make("x:" + p.id, p.title, p.desc || "Skapad av AI", p.chapters.map((c, ci) => {
       const deck = { id: `x:${p.id}:${ci}`, name: c.label, words: c.words.map(w => [w.es, w.sv]) };
       return { label: c.label, items: builtinDeck(deck).items, idBase: deck.id };
     }), p);
   }
+  // Plattformar av dina svåraste ord: samma kort som på de andra plattformarna, så att progressen följer med.
+  // Finns ett kort inte längre blir det en kopia av ordet.
+  if (hardPs.length) {
+    const byKey = new Map();
+    for (const u of units) for (const w of u.words) if (w.key && !byKey.has(w.key)) byKey.set(w.key, w);
+    for (const c of myCardsDeck(cards.filter(x => x.sv && x.es)).items) if (!byKey.has(c.key)) byKey.set(c.key, c);
+    for (const p of hardPs) {
+      make("x:" + p.id, p.title, p.desc || "Dina svåraste ord", p.chapters.map((c, ci) => {
+        const deck = { id: `x:${p.id}:${ci}`, name: c.label, words: c.words.map(w => [w.es, w.sv]) };
+        const copies = builtinDeck(deck).items;
+        const items = c.words.map(w => byKey.get(w.ref) || copies.find(x => sameText(x.es, w.es))).filter(Boolean);
+        return { label: c.label, items, idBase: deck.id };
+      }), p);
+    }
+  }
   return units;
 }
+// Plattformar av svåra ord har en egen stig: alltid öppen, och de låser inte resten av äventyret
+function advOwnPath(u) { return u?.extra?.kind === "hard"; }
 // Räknar ut vilka noder som är klara, öppna och låsta
 function advStatus(units) {
   const st = advState();
   let open = true, current = null;
   for (const u of units) {
     u.locked = false;
-    let first = true;
+    let first = true, ownOpen = true;
+    const own = advOwnPath(u);
     for (const n of u.nodes) {
       if (n.type === "label") continue;
       if (n.type === "empty") { n.state = "empty"; continue; }
       const done = advDone(st, n);
+      n.ownCur = false;
+      if (own) {   // egen stig (svåra ord): första nivån som inte är klar är öppen
+        n.state = done ? "done" : ownOpen ? "open" : "locked";
+        if (n.type !== "chest" && !done) { n.ownCur = ownOpen; ownOpen = false; }
+        continue;
+      }
       n.state = done ? "done" : open ? "open" : "locked";
       if (first) { u.locked = n.state === "locked"; first = false; }
       if (n.type !== "chest" && !done) {
@@ -224,14 +250,14 @@ function showAdventure(opts = {}) {
     // Banner för delen
     const ban = el("div", "adv-banner");
     const bt = el("div", "adv-banner-text");
-    bt.append(el("small", "", `DEL ${u.idx + 1}` + (u.extra ? ` · ✨ AI · ${advLevelLabel(u.extra)}${u.extra.theme ? " · " + u.extra.theme : ""}` : "")), el("b", "", u.title), el("span", "", u.desc));
+    bt.append(el("small", "", `DEL ${u.idx + 1}` + (advOwnPath(u) ? " · 🔁 SVÅRA ORD · ALLTID ÖPPEN" : u.extra ? ` · ✨ AI · ${advLevelLabel(u.extra)}${u.extra.theme ? " · " + u.extra.theme : ""}` : "")), el("b", "", u.title), el("span", "", u.desc));
     ban.append(bt);
     if (u.extra) {
       const del = el("button", "adv-plat-del", "🗑");
       del.type = "button"; del.title = "Ta bort plattformen"; del.setAttribute("aria-label", `Ta bort ${u.title}`);
       del.onclick = async e => {
         e.stopPropagation();
-        const ok = await confirmDialog({ title: `Ta bort ${u.title}?`, text: "Plattformen och dess nivåer försvinner från äventyret. Ord du har lagt till i Mina kort finns kvar.", ok: "Ta bort", danger: true, icon: "🗑" });
+        const ok = await confirmDialog({ title: `Ta bort ${u.title}?`, text: advOwnPath(u) ? "Plattformen försvinner från äventyret. Orden finns kvar på sina vanliga plattformar, och svåra ord kommer fortfarande tillbaka i andra lektioner." : "Plattformen och dess nivåer försvinner från äventyret. Ord du har lagt till i Mina kort finns kvar.", ok: "Ta bort", danger: true, icon: "🗑" });
         if (!ok) return;
         const before = advExtras();
         advExtrasSave(before.filter(p => p.id !== u.extra.id));
@@ -279,7 +305,7 @@ function showAdventure(opts = {}) {
         : n.state === "done" ? "✓" : n.state === "locked" ? "🔒" : "★";
       btn.append(el("span", "adv-node-icon", icon));
       btn.setAttribute("aria-label", nodeLabel(n));
-      if (n === current) {
+      if (n === current || n.ownCur) {
         btn.classList.add("current");
         const bub = el("div", "adv-bubble", advRunGet(n.id) ? "FORTSÄTT" : st0(n) ? "REPETERA" : "BÖRJA");
         wrap.append(bub);
@@ -303,7 +329,7 @@ function showAdventure(opts = {}) {
     sec.append(col);
     path.append(sec);
   }
-  path.append(advAddPlatformCard());
+  path.append(advAddPlatformCard(units));
   view.onclick = e => { if (!e.target.closest(".adv-pop")) closeNodePops(); };
 
   // Scrolla till där du är, och animera det du nyss klarade
@@ -326,13 +352,15 @@ function showAdventure(opts = {}) {
 }
 function st0(n) { return advDone(advState(), n); }
 
-// Sist på stigen: skapa en ny plattform med AI (när dina egna kort inte räcker till fler nivåer)
-function advAddPlatformCard() {
+// Sist på stigen: skapa en ny plattform med AI (när dina egna kort inte räcker till fler nivåer),
+// eller en plattform av dina svåraste ord (utan AI)
+function advAddPlatformCard(units = null) {
   const box = el("section", "adv-addplat");
   const step = advNextStep();
   box.append(el("div", "adv-addplat-icon", "✨"), el("b", "", "Fler plattformar"));
   if (!aiEnabled()) {
     box.append(el("p", "", "Dina egna kort blir plattformar av sig själva (en per kategori). Koppla in AI i Inställningar, så kan den skapa nya plattformar med nya ord när korten inte räcker."));
+    box.append(advHardSection(units));
     return box;
   }
   const lang = isLanguage();
@@ -367,15 +395,7 @@ function advAddPlatformCard() {
       toast(`✨ Ny plattform: ${p.title}`);
       sfx("unlock");
       if (!document.body.contains(box)) return;   // har gått vidare under tiden
-      showAdventure();
-      const ban = [...view.querySelectorAll(".adv-banner b")].find(b => b.textContent === p.title)?.closest(".adv-banner");
-      if (ban) requestAnimationFrame(() => requestAnimationFrame(() => {
-        // Visa den nya plattformen (bara sidan skrollas när äventyret ligger bredvid hemsidan)
-        const slide = ban.closest(".pg-slide"), sec = ban.closest(".adv-unit");
-        if (slide) slide.scrollTop += sec.getBoundingClientRect().top - slide.getBoundingClientRect().top - 60;
-        else sec.scrollIntoView({ block: "start" });
-        playClass(ban, "pop"); setTimeout(() => burst(ban, ["✨", "⭐", "💫"], 14), 300);
-      }));
+      advShowNewUnit(p);
     } catch (e) {
       toast("Kunde inte skapa plattformen: " + (e.message || e));
       btn.disabled = false; inp.disabled = false; btn.textContent = "＋ SKAPA NY PLATTFORM"; box.classList.remove("busy");
@@ -384,7 +404,64 @@ function advAddPlatformCard() {
   };
   inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); btn.click(); } };
   box.append(inp, el("small", "adv-addplat-hint", "Tomt område: AI:n väljer ett nytt område åt dig."), btn);
+  box.append(advHardSection(units));
   return box;
+}
+// Visa en plattform som just skapades (bara sidan skrollas när äventyret ligger bredvid hemsidan)
+function advShowNewUnit(p) {
+  showAdventure();
+  const ban = [...view.querySelectorAll(".adv-banner b")].find(b => b.textContent === p.title)?.closest(".adv-banner");
+  if (ban) requestAnimationFrame(() => requestAnimationFrame(() => {
+    const slide = ban.closest(".pg-slide"), sec = ban.closest(".adv-unit");
+    if (slide) slide.scrollTop += sec.getBoundingClientRect().top - slide.getBoundingClientRect().top - 60;
+    else sec.scrollIntoView({ block: "start" });
+    playClass(ban, "pop"); setTimeout(() => burst(ban, ["✨", "⭐", "💫"], 14), 300);
+  }));
+}
+
+// ---------- Plattform av dina svåraste ord (ingen AI behövs) ----------
+const ADV_HARD_N = 15, ADV_HARD_MIN = 4;
+// Orden du har svarat fel på flest gånger i äventyret (sen i alla övningar), från alla vanliga plattformar
+function advHardestWords(units = null) {
+  const list = (units || advUnits()).filter(u => !advOwnPath(u)).flatMap(u => u.words);
+  return hardRank(list).slice(0, ADV_HARD_N);
+}
+function advHardSection(units = null) {
+  const lang = isLanguage(), noun = lang ? "ord" : "begrepp";
+  const sec = el("div", "adv-hardplat");
+  const words = advHardestWords(units);
+  const nHard = words.filter(w => hardIs(hardKeyOf(w))).length;
+  sec.append(el("b", "adv-hardplat-title", `🔁 Dina svåraste ${noun}`));
+  if (words.length < ADV_HARD_MIN) {
+    sec.append(el("p", "", `Här kan du göra en plattform av de ${noun} du har haft svårast för, när du har svarat fel på några. ` +
+      `${lang ? "Ord" : "Begrepp"} du ofta svarar fel på kommer också tillbaka av sig själva i andra lektioner.`));
+    return sec;
+  }
+  sec.append(el("p", "", `En plattform med de ${words.length} ${noun} du har svarat fel på flest gånger` +
+    (nHard ? ` (${nHard} räknas som svåra just nu)` : "") + ". Den är öppen direkt, och det du klarar där räknas på de vanliga plattformarna också."));
+  const prev = el("div", "adv-hardplat-words");
+  words.slice(0, 10).forEach(w => prev.append(el("span", "", lang ? w.es : w.sv)));
+  if (words.length > 10) prev.append(el("span", "more", `+${words.length - 10}`));
+  const btn = el("button", "adv-btn hard", `🔁 SKAPA PLATTFORM AV SVÅRA ${noun.toUpperCase()}`);
+  btn.type = "button";
+  btn.onclick = () => {
+    const p = advCreateHardPlatform(words);
+    toast(`🔁 Ny plattform: ${p.title}`);
+    sfx("unlock");
+    advShowNewUnit(p);
+  };
+  sec.append(prev, btn);
+  return sec;
+}
+function advCreateHardPlatform(words) {
+  const lang = isLanguage(), n = advExtras().filter(p => p.kind === "hard").length;
+  const p = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), kind: "hard",
+    title: n ? `Svåra ord ${n + 1}` : "Svåra ord",
+    desc: `${words.length} ${lang ? "ord" : "begrepp"} du har haft svårast för`,
+    chapters: [{ label: lang ? "Dina svåraste ord" : "Dina svåraste begrepp", words: words.map(w => ({ sv: w.sv, es: w.es, ref: hardKeyOf(w) })) }],
+    ts: Date.now() };
+  advExtrasSave([...advExtras(), p]);
+  return p;
 }
 function nodeLabel(n) {
   if (n.type === "chest") return "Skattkista";
@@ -502,6 +579,19 @@ const ADV_SENT_TYPES = new Set(["sBank", "sListenBank", "sBankSv", "sGap", "sGap
 const ADV_SENT_MAXKEYS = 1500;
 function advSentKey(es) { return stripAccents(String(es || "").toLowerCase()).replace(/[¿¡?!.,;:…"'«»()]/g, " ").replace(/\s+/g, " ").trim(); }
 function advToks(s) { return String(s || "").replace(/[¿¡?!.,;:…"«»()]/g, " ").split(/\s+/).filter(Boolean); }
+// Brickorna glider till sin nya plats i stället för att hoppa dit (FLIP)
+function advFlip(els, mutate) {
+  if (!animOn() || matchMedia("(prefers-reduced-motion: reduce)").matches) return mutate();
+  els.forEach(e => e.classList.add("moved"));   // ingen pop-in igen när brickan flyttas
+  const first = els.map(e => [e, e.getBoundingClientRect()]);
+  mutate();
+  for (const [e, r0] of first) {
+    if (!e.isConnected) continue;
+    const r1 = e.getBoundingClientRect(), dx = r0.left - r1.left, dy = r0.top - r1.top;
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
+    e.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: 240, easing: "cubic-bezier(.25,.9,.35,1)" });
+  }
+}
 function advSentAll() { const a = load(lsKey("advSent"), {}); return a && typeof a === "object" && !Array.isArray(a) ? a : {}; }
 function advSentClean(x) {
   if (!x || typeof x.es !== "string" || typeof x.sv !== "string") return null;
@@ -600,6 +690,27 @@ function advSentCheck(input, target) {
   return "no";
 }
 
+// Svåra ord (många fel, se hardIs i app.js) från andra plattformar blandas in i lektioner och kontrollpunkter.
+// De som övades längst sedan kommer först, så att de turas om.
+function advHardExtras(node, unit, n) {
+  if (n <= 0 || advOwnPath(unit) || (node.type !== "lesson" && node.type !== "check")) return [];
+  const all = hardAll(), own = new Set((node.words || []).map(hardKeyOf)), seen = new Set(), out = [];
+  for (const u of advUnits()) for (const w of u.words) {
+    const k = hardKeyOf(w);
+    if (!k || own.has(k) || seen.has(k) || !hardIs(all[k])) continue;
+    seen.add(k); out.push({ w, p: all[k].p || 0 });
+  }
+  return out.sort((a, b) => a.p - b.p).slice(0, n).map(x => x.w);
+}
+// Lägger in svåra ord någonstans i andra halvan av lektionen
+function advMixIn(ex, extra) {
+  for (const e of extra) {
+    const from = Math.ceil(ex.length / 2);
+    ex.splice(from + Math.floor(Math.random() * (ex.length - from + 1)), 0, e);
+  }
+  return ex;
+}
+
 // Övningar: först känna igen (flerval/lyssna), sen para ihop, sen själv ta fram ordet (skriv/prata/ordbrickor).
 // Språk: blandat med Duolingo-övningar med meningar (s…) – de blir ordövningar om meningen saknas eller ljud/mikrofon är av.
 function advPlan(node, unit = null) {
@@ -626,6 +737,7 @@ function advPlan(node, unit = null) {
     }
     if (pairs.length >= 3) ex.push({ t: "match", words: shuffle(pairs) });
     ex.push(...shuffle(words).map(w => ({ t: prod(w), w })));
+    advMixIn(ex, advHardExtras(node, unit, words.length >= 3 ? 2 : 1).map(w => ({ t: prod(w), w, hard: true })));
     // undvik samma ord två gånger i rad
     for (let i = 1; i < ex.length; i++) if (ex[i].w && ex[i].w === ex[i - 1].w && i + 1 < ex.length) [ex[i], ex[i + 1]] = [ex[i + 1], ex[i]];
     return ex;
@@ -640,6 +752,7 @@ function advPlan(node, unit = null) {
   const sample = shuffle(words).slice(0, 10);
   const ex = sample.map(w => ({ t: prod(w), w }));
   if (node.type === "check" && sample.length >= 4) ex.splice(Math.floor(ex.length / 2), 0, { t: "match", words: sample.slice(0, 5) });
+  if (node.type === "check") advMixIn(ex, advHardExtras(node, unit, 2).map(w => ({ t: prod(w), w, hard: true })));
   return ex;
 }
 
@@ -647,12 +760,14 @@ function runAdvLesson(node, unit, opts = {}) {
   const lang = isLanguage(), L = sideLabels(), langName = lang ? langInfo().name.toLowerCase() : "";
   // Fortsätt en sparad nivå? Orden letas upp igen (de kan ha ändrats sen dess)
   const lookup = node.type === "jump" ? (node.units || []).flatMap(u => u.words) : [...(node.words || []), ...(unit?.words || [])];
-  const findW = p => p && (lookup.find(x => sameText(x.es, p[0]) && sameText(x.sv, p[1])) || lookup.find(x => sameText(x.es, p[0])));
-  const enc = e => ({ t: e.t, w: e.w ? [e.w.es, e.w.sv] : null, words: e.words ? e.words.map(x => [x.es, x.sv]) : null, retry: !!e.retry, first: e.first, k: e.k ?? null });
+  let allWords = null;   // svåra ord från andra plattformar letas upp i hela äventyret
+  const findIn = (list, p) => list.find(x => sameText(x.es, p[0]) && sameText(x.sv, p[1])) || list.find(x => sameText(x.es, p[0]));
+  const findW = p => p && (findIn(lookup, p) || findIn(allWords ||= advUnits().flatMap(u => u.words), p));
+  const enc = e => ({ t: e.t, w: e.w ? [e.w.es, e.w.sv] : null, words: e.words ? e.words.map(x => [x.es, x.sv]) : null, retry: !!e.retry, first: e.first, k: e.k ?? null, h: !!e.hard });
   const dec = e => {
     if (!e || !e.t) return null;
     if (e.t === "match") { const ws = (e.words || []).map(findW).filter(Boolean); return ws.length >= 2 ? { t: "match", words: ws, retry: e.retry, first: e.first } : null; }
-    const w = findW(e.w); return w ? { t: e.t, w, retry: e.retry, first: e.first, k: e.k ?? null } : null;
+    const w = findW(e.w); return w ? { t: e.t, w, retry: e.retry, first: e.first, k: e.k ?? null, hard: !!e.h } : null;
   };
   if (opts.fresh) advRunPut(node.id, null);
   const saved = opts.fresh ? null : advRunGet(node.id);
@@ -704,9 +819,12 @@ function runAdvLesson(node, unit, opts = {}) {
   const drawHearts = () => { hb.textContent = "❤️".repeat(hearts) + "🤍".repeat(3 - hearts); };
   drawHearts();
 
-  // Av/på för ljud och mikrofon – samma fråga visas, men utan att höra eller prata
-  const tAudio = $("#advAudio"), tMic = $("#advMic");
+  // Av/på för ljud och mikrofon – samma fråga visas, men utan att höra eller prata.
+  // ⚡ Rätta direkt (flerval rättas när man trycker) och ⏩ Gå vidare automatiskt – samma som i Inställningar
+  const tAudio = $("#advAudio"), tMic = $("#advMic"), tAuto = $("#advAuto"), tNext = $("#advNext");
   const drawToggles = () => {
+    tAuto.classList.toggle("off", !autoCheckOn()); tAuto.title = autoCheckOn() ? "Rätta direkt: på – flerval rättas när du trycker på ett svar" : "Rätta direkt: av – välj ett svar och tryck på KONTROLLERA";
+    tNext.classList.toggle("off", !autoNextOn()); tNext.title = autoNextOn() ? `Gå vidare automatiskt: på (${autoNextSec().toString().replace(".", ",")} s)` : "Gå vidare automatiskt: av";
     tAudio.classList.toggle("off", !advAudioOn()); tAudio.title = advAudioOn() ? "Ljud på – tryck för att stänga av" : "Ljud av – tryck för att sätta på";
     tMic.classList.toggle("off", !advMicOn()); tMic.title = advMicOn() ? "Mikrofon på – tryck för att stänga av" : "Mikrofon av – tryck för att sätta på";
     tAudio.classList.toggle("hidden", !lang); tMic.classList.toggle("hidden", !lang);
@@ -721,6 +839,17 @@ function runAdvLesson(node, unit, opts = {}) {
   };
   tAudio.onclick = () => toggle("app.advAudio", advAudioOn());
   tMic.onclick = () => toggle("app.advMic", advMicOn());
+  tAuto.onclick = () => {
+    save("app.autoCheck", autoCheckOn() ? "off" : "on"); drawToggles(); playClass(tAuto, "pop");
+    toast(autoCheckOn() ? "⚡ Rätta direkt – tryck på ett svar så rättas det på en gång" : "Rätta direkt av – välj ett svar och tryck på KONTROLLERA");
+    if (!checked && ex?.mc) checkBtn.classList.toggle("hidden", autoCheckOn());
+  };
+  tNext.onclick = () => {
+    save("app.autoNext", autoNextOn() ? "off" : "on"); drawToggles(); playClass(tNext, "pop");
+    toast(autoNextOn() ? `⏩ Går vidare automatiskt efter ${autoNextSec().toString().replace(".", ",")} s – ändra tiden i Inställningar` : "Går inte vidare automatiskt – tryck på FORTSÄTT");
+    if (checked && autoNextOn()) autoNext(checkBtn, { wrong: checkBtn.classList.contains("bad"), hold: sheet });
+    else if (!autoNextOn()) autoNextStop();
+  };
   drawToggles();
 
   // Vilken form en övning får just nu (beroende på av/på-knapparna)
@@ -745,13 +874,33 @@ function runAdvLesson(node, unit, opts = {}) {
   };
   const setReady = r => { checkBtn.disabled = !r; };
 
+  // Uppläsning av frågan: medan den läses upp läses ordbrickor och svar du trycker på inte upp
+  // (och avbryter den inte). Annars läses de upp som vanligt.
+  let qTok = 0, qBusy = false, qSafe = 0;
+  function sayQ(text, rate = 0.85, delay = 0) {
+    if (!advAudioOn() || !text) return;
+    const my = ++qTok;
+    qBusy = true; clearTimeout(qSafe);
+    const end = () => { if (my === qTok) { qBusy = false; clearTimeout(qSafe); } };
+    const go = () => {
+      if (my !== qTok) return;
+      if (!speak(text, rate, { onend: end })) return end();
+      qSafe = setTimeout(end, 2500 + String(text).length * 110 / rate);   // om webbläsaren aldrig säger att den är klar
+    };
+    if (delay) setTimeout(go, delay); else go();
+  }
+  function sayTile(text) { if (!qBusy && advAudioOn()) speak(text); }
+  function quietQ() { qTok++; qBusy = false; clearTimeout(qSafe); }
+
   function title(text) { body.append(el("h2", "adv-q-title", text)); }
   function speakBtn(text, big = false) {
     const b = el("button", big ? "adv-sound big" : "adv-sound", "🔊");
     b.type = "button"; b.title = "Lyssna";
-    b.onclick = () => { speak(text); playClass(b, "pop"); };
+    b.onclick = () => { sayQ(text); playClass(b, "pop"); };
     return b;
   }
+  // ⚡ Rätta direkt: ett tryck på ett svarsalternativ rättas på en gång
+  const autoPick = () => { if (autoCheckOn() && !checked) doCheck(); };
   function options(answer, side, prompt = "") {
     // Gemensam regel (app.js): inga svar som betyder samma sak, och begreppet döljs i förklaringarna
     const opts = mcChoices(answer, side, pool, { prompt });
@@ -759,16 +908,18 @@ function runAdvLesson(node, unit, opts = {}) {
     let chosen = null;
     opts.forEach((c, i) => {
       const o = c.text;
-      const b = el("button", "adv-opt");
+      const b = el("button", "adv-opt"); b.type = "button";
       b.append(el("span", "adv-opt-key", String(i + 1)), el("span", "", c.label));
       if (c.label.length > 40) b.classList.add("long");
+      if (c.ok) b.dataset.ok = "1";
       b.style.setProperty("--i", i);
       b.onclick = () => {
         if (checked) return;
         wrap.querySelectorAll(".adv-opt").forEach(x => x.classList.remove("sel"));
         b.classList.add("sel"); chosen = o; setReady(true);
         playClass(b, "pop"); sfx("select");
-        if (side === "es" && lang && advAudioOn()) speak(o);
+        if (side === "es" && lang) sayTile(o);
+        autoPick();
       };
       wrap.append(b);
     });
@@ -777,7 +928,7 @@ function runAdvLesson(node, unit, opts = {}) {
   }
   function typeBox(langCode) {
     const form = el("form", "adv-type"); form.autocomplete = "off";
-    const inp = el("input"); inp.type = "text"; inp.id = "advInput"; inp.lang = langCode;
+    const inp = el("input"); inp.type = "text"; inp.id = "advInput"; inp.lang = langCode; inp.enterKeyHint = "done";   // ✓ på tangentbordet = Kontrollera
     inp.autocapitalize = "off"; inp.spellcheck = false; inp.placeholder = "Skriv här…";
     const acc = el("div", "accents"); acc.dataset.target = "advInput";
     form.append(inp, acc);
@@ -795,9 +946,9 @@ function runAdvLesson(node, unit, opts = {}) {
   function listenRow(text) {
     const q = el("div", "adv-listen");
     const big = speakBtn(text, true), slow = el("button", "adv-sound slow", "🐢");
-    slow.type = "button"; slow.title = "Långsamt"; slow.onclick = () => { speak(text, 0.55); playClass(slow, "pop"); };
+    slow.type = "button"; slow.title = "Långsamt"; slow.onclick = () => { sayQ(text, 0.55); playClass(slow, "pop"); };
     q.append(big, slow); body.append(q);
-    setTimeout(() => speak(text), 250);
+    sayQ(text, 0.85, 250);
   }
   // En mening som fråga (med högtalare om den står på målspråket)
   function sentPrompt(text, { audio = false, sub = "" } = {}) {
@@ -806,10 +957,10 @@ function runAdvLesson(node, unit, opts = {}) {
     q.append(el("span", "adv-prompt-text" + (text.length > 40 ? " long" : ""), text));
     body.append(q);
     if (sub) body.append(el("div", "adv-speak-sv muted", sub));
-    if (audio && advAudioOn()) setTimeout(() => speak(text), 250);
+    if (audio) sayQ(text, 0.85, 250);
   }
   // Svarsknappar med färdiga texter
-  function choiceList(values, { onPick = null } = {}) {
+  function choiceList(values, { onPick = null, correct = null } = {}) {
     const wrap = el("div", "adv-opts");
     let chosen = null;
     const long = values.some(v => v.length > 40);   // samma textstorlek på alla – annars sticker ett svar ut
@@ -817,6 +968,7 @@ function runAdvLesson(node, unit, opts = {}) {
       const b = el("button", "adv-opt"); b.type = "button";
       b.append(el("span", "adv-opt-key", String(i + 1)), el("span", "", v));
       if (long) b.classList.add("long");
+      if (correct != null && sameText(v, correct)) b.dataset.ok = "1";
       b.style.setProperty("--i", i);
       b.onclick = () => {
         if (checked) return;
@@ -824,6 +976,7 @@ function runAdvLesson(node, unit, opts = {}) {
         b.classList.add("sel"); chosen = v; setReady(true);
         playClass(b, "pop"); sfx("select");
         if (onPick) onPick(v);
+        autoPick();
       };
       wrap.append(b);
     });
@@ -859,17 +1012,38 @@ function runAdvLesson(node, unit, opts = {}) {
     if (extra.length < want) shuffle(pool.flatMap(p => advToks(p[side]).filter(t => t.length > 1))).forEach(t => addX(t.toLowerCase()));
     const line = el("div", "adv-bank-line"), bank = el("div", "adv-bank");
     body.append(line, bank);
+    // Varje bricka har en egen plats i banken. Tar man den ligger en mörkare plats kvar i samma storlek,
+    // så att de andra brickorna inte flyttar sig. Trycker man på den i svaret går den tillbaka till sin plats.
+    const want0 = toks.map(t => t.toLowerCase()), tiles = [];
     shuffle([...toks, ...extra]).forEach((wd, i) => {
+      const slot = el("span", "adv-slot");
+      const ghost = el("span", "adv-ghost", wd); ghost.setAttribute("aria-hidden", "true");   // håller platsens storlek
       const tile = el("button", "adv-tile", wd);
       tile.type = "button"; tile.style.setProperty("--i", i);
+      slot.append(ghost, tile);
       tile.onclick = () => {
         if (checked) return;
-        if (tile.parentElement === bank) line.append(tile); else bank.append(tile);
-        playClass(tile, "pop"); sfx("select");
-        if (side === "es" && advAudioOn() && tile.parentElement === line) speak(wd);
+        const toLine = tile.parentElement === slot;
+        advFlip([tile, ...line.querySelectorAll(".adv-tile")], () => { if (toLine) line.append(tile); else slot.append(tile); });
+        slot.classList.toggle("empty", toLine);
+        sfx("select");
+        if (side === "es" && toLine) sayTile(wd);
         setReady(!!line.children.length);
       };
-      bank.append(tile);
+      tiles.push({ tile, inTarget: want0.includes(wd.toLowerCase()) });
+      bank.append(slot);
+    });
+    // Svarsraden får plats med hela svaret från början (annars hoppar banken ner när raden blir två)
+    requestAnimationFrame(() => {
+      const W = line.clientWidth, t0 = tiles[0]?.tile;
+      if (!W || !t0 || !t0.offsetHeight) return;
+      const gap = 8, h = t0.offsetHeight;
+      let rows = 1, x = 0;
+      for (const { tile } of tiles.filter(t => t.inTarget)) {
+        const w = tile.offsetWidth;
+        if (x && x + gap + w > W) { rows++; x = w; } else x += (x ? gap : 0) + w;
+      }
+      line.style.minHeight = `${rows * h + (rows - 1) * gap + 24}px`;
     });
     const evaluate = quick => {
       const given = [...line.querySelectorAll(".adv-tile")].map(x => x.textContent), g = given.map(t => t.toLowerCase());
@@ -921,7 +1095,9 @@ function runAdvLesson(node, unit, opts = {}) {
     body.innerHTML = "";
     setReady(false);
     const t = effective(cur), w = cur.w;
+    quietQ();
     if (cur.retry) body.append(el("div", "adv-retry", "↻ TIDIGARE MISSTAG"));
+    else if (w && t !== "match" && (cur.hard || hardIs(hardKeyOf(w)))) body.append(el("div", "adv-hard", cur.hard ? "🔁 SVÅRT ORD – ÖVAS EXTRA" : "🔁 SVÅRT ORD"));
     else if (w && t !== "match" && w.box && w.box() === 0 && node.type === "lesson" && cur.first) body.append(el("div", "adv-new", "✨ NYTT ORD"));
 
     if (t === "pick") {
@@ -932,25 +1108,25 @@ function runAdvLesson(node, unit, opts = {}) {
       q.append(el("span", "adv-prompt-text", lang ? w.es : w.sv));
       body.append(q);
       const o = options(lang ? w.sv : w.es, lang ? "sv" : "es", lang ? w.es : w.sv);
-      if (lang && advAudioOn()) setTimeout(() => speak(w.es), 250);
-      ex = { evaluate: () => ({ ok: sameText(o.get(), lang ? w.sv : w.es), correct: lang ? w.sv : w.es }), el: o.wrap };
+      if (lang) sayQ(w.es, 0.85, 250);
+      ex = { evaluate: () => ({ ok: sameText(o.get(), lang ? w.sv : w.es), correct: lang ? w.sv : w.es }), el: o.wrap, mc: true };
     } else if (t === "pickRev") {
       title(lang ? `Hur säger man det på ${langName}?` : `Vilket ${L.sv.toLowerCase()} passar?`);
       const q = el("div", "adv-prompt");
       q.append(el("span", "adv-prompt-text" + ((lang ? w.sv : w.es).length > 40 ? " long" : ""), mcPrompt(lang ? w.sv : w.es, lang ? w.es : w.sv)));
       body.append(q);
       const o = options(lang ? w.es : w.sv, lang ? "es" : "sv", lang ? w.sv : w.es);
-      ex = { evaluate: () => ({ ok: sameText(o.get(), lang ? w.es : w.sv), correct: lang ? w.es : w.sv }), el: o.wrap };
+      ex = { evaluate: () => ({ ok: sameText(o.get(), lang ? w.es : w.sv), correct: lang ? w.es : w.sv }), el: o.wrap, mc: true };
     } else if (t === "listen") {
       title("Vad hör du?");
       const q = el("div", "adv-listen");
       const big = speakBtn(w.es, true), slow = el("button", "adv-sound slow", "🐢");
-      slow.type = "button"; slow.title = "Långsamt"; slow.onclick = () => { speak(w.es, 0.5); playClass(slow, "pop"); };
+      slow.type = "button"; slow.title = "Långsamt"; slow.onclick = () => { sayQ(w.es, 0.5); playClass(slow, "pop"); };
       q.append(big, slow); body.append(q);
       const o = options(w.es, "es", w.sv);
       body.append(cantLink("Kan inte lyssna nu", "app.advAudio"));
-      setTimeout(() => speak(w.es), 250);
-      ex = { evaluate: () => ({ ok: sameText(o.get(), w.es), correct: w.es }), el: o.wrap };
+      sayQ(w.es, 0.85, 250);
+      ex = { evaluate: () => ({ ok: sameText(o.get(), w.es), correct: w.es }), el: o.wrap, mc: true };
     } else if (t === "type") {
       // Språk: svenska → skriv på målspråket. Ämne: förklaring → skriv begreppet
       title(lang ? `Skriv på ${langName}` : `Vilket ${L.sv.toLowerCase()} förklaras?`);
@@ -969,46 +1145,22 @@ function runAdvLesson(node, unit, opts = {}) {
       title("Skriv det du hör");
       const q = el("div", "adv-listen");
       const big = speakBtn(w.es, true), slow = el("button", "adv-sound slow", "🐢");
-      slow.type = "button"; slow.onclick = () => { speak(w.es, 0.5); playClass(slow, "pop"); };
+      slow.type = "button"; slow.onclick = () => { sayQ(w.es, 0.5); playClass(slow, "pop"); };
       q.append(big, slow); body.append(q);
       const inp = typeBox(cfg().lang);
       body.append(cantLink("Kan inte lyssna nu", "app.advAudio"));
-      setTimeout(() => speak(w.es), 250);
+      sayQ(w.es, 0.85, 250);
       ex = {
         evaluate: () => { const r = check(inp.value, w.es, "es"); inp.disabled = true; return { ok: r !== "no", almost: r === "almost", correct: w.es }; },
         el: inp
       };
     } else if (t === "bank") {
-      // Bygg ihop svaret med ordbrickor
+      // Bygg ihop svaret med ordbrickor (samma brickor som i meningsövningarna)
       title(`Översätt till ${langName}`);
-      const q = el("div", "adv-prompt"); q.append(el("span", "adv-prompt-text", w.sv)); body.append(q);
+      const q = el("div", "adv-prompt"); q.append(el("span", "adv-prompt-text" + (w.sv.length > 40 ? " long" : ""), w.sv)); body.append(q);
       const target = w.es.replace(/[¿¡?!.,]/g, "").split("/")[0].trim();
-      const words = target.split(/\s+/);
-      const extra = shuffle(pool.flatMap(p => p.es.replace(/[¿¡?!.,…]/g, "").split(/\s+/)))
-        .filter(x => x && !words.some(y => sameText(x, y))).filter((x, i, a) => a.findIndex(y => sameText(x, y)) === i).slice(0, 3);
-      const line = el("div", "adv-bank-line"), bank = el("div", "adv-bank");
-      body.append(line, bank);
-      const picked = [];
-      shuffle([...words, ...extra]).forEach((wd, i) => {
-        const tile = el("button", "adv-tile", wd);
-        tile.type = "button"; tile.style.setProperty("--i", i);
-        tile.onclick = () => {
-          if (checked) return;
-          if (tile.parentElement === bank) { line.append(tile); picked.push(tile); }
-          else { bank.append(tile); picked.splice(picked.indexOf(tile), 1); }
-          playClass(tile, "pop"); sfx("select");
-          if (advAudioOn() && tile.parentElement === line) speak(wd);
-          setReady(picked.length > 0);
-        };
-        bank.append(tile);
-      });
-      ex = {
-        evaluate: () => {
-          const given = [...line.querySelectorAll(".adv-tile")].map(x => x.textContent).join(" ");
-          const ok = stripAccents(normalize(given, "es")) === stripAccents(normalize(target, "es"));
-          return { ok, correct: w.es };
-        }, el: line
-      };
+      const wb = wordBank(target, [], { side: "es", other: w.sv, question: `Översätt till ${langName}: "${w.sv}"` });
+      ex = { evaluate: q2 => withInfo(wb.evaluate(q2), { correct: w.es }), el: wb.line };
     } else if (t === "speak") {
       title("Säg det här");
       const q = el("div", "adv-prompt");
@@ -1033,14 +1185,14 @@ function runAdvLesson(node, unit, opts = {}) {
       title("Välj ordet som saknas");
       const { line, slot } = gapLine(s.es, s.blank);
       body.append(line, el("div", "adv-speak-sv muted", s.sv));
-      const o = choiceList(shuffle([s.blank, ...s.gap.slice(0, 2)]), { onPick: v => { slot.textContent = v; slot.classList.add("filled"); playClass(slot, "pop"); } });
-      ex = { evaluate: () => ({ ok: sameText(o.get(), s.blank), correct: s.es, sub: s.sv, say: s.es }), el: o.wrap };
+      const o = choiceList(shuffle([s.blank, ...s.gap.slice(0, 2)]), { correct: s.blank, onPick: v => { slot.textContent = v; slot.classList.add("filled"); playClass(slot, "pop"); } });
+      ex = { evaluate: () => ({ ok: sameText(o.get(), s.blank), correct: s.es, sub: s.sv, say: s.es }), el: o.wrap, mc: true };
     } else if (t === "sGapType") {
       // Duolingo: "Fyll i översättningen" – skriv ordet som saknas
       const s = advSentPick(w, t, cur);
       title("Skriv ordet som saknas");
       sentPrompt(s.sv);
-      const inp = el("input", "adv-gap-input"); inp.type = "text"; inp.id = "advInput"; inp.lang = cfg().lang;
+      const inp = el("input", "adv-gap-input"); inp.type = "text"; inp.id = "advInput"; inp.lang = cfg().lang; inp.enterKeyHint = "done";
       inp.autocapitalize = "off"; inp.spellcheck = false; inp.style.width = Math.max(4, s.blank.length + 1.5) + "ch";
       inp.setAttribute("aria-label", "Ordet som saknas");
       const form = el("form", "adv-type adv-gapform"); form.autocomplete = "off";
@@ -1062,24 +1214,24 @@ function runAdvLesson(node, unit, opts = {}) {
       if (advAudioOn()) q.append(speakBtn(s.es));
       const { line } = gapLine(s.es, s.blank, el("b", "adv-hl"));
       q.append(line); body.append(q);
-      if (advAudioOn()) setTimeout(() => speak(s.es), 250);
+      sayQ(s.es, 0.85, 250);
       const o = options(w.sv, "sv", w.es);
-      ex = { evaluate: () => ({ ok: sameText(o.get(), w.sv), correct: w.sv, sub: `${s.es} = ${s.sv}`, say: s.es }), el: o.wrap };
+      ex = { evaluate: () => ({ ok: sameText(o.get(), w.sv), correct: w.sv, sub: `${s.es} = ${s.sv}`, say: s.es }), el: o.wrap, mc: true };
     } else if (t === "sMeaning") {
       // Duolingo: "Välj rätt betydelse"
       const s = advSentPick(w, t, cur);
       title("Vad betyder meningen?");
       sentPrompt(s.es, { audio: true });
-      const o = choiceList(shuffle([s.sv, ...s.fakeSv.slice(0, 2)]));
-      ex = { evaluate: () => ({ ok: sameText(o.get(), s.sv), correct: s.sv, sub: s.es, say: s.es }), el: o.wrap };
+      const o = choiceList(shuffle([s.sv, ...s.fakeSv.slice(0, 2)]), { correct: s.sv });
+      ex = { evaluate: () => ({ ok: sameText(o.get(), s.sv), correct: s.sv, sub: s.es, say: s.es }), el: o.wrap, mc: true };
     } else if (t === "sHear") {
       // Duolingo: "Vad hör du?" – välj meningen du hör
       const s = advSentPick(w, t, cur);
       title("Vad hör du?");
       listenRow(s.es);
-      const o = choiceList(shuffle([s.es, ...s.fakeEs.slice(0, 2)]));
+      const o = choiceList(shuffle([s.es, ...s.fakeEs.slice(0, 2)]), { correct: s.es });
       body.append(cantLink("Kan inte lyssna nu", "app.advAudio"));
-      ex = { evaluate: () => ({ ok: sameText(o.get(), s.es), correct: s.es, sub: s.sv, say: s.es, note: `Betyder: ${s.sv}` }), el: o.wrap };
+      ex = { evaluate: () => ({ ok: sameText(o.get(), s.es), correct: s.es, sub: s.sv, say: s.es, note: `Betyder: ${s.sv}` }), el: o.wrap, mc: true };
     } else if (t === "sListenType") {
       // Duolingo: "Skriv det du hör" – hela meningen
       const s = advSentPick(w, t, cur);
@@ -1111,7 +1263,7 @@ function runAdvLesson(node, unit, opts = {}) {
         b.type = "button"; b.style.setProperty("--i", i);
         b.onclick = async () => {
           if (b.classList.contains("done")) return;
-          if (side === "es" && lang && advAudioOn()) speak(w2.es);
+          if (side === "es" && lang) sayTile(w2.es);
           if (!sel || sel.side === side) {
             colEl.querySelectorAll(".adv-mtile").forEach(x => x.classList.remove("sel"));
             b.classList.add("sel"); sel = { b, side, w: w2 }; sfx("select"); return;
@@ -1139,7 +1291,7 @@ function runAdvLesson(node, unit, opts = {}) {
       shuffle(ws).forEach((w2, i) => mk(w2, "es", right, i));
       ex = { evaluate: () => ({ ok: result, correct: "" }), el: grid, auto: true, match: true };
     }
-    checkBtn.classList.toggle("hidden", !!ex.auto);
+    checkBtn.classList.toggle("hidden", !!ex.auto || (!!ex.mc && autoCheckOn()));
     playClass(body, "adv-slide");
   }
   function cantLink(text, key) {
@@ -1202,10 +1354,17 @@ function runAdvLesson(node, unit, opts = {}) {
       else if (w) sheet.append(el("div", "adv-sheet-sub", lang ? `${w.es} = ${w.sv}` : `${w.sv}: ${w.es}`));
     }
     if (w && w.sv && w.es) sheet.append(addCardButton(w));
+    // Flerval: visa vilket svar som var rätt (och vilket du valde om det var fel)
+    body.querySelectorAll(".adv-opt").forEach(b => {
+      b.classList.add("done");
+      if (b.dataset.ok) b.classList.add("right");
+      else if (b.classList.contains("sel")) b.classList.add("wrong");
+    });
     checkBtn.classList.remove("hidden");
     checkBtn.disabled = false;
     checkBtn.textContent = "FORTSÄTT";
     checkBtn.classList.toggle("bad", !r.ok);
+    quietQ();
     if (r.ok) {
       completed++;
       burst(ex.el, ["✨", "⭐", "💫"], 8);
@@ -1215,15 +1374,19 @@ function runAdvLesson(node, unit, opts = {}) {
       if (r.say && lang && advAudioOn()) setTimeout(() => speak(r.say), 450);
       if (!cur.retry) firstWrong++;
       playClass(ex.el, "shake");
-      queue.push({ ...cur, retry: true });   // kommer tillbaka i slutet
+      // Kommer tillbaka i slutet – ett svårt ord (många fel) redan efter ett par övningar
+      if (w && !ex.match && hardIs(hardKeyOf(w)) && queue.length > 2) queue.splice(2, 0, { ...cur, retry: true });
+      else queue.push({ ...cur, retry: true });
       if (isJump) { hearts--; drawHearts(); playClass(hb, "shake"); setTimeout(() => sfx("heart"), 380); }
     }
     bar.style.width = Math.round(100 * completed / total) + "%";
     if (r.ok) playClass(bar.parentElement, "pop");
     answered++;
     persist();
+    autoNext(checkBtn, { wrong: !r.ok, hold: sheet });   // ⏩ Gå vidare automatiskt
   }
   function next() {
+    autoNextStop(); quietQ();
     sheet.className = "adv-sheet";
     checkBtn.textContent = "KONTROLLERA";
     checkBtn.classList.remove("bad");
@@ -1302,15 +1465,20 @@ function runAdvLesson(node, unit, opts = {}) {
 }
 
 // Efter en klarad nivå: gå direkt vidare till nästa nivå/plattform – eller tillbaka till stigen
-function advNextNode() {
+function advNextNode(unit = null) {
   const units = advUnits(), node = advStatus(units);
+  // På en plattform av svåra ord (egen stig) fortsätter man på den
+  if (advOwnPath(unit)) {
+    const u = units.find(x => x.key === unit.key), n = u?.nodes.find(x => x.ownCur);
+    if (n) return { node: n, unit: u, units };
+  }
   if (!node) return null;
   return { node, unit: units.find(u => u.nodes.includes(node)), units };
 }
 function advDoneNav(justDone, unit) {
   const btn = $("#advDoneBtn"), foot = btn.parentElement;
   const toPath = () => showAdventure({ justDone });
-  const nx = advNextNode();
+  const nx = advNextNode(unit);
   btn.textContent = "FORTSÄTT"; btn.onclick = toPath;
   if (nx) {
     const newUnit = !unit || nx.unit.key !== unit.key;

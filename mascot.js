@@ -275,28 +275,36 @@ const MOODS = {
   think: { eyes: "open", mouth: "flat", brows: "think", fx: "think" },
   shock: { eyes: "shock", mouth: "o", fx: "sweat" }
 };
-// Ugglan: naturliga bruna färger, stora bärnstensgula ögon och fjädertofsar – "smart som en uggla"
-const INK = "#2a1a10", FEATH = "#8a5a36", FEATH2 = "#6b4226", FACE = "#efdcb6", RIM = "#b8875a", BELLY = "#f4e6c8", MARK = "#b48455", BEAKC = "#f2a516";
-const EYE_RIM = (cx) => `<circle cx="${cx}" cy="81" r="15.5" fill="#fffaf0" stroke="#5a3a22" stroke-width="2"/>`;
+// Ugglan: lågpolygon i bruna och orange nyanser (fjädrar, tofsar, vingar och fötter finns i owl.js),
+// stora bärnstensgula ögon med en lite allvarlig blick, vita "ögonbryn" och en ljus näbb – "smart som en uggla"
+const INK = "#2e1a12", FEATH2 = "#5a3424", FACE = "#cf9566", BEAKC = "#e8c9a2", BEAK2 = "#c8a079", BEAKT = "#7d604e";
+// Ett öga: mörk ring, bärnstensgul iris (gradient), pupill med glans och ett ögonlock (lid = SVG-väg) som ger blicken
+const EYE = (cx, lid, pupilDy = 0) => `<circle cx="${cx}" cy="81" r="15.2" fill="#3a2115"/><circle cx="${cx}" cy="81" r="12.4" fill="url(#mi{U})"/>` +
+  `<g class="m-pupils"><circle cx="${cx + .5}" cy="${82 + pupilDy}" r="6.4" fill="#140c07"/><circle cx="${cx + 3.4}" cy="${78.2 + pupilDy}" r="2.6" fill="#fff"/><circle cx="${cx - 3}" cy="${85.5 + pupilDy}" r="1.2" fill="#fff" opacity=".6"/></g>` +
+  (lid ? `<path d="${lid}" fill="${FACE}"/><path d="${lid.split(" A")[0]}" stroke="${INK}" stroke-width="2.4" stroke-linecap="round" fill="none"/>` : "");
+// Ögonlocken: allvarlig blick (som i bilden) och ledsen blick (inre hörnen uppåt)
+const LID = { calmL: "M64.5 74 L92.7 77.1 A15.2 15.2 0 0 0 64.5 74 Z", calmR: "M135.5 74 L107.3 77.1 A15.2 15.2 0 0 1 135.5 74 Z",
+  sadL: "M63.2 77.4 L90.3 72.1 A15.2 15.2 0 0 0 63.2 77.4 Z", sadR: "M136.8 77.4 L109.7 72.1 A15.2 15.2 0 0 1 136.8 77.4 Z" };
 const EYES = {
-  open: `<g class="m-blink">${EYE_RIM(78)}${EYE_RIM(122)}<circle cx="78" cy="81" r="10.5" fill="#f2a516"/><circle cx="122" cy="81" r="10.5" fill="#f2a516"/><g class="m-pupils"><circle cx="78.5" cy="82" r="6.5" fill="${INK}"/><circle cx="121.5" cy="82" r="6.5" fill="${INK}"/><circle cx="81.5" cy="78.5" r="2.6" fill="#fff"/><circle cx="124.5" cy="78.5" r="2.6" fill="#fff"/></g></g>`,
+  open: `<g class="m-blink">${EYE(78, LID.calmL)}${EYE(122, LID.calmR)}</g>`,
   happy: `<path d="M64 85 Q78 68 92 85 M108 85 Q122 68 136 85" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round"/>`,
   closed: `<path d="M64 82 Q78 91 92 82 M108 82 Q122 91 136 82" stroke="${INK}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`,
-  sad: `${EYE_RIM(78)}${EYE_RIM(122)}<circle cx="78" cy="84" r="9.5" fill="#f2a516"/><circle cx="122" cy="84" r="9.5" fill="#f2a516"/><circle cx="78" cy="86" r="6" fill="${INK}"/><circle cx="122" cy="86" r="6" fill="${INK}"/><circle cx="80.5" cy="84" r="2" fill="#fff"/><circle cx="124.5" cy="84" r="2" fill="#fff"/><path d="M62 79 Q78 66 94 79 Z M106 79 Q122 66 138 79 Z" fill="${FACE}"/>`,
+  sad: `${EYE(78, LID.sadL, 2)}${EYE(122, LID.sadR, 2)}`,
   star: `<path d="${mStar(78, 81, 15)}" fill="#ffd43b" stroke="#e8a200" stroke-width="2" stroke-linejoin="round"/><path d="${mStar(122, 81, 15)}" fill="#ffd43b" stroke="#e8a200" stroke-width="2" stroke-linejoin="round"/>`,
   heart: `<path d="${mHeart(78, 83, 12.5)}" fill="#ff4d6d"/><path d="${mHeart(122, 83, 12.5)}" fill="#ff4d6d"/>`,
-  shock: `<circle cx="78" cy="81" r="17" fill="#fff" stroke="#5a3a22" stroke-width="2"/><circle cx="122" cy="81" r="17" fill="#fff" stroke="#5a3a22" stroke-width="2"/><circle cx="78" cy="81" r="6" fill="#f2a516"/><circle cx="122" cy="81" r="6" fill="#f2a516"/><circle cx="78" cy="81" r="3.2" fill="${INK}"/><circle cx="122" cy="81" r="3.2" fill="${INK}"/>`
+  shock: `<circle cx="78" cy="81" r="17" fill="#fff" stroke="#3a2115" stroke-width="2.4"/><circle cx="122" cy="81" r="17" fill="#fff" stroke="#3a2115" stroke-width="2.4"/><circle cx="78" cy="81" r="6.5" fill="#f0a53c"/><circle cx="122" cy="81" r="6.5" fill="#f0a53c"/><circle cx="78" cy="81" r="3.4" fill="${INK}"/><circle cx="122" cy="81" r="3.4" fill="${INK}"/>`
 };
-// Ugglans "ögonbryn" är fjädrar ovanför ögonen
+// Ugglans "ögonbryn" (för humören) är mörka fjädrar ovanpå de vita brynen
 const BROWS = {
   sad: `<path d="M64 67 L88 60 M136 67 L112 60" stroke="${FEATH2}" stroke-width="5" stroke-linecap="round"/>`,
   proud: `<path d="M63 60 L90 64 M110 64 L137 60" stroke="${FEATH2}" stroke-width="5" stroke-linecap="round"/>`,
   think: `<path d="M63 59 Q78 50 92 58 M110 63 L136 63" stroke="${FEATH2}" stroke-width="5" stroke-linecap="round" fill="none"/>`
 };
-// Näbben – stängd eller öppen beroende på humör
-const BEAK = `<path d="M90.5 92 Q100 85.5 109.5 92 Q105.5 101 100 113 Q94.5 101 90.5 92 Z" fill="${BEAKC}" stroke="#b86e0a" stroke-width="1.6" stroke-linejoin="round"/><path d="M95 91.5 Q100 89 105 91.5" stroke="#fff3c4" stroke-width="1.6" fill="none" opacity=".75" stroke-linecap="round"/>`;
-const BEAK_OPEN = (lower) => `<path d="M93.5 103 Q100 100 106.5 103 Q104.5 ${112 + lower} 100 ${116 + lower} Q95.5 ${112 + lower} 93.5 103 Z" fill="#7a2b2b"/><path d="M95 ${108 + lower} Q100 ${106 + lower} 105 ${108 + lower} Q103 ${116 + lower} 100 ${118 + lower} Q97 ${116 + lower} 95 ${108 + lower} Z" fill="#e0961a" stroke="#b86e0a" stroke-width="1.2"/>` +
-  `<path d="M90.5 91 Q100 84.5 109.5 91 Q105.5 98 100 105 Q94.5 98 90.5 91 Z" fill="${BEAKC}" stroke="#b86e0a" stroke-width="1.6" stroke-linejoin="round"/>`;
+// Näbben – ljus och fasetterad, stängd eller öppen beroende på humör
+const BEAK = `<path d="M93.5 88 L106.5 88 L104 98 L100 109 L96 98 Z" fill="${BEAKC}"/><path d="M100 88 L106.5 88 L104 98 L100 109 Z" fill="${BEAK2}"/><path d="M96.8 99 L103.2 99 L100 109 Z" fill="${BEAKT}"/>`;
+const BEAK_OPEN = (lower) => `<path d="M94 100 Q100 97 106 100 Q104.5 ${110 + lower} 100 ${114 + lower} Q95.5 ${110 + lower} 94 100 Z" fill="#6e2a24"/>` +
+  `<path d="M95.5 ${106 + lower} L104.5 ${106 + lower} L100 ${116 + lower} Z" fill="${BEAK2}"/>` +
+  `<path d="M93.5 87 L106.5 87 L104 95 L100 103 L96 95 Z" fill="${BEAKC}"/><path d="M100 87 L106.5 87 L104 95 L100 103 Z" fill="${BEAK2}"/><path d="M97.3 96 L102.7 96 L100 103 Z" fill="${BEAKT}"/>`;
 const MOUTHS = {
   smile: BEAK, sad: BEAK, flat: BEAK,
   smirk: `<g transform="rotate(-6 100 100)">${BEAK}</g>`,
@@ -318,34 +326,30 @@ function mascotSVG(mood = "idle", equip = getWardrobe().equip) {
   const part = slot => ITEM_BY_ID[equip?.[slot]];
   const svg = it => it ? it.svg.replaceAll("{U}", u) : "";
   const body = part("body");
+  const O = OWL_ART;
   return `<svg viewBox="0 -34 200 252" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs><radialGradient id="mi{U}" cx=".42" cy=".38" r=".65"><stop offset="0" stop-color="#ffd884"/><stop offset=".5" stop-color="#f0a53c"/><stop offset="1" stop-color="#b8650f"/></radialGradient></defs>
 <ellipse class="m-shadow" cx="100" cy="212" rx="50" ry="7" fill="rgba(0,0,0,.16)"/>
 <g class="m-all">
   ${body?.back || ""}
-  <g class="m-tail"><path d="M84 194 L91 217 L100 203 L109 217 L116 194 Z" fill="${FEATH2}"/><path d="M91 217 L96 200 M109 217 L104 200" stroke="#4e2f19" stroke-width="1.5"/></g>
-  <ellipse cx="100" cy="166" rx="44" ry="40" fill="${FEATH}"/>
-  <ellipse cx="100" cy="173" rx="29" ry="29" fill="${BELLY}"/>
-  <path d="M88 158 l4 4 l4 -4 M104 158 l4 4 l4 -4 M80 172 l4 4 l4 -4 M96 172 l4 4 l4 -4 M112 172 l4 4 l4 -4 M88 186 l4 4 l4 -4 M104 186 l4 4 l4 -4" stroke="${MARK}" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-  <g class="m-feet"><path d="M70 203 Q80 197 90 203 Q86 209 80 209 Q74 209 70 203 Z M110 203 Q120 197 130 203 Q126 209 120 209 Q114 209 110 203 Z" fill="#e8a33d"/><path d="M76 205 V211 M80 205 V212 M84 205 V211 M116 205 V211 M120 205 V212 M124 205 V211" stroke="#9a6414" stroke-width="2" stroke-linecap="round"/></g>
+  <g class="m-tail">${O.tail}</g>
+  ${O.body}
+  <g class="m-feet">${O.feet}</g>
   ${svg(body)}
-  <g class="m-arm m-arm-l"><g transform="rotate(18 60 166)"><ellipse cx="60" cy="166" rx="13" ry="24" fill="${FEATH2}"/><path d="M55 158 Q58 172 56 184 M62 156 Q65 172 63 186" stroke="#4e2f19" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/></g></g>
-  <g class="m-arm m-arm-r"><g transform="rotate(-18 140 166)"><ellipse cx="140" cy="166" rx="13" ry="24" fill="${FEATH2}"/><path d="M145 158 Q142 172 144 184 M138 156 Q135 172 137 186" stroke="#4e2f19" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/></g>${svg(part("hand"))}</g>
+  <g class="m-arm m-arm-l">${O.wingL}</g>
+  <g class="m-arm m-arm-r">${O.wingR}${svg(part("hand"))}</g>
   <g class="m-head">
-    <g class="m-ear m-ear-l"><path d="M56 52 Q50 22 58 2 Q70 22 86 40 Z" fill="${FEATH2}"/><path d="M60 42 Q57 24 60 12 Q67 26 76 38 Z" fill="${MARK}" opacity=".7"/></g>
-    <g class="m-ear m-ear-r"><path d="M144 52 Q150 22 142 2 Q130 22 114 40 Z" fill="${FEATH2}"/><path d="M140 42 Q143 24 140 12 Q133 26 124 38 Z" fill="${MARK}" opacity=".7"/></g>
-    <ellipse cx="100" cy="80" rx="60" ry="52" fill="${FEATH}"/>
-    <circle cx="80" cy="38" r="2.2" fill="${MARK}"/><circle cx="92" cy="33" r="2.2" fill="${MARK}"/><circle cx="108" cy="33" r="2.2" fill="${MARK}"/><circle cx="120" cy="38" r="2.2" fill="${MARK}"/><circle cx="100" cy="40" r="2.2" fill="${MARK}"/>
-    <path d="M100 58 C88 48 50 52 50 82 C50 110 82 116 100 106 C118 116 150 110 150 82 C150 52 112 48 100 58 Z" fill="${FACE}" stroke="${RIM}" stroke-width="3"/>
-    <path d="M100 60 V90" stroke="${RIM}" stroke-width="2" opacity=".5" stroke-linecap="round"/>
-    <circle cx="60" cy="100" r="8" fill="#ff8f8f" opacity=".35"/><circle cx="140" cy="100" r="8" fill="#ff8f8f" opacity=".35"/>
-    ${EYES[m.eyes]}${BROWS[m.brows] || ""}
-    ${MOUTHS[m.mouth]}
+    <g class="m-ear m-ear-l">${O.tuftL}</g>
+    <g class="m-ear m-ear-r">${O.tuftR}</g>
+    ${O.head}${O.disc}
+    ${EYES[m.eyes]}${O.brows}${BROWS[m.brows] || ""}
+    ${O.whiskers}${MOUTHS[m.mouth]}
     ${svg(part("face"))}${svg(part("head"))}
     ${m.fx === "tear" || m.fx === "sweat" ? FX[m.fx] : ""}
   </g>
 </g>
 ${m.fx && m.fx !== "tear" && m.fx !== "sweat" ? FX[m.fx] : ""}
-</svg>`;
+</svg>`.replaceAll("{U}", u);
 }
 // Ett element med maskoten. cls: t.ex. "mini", "big"
 function mascotEl(mood = "idle", cls = "", equip) {

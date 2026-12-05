@@ -105,6 +105,28 @@ Stäng och öppna appen på enheterna för att få den nya versionen.
   sparas i `advSent` (synkas), hämtas i förväg när stigen visas och när en lektion startar (`advSentFetch`). Para ihop
   finns i varje lektion (svenska vänster). Ordbrickor i annan ordning med samma ord: AI:n avgör (`aiGrade`).
   `pickVoice` väljer den mest naturliga rösten (`voiceScore`).
+- **Ordbanken med fasta platser** (`wordBank` i `adventure.js`): varje bricka ligger i en `.adv-slot` med en osynlig
+  kopia (`.adv-ghost`) som håller storleken – tar man brickan syns en mörkare plats och resten står still. Brickan glider
+  (FLIP, `advFlip`) till svaret och tillbaka till sin plats. Den gamla ord-ordbanken (`bank`) använder samma brickor.
+  Frågans uppläsning (`sayQ`) spåras med `speak(..., { onend })`: medan den pågår läses brickor/svar (`sayTile`) inte upp.
+- **⚡ Rätta direkt och ⏩ Gå vidare automatiskt** (Inställningar → Övning, `app.autoCheck`, `app.autoNext`,
+  `app.autoNextSec` – synkas): `autoCheckOn()` gör att flerval i Äventyr (`ex.mc`) och Matte rättas vid tryck.
+  `autoNext(btn, { wrong, hold })` i `app.js` fyller Fortsätt/Nästa som en nedräkning (`.cd-run`, vid fel ×1,6),
+  trycker på knappen när tiden är ute, stoppas av ett tryck i `hold` och väntar medan chatt/menyer/popupar är öppna.
+  `revealNext()` används i Flerval, Skrivförhör, Lyssna, Uttal, Verb och Svårt läge; Smart och röstläget följer tiden.
+  ⚡ och ⏩ finns också i lektionernas topprad (Äventyr och Matte).
+- **Tangentbordet på mobilen** (`kbWatch` sist i `app.js`): viewport-taggen har `interactive-widget=resizes-content`
+  (Android/Chrome gör sidan kortare så att `.adv-footer` med Kontrollera ligger ovanför tangentbordet); annars sätts
+  `--kb` från `visualViewport` (iPhone). `body.kb-open` döljer chatt-/anteckningsknapparna, och fältet + formulärets
+  knapp + accentknapparna skrollas fram. Fälten har `enterkeyhint="done"`.
+- **Svåra ord** (`hardNote`/`hardIs`/`hardRank` i `app.js`, sparas i `lsKey("hard")`, synkas): varje svar i alla
+  övningar räknas i `practiceSession().answer`. Svårt = minst 3 fel och inte 4 rätt i rad. Äventyret blandar in 1–2 svåra
+  ord från andra plattformar i lektioner och kontrollpunkter (`advHardExtras`, `hard: true`, "🔁 Svårt ord – övas
+  extra"), och ett fel på ett svårt ord kommer tillbaka efter två övningar. "🔁 Dina svåraste ord" under Fler plattformar
+  (`advCreateHardPlatform`, `kind: "hard"` i `advExtra`) pekar på originalkorten (`ref` = nyckeln), har en egen stig som
+  alltid är öppen (`advOwnPath`, `n.ownCur`) och räknas inte i AI-kurvan. Smart pluggande: svåra ord kommer tillbaka
+  tidigare, får fler försök, måste vara rätt två gånger innan de är inlärda (`ns.hardOk`), får en extra repetition
+  (`ns.hardExtra`), går först bland repetitionerna och får `m.cap` (`smHardCap`) = repeteras senast efter ett dygn.
 - **Flerval utan fusk** (`mcChoices` i `app.js`, används av Flerval, Smart pluggande och Äventyr): `mcSame` stoppar
   alternativ som betyder samma sak (artikel/böjning/ordning, förklaringar med ≥70 % samma viktiga ord, AI-grupper i
   `mcGroups`), `mcMask` döljer begreppet (och tydliga delar av sammansatta ord) med "–" i förklaringar, och felsvar med
@@ -207,6 +229,7 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
 | `mathcore.js` | Mattemotorn: läser/ritar matte, räknar, rättar svar och kör uppgiftsmallarna (+ exempelkapitlet) |
 | `math.js` | Matte-konfigen: kapitel, kartan, uppgiftsvyn, formelskrivaren, knappsatsen och ritplattan |
 | `voice.js` | Röstläget: uppläsning, taligenkänning, kodorden och rättningen i procent |
+| `owl.js` | Ugglans lågpolygon-utseende (genererat av ett skript – ögon, näbb och humör ritas i `mascot.js`) |
 | `manifest.json` | Gör den installerbar, helskärm, ikon |
 | `sw.js` | Offline-stöd (cachen följer versionsnumret) |
 | `version.js` | Versionsnumret – räknas upp av `publicera.bat` |

@@ -1168,6 +1168,26 @@ function mathPlay(run) {
   mathLive = { run, log };
   hintBtn.classList.toggle("hidden", isTest);
   q("#mpQuit").onclick = () => mathQuit();
+  // ⚡ Rätta direkt (flerval rättas när man trycker) och ⏩ Gå vidare automatiskt – samma som i Inställningar
+  const tAuto = el("button", "adv-toggle mp-top-b", "⚡"), tNext = el("button", "adv-toggle mp-top-b", "⏩");
+  tAuto.type = tNext.type = "button";
+  tAuto.setAttribute("aria-label", "Rätta direkt av/på"); tNext.setAttribute("aria-label", "Gå vidare automatiskt av/på");
+  const drawAuto = () => {
+    tAuto.classList.toggle("off", !autoCheckOn()); tAuto.title = autoCheckOn() ? "Rätta direkt: på – flerval rättas när du trycker på ett svar" : "Rätta direkt: av";
+    tNext.classList.toggle("off", !autoNextOn()); tNext.title = autoNextOn() ? `Gå vidare automatiskt: på (${String(autoNextSec()).replace(".", ",")} s)` : "Gå vidare automatiskt: av";
+  };
+  tAuto.onclick = () => {
+    save("app.autoCheck", autoCheckOn() ? "off" : "on"); drawAuto(); playClass(tAuto, "pop");
+    toast(autoCheckOn() ? "⚡ Rätta direkt – tryck på ett svarsalternativ så rättas det på en gång" : "Rätta direkt av – välj och tryck på KONTROLLERA");
+  };
+  tNext.onclick = () => {
+    save("app.autoNext", autoNextOn() ? "off" : "on"); drawAuto(); playClass(tNext, "pop");
+    toast(autoNextOn() ? `⏩ Går vidare automatiskt efter ${String(autoNextSec()).replace(".", ",")} s – ändra tiden i Inställningar` : "Går inte vidare automatiskt – tryck på FORTSÄTT");
+    if (checked && autoNextOn()) autoNext(checkBtn, { wrong: checkBtn.classList.contains("bad"), hold: sheet });
+    else if (!autoNextOn()) autoNextStop();
+  };
+  drawAuto();
+  q(".adv-top").append(tAuto, tNext);
   // Chatten och anteckningarna som små knappar uppe (knappsatsen tar platsen längst ner)
   for (const [sel, ic, tip] of [[".notes-fab", "📝", "Anteckningar"], [".chat-fab", "🦉", `Fråga ${mName()}`]]) {
     const b = el("button", "adv-toggle mp-top-b", ic); b.type = "button"; b.title = tip; b.setAttribute("aria-label", tip);
@@ -1192,6 +1212,7 @@ function mathPlay(run) {
   addEventListener("resize", onResize);
   function tplOf(tid) { return mathFindTpl(chNow(), tid); }
   function next() {
+    autoNextStop();
     sheet.className = "adv-sheet"; sheet.innerHTML = "";
     checked = false; mcSel = null; hintsUsed = 0;
     checkBtn.textContent = "KONTROLLERA"; checkBtn.classList.remove("bad");
@@ -1226,7 +1247,11 @@ function mathPlay(run) {
         const b = el("button", "adv-opt mp-opt"); b.type = "button";
         b.innerHTML = `<span class="adv-opt-key">${i + 1}</span><span class="mp-opt-tx">${mlTextHtml(o)}</span>`;
         b.style.setProperty("--i", i);
-        b.onclick = () => { if (checked) return; mcSel = i; box.querySelectorAll(".mp-opt").forEach(x => x.classList.toggle("sel", x === b)); checkBtn.disabled = false; };
+        b.onclick = () => {
+          if (checked) return;
+          mcSel = i; box.querySelectorAll(".mp-opt").forEach(x => x.classList.toggle("sel", x === b)); checkBtn.disabled = false;
+          if (autoCheckOn()) check();   // ⚡ Rätta direkt
+        };
         box.append(b);
       });
       ans.append(box);
@@ -1375,6 +1400,7 @@ function mathPlay(run) {
     bar.style.width = Math.round(100 * done / total) + "%";
     if (r.ok) playClass(bar.parentElement, "pop");
     requestAnimationFrame(() => sheet.scrollIntoView?.({ block: "nearest" }));
+    autoNext(checkBtn, { wrong: !r.ok, hold: sheet });   // ⏩ Gå vidare automatiskt
   }
   hintBtn.onclick = () => {
     if (checked || !inst || hintsUsed >= inst.hints.length) return;

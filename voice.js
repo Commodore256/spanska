@@ -717,10 +717,13 @@ function voiceWrite({ input, card, submit, goNext }) {
     if (dead || failed) return;
     if (paused || blocked) { resumeTo = "next"; return; }
     state = "countdown"; const t = ++tok;
-    show("feedback", "Nästa fråga om 2 sekunder…", "Tryck ⏸ Pausa för att stanna kvar");
+    // Med Gå vidare automatiskt (Inställningar) gäller den tiden här också
+    const ms = typeof autoNextOn === "function" && autoNextOn() ? autoNextSec() * 1000 : VO_NEXT_MS;
+    show("feedback", `Nästa fråga om ${String(ms / 1000).replace(".", ",")} ${ms === 1000 ? "sekund" : "sekunder"}…`, "Tryck ⏸ Pausa för att stanna kvar");
+    cd.style.setProperty("--cd", ms + "ms");
     cd.classList.remove("hidden", "run"); void cd.offsetWidth; cd.classList.add("run");
     clearTimeout(cdT);
-    cdT = setTimeout(() => { if (t === tok && !dead) { cd.classList.add("hidden"); goNext(); } }, VO_NEXT_MS);
+    cdT = setTimeout(() => { if (t === tok && !dead) { cd.classList.add("hidden"); goNext(); } }, ms);
   }
 
   // ----- Paus (knappen, menyer som öppnas, appen i bakgrunden) -----

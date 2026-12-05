@@ -42,8 +42,17 @@ function smIvlDays(s, r = SM_TARGET) { return s / SM_F * (Math.pow(r, 1 / SM_C) 
 function smFinish(m) {
   m.s = Math.round(m.s * 1000) / 1000; m.d = Math.round(m.d * 1000) / 1000;
   m.due = Math.round(m.t + smIvlDays(m.s) * SM_DAY);
+  if (m.cap) m.due = Math.min(m.due, m.cap);
   return m;
 }
+// Svåra ord (många fel, se hardIs i app.js): nästa repetition senast om ett dygn, tills ordet sitter
+function smHardCap(m, now = Date.now()) {
+  if (!m) return m;
+  m.cap = now + SM_DAY;
+  m.due = Math.min(m.due, m.cap);
+  return m;
+}
+function smHard(key) { return typeof hardIs === "function" && hardIs(key); }
 // Ett svar med betyget g: 1 = fel, 2 = svårt/delvis, 3 = rätt, 4 = lätt
 function smReview(m, g, now = Date.now()) {
   if (!m || !m.n) return smFinish({ s: SM_W[g - 1], d: smD0(g), t: now, n: 1, l: g === 1 ? 1 : 0, g });
@@ -61,6 +70,7 @@ function smKnown(m, now = Date.now()) { return !!(m && m.n && smRet(m, now) >= 0
 // Då repeteras kortet i god tid, men inte i onödan: bästa mellanrummet är ungefär 15 % av tiden fram till provet.
 function smIsDue(m, now, exam) {
   if (!m || !m.n) return false;
+  if (m.cap && now >= m.cap) return true;          // svårt ord: senast efter ett dygn
   if (smRet(m, now) < SM_TARGET) return true;
   if (!exam || now >= exam.time || smRet(m, exam.time) >= 0.95) return false;
   return now - m.t >= Math.max(0.5 * SM_DAY, 0.15 * (exam.time - m.t));
@@ -305,7 +315,7 @@ function smPlan(ctx, len) {
     else known.push(n);
   }
   // Repetition: de avancerade korten först – sitter de så räknas grunderna som repeterade på köpet
-  due.sort((a, b) => lv(b) - lv(a) || smRet(mem[a.key], now) - smRet(mem[b.key], now));
+  due.sort((a, b) => smHard(b.key) - smHard(a.key) || lv(b) - lv(a) || smRet(mem[a.key], now) - smRet(mem[b.key], now));
   // Nya kort: grunderna först (kort som många andra bygger på), sedan i lekens ordning
   fresh.sort((a, b) => lv(a) - lv(b) || deps(b) - deps(a) || a.idx - b.idx);
   // Förstärk: det som sitter sämst
@@ -639,7 +649,8 @@ function smRunPut(deck, run) {
 const SM_TAGS = {
   intro: ["t-new", "✨ Nytt kort"], unlocked: ["t-unlock", "🔓 Upplåst!"], mc: ["t-learn", "🌱 Lär in"],
   recall: ["t-learn", "🧠 Minns du?"], pretest: ["t-pre", "✋ Testa dig"], review: ["t-rev", "🔁 Repetition"],
-  again: ["t-again", "↩ En gång till"], base: ["t-base", "🧱 Grund"], warm: ["t-warm", "🔥 Uppvärmning"], extra: ["t-extra", "💪 Förstärk"]
+  again: ["t-again", "↩ En gång till"], base: ["t-base", "🧱 Grund"], warm: ["t-warm", "🔥 Uppvärmning"], extra: ["t-extra", "💪 Förstärk"],
+  hard: ["t-again", "🔁 Svårt ord – en gång till"]
 };
 function smartPlay(deck, len, ctx0, opts = {}) {
   if (opts.fresh) smRunPut(deck, null);
@@ -787,6 +798,8 @@ function smartPlay(deck, len, ctx0, opts = {}) {
     else if (st.kind === "intro" && pre.length) why = "Bygger på det du kan";
     if (!node.inDeck) why = (why ? why + " · " : "") + "från Mina kort";
     if (why) row.append(el("span", "sm-why", why));
+    const he = typeof hardGet === "function" ? hardGet(node.key) : null;
+    if (smHard(node.key) && st.tag !== "hard") row.append(el("span", "sm-tag t-hard", `🔁 Svårt ord · ${he.w} fel`));
     return row;
   }
   function promptCard(text, label, speakText) {
@@ -980,7 +993,7 @@ function smartPlay(deck, len, ctx0, opts = {}) {
     }
     if (fmt.type === "write" || fmt.type === "listen") {
       const form = el("form", "write-form sm-form"); form.autocomplete = "off";
-      const inp = el("input"); inp.type = "text"; inp.id = "smInput"; inp.setAttribute("autocapitalize", "off"); inp.spellcheck = false;
+      const inp = el("input"); inp.type = "text"; inp.id = "smInput"; inp.setAttribute("autocapitalize", "off"); inp.spellcheck = false; inp.enterKeyHint = "done";
       inp.lang = fmt.ans === "es" && lang ? cfg().lang : "sv";
       inp.placeholder = fmt.type === "listen" ? `Skriv det du hör på ${langInfo().name.toLowerCase()}…` : lang ? `Skriv på ${fmt.ans === "es" ? langInfo().name.toLowerCase() : "svenska"}…` : `Skriv ${labelOf(fmt.ans).toLowerCase()}…`;
       const acc = el("div", "accents"); acc.dataset.target = "smInput";
@@ -1064,10 +1077,12 @@ function smartPlay(deck, len, ctx0, opts = {}) {
       given: x.given, ok, how: x.how === "self" ? "self" : null, note: x.note || null });
 
     let msg = "", extraInfo = [], got = [];
+    // Svårt ord (många fel i alla övningar): kommer tillbaka tidigare, fler försök, och ska sitta två gånger innan det är inlärt
+    const hard = smHard(k), gap = hard ? 2 : 3;
     if (st.kind === "mc" && ns.phase === "mc") {
       // Inlärning steg 1: känna igen
       if (ok) { ns.phase = "recall"; push({ key: k, kind: "recall", at: S.step + 4 }); msg = "Nästa gång skriver du själv"; }
-      else { ns.mcWrong = true; push({ key: k, kind: "mc", tag: "again", at: S.step + 3 }); msg = "Den kommer tillbaka om en liten stund"; }
+      else { ns.mcWrong = true; push({ key: k, kind: "mc", tag: "again", at: S.step + gap }); msg = "Den kommer tillbaka om en liten stund"; }
     } else if (st.kind === "pretest") {
       if (ok) {
         mem[k] = smReview(null, G >= 3 ? 4 : 3, now); smMemSet(k, mem[k]);
@@ -1081,28 +1096,41 @@ function smartPlay(deck, len, ctx0, opts = {}) {
       // Inlärning steg 2: minnas själv. Här börjar kortets minne.
       if (!ns.graded) { mem[k] = smReview(null, !ok ? 1 : (ns.mcWrong || G === 2) ? 2 : 3, now); ns.graded = true; }
       else mem[k] = smReview(mem[k], G, now);
+      if (hard) smHardCap(mem[k], now);
       smMemSet(k, mem[k]);
-      if (ok) {
+      if (ok && hard && !ns.hardOk) {
+        // Svårt ord: rätt två gånger i rad (med några kort emellan) innan det räknas som inlärt
+        ns.hardOk = true;
+        push({ key: k, kind: "recall", tag: "hard", at: S.step + 4 });
+        msg = "Rätt! Det här är ett svårt ord – du får det en gång till innan det räknas som inlärt";
+      } else if (ok) {
         ns.phase = "done"; S.stats.learned.push(k);
         got = credit(node, now);
         msg = `Inlärt! Nästa repetition ${smWhen(mem[k].due)}.`;
       } else {
-        ns.tries++;
-        if (ns.tries < 4) { push({ key: k, kind: "recall", tag: "again", at: S.step + 3 }); msg = "Den kommer tillbaka tills den sitter"; }
+        ns.tries++; ns.hardOk = false;
+        if (ns.tries < (hard ? 6 : 4)) { push({ key: k, kind: "recall", tag: "again", at: S.step + gap }); msg = "Den kommer tillbaka tills den sitter"; }
         else { ns.phase = "done"; msg = "Vi tar den igen en annan dag"; }
         extraInfo = remediate(node);
       }
     } else {
       // Repetition (även grunder, uppvärmning och förstärkning)
-      mem[k] = smReview(mem[k], G, now); smMemSet(k, mem[k]);
+      mem[k] = smReview(mem[k], G, now);
+      if (hard) smHardCap(mem[k], now);
+      smMemSet(k, mem[k]);
       ns.graded = true; ns.phase = ns.phase || "review";
       S.stats.reviewed.add(k);
       if (ok) {
         got = credit(node, now);
-        msg = `Nästa repetition ${smWhen(mem[k].due)}`;
+        if (hard && !ns.hardExtra) {
+          // Svårt ord: en extra repetition senare i omgången
+          ns.hardExtra = true;
+          push({ key: k, kind: "review", tag: "hard", at: S.step + 5 });
+          msg = `Rätt! Svårt ord – du får det en gång till i omgången, och igen ${smWhen(mem[k].due)}`;
+        } else msg = `Nästa repetition ${smWhen(mem[k].due)}`;
       } else {
         ns.tries++;
-        if (ns.tries < 3) push({ key: k, kind: "review", tag: "again", at: S.step + 3 });
+        if (ns.tries < (hard ? 4 : 3)) push({ key: k, kind: "review", tag: "again", at: S.step + gap });
         msg = "Den kommer tillbaka om en stund – och igen imorgon";
         extraInfo = remediate(node);
       }
@@ -1138,7 +1166,8 @@ function smartPlay(deck, len, ctx0, opts = {}) {
     x.nextRow.classList.remove("hidden");
     setPbar(S.step, estTotal());
     persist(null);
-    if (x.auto && !got.length) setTimeout(() => { if (S.cur === st && alive(x.nextBtn)) next(); }, 1100);
+    if (autoNextOn()) { x.nextBtn.focus(); autoNext(x.nextBtn, { wrong: !ok, hold: fb }); }   // Inställningar → Gå vidare automatiskt
+    else if (x.auto && !got.length) setTimeout(() => { if (S.cur === st && alive(x.nextBtn)) next(); }, 1100);
     else x.nextBtn.focus();
     document.onkeydown = e => {
       if (e.target.closest("input, textarea, select, button, .chat-panel, .notes-panel")) return;
