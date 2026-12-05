@@ -411,11 +411,27 @@ sfxDef("chest", 3, .3, (x, o = {}) => {
   }
   return .3;
 }, 0);
+// Ny kista! En trälåda som landar och ett glittrande "ta-da". lvl 1 = popupen i övningen, 0 = siffran på kistbubblan räknas upp
+sfxDef("chestGet", 3, .32, (x, lvl = 1) => {
+  sfxThump(x, 0, .55, 150, 50, .26); sfxNoise(x, 0, .08, .2, { f: 1200, q: 2, atk: .001 });
+  sfxOsc(x, "triangle", 290, 0, .09, .14, { to: 210 });
+  const notes = lvl ? [sfxM(79), sfxM(84), sfxM(88), sfxM(91)] : [sfxM(84), sfxM(91)];
+  notes.forEach((f, n) => { sfxMallet(x, f, .08 + n * .07, .3, .17); sfxBell(x, f, .08 + n * .07, .55, .08, { index: .8, shine: .2 }); });
+  const t = .08 + notes.length * .07;
+  if (lvl) { sfxBell(x, sfxM(96), t, .9, .07, { ratio: 4.01, index: .6, shine: .3 }); sfxNoise(x, t, .7, .028, { type: "highpass", f: 8000, atk: .05 }); }
+  return t + (lvl ? .9 : .5);
+}, 120);
+// XP-kulor som landar i kistmätaren: små ljusa plopp, tonen går uppåt (k = 0 … 1)
+sfxDef("xpOrb", 0, .12, (x, k = 0) => {
+  const f = sfxPenta(9 + Math.round(Math.min(1, k) * 6));
+  sfxBell(x, f, 0, .16, .1, { ratio: 4.01, index: .4 }); sfxOsc(x, "sine", f / 2, 0, .06, .06, { atk: .001 });
+  return .18;
+}, 45);
 // Råa toner (för äldre anrop, t.ex. röstlägets "svaret är tömt")
 sfxDef("raw", 1, .1, (x, o = {}) => { sfxOsc(x, o.type || "triangle", o.f || 440, o.start || 0, o.dur || .2, o.vol || .1, { to: o.f2 || 0, atk: .01 }); return (o.start || 0) + (o.dur || .2); }, 0);
 
 sfxGain({ star: 1.8, coin: 1.6, popup: 1.5, add: 1.5, delete: 1.5, flip: 1.4, nope: 1.6, heart: 1.6, shatter: 1.3, mastered: 1.3,
-  achievement: 1.3, streak: 1.4, powerup: 1.3, tick: 1.5, levelup: 1.3 });
+  achievement: 1.3, streak: 1.4, powerup: 1.3, tick: 1.5, levelup: 1.3, chestGet: 1.3, xpOrb: 1.7 });
 
 // ---------- Igång ----------
 // Mobilen kräver ett tryck innan ljud får spelas: ljudmotorn startas vid första trycket.

@@ -364,7 +364,6 @@ function fxShine(b) {
 }
 
 // ---------- Startsidan: streak-flamman, dagsmålet, nivån och kistmätaren ----------
-let fxChestShown = null;
 function fxHome() {
   // Streak: flamman växer och byter färg (orange → blå → lila → guld)
   const st = currentStreak(), ic = view.querySelector(".streak-chip .sp-ic.flame");
@@ -385,30 +384,8 @@ function fxHome() {
   // Ny nivå sedan sist: nivåmärket glöder en stund
   const lb = view.querySelector("#lvlBadge");
   if (lb && sessionStorage.getItem("fxLvlGlow")) { sessionStorage.removeItem("fxLvlGlow"); lb.classList.add("fx-glow"); setTimeout(() => lb.classList.remove("fx-glow"), 4500); }
-  fxChestFill();
 }
-// Kistmätaren fylls från där den var förra gången, med en glänsande våg och gnistor i kanten
-function fxChestFill() {
-  const fill = view.querySelector(".ch-home .ch-bar2 i");
-  if (!fill || typeof chProgress !== "function") return;
-  const now = chProgress(), was = fxChestShown;
-  fxChestShown = now;
-  fill.parentElement.classList.add("fx-bar");
-  if (was == null || was === now || !animOn()) return;
-  const to = fill.style.width, from = Math.round(100 * (was > now ? 0 : was) / CHEST_COST) + "%";
-  fill.style.transition = "none"; fill.style.width = from;
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    fill.style.transition = ""; fill.style.width = to;
-    fill.parentElement.classList.add("filling");
-    setTimeout(() => { fill.parentElement.classList.remove("filling"); const r = fill.getBoundingClientRect(); burst({ x: r.right, y: r.top + r.height / 2 }, FX_PAL.gold, 8); }, 650);
-  }));
-}
-// chest.js ritar om kistan när XP kommer in – håll koll på vad som visas
-(function fxHookChest() {
-  if (typeof chRefreshHome !== "function") return;
-  const real = chRefreshHome;
-  chRefreshHome = function (...a) { const r = real(...a); if (currentView === "home") fxChestFill(); return r; };
-})();
+// Kistmätaren: kistbubblan i chest.js fyller sig själv (XP-kulor när man går ut ur en övning)
 
 // ---------- Popups: glider in med en studs och lyser i rätt färg ----------
 (function fxHookPopups() {

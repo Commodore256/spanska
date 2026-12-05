@@ -132,10 +132,8 @@ function chAdd(n) {
   s.xp += Math.round(n * (1 + (typeof perkVal === "function" ? perkVal("chestxp") : 0) / 100));   // uppgraderingen Snabbare kistor
   chSave(s);
   const got = chEarned(s) - before;
-  if (got > 0) {
-    const p = chPending(s);
-    toast(`🎁 Ny ${chTypeOf(before + got).name.toLowerCase()}! Du har ${p} ${p === 1 ? "kista" : "kistor"} att öppna`);
-  }
+  // Syns kistbubblan räknas siffran upp där (med ljud) – annars, t.ex. i en övning, kommer en liten popup
+  if (got > 0 && !(typeof chFabShowable === "function" && chFabShowable() && chFab)) chPopNew(chTypeOf(before + got), got);
   chRefreshHome();
 }
 
@@ -244,6 +242,7 @@ function chestHomeEl() {
 }
 function chRefreshHome() {
   document.querySelectorAll(".ch-home").forEach(old => { if (alive(old)) old.replaceWith(chestHomeEl()); });
+  if (typeof chFabSync === "function") chFabSync();
   const p = chPending();
   document.querySelectorAll(".ch-done-btn").forEach(b => {
     if (!p) return b.remove();
@@ -306,120 +305,132 @@ function chCard(d) {
   return card;
 }
 
-// ---------- Öppna! ----------
+// ---------- Öppna! Som i Brawl Stars: inga knappar – man trycker sig igenom alla kistor ----------
+// Tryck: kistan öppnas → en sak i taget (den vänds av sig själv) → allt man fick → nästa kista direkt.
 let chBusy = false;
 function chestOpen() {
   if (chBusy || document.querySelector(".chest-bg")) return;
-  const s = chState();
-  if (chPending(s) <= 0) return chestInfo();
-  const type = chTypeOf(s.opened + 1);
-  const loot = chRoll(type);
-  // Sparas direkt – stänger du appen mitt i animationen har du ändå fått allt
-  chApply(loot);
-  s.opened++; chSave(s);
+  if (chPending() <= 0) return chestInfo();
   chBusy = true;
-  chShow(type, loot).finally(() => { chBusy = false; chRefreshHome(); if (typeof refreshMascotBits === "function") refreshMascotBits(); });
+  chRun().finally(() => { chBusy = false; chRefreshHome(); if (typeof refreshMascotBits === "function") refreshMascotBits(); });
 }
 const chSleep = ms => new Promise(r => setTimeout(r, animOn() ? ms : Math.min(ms, 60)));
 
-async function chShow(type, loot) {
+async function chRun() {
+  const bg = el("div", "chest-bg");
+  bg.append(el("div", "ch-rays-bg"));
+  const top = el("div", "ch-top"), title = el("b", "ch-title"), sub = el("span", "ch-sub");
+  top.append(title, sub);
+  const stage = el("div", "ch-stage"), hint = el("div", "ch-hint");
+  bg.append(top, stage, hint);
+  document.body.append(bg);
+  requestAnimationFrame(() => bg.classList.add("show"));
+  // Ett tryck var som helst går vidare. Tryck mitt i en animation räknas inte, så man hoppar inte över något av misstag.
+  let tapRes = null, skip = false, stop = false;
+  const tap = () => new Promise(r => { tapRes = r; });
+  const go = () => { const f = tapRes; tapRes = null; f?.(); };
+  bg.addEventListener("click", go);
+  // På datorn: mellanslag/Enter = tryck, Esc = hoppa till det man fick (och stäng därifrån)
+  const key = e => {
+    if (e.key === "Escape") { e.preventDefault(); if (bg.querySelector(".ch-sum")) stop = true; else skip = true; go(); }
+    else if (e.key === " " || e.key === "Enter") { e.preventDefault(); go(); }
+  };
+  document.addEventListener("keydown", key);
+  const total = chPending();
+  let k = 0;
+  try {
+    while (!stop && chPending() > 0) {
+      k++; skip = false;
+      const s = chState(), type = chTypeOf(s.opened + 1), loot = chRoll(type);
+      // Sparas direkt – stänger du appen mitt i animationen har du ändå fått allt
+      chApply(loot);
+      s.opened++; chSave(s);
+      chRefreshHome();
+      title.textContent = type.name;
+      sub.textContent = (total > 1 ? `${Math.min(k, total)} av ${total} · ` : "") + `${loot.length} saker inuti`;
+      await chOne(bg, stage, hint, type, loot, tap, () => skip);
+      const left = chPending();
+      hint.textContent = "";
+      chSummary(bg, loot, left ? `Tryck för nästa kista (${left} kvar)` : "Tryck för att stänga");
+      await chSleep(450);
+      await tap();
+      bg.querySelector(".ch-sum")?.remove();
+      hint.textContent = "";
+    }
+  } finally {
+    document.removeEventListener("keydown", key);
+    chClose(bg);
+  }
+}
+
+// En kista: släpps, tryck → skakar och öppnas, sakerna kommer ut en i taget
+async function chOne(bg, stage, hint, type, loot, tap, skipped) {
   const anim = animOn();
   const best = loot.reduce((m, d) => d.kind === "item" ? Math.max(m, d.rar.lvl) : m, 0);
-  const bg = el("div", "chest-bg cht-" + type.id);
+  bg.classList.remove(...Object.keys(CHEST_TYPES).map(t => "cht-" + t), "hype");
+  bg.classList.add("cht-" + type.id);
   bg.style.setProperty("--best", RARITIES[best].c1);
-  bg.append(el("div", "ch-rays-bg"));
-  const top = el("div", "ch-top");
-  top.append(el("b", "ch-title", type.name), el("span", "ch-sub", `${loot.length} saker inuti`));
-  const snd = el("button", "ch-snd", chSoundOn() ? "🔊" : "🔇"); snd.type = "button"; snd.title = "Ljud på/av";
-  snd.onclick = e => { e.stopPropagation(); save("app.chestSound", chSoundOn() ? "off" : "on"); snd.textContent = chSoundOn() ? "🔊" : "🔇"; };
-  const skip = el("button", "ch-skip", "Hoppa över ⏭"); skip.type = "button";
-  const stage = el("div", "ch-stage");
+  stage.innerHTML = "";
   const chest = el("div", "ch-chest"); chest.innerHTML = chestSVG(type);
   const count = el("span", "ch-count", String(loot.length));
   chest.append(count);
   stage.append(chest);
-  const hint = el("div", "ch-hint", "Tryck för att öppna!");
-  bg.append(top, snd, stage, hint, skip);
-  document.body.append(bg);
-  requestAnimationFrame(() => bg.classList.add("show"));
-
-  let tapRes = null, skipped = false;
-  const tap = () => new Promise(r => { tapRes = r; });
-  bg.addEventListener("click", e => {
-    if (e.target.closest(".ch-snd, .ch-skip, .ch-sum")) return;
-    const f = tapRes; tapRes = null; f?.();
-  });
-  skip.onclick = e => { e.stopPropagation(); skipped = true; const f = tapRes; tapRes = null; f?.(); };
-  const esc = e => { if (e.key === "Escape") skip.click(); else if (e.key === " " || e.key === "Enter") { e.preventDefault(); const f = tapRes; tapRes = null; f?.(); } };
-  document.addEventListener("keydown", esc);
-
-  try {
-    chSnd("drop");
-    await chSleep(450);
-    // 1) Tryck – kistan skakar och lyser i färgen på det bästa som finns inuti
-    if (!skipped) await tap();
-    if (!skipped) {
-      hint.textContent = "";
-      chest.classList.add("shake");
-      for (let i = 0; i < 3; i++) { chSnd("thud", i); await chSleep(230); }
-      chest.classList.remove("shake");
-      // 2) Locket flyger av
-      chest.classList.add("open");
-      bg.classList.add("flash");
-      chSnd("open");
-      if (anim) burst(chest, ["✨", "⭐", "💫"], 14);
-      await chSleep(650);
-      bg.classList.remove("flash");
-    }
-    // 3) Sakerna kommer ut en i taget
-    let left = loot.length;
-    for (const d of loot) {
-      if (skipped) break;
-      const card = chCard(d);
-      stage.append(card);
-      left--; count.textContent = String(left); count.classList.toggle("zero", left === 0);
-      chSnd("out");
-      await chSleep(380);
-      if (d.kind === "coins") {
-        card.classList.add("flip"); chSnd("coin");
-        hint.textContent = "Tryck för nästa";
-      } else {
-        hint.textContent = "Tryck för att vända";
-        if (!skipped) await tap();
-        if (skipped) { card.remove(); break; }
-        // Spänning: ju bättre, desto längre skakar kortet
-        if (d.rar.lvl >= 3) {
-          card.classList.add("tease"); chSnd("tease", d.rar.lvl); hint.textContent = "…";
-          bg.style.setProperty("--best", d.rar.c1); bg.classList.add("hype");
-          await chSleep(450 + (d.rar.lvl - 3) * 280);
-          card.classList.remove("tease");
-        }
-        card.classList.add("flip");
-        chSnd("reveal", d.rar.lvl);
-        if (d.rar.lvl >= 4) {
-          bg.classList.add("flash-r");
-          if (anim) burst(card, d.rar.lvl === 5 ? ["⭐", "🌟", "✨", "👑", "💛"] : ["✨", "💖", "⭐", "💫"], 22);
-          setTimeout(() => bg.classList.remove("flash-r"), 700);
-        } else if (d.rar.lvl >= 2 && anim) burst(card, ["✨", "⭐"], 8);
-        hint.textContent = left ? "Tryck för nästa" : "Tryck för att se allt";
-      }
-      if (!skipped) await tap();
-      bg.classList.remove("hype");
-      card.classList.add("away");
-      setTimeout(() => card.remove(), 400);
-    }
-    // 4) Sammanfattning
-    chest.classList.add("gone");
+  hint.textContent = "Tryck för att öppna!";
+  chSnd("drop");
+  await chSleep(450);
+  await tap();
+  if (!skipped()) {
+    // Kistan skakar och lyser i färgen på det bästa som finns inuti – sen flyger locket av
     hint.textContent = "";
-    await chSleep(200);
-    chSummary(bg, type, loot);
-  } finally {
-    document.removeEventListener("keydown", esc);
+    chest.classList.add("shake");
+    for (let i = 0; i < 3; i++) { chSnd("thud", i); await chSleep(230); }
+    chest.classList.remove("shake");
+    chest.classList.add("open");
+    bg.classList.add("flash");
+    chSnd("open");
+    if (anim) burst(chest, ["✨", "⭐", "💫"], 14);
+    await chSleep(650);
+    bg.classList.remove("flash");
   }
+  let left = loot.length;
+  for (const d of loot) {
+    if (skipped()) break;
+    const card = chCard(d);
+    stage.append(card);
+    left--; count.textContent = String(left); count.classList.toggle("zero", left === 0);
+    chSnd("out");
+    await chSleep(380);
+    if (d.kind === "coins") { card.classList.add("flip"); chSnd("coin"); }
+    else {
+      // Spänning: ju bättre, desto längre skakar kortet innan det vänds
+      if (d.rar.lvl >= 3 && !skipped()) {
+        card.classList.add("tease"); chSnd("tease", d.rar.lvl);
+        bg.style.setProperty("--best", d.rar.c1); bg.classList.add("hype");
+        await chSleep(450 + (d.rar.lvl - 3) * 280);
+        card.classList.remove("tease");
+      }
+      card.classList.add("flip");
+      chSnd("reveal", d.rar.lvl);
+      if (d.rar.lvl >= 4) {
+        bg.classList.add("flash-r");
+        if (anim) burst(card, d.rar.lvl === 5 ? ["⭐", "🌟", "✨", "👑", "💛"] : ["✨", "💖", "⭐", "💫"], 22);
+        setTimeout(() => bg.classList.remove("flash-r"), 700);
+      } else if (d.rar.lvl >= 2 && anim) burst(card, ["✨", "⭐"], 8);
+    }
+    hint.textContent = left ? "Tryck för nästa" : "Tryck för att se allt";
+    await chSleep(350);   // man hinner se saken innan ett tryck räknas
+    await tap();
+    bg.classList.remove("hype");
+    card.classList.add("away");
+    setTimeout(() => card.remove(), 400);
+  }
+  chest.classList.add("gone");
+  hint.textContent = "";
+  await chSleep(200);
 }
 
-function chSummary(bg, type, loot) {
-  bg.querySelector(".ch-skip")?.remove();
+// Allt man fick ur kistan (inga knappar – ett tryck går vidare)
+function chSummary(bg, loot, hintText = "") {
   bg.querySelectorAll(".ch-card").forEach(c => c.remove());
   bg.classList.remove("hype");
   const sum = el("div", "ch-sum");
@@ -438,25 +449,9 @@ function chSummary(bg, type, loot) {
     grid.append(c);
   }
   sum.append(grid, el("p", "ch-sum-coins", `🪙 +${coins} mynt totalt`));
-  const row = el("div", "ch-sum-row");
-  const newItems = loot.filter(d => d.kind === "item" && !d.dupe).sort((a, b) => b.rar.lvl - a.rar.lvl);
-  if (newItems.length) {
-    const top = newItems[0].it;
-    const wear = el("button", "btn ch-wear", `👕 Ta på ${top.name}`);
-    wear.onclick = () => { equipItem(top.id, true); wear.textContent = "✓ På!"; wear.disabled = true; toast(`${mascotName()} har på sig ${top.name} 🦉`); };
-    row.append(wear);
-  }
-  const p = chPending();
-  if (p) {
-    const next = el("button", "btn good", `🎁 Öppna nästa (${p})`);
-    next.onclick = () => { chClose(bg); setTimeout(chestOpen, 260); };
-    row.append(next);
-  }
-  const done = el("button", "btn " + (p ? "secondary" : "good"), "Klar");
-  done.onclick = () => chClose(bg);
-  row.append(done);
-  sum.append(row);
+  if (hintText) sum.append(el("div", "ch-hint ch-sum-hint", hintText));
   bg.append(sum);
+  return sum;
 }
 function chClose(bg) {
   bg.classList.remove("show"); bg.classList.add("closing");
@@ -494,5 +489,190 @@ function chClose(bg) {
     }, 60);
   };
 })();
+// =====================================================================
+//  Kistbubblan ovanför dokumentbubblan (som Brawl Box i Brawl Stars):
+//  kistan på en gul skylt, antalet kistor i den röda bollen och XP-mätaren längst ner.
+//  Den syns överallt utom i övningarna. När man går ut ur en övning töms XP-chippet
+//  och XP:n flyger som kulor till mätaren. Visar bara nya värden när den syns.
+// =====================================================================
+const CH_HEX = `<svg viewBox="0 0 40 44" aria-hidden="true"><path d="M20 2 L37 11.5 V32.5 L20 42 L3 32.5 V11.5 Z" fill="#fff" stroke="#111" stroke-width="3" stroke-linejoin="round"/><path d="M20 8 L32 14.8 V29.2 L20 36 L8 29.2 V14.8 Z" fill="#3a3a3a"/><text x="20" y="26.5" text-anchor="middle" font-size="12" font-weight="900" fill="#fff" font-family="Arial,sans-serif">XP</text></svg>`;
+let chFab = null, chShown = null, chShownProg = null, chFlying = false, chLeave = null;
+function chFabBuild() {
+  if (chFab) return chFab;
+  const b = el("button", "ch-fab fab-hide");
+  b.type = "button";
+  b.innerHTML = `<span class="ch-plate"></span><span class="ch-fab-ic"></span>` +
+    `<span class="ch-bar2"><i></i><span class="ch-hex">${CH_HEX}</span><span class="ch-bar-tx"></span></span><span class="ch-badge hidden"></span>`;
+  b.onclick = () => (chPending() ? chestOpen() : chestInfo());
+  document.body.append(b);
+  chFab = b;
+  return b;
+}
+// Ritar bubblan som om kistmätaren hade x XP (antalet öppnade kistor är det som är sparat)
+function chFabDraw(x) {
+  const b = chFab;
+  if (!b) return 0;
+  const s = chState(), earned = Math.floor(x / CHEST_COST), p = Math.max(0, earned - s.opened), prog = x - earned * CHEST_COST;
+  const type = p ? chTypeOf(s.opened + 1) : chTypeOf(earned + 1);
+  const ic = b.querySelector(".ch-fab-ic");
+  if (ic.dataset.t !== type.id) { ic.dataset.t = type.id; ic.innerHTML = chestSVG(type); }
+  b.className = b.className.replace(/\bcht-\w+/g, "").trim() + " cht-" + type.id;
+  const fill = b.querySelector(".ch-bar2 i");
+  if (chShownProg != null && prog < chShownProg) { fill.style.transition = "none"; fill.style.width = "0%"; void fill.offsetWidth; fill.style.transition = ""; }
+  chShownProg = prog;
+  fill.style.width = Math.round(100 * prog / CHEST_COST) + "%";
+  b.querySelector(".ch-bar-tx").textContent = `${prog}/${CHEST_COST}`;
+  const badge = b.querySelector(".ch-badge");
+  badge.textContent = p > 9999 ? "9999+" : String(p);
+  badge.classList.toggle("hidden", !p);
+  b.classList.toggle("ready", p > 0);
+  b.title = p ? `Öppna ${type.name.toLowerCase()} (${p} att öppna)` : `${prog}/${CHEST_COST} XP till nästa ${type.name.toLowerCase()}`;
+  b.setAttribute("aria-label", b.title);
+  return p;
+}
+// Visar x – och firar när mätaren blev full (siffran räknas upp, ljud och gnistor)
+function chFabSet(x) {
+  const before = chShown == null ? Math.floor(x / CHEST_COST) : Math.floor(chShown / CHEST_COST);
+  chShown = x;
+  chFabDraw(x);
+  if (Math.floor(x / CHEST_COST) > before && chFab) {
+    const badge = chFab.querySelector(".ch-badge");
+    playClass(badge, "pop"); playClass(chFab.querySelector(".ch-fab-ic"), "ch-jump");
+    sfx("chestGet", 0);
+    if (animOn()) burst(badge, ["✨", "⭐", "💛"], 10);
+  }
+}
+function chFabShowable() {
+  const v = typeof currentView === "undefined" ? "" : currentView, c = document.body.classList;
+  if (!v || (typeof STUDY_VIEWS !== "undefined" && STUDY_VIEWS.has(v))) return false;
+  return !c.contains("login-mode") && !c.contains("chat-open") && !c.contains("notes-open");
+}
+// Fyller mätaren från det som visades till det som är sparat (utan kulor)
+async function chFabCountTo(to) {
+  const from = chShown;
+  if (!animOn() || from == null || to <= from) return chFabSet(to);
+  chFlying = true;
+  try {
+    const steps = Math.min(12, Math.max(3, Math.ceil((to - from) / 10)));
+    for (let i = 1; i <= steps; i++) { chFabSet(Math.round(from + (to - from) * i / steps)); await new Promise(r => setTimeout(r, 60)); }
+  } finally { chFlying = false; }
+}
+function chFabSync() {
+  const b = chFabBuild();
+  const vis = chFabShowable();
+  b.classList.toggle("fab-hide", !vis);
+  if (!vis || chFlying) return;
+  const real = chState().xp;
+  if (chShown == null || real < chShown) { chShown = real; chShownProg = null; chFabDraw(real); return; }
+  if (chLeave) { setTimeout(chFabFly, 380); return; }
+  if (real !== chShown) chFabCountTo(real); else chFabDraw(real);
+}
+
+// När man går ut ur en övning: XP-chippet ligger kvar där det var och töms medan XP:n flyger till mätaren
+async function chFabFly() {
+  const cap = chLeave;
+  if (!cap || chFlying || !chFab) return;
+  chLeave = null;
+  chFlying = true;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  let hud = null;
+  try {
+    // Vänta tills rutor som ny nivå och märken är borta
+    for (let i = 0; i < 40 && document.querySelector(".mpop-bg, .fx-lvl, .chest-bg, .cdlg-bg"); i++) await wait(250);
+    const target = chState().xp, from = chShown ?? target;
+    if (!animOn() || !chFabShowable()) { chFabSet(target); return; }
+    hud = el("span", cap.cls + " ch-hudclone");
+    hud.innerHTML = cap.html;
+    hud.style.left = cap.rect.left + "px"; hud.style.top = Math.max(8, cap.rect.top) + "px";
+    hud.style.width = cap.rect.width + "px"; hud.style.height = cap.rect.height + "px";
+    document.body.append(hud);
+    const num = hud.querySelector(".fx-hud-n");
+    const bar = chFab.querySelector(".ch-bar2");
+    const n = Math.max(6, Math.min(16, Math.round(cap.xp / 3)));
+    await wait(220);
+    let arrived = 0;
+    await new Promise(done => {
+      for (let i = 0; i < n; i++) setTimeout(() => {
+        if (!hud.isConnected) return done();
+        const r0 = hud.getBoundingClientRect(), r1 = bar.getBoundingClientRect();
+        const a = { x: r0.left + Math.min(18, r0.width / 2), y: r0.top + r0.height / 2 };
+        const b = { x: r1.left + r1.width * (.35 + Math.random() * .4), y: r1.top + r1.height / 2 };
+        if (num) num.textContent = Math.max(0, Math.round(cap.xp * (1 - (i + 1) / n)));
+        playClass(hud, "pop");
+        const orb = el("span", "ch-orb");
+        orb.style.left = a.x + "px"; orb.style.top = a.y + "px";
+        document.body.append(orb);
+        const dx = b.x - a.x, dy = b.y - a.y, bend = (Math.random() - .5) * 160, lift = -50 - Math.random() * 70;
+        orb.animate([
+          { transform: "translate(-50%,-50%) scale(.3)", opacity: 0 },
+          { transform: `translate(calc(-50% + ${Math.round(dx * .3 + bend)}px), calc(-50% + ${Math.round(dy * .25 + lift)}px)) scale(1.15)`, opacity: 1, offset: .35 },
+          { transform: `translate(calc(-50% + ${Math.round(dx)}px), calc(-50% + ${Math.round(dy)}px)) scale(.55)`, opacity: .95 }
+        ], { duration: 640 + Math.random() * 180, easing: "cubic-bezier(.45,0,.55,1)" }).onfinish = () => {
+          orb.remove();
+          arrived++;
+          chFabSet(Math.round(from + (target - from) * arrived / n));
+          playClass(bar, "ch-bar-hit");
+          sfx("xpOrb", arrived / n);
+          if (arrived >= n) done();
+        };
+      }, i * 75);
+    });
+    if (num) num.textContent = "0";
+    await new Promise(r => { hud.animate([{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(.6)" }], { duration: 300, easing: "ease-in" }).onfinish = r; });
+  } finally {
+    hud?.remove();
+    chFlying = false;
+    if (chFab && chShown !== chState().xp && chFabShowable()) chFabSet(chState().xp);
+  }
+}
+// Fångar XP-chippet innan övningen byts mot en annan vy (render tömmer sidan)
+(function chHookRender() {
+  if (typeof render !== "function") return;
+  const real = render;
+  render = function (tplId, name) {
+    let cap = null;
+    try {
+      if (typeof STUDY_VIEWS !== "undefined" && STUDY_VIEWS.has(currentView) && !STUDY_VIEWS.has(name)) {
+        const hud = view.querySelector(".fx-hud"), xp = typeof fxRound !== "undefined" ? fxRound.xp : 0;
+        const r = hud?.getBoundingClientRect();
+        if (hud && xp > 0 && r && r.width) cap = { rect: { left: r.left, top: r.top, width: r.width, height: r.height }, xp, html: hud.innerHTML, cls: hud.className.replace(/\bpop\b/g, "") };
+      }
+    } catch { /* bara en animation */ }
+    if (cap) chLeave = cap;   // innan vyn byts – bubblan ritas när den nya vyn är klar
+    try { return real.apply(this, arguments); }
+    catch (e) { if (cap && chLeave === cap) chLeave = null; throw e; }   // t.ex. låst under ett prov
+  };
+})();
+
+// Ny kista mitt i en övning: en liten popup som är borta inom en sekund (ingen text-toast)
+function chPopNew(type, n = 1) {
+  sfx("chestGet", 1);
+  document.querySelector(".ch-pop")?.remove();
+  const pop = el("div", "ch-pop cht-" + type.id);
+  const ic = el("span", "ch-pop-ic"); ic.innerHTML = chestSVG(type);
+  pop.append(ic, el("b", "", n > 1 ? `${n} nya kistor!` : `Ny ${type.name.toLowerCase()}!`));
+  pop.setAttribute("role", "status");
+  document.body.append(pop);
+  setTimeout(() => pop.remove(), 1000);
+}
+
+// Bubblan följer med vyerna, chatten, dokumenten och tangentbordet
+(function chFabInit() {
+  const prev = typeof klViewChange === "function" ? klViewChange : null;
+  window.klViewChange = function (name) {
+    if (prev) prev(name);
+    chFabSync();
+  };
+  let was = "";
+  new MutationObserver(() => {
+    const c = document.body.className;
+    if (c === was) return;
+    was = c;
+    if (chFab) chFab.classList.toggle("fab-hide", !chFabShowable());
+    if (chFabShowable() && !chFlying && chShown != null && chShown !== chState().xp) chFabSync();
+  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  if (typeof currentView !== "undefined" && currentView) chFabSync();
+})();
+
 // Startsidan ritades innan den här filen laddades – rita om maskotkortet så att kistan kommer med
 if (typeof currentView !== "undefined" && currentView === "home" && typeof renderHomeMascot === "function") renderHomeMascot();

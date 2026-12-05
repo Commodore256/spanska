@@ -134,6 +134,13 @@ Stäng och öppna appen på enheterna för att få den nya versionen.
 - **🧹 Städa korten** (`clean.js`, workerläget `cleanCards`): flaggar kort lokalt (`clNeedsFix`, `clLoose`), skickar bara
   dem (40 per anrop, `MODEL_WORD`) med övriga kort som korta `ref`, skriver om förklaringar och sparar grupper i
   `mcGroups` (synkas). `c.cl` = hash av kortet när det är kollat. Ångra efteråt.
+- **🎁 Kistbubblan** (`chest.js`): `.ch-fab` ligger ovanför dokumentbubblan (Brawl Box-stil: kista på gul skylt, röd
+  boll = kistor att öppna, XP-mätare). Döljs i övningarna (`STUDY_VIEWS`), när chatt/dokument är öppna och när tangentbordet
+  är uppe. Den ritar bara nytt när den syns (`chShown`): `render` kapslas in och fångar XP-chippet (`.fx-hud`) när man
+  lämnar en övning (`chLeave`), och `chFabFly` låter en kopia av chippet tömmas medan XP-kulor (`.ch-orb`) flyger till
+  mätaren (ljudet `xpOrb`, `chestGet` när en kista blir klar). Ny kista i en övning: `chPopNew` (popup i 1 s, ljud).
+  Kistöppningen (`chRun`/`chOne`/`chSummary`) har inga knappar – ett tryck går vidare, och efter sammanfattningen öppnas
+  nästa kista direkt.
 - **🔊 Ljudeffekter** (`sfx.js`, laddas före app.js): egna syntetiserade ljud med Web Audio – inga ljudfiler.
   `sfx(namn, arg)` spelar ett ljud (`correct` med kombo, `wrong`, `shatter`, `milestone`, `xp`, `coin`, `star`, `complete`,
   `fail`, `levelup`, `achievement`, `mastered`, `goal`, `streak`, `heart`, `unlock`, `popup`, `buy`, `powerup`, `add`,

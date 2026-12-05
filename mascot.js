@@ -473,10 +473,8 @@ function renderHomeMascot() {
   figBtn.append(fig);
   const side = el("div", "hm-side");
   const bubble = el("div", "hm-bubble", text);
-  // Kistan med XP-mätaren (chest.js). Mynt, garderob och utmaningar finns när du sveper åt höger.
-  const row = el("div", "hm-row");
-  if (typeof chestHomeEl === "function") row.append(chestHomeEl());
-  side.append(bubble, row);
+  // Kistan med XP-mätaren är en bubbla ovanför dokumentbubblan (chest.js). Mynt, garderob och utmaningar finns när du sveper åt höger.
+  side.append(bubble);
   box.append(figBtn, side);
   figBtn.onclick = () => {
     const m = mPick(["happy", "love", "wave", "celebrate", "shock", "think"]);
