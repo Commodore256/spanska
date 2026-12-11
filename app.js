@@ -2433,10 +2433,10 @@ let autoNextT = null;
 function autoNextStop() { autoNextT?.stop(); autoNextT = null; }
 // Fyller knappen som en nedräkning och trycker på den när tiden är ute. Ett tryck i "hold" (rutan med svaret)
 // stoppar nedräkningen, så att man kan läsa i lugn och ro. Väntar medan chatten, en meny eller en ruta är öppen.
-function autoNext(btn, { wrong = false, hold = null } = {}) {
+function autoNext(btn, { wrong = false, hold = null, extra = 0 } = {}) {
   autoNextStop();
   if (!btn || !autoNextOn()) return null;
-  const ms = autoNextMs(wrong);
+  const ms = autoNextMs(wrong) + Math.max(0, Math.round(extra || 0));
   let timer = 0, poll = 0, stopped = false;
   const blocked = () => document.hidden || document.body.classList.contains("chat-open") || document.body.classList.contains("notes-open")
     || !!document.querySelector(".mpop-bg, .cdlg-bg, .chest-bg, .fx-lvl, .exw-bg, .mwait-bg, .drawer-bg.open");
@@ -2473,9 +2473,9 @@ function autoNext(btn, { wrong = false, hold = null } = {}) {
   return api;
 }
 // Visar Nästa-knappen efter ett svar (och räknar ner om Gå vidare automatiskt är på)
-function revealNext(btn, ok, hold = null) {
+function revealNext(btn, ok, hold = null, extra = 0) {
   btn.classList.remove("hidden"); btn.focus();
-  autoNext(btn, { wrong: !ok, hold });
+  autoNext(btn, { wrong: !ok, hold, extra });
 }
 
 function showDone(deck, text, again, right = 0, total = 0, { countPerfect = true } = {}) {
@@ -2944,6 +2944,76 @@ async function aiGrade(question, correct, answer, c = cfg()) {
     body: JSON.stringify({ mode: "grade", question, correct, answer, kind: practiceKind, cfg: aiCfgPayload(c) })
   }, 30000);
 }
+// ---------- AI:ns rättning: en egen ruta där allt AI:n säger är grönt (det du kunde) eller rött (det som saknades) ----------
+function aiFbLists(g) {
+  const clean = a => (Array.isArray(a) ? a : []).map(x => String(x || "").trim()).filter(Boolean);
+  let good = clean(g?.good), missing = clean(g?.missing);
+  // Äldre AI-server (bara en mening): hela meningen får färgen efter om svaret var godkänt
+  if (!good.length && !missing.length && g?.feedback) (g.ok ? good : missing).push(String(g.feedback).trim());
+  return { good, missing };
+}
+function aiNoteText(g) {
+  const { good, missing } = aiFbLists(g);
+  const t = [...good.map(x => "✓ " + x), ...missing.map(x => "✗ " + x)].join(" ");
+  return t ? `${t} (${g.score} %)` : null;
+}
+// Extra tid innan "Gå vidare automatiskt" byter fråga: längre fråga och mer som saknades = mer att läsa
+function aiReadMs(question, g, facitText = "") {
+  const { missing } = aiFbLists(g);
+  if (g?.ok && !missing.length) return 0;
+  const ms = 1200 + 220 * wordCount(question) + 380 * wordCount(missing.join(" ")) + (g?.ok ? 0 : 150 * wordCount(facitText));
+  return Math.min(30000, ms);
+}
+function aiFbBox(g) {
+  const { good, missing } = aiFbLists(g);
+  const score = Math.max(0, Math.min(100, Math.round(Number(g?.score) || 0)));
+  const ok = !!g?.ok;
+  const box = el("div", "aifb " + (ok ? "is-ok" : "is-no"));
+  // Huvud: ugglan, vem som rättat och poängen i en ring som fylls
+  const head = el("div", "aifb-head");
+  const owl = typeof mascotEl === "function" ? mascotEl(ok ? "happy" : "sad", "aifb-owl") : el("div", "aifb-owl");
+  const who = el("div", "aifb-who");
+  who.append(el("b", "", (typeof mName === "function" ? mName() : "AI:n") + " har rättat"),
+    el("small", "", ok ? (missing.length ? "Godkänt – men det finns mer att lägga till" : "Godkänt – snyggt!") : "Inte godkänt än – titta på det röda"));
+  const ring = el("div", "aifb-ring");
+  ring.innerHTML = `<svg viewBox="0 0 40 40" aria-hidden="true"><circle class="aifb-ring-bg" cx="20" cy="20" r="16"/><circle class="aifb-ring-fg" cx="20" cy="20" r="16" pathLength="100" stroke-dasharray="0 100"/></svg>`;
+  const num = el("span", "aifb-num", "0");
+  ring.append(num);
+  ring.setAttribute("aria-label", score + " procent");
+  head.append(owl, who, ring);
+  box.append(head);
+  let i = 0;
+  const sec = (cls, icon, title, items) => {
+    if (!items.length) return;
+    const d = el("div", "aifb-sec " + cls);
+    d.append(el("div", "aifb-h", title));
+    const ul = el("ul", "aifb-list");
+    for (const t of items) {
+      const li = el("li", "");
+      li.style.setProperty("--i", i++);
+      li.append(el("span", "aifb-ic", icon), el("span", "aifb-tx", t));
+      ul.append(li);
+    }
+    d.append(ul);
+    box.append(d);
+  };
+  sec("good", "✓", "Det här kunde du", good);
+  sec("bad", "+", ok ? "Lägg till nästa gång" : "Det här saknades eller blev fel", missing);
+  if (autoNextOn() && (missing.length || !ok)) box.append(el("small", "aifb-hold", "Tryck i rutan om du vill stanna kvar och läsa"));
+  // Ringen fylls och siffran räknas upp
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    ring.querySelector(".aifb-ring-fg")?.setAttribute("stroke-dasharray", `${score} 100`);
+    const t0 = performance.now(), dur = 700;
+    const step = now => {
+      const k = Math.min(1, (now - t0) / dur);
+      num.textContent = Math.round(score * (1 - Math.pow(1 - k, 3)));
+      if (k < 1 && num.isConnected) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }));
+  return box;
+}
+
 function runHard(deck) {
   titleEl.textContent = "Svårt läge";
   render("tpl-hard", "hard");
@@ -2997,22 +3067,24 @@ function runHard(deck) {
   }
 
   // Resultat av ett kort (gemensamt för alla vägar)
-  let lastGiven = null, lastNote = null, lastHow = null;
+  let lastGiven = null, lastNote = null, lastHow = null, lastRead = 0;
   function finish(ok, mode, fromEl) {
     answered = true; dk.hide();
     sess.log({ ...histEntry(cur, lastGiven, ok, lastHow), note: lastNote });
-    lastGiven = lastNote = lastHow = null;
+    const read = lastRead;
+    lastGiven = lastNote = lastHow = null; lastRead = 0;
     if (ok) { if (!cur.retry) right++; done++; playClass(promptCard, "pop"); burst(promptCard, ["✨", "⭐", "💪", "💫"], 10); }
     else { requeueWrong(queue, cur, deck); playClass(promptCard, "shake"); }
     sess.answer(cur.item, ok, fromEl || promptCard, mode, cur.retry);
     setPbar(done, total);
     if (isLanguage()) speak(cur.item.es);
-    revealNext(btnNext, ok, feedback);
+    revealNext(btnNext, ok, feedback, read);
   }
   function showFacit(cls, title, extra) {
     feedback.className = "feedback " + cls; feedback.innerHTML = "";
     feedback.append(el("b", "", title));
-    if (extra) feedback.append(el("div", "hard-ai", extra));
+    if (extra instanceof Node) feedback.append(extra);
+    else if (extra) feedback.append(el("div", "hard-ai", extra));
     const f = el("div", "hard-facit"); f.append(el("small", "", answerLabel() + ":"), el("span", "", facit()));
     feedback.append(f);
     playClass(feedback, "pop-in");
@@ -3058,6 +3130,7 @@ function runHard(deck) {
       if (r === "ok") showFacit("ok", "✓ " + phrPick("praise"));
       else if (r === "almost") showFacit("almost", "✓ " + almostText(correct).split(":")[0]);
       else showFacit("no", "✗ Inte riktigt");
+      if (r !== "ok") lastRead = Math.min(8000, 200 * wordCount(correct));
       return finish(r !== "no", "write");
     }
     // Långt svar: AI:n rättar, annars bedömer du själv
@@ -3067,8 +3140,9 @@ function runHard(deck) {
       try {
         const g = await aiGrade(q(), correct, given);
         if (cur !== id || !alive(feedback)) return;
-        showFacit(g.ok ? "ok" : "no", g.ok ? `✓ ${phrPick("praise")} (${g.score} %)` : `✗ Inte riktigt (${g.score} %)`, g.feedback ? "🤖 " + g.feedback : "");
-        lastNote = g.feedback ? `${g.feedback} (${g.score} %)` : null;
+        showFacit(g.ok ? "ok" : "no", g.ok ? `✓ ${phrPick("praise")}` : "✗ Inte riktigt", aiFbBox(g));
+        lastNote = aiNoteText(g);
+        lastRead = aiReadMs(q(), g, correct);
         return finish(!!g.ok, "write");
       } catch (err) {
         if (cur !== id || !alive(feedback)) return;
@@ -3233,17 +3307,43 @@ function mcHits(w, toks) {
   return false;
 }
 // Döljer begreppet i en förklaring. Korta svar (enstaka ord) lämnas orörda.
+// Bara ord som är SAMMA som begreppet döljs (också böjt: aktiebolag – aktiebolaget – aktiebolagen).
+// Delar av sammansatta ord och ord som bara liknar begreppet lämnas kvar, så att texten går att förstå.
+const MC_SUFFIX = /^(?:e|a|n|r|s|t|en|et|na|ar|er|or|ns|rna|ens|ets|ars|ers|ors|arna|erna|orna|arnas|ernas|ornas|ande|ende)$/;
+function mcTermWords(term) {
+  const w = stripAccents(String(withoutParens(term) || "").toLowerCase()).split(/[^\p{L}\p{N}\-]+/u).filter(Boolean);
+  while (w.length > 1 && ["en", "ett", "a", "an", "the", "att", "to"].includes(w[0])) w.shift();
+  return w.length && w.length <= 5 ? w : null;
+}
+function mcSameWord(W, t) {
+  if (W === t) return true;
+  if (t.length >= 4 && W.length > t.length && W.startsWith(t) && MC_SUFFIX.test(W.slice(t.length))) return true;   // kostnad → kostnaden
+  if (W.length >= 4 && t.length > W.length && t.startsWith(W) && MC_SUFFIX.test(t.slice(W.length))) return true;   // kostnader → kostnad
+  return false;
+}
 function mcMask(text, term) {
   const s = String(text || "");
   // Bara ämnen: i språk står fråga och svar på olika språk (namn och lånord ska inte döljas i en mening)
   if (!term || wordCount(s) < 4 || isLanguage()) return s;
-  const toks = mcTermToks(term);
-  if (!toks.length) return s;
-  let hit = false;
-  let out = s.replace(/[\p{L}\p{N}][\p{L}\p{N}\-]*/gu, w => (mcHits(w, toks) ? (hit = true, "–") : w));
-  if (!hit) return s;
+  const words = mcTermWords(term);
+  if (!words) return s;
+  const toks = [...s.matchAll(/[\p{L}\p{N}][\p{L}\p{N}\-]*/gu)].map(m => ({ a: m.index, b: m.index + m[0].length, w: stripAccents(m[0].toLowerCase()) }));
+  const spans = [];
+  for (let i = 0; i + words.length <= toks.length; i++) {
+    let all = true;
+    for (let k = 0; k < words.length && all; k++) {
+      // Inne i ett flerordsbegrepp ska orden stå i rad (bara mellanslag/bindestreck emellan)
+      if (k && !/^[\s\-–]*$/.test(s.slice(toks[i + k - 1].b, toks[i + k].a))) all = false;
+      else if (!mcSameWord(toks[i + k].w, words[k])) all = false;
+    }
+    if (all) { spans.push([toks[i].a, toks[i + words.length - 1].b]); i += words.length - 1; }
+  }
+  if (!spans.length) return s;
+  let out = "", at = 0;
+  for (const [a, b] of spans) { out += s.slice(at, a) + "–"; at = b; }
+  out += s.slice(at);
   out = out.replace(/–(\s*[-–]?\s*–)+/g, "–");
-  // "Kommanditdelägare är en delägare som …" → "En – som …"
+  // "Kommanditdelägare är en delägare som …" → "En delägare som …"
   const m = out.match(/^\s*–\s*(?:är|betyder|kallas|innebär|=|:|-)\s+(.+)$/i);
   if (m && m[1].length > 8) out = m[1].charAt(0).toUpperCase() + m[1].slice(1);
   return out.trim();

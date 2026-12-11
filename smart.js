@@ -1051,7 +1051,7 @@ function smartPlay(deck, len, ctx0, opts = {}) {
         try {
           const g = await aiGrade(askText, correct, given);
           if (S.cur !== was || !alive(fb)) return;
-          return done(!g.ok ? 1 : g.score >= 85 ? 3 : 2, given, { note: g.feedback ? `${g.feedback} (${g.score} %)` : null, aiScore: g.score, fromEl: card });
+          return done(!g.ok ? 1 : g.score >= 85 ? 3 : 2, given, { note: aiNoteText(g), aiScore: g.score, ai: g, read: aiReadMs(askText, g, correct), fromEl: card });
         } catch (err) {
           if (S.cur !== was || !alive(fb)) return;
           return selfJudge(given, "AI:n kunde inte rätta just nu – jämför själv med facit:");
@@ -1142,8 +1142,9 @@ function smartPlay(deck, len, ctx0, opts = {}) {
     fb.innerHTML = "";
     if (!x.judged) {
       const title = ok ? (x.almost ? "✓ " + almostText(correct).split(":")[0] : "✓ " + phrPick("praise")) : x.how === "dk" ? "Inga problem – här är svaret" : "✗ Inte riktigt";
-      fb.append(el("b", "", title + (x.aiScore != null ? ` (${x.aiScore} %)` : "")));
-      if (x.note) fb.append(el("div", "hard-ai", "🤖 " + x.note));
+      fb.append(el("b", "", title + (x.aiScore != null && !x.ai ? ` (${x.aiScore} %)` : "")));
+      if (x.ai) fb.append(aiFbBox(x.ai));
+      else if (x.note) fb.append(el("div", "hard-ai", "🤖 " + x.note));
       if (!ok || x.almost || fmt.type === "explain") {
         const f = el("div", "hard-facit"); f.append(el("small", "", (fmt.ans === "sv" ? L.sv : L.es) + ":"), el("span", "", correct)); fb.append(f);
       }
@@ -1166,7 +1167,7 @@ function smartPlay(deck, len, ctx0, opts = {}) {
     x.nextRow.classList.remove("hidden");
     setPbar(S.step, estTotal());
     persist(null);
-    if (autoNextOn()) { x.nextBtn.focus(); autoNext(x.nextBtn, { wrong: !ok, hold: fb }); }   // Inställningar → Gå vidare automatiskt
+    if (autoNextOn()) { x.nextBtn.focus(); autoNext(x.nextBtn, { wrong: !ok, hold: fb, extra: x.read || 0 }); }   // Inställningar → Gå vidare automatiskt
     else if (x.auto && !got.length) setTimeout(() => { if (S.cur === st && alive(x.nextBtn)) next(); }, 1100);
     else x.nextBtn.focus();
     document.onkeydown = e => {

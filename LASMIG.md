@@ -114,6 +114,14 @@ Stäng och öppna appen på enheterna för att få den nya versionen.
   `autoNext(btn, { wrong, hold })` i `app.js` fyller Fortsätt/Nästa som en nedräkning (`.cd-run`, vid fel ×1,6),
   trycker på knappen när tiden är ute, stoppas av ett tryck i `hold` och väntar medan chatt/menyer/popupar är öppna.
   `revealNext()` används i Flerval, Skrivförhör, Lyssna, Uttal, Verb och Svårt läge; Smart och röstläget följer tiden.
+  `autoNext(..., { extra })` lägger till lästid: `aiReadMs(fråga, g, facit)` ger extra tid när AI:n hittade något
+  som saknades (1,2 s + 0,22 s/ord i frågan + 0,38 s/ord i det som saknades, + facit vid fel; högst 30 s).
+- **AI-rättningens ruta** (`aiFbBox(g)` i `app.js`, `.aifb` i `style.css`): workerns läge `grade` svarar nu med
+  `good` (det som var rätt, grönt) och `missing` (det som saknades/var fel, rött) utöver `feedback`. Ugglan, procent
+  i en ring som fylls, punkterna glider in. Äldre worker (bara `feedback`) → meningen färgas efter `ok`.
+  Används i Svårt läge och Smart pluggande; `aiNoteText(g)` ger texten till historiken.
+- **"–" i flerval** (`mcMask`): bara ord som är samma som begreppet döljs (med böjningsändelser, `MC_SUFFIX`),
+  flerordsbegrepp bara när hela frasen står i rad. Delar av sammansatta ord och liknande ord lämnas kvar.
   ⚡ och ⏩ finns också i lektionernas topprad (Äventyr och Matte).
 - **Tangentbordet på mobilen** (`kbWatch` sist i `app.js`): viewport-taggen har `interactive-widget=resizes-content`
   (Android/Chrome gör sidan kortare så att `.adv-footer` med Kontrollera ligger ovanför tangentbordet); annars sätts
