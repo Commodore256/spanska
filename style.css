@@ -5145,3 +5145,23 @@ html[data-theme="dark"] .dr-tile.ready { background: linear-gradient(180deg, #5c
 [data-anim="off"] .dr-rays, [data-anim="off"] .dr-flame-svg, [data-anim="off"] .dr-fl-in, [data-anim="off"] .dr-tile.ready, [data-anim="off"] .dr-dot.on,
 [data-anim="off"] .dr-claim.go, [data-anim="off"] .dr-rv-coin svg, [data-anim="off"] .dr-tile.mega::before { animation: none !important; }
 @media (max-width: 380px) { .dr-grid { gap: 6px; padding: 14px 10px 6px; } .dr-ic { width: 38px; } .dr-ic .chest-svg { width: 38px; } }
+/* Kalendern i dagliga belöningar: svep mellan omgångar om 10 dagar */
+.dr-nav { display: flex; align-items: center; gap: 8px; padding: 14px 14px 0; }
+.dr-navb { width: 40px; height: 40px; flex: none; border-radius: 14px; border: 2px solid color-mix(in srgb, #f59f00 55%, transparent); border-bottom-width: 4px;
+  background: color-mix(in srgb, #ffd43b 16%, var(--card)); color: #d9480f; font-size: 1.5rem; font-weight: 900; line-height: 1; cursor: pointer; }
+.dr-navb:disabled { opacity: .35; cursor: default; }
+.dr-navb:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 2px; }
+.dr-navl { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; border: 0; background: none; color: var(--text); cursor: default; font: inherit; padding: 0; }
+.dr-navl b { font-size: 1rem; }
+.dr-navl small { font-size: .72rem; font-weight: 700; color: var(--muted); }
+.dr-navl.away { cursor: pointer; }
+.dr-navl.away small { color: #e8590c; }
+.dr-pager { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; outline: none; }
+.dr-pager::-webkit-scrollbar { display: none; }
+.dr-pager.dragging { scroll-snap-type: none; cursor: grabbing; user-select: none; }
+.dr-page { flex: 0 0 100%; box-sizing: border-box; scroll-snap-align: start; scroll-snap-stop: always; padding-top: 12px; }
+.dr-tile.noanim { animation: none; }
+.dr-tile.ready.noanim { animation: dr-pulse 1.2s ease-in-out infinite; }
+.dr-date { font-size: .58rem; font-weight: 800; color: var(--muted); opacity: .85; white-space: nowrap; }
+.dr-tile.missed { opacity: .5; filter: grayscale(.9); border-style: dashed; }
+.dr-tile.missed .dr-amt { text-decoration: line-through; text-decoration-thickness: 2px; }

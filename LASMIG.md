@@ -288,4 +288,7 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
 - Hämtad dag sparas i `app.daily = {d: "ÅÅÅÅ-MM-DD", n}` (synkas, så samma dag inte kan hämtas på två enheter).
   Kan hämtas när `todayCount() > 0` och `d` inte är idag. Röd prick `.dr-dot.on` på 🔥-rutan när den väntar;
   `awardPractice` är inlindad så att första svaret för dagen ger en toast.
+- Kalendern: en sida (`.dr-page`) per omgång om 10 dagar i `.dr-pager` (scroll-snap; svep, ‹ ›, piltangenter eller dra
+  med musen). Upp till 30 omgångar bakåt och 5 framåt, med datum (`drDateOf`). Hämtade dagar sparas i `app.daily.h`
+  (datum → dag, de senaste 400); passerade dagar utan hämtning visas grå (`.missed`).
 

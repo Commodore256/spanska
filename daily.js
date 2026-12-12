@@ -10,6 +10,16 @@
 // Bryts streaken börjar det om från dag 1. Hämtad dag sparas i "app.daily" (synkas, så man inte kan hämta två gånger).
 
 function drState() { const v = load("app.daily", null); return v && typeof v === "object" ? v : { d: "", n: 0 }; }
+// Hämtade dagar: { "ÅÅÅÅ-MM-DD": dag i streaken } (de senaste ~400)
+function drHistory() {
+  const st = drState(), h = st.h && typeof st.h === "object" ? { ...st.h } : {};
+  if (st.d && h[st.d] == null) h[st.d] = st.n || 0;
+  return h;
+}
+// Datumet för dag n i streaken, räknat från dagens dag t
+function drDateOf(n, t) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + (n - t)); return d; }
+const DR_MON = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
+function drDateText(d) { return `${d.getDate()} ${DR_MON[d.getMonth()]}`; }
 function drPracticedToday() { return todayCount() > 0; }
 // Vilken dag i streaken idag är (räknas även om du inte har övat än – då är det dagen du kan låsa upp)
 function drDayToday() { return drPracticedToday() ? currentStreak() : currentStreak() + 1; }
@@ -90,24 +100,87 @@ function drDraw(box, close, justClaimed = 0) {
   head.append(fl, ht, x);
   box.append(head);
 
-  // Rutnätet: den här omgången om 10 dagar (dag 5 är lite bättre, dag 10 är megakistan)
-  const start = Math.floor((today - 1) / 10) * 10 + 1;
-  const grid = el("div", "dr-grid");
-  for (let n = start; n < start + 10; n++) {
-    const r = drReward(n);
-    const done = n < today || (n === today && claimed);
-    const isToday = n === today && !claimed;
-    const t = el("div", "dr-tile" + (r.big === 2 ? " mega" : r.big === 1 ? " five" : "") + (done ? " done" : "") + (isToday ? (practiced ? " ready" : " locked") : "") + (n > today ? " future" : ""));
-    t.style.setProperty("--i", n - start);
-    t.append(el("small", "dr-day", n === today ? "IDAG" : `Dag ${n}`), drIcon(r), el("b", "dr-amt" + (r.kind === "chest" ? " chest" : ""), drLabel(r)));
-    if (r.kind === "chest") t.append(el("span", "dr-plus", `+${r.coins}`));
-    if (done) { const c = el("span", "dr-check"); c.innerHTML = `<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>`; t.append(c); }
-    if (isToday && !practiced) { const l = el("span", "dr-lock"); l.innerHTML = `<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`; t.append(l); }
-    if (isToday && practiced) { t.append(el("span", "dr-ribbon", "ÖPPNA")); t.setAttribute("role", "button"); t.tabIndex = 0; t.onclick = () => drClaim(box, close, t); }
-    if (n === today && justClaimed) t.classList.add("just");
-    grid.append(t);
+  // Kalendern: en sida per omgång om 10 dagar (dag 5 är lite bättre, dag 10 är megakistan).
+  // Svep (eller ‹ ›) för att se tidigare och kommande dagar.
+  const start = Math.floor((today - 1) / 10) * 10 + 1, cur = (start - 1) / 10;
+  const first = Math.max(0, cur - 30), last = cur + 5;
+  const hist = drHistory();
+  const nav = el("div", "dr-nav");
+  const prevB = el("button", "dr-navb", "‹"), nextB = el("button", "dr-navb", "›"), lab = el("button", "dr-navl");
+  prevB.type = nextB.type = lab.type = "button";
+  prevB.setAttribute("aria-label", "Tidigare dagar"); nextB.setAttribute("aria-label", "Kommande dagar");
+  nav.append(prevB, lab, nextB);
+  const pager = el("div", "dr-pager");
+  for (let pg = first; pg <= last; pg++) {
+    const page = el("div", "dr-grid dr-page" + (pg === cur ? " cur" : ""));
+    page.dataset.pg = pg;
+    for (let n = pg * 10 + 1; n <= pg * 10 + 10; n++) {
+      const r = drReward(n), date = drDateOf(n, today), key = todayKey(date);
+      const isToday = n === today, past = n < today;
+      const got = (isToday && claimed) || (past && hist[key] != null);
+      const t = el("div", "dr-tile" + (r.big === 2 ? " mega" : r.big === 1 ? " five" : "") + (got ? " done" : "") + (past && !got ? " missed" : "")
+        + (isToday && !claimed ? (practiced ? " ready" : " locked") : "") + (n > today ? " future" : ""));
+      t.style.setProperty("--i", pg === cur ? n - pg * 10 - 1 : 0);
+      if (pg !== cur) t.classList.add("noanim");
+      t.append(el("small", "dr-day", isToday ? "IDAG" : `Dag ${n}`), drIcon(r), el("b", "dr-amt" + (r.kind === "chest" ? " chest" : ""), drLabel(r)));
+      if (r.kind === "chest") t.append(el("span", "dr-plus", `+${r.coins}`));
+      t.append(el("small", "dr-date", drDateText(date)));
+      if (got) { const c = el("span", "dr-check"); c.innerHTML = `<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>`; t.append(c); }
+      if (past && !got) t.title = "Ingen belöning hämtades den dagen";
+      if (isToday && !claimed && !practiced) { const l = el("span", "dr-lock"); l.innerHTML = `<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`; t.append(l); }
+      if (isToday && !claimed && practiced) { t.append(el("span", "dr-ribbon", "ÖPPNA")); t.setAttribute("role", "button"); t.tabIndex = 0; t.onclick = () => drClaim(box, close, t); }
+      if (isToday && justClaimed) t.classList.add("just");
+      page.append(t);
+    }
+    pager.append(page);
   }
-  box.append(grid);
+  box.append(nav, pager);
+  // Vilken sida syns? Uppdatera rubriken och pilarna
+  const pageNow = () => first + Math.round(pager.scrollLeft / Math.max(1, pager.clientWidth));
+  const setLabel = () => {
+    const pg = pageNow(), a = pg * 10 + 1, b = a + 9;
+    lab.innerHTML = "";
+    lab.append(el("b", "", `Dag ${a}–${b}`), el("small", "", pg === cur ? "Den här omgången" : `${drDateText(drDateOf(a, today))} – ${drDateText(drDateOf(b, today))}` + (pg !== cur ? " · tryck för idag" : "")));
+    lab.classList.toggle("away", pg !== cur);
+    prevB.disabled = pg <= first; nextB.disabled = pg >= last;
+  };
+  const goPage = (pg, smooth = true) => pager.scrollTo({ left: (pg - first) * pager.clientWidth, behavior: smooth && animOn() ? "smooth" : "auto" });
+  prevB.onclick = () => goPage(pageNow() - 1);
+  nextB.onclick = () => goPage(pageNow() + 1);
+  lab.onclick = () => goPage(cur);
+  let st = 0;
+  pager.addEventListener("scroll", () => { clearTimeout(st); st = setTimeout(setLabel, 60); }, { passive: true });
+  // Med musen: dra i sidled (på mobilen sköter fingret svepningen)
+  let drag = null;
+  pager.addEventListener("pointerdown", e => {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    drag = { x: e.clientX, left: pager.scrollLeft, moved: false, id: e.pointerId };
+  });
+  pager.addEventListener("pointermove", e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    if (!drag.moved && Math.abs(dx) < 6) return;
+    if (!drag.moved) { drag.moved = true; pager.classList.add("dragging"); try { pager.setPointerCapture(drag.id); } catch { /* går inte alltid */ } }
+    pager.scrollLeft = drag.left - dx;
+  });
+  pager.addEventListener("pointercancel", () => { drag = null; pager.classList.remove("dragging"); });
+  pager.addEventListener("pointerup", e => {
+    if (!drag) return;
+    const d = drag; drag = null;
+    if (!d.moved) return;
+    pager.classList.remove("dragging");
+    const dx = e.clientX - d.x, w = pager.clientWidth;
+    const base = first + Math.round(d.left / w);
+    goPage(Math.abs(dx) > w * 0.18 ? base + (dx < 0 ? 1 : -1) : base);
+    // Ett drag ska inte räknas som ett tryck på en ruta
+    pager.addEventListener("click", ev => { ev.stopPropagation(); ev.preventDefault(); }, { capture: true, once: true });
+  });
+  pager.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft") { e.preventDefault(); goPage(pageNow() - 1); }
+    if (e.key === "ArrowRight") { e.preventDefault(); goPage(pageNow() + 1); }
+  });
+  pager.tabIndex = 0;
+  requestAnimationFrame(() => { goPage(cur, false); setLabel(); });
 
   // Nästa stora belöning
   const next = el("div", "dr-next");
@@ -125,7 +198,7 @@ function drDraw(box, close, justClaimed = 0) {
   else if (!practiced) {
     btn.textContent = "Öva för att låsa upp";
     btn.onclick = () => { close(); if (typeof showPracticeMenu === "function" && typeof myCardsDeck === "function") { try { showPracticeMenu({ ...myCardsDeck(cards), back: showHome }); } catch { /* startsidan får duga */ } } };
-  } else { btn.textContent = "Öppna dagens belöning"; btn.classList.add("go"); btn.onclick = () => drClaim(box, close, grid.querySelector(".dr-tile.ready")); }
+  } else { btn.textContent = "Öppna dagens belöning"; btn.classList.add("go"); btn.onclick = () => drClaim(box, close, box.querySelector(".dr-page.cur .dr-tile.ready")); }
   box.append(btn);
   box.append(el("p", "dr-foot", "Belöningen blir lite bättre för varje dag i rad. Var 5:e dag: en kista. Var 10:e dag: en megakista. Missar du en dag börjar streaken om från dag 1."));
 }
@@ -142,7 +215,9 @@ async function drClaim(box, close, tile) {
   drBusy = true;
   const n = currentStreak(), r = drReward(n);
   // Sparas direkt – stänger du appen mitt i animationen har du ändå fått allt
-  save("app.daily", { d: todayKey(), n });
+  const h = drHistory(); h[todayKey()] = n;
+  const keep = Object.keys(h).sort().slice(-400);
+  save("app.daily", { d: todayKey(), n, h: Object.fromEntries(keep.map(k => [k, h[k]])) });
   earnCoins(r.coins);
   if (r.kind === "coins" && r.xp && typeof chAdd === "function") chAdd(r.xp);
   try {
