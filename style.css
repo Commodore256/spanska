@@ -5778,3 +5778,8 @@ body.tch-dots-side[data-pg-page="teach"] .pg-dots { left: var(--tch-dots-x, 50%)
 .tch-dface.side .tch-dbub { max-width: none; }
 .tch-dface.side .tch-dbtns { width: auto; }
 .tch-dface.side .tch-dtxt { max-height: 40vh; }
+/* Dämpat ljus på bänken: lite mörkare och varmare, mörkast ut mot kanterna */
+.tch-wood { filter: brightness(.86) saturate(.95); }
+.tch-dface::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: radial-gradient(ellipse 75% 70% at 50% 42%, rgba(28, 16, 5, .1), rgba(28, 16, 5, .42)); }
+.tch-sheet { filter: brightness(.95) sepia(.06); }
