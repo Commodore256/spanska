@@ -376,6 +376,12 @@ function tchBoard(S, items, opt = {}) {
   S.lines = [];
   return tchAdd(S, items, opt);
 }
+// Syns klassrummet just nu? (startsidans klassrum ritas i förväg i bakgrunden – då ska kritan inte låta)
+function tchVisible(S) {
+  if (document.hidden || !S.sc.isConnected) return false;
+  if (S.sc.closest(".tch-view")) return true;
+  return document.body.dataset.pgPage === "teach" && currentView === "home";
+}
 function tchAdd(S, items, { instant = false } = {}) {
   if (S.writeDone) S.writeDone();
   const c = S.chalk, els = [];
@@ -408,7 +414,7 @@ function tchAdd(S, items, { instant = false } = {}) {
       e.style.setProperty("--d", d.toFixed(2) + "s"); e.style.setProperty("--dl", t.toFixed(2) + "s");
       e.classList.add("w");
       const at = t;
-      setTimeout(() => { if (e.isConnected && e.classList.contains("w")) sfx("chalk", d); }, at * 1000);
+      setTimeout(() => { if (e.isConnected && e.classList.contains("w") && tchVisible(S)) sfx("chalk", d); }, at * 1000);
       t += d * .92;
     }
     const done = () => { clearTimeout(S.writeT); S.writeDone = null; resolve(); };
