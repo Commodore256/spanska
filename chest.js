@@ -18,7 +18,9 @@ const RARITIES = [
   { id: "super", name: "Super Rare", c1: "#5fd0ff", c2: "#1460d6", glow: "#9fe3ff", dupe: 35 },
   { id: "epic", name: "Epic", c1: "#d991ff", c2: "#7a2bd1", glow: "#e7b8ff", dupe: 60 },
   { id: "mythic", name: "Mythic", c1: "#ff6f8e", c2: "#c4123d", glow: "#ffb1c2", dupe: 100 },
-  { id: "legendary", name: "Legendary", c1: "#ffe46b", c2: "#f07800", glow: "#fff3b0", dupe: 180 }
+  { id: "legendary", name: "Legendary", c1: "#ffe46b", c2: "#f07800", glow: "#fff3b0", dupe: 180 },
+  // Över Legendary: finns inte i kistor – bara genom att byta 5 Legendary mot 1 (cosmic.js)
+  { id: "cosmic", name: "Kosmisk", c1: "#b197fc", c2: "#1b0a3d", glow: "#e5dbff", dupe: 400, noChest: true }
 ];
 const RAR_BY_ID = Object.fromEntries(RARITIES.map((r, i) => [r.id, { ...r, lvl: i }]));
 
@@ -33,6 +35,11 @@ const OLD_RARITY = {
   "hand-icecream": "common", "hand-balloon": "common", "hand-maracas": "rare", "hand-football": "rare", "hand-fan": "rare", "hand-churro": "super",
   "hand-mic": "super", "hand-guitar": "epic", "hand-book": "epic", "hand-wand": "epic", "hand-flag": "rare", "hand-sweflag": "super"
 };
+
+// En drakvinge (vänster; den högra speglas). Flaxar runt axeln.
+function dragonWing(cls, tr) {
+  return `<g class="${cls}"><g ${tr}><path d="M76 138 L42 90 L4 82 Q14 100 2 114 Q20 116 8 134 Q26 134 18 154 Q36 148 38 168 Q54 158 68 158 Z" fill="url(#dw{U})" stroke="#fcc419" stroke-width="2.4" stroke-linejoin="round"/><path d="M76 138 L42 90 L4 82 M42 90 L2 114 M42 90 L8 134 M42 90 L18 154 M50 108 L38 168" stroke="#fcc419" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".9"/><path d="M42 90 L36 80 L46 86 Z" fill="#fff3bf"/><circle class="m-ember" cx="20" cy="150" r="2.2" fill="#ffa94d"/><circle class="m-ember e2" cx="10" cy="124" r="1.8" fill="#ffd43b"/></g></g>`;
+}
 
 // ---------- Nya prylar som bara finns i kistor ----------
 const CHEST_ITEMS = [
@@ -83,6 +90,11 @@ const CHEST_ITEMS = [
   { id: "body-jetpack", slot: "body", name: "Jetpack", rarity: "legendary",
     back: `<rect x="36" y="126" width="26" height="60" rx="11" fill="#ced4da" stroke="#495057" stroke-width="2.5"/><rect x="138" y="126" width="26" height="60" rx="11" fill="#ced4da" stroke="#495057" stroke-width="2.5"/><rect x="36" y="126" width="26" height="15" rx="7.5" fill="#e03131"/><rect x="138" y="126" width="26" height="15" rx="7.5" fill="#e03131"/><path d="M41 150 V176 M143 150 V176" stroke="#fff" stroke-width="3" opacity=".6" stroke-linecap="round"/><path d="M41 186 L57 186 L53 196 L45 196 Z M143 186 L159 186 L155 196 L147 196 Z" fill="#495057"/><g class="m-jet"><path d="M44 196 Q49 224 49 232 Q53 222 54 196 Z M146 196 Q151 224 151 232 Q155 222 156 196 Z" fill="#ff6b00"/><path d="M46 196 Q49 214 49 220 Q51 212 52 196 Z M148 196 Q151 214 151 220 Q153 212 154 196 Z" fill="#ffe066"/></g>`,
     svg: `<path d="M74 132 Q90 150 92 196 M126 132 Q110 150 108 196" stroke="#343a40" stroke-width="5" fill="none"/><rect x="90" y="150" width="20" height="12" rx="3" fill="#fcc419" stroke="#495057" stroke-width="2"/>` },
+  { id: "face-dragon", slot: "face", name: "Drakögon", rarity: "legendary",
+    svg: `<defs><radialGradient id="de{U}" cx=".5" cy=".5" r=".55"><stop offset="0" stop-color="#fffbe0"/><stop offset=".4" stop-color="#ffc21a"/><stop offset="1" stop-color="#d9480f"/></radialGradient></defs><circle class="m-glow" cx="78" cy="81" r="19" fill="#ff922b" opacity=".5"/><circle class="m-glow" cx="122" cy="81" r="19" fill="#ff922b" opacity=".5"/><path d="M58 70 Q70 62 92 70 M108 70 Q130 62 142 70" stroke="#7a2a00" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M56 68 L50 60 L62 64 Z M144 68 L150 60 L138 64 Z" fill="#c92a2a"/><circle cx="78" cy="81" r="12" fill="url(#de{U})" stroke="#7a2a00" stroke-width="2.2"/><circle cx="122" cy="81" r="12" fill="url(#de{U})" stroke="#7a2a00" stroke-width="2.2"/><path class="m-slit" d="M78 70 Q82.5 81 78 92 Q73.5 81 78 70 Z" fill="#1a0800"/><path class="m-slit" d="M122 70 Q126.5 81 122 92 Q117.5 81 122 70 Z" fill="#1a0800"/><circle cx="73.5" cy="76.5" r="2.3" fill="#fff"/><circle cx="117.5" cy="76.5" r="2.3" fill="#fff"/><g class="m-smoke"><circle cx="54" cy="70" r="3.5" fill="#ced4da" opacity=".55"/><circle cx="50" cy="62" r="4.5" fill="#ced4da" opacity=".4"/><circle cx="146" cy="70" r="3.5" fill="#ced4da" opacity=".55"/><circle cx="150" cy="62" r="4.5" fill="#ced4da" opacity=".4"/></g>` },
+  { id: "body-dragon", slot: "body", name: "Drakvingar", rarity: "legendary", view: "-12 66 224 150",
+    back: `<defs><linearGradient id="dw{U}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e03131"/><stop offset=".6" stop-color="#862e9c"/><stop offset="1" stop-color="#3b0a45"/></linearGradient></defs>${dragonWing("m-dflap-l", "")}${dragonWing("m-dflap-r", 'transform="matrix(-1 0 0 1 200 0)"')}`,
+    svg: `<path d="M68 134 Q100 150 132 134" stroke="#7a1010" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M68 134 Q100 150 132 134" stroke="#fcc419" stroke-width="2" fill="none" stroke-dasharray="4 4" stroke-linecap="round"/><path d="M100 138 L92 146 L100 158 L108 146 Z" fill="#e03131" stroke="#fcc419" stroke-width="2"/><path class="m-tw" d="${mStar(100, 147, 3.5)}" fill="#fff"/>` },
   { id: "hand-orb", slot: "hand", name: "Kristallkula", rarity: "legendary",
     svg: `<defs><radialGradient id="ob{U}" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="#f8f0ff"/><stop offset=".35" stop-color="#b197fc"/><stop offset=".8" stop-color="#5f3dc4"/><stop offset="1" stop-color="#22d3ee"/></radialGradient></defs><path d="M146 192 L156 176" stroke="#7a4a1e" stroke-width="5" stroke-linecap="round"/><path d="M152 178 H180 L176 170 H156 Z" fill="#fcc419" stroke="#e67700" stroke-width="2"/><g class="m-float"><circle class="m-glow" cx="166" cy="148" r="24" fill="#b197fc" opacity=".35"/><circle cx="166" cy="148" r="18" fill="url(#ob{U})" stroke="#e5dbff" stroke-width="1.5"/><path class="m-swirl" d="M156 150 Q160 138 170 142 Q178 146 172 154 Q166 160 160 154" stroke="#fff" stroke-width="2" fill="none" opacity=".75" stroke-linecap="round"/><path class="m-tw" d="${mStar(184, 130, 5)}" fill="#fff"/></g>` }
 ];
@@ -274,8 +286,11 @@ function chestInfo() {
   }
   box.append(types, el("p", "muted small", "Raritet – ju sällsyntare, desto coolare:"));
   const rr = el("div", "chi-rar");
-  for (const r of RARITIES) { const t = el("span", "rar-tag r-" + r.id, r.name); rr.append(t); }
+  for (const r of RARITIES) { if (r.noChest) continue; const t = el("span", "rar-tag r-" + r.id, r.name); rr.append(t); }
   box.append(rr, el("p", "muted small", "Får du en pryl du redan har blir den till mynt. Vissa prylar finns bara i kistor. Ibland finns en gratis uppgradering i kistan (oftare i stora kistor och megakistor) – den höjer valfri uppgradering i butiken ett steg. I inventoryt kan du byta 5 prylar med samma raritet mot en med en raritet högre."));
+  const cos = el("p", "muted small chi-cos");
+  cos.append(el("span", "rar-tag r-cosmic", "Kosmisk"), document.createTextNode(" Över Legendary. Finns aldrig i kistor – byt 5 Legendary mot 1 i 🎒 Inventory → 🔄 Byt upp."));
+  box.append(cos);
   const row = el("div", "cdlg-row"), ok = el("button", "btn good", "Okej!");
   row.append(ok); box.append(row); bg.append(box); document.body.append(bg);
   requestAnimationFrame(() => bg.classList.add("show"));

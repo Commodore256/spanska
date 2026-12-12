@@ -30,6 +30,7 @@ const FILES = [
   "./pager.js",
   "./timer.js",
   "./chest.js",
+  "./cosmic.js",
   "./skin.js",
   "./mathcore.js",
   "./math.js",

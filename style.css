@@ -5492,3 +5492,161 @@ button.tch-l.lesson.todo { color: rgba(255,255,255,.78); }
 .tch-scene.tch-wide .tch-btn { font-size: .92rem; padding: 8px 13px; }
 .tch-scene.tch-wide .tch-btn.small { font-size: .78rem; padding: 5px 10px; }
 body.tch-dots-side[data-pg-page="teach"] .pg-dots { left: var(--tch-dots-x, 50%); }
+
+/* =====================================================================
+   🌌 Kosmiska prylar (cosmic.js) och de nya Legendary-prylarna (Drakögon, Drakvingar)
+   ===================================================================== */
+@property --cos-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.r-cosmic { --r1: #b197fc; --r2: #1b0a3d; --rg: #e5dbff; }
+.rar-tag.r-cosmic { background: linear-gradient(90deg, #ff6ec7, #a78bfa, #38bdf8, #63e6be, #a78bfa, #ff6ec7); background-size: 300% 100%;
+  animation: cos-shift 3s linear infinite; box-shadow: 0 0 8px rgba(177,151,252,.8); }
+@keyframes cos-shift { to { background-position: 300% 0; } }
+.chi-cos { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+/* Rymden som bakgrund: stjärnor, nebulosor och en regnbågsvirvel som snurrar */
+.inv-cell.r-cosmic, [data-theme] .inv-cell.r-cosmic, .mview .inv-cell.r-cosmic, .shop-cell.r-cosmic .shop-pic, .tu-slot.r-cosmic, .cos-card {
+  background:
+    radial-gradient(1.2px 1.2px at 18% 24%, #fff 60%, transparent 70%), radial-gradient(1px 1px at 72% 18%, #fff 60%, transparent 70%),
+    radial-gradient(1.6px 1.6px at 40% 78%, #fff 60%, transparent 70%), radial-gradient(1px 1px at 86% 62%, #fff 60%, transparent 70%),
+    radial-gradient(1px 1px at 10% 86%, #e5dbff 60%, transparent 70%), radial-gradient(1.3px 1.3px at 60% 44%, #c5f6fa 60%, transparent 70%),
+    radial-gradient(circle at 28% 32%, rgba(247,131,172,.6), transparent 48%), radial-gradient(circle at 76% 72%, rgba(77,171,247,.55), transparent 50%),
+    radial-gradient(circle at 50% 50%, #3b1a7a, #0b0420 78%);
+  isolation: isolate; box-shadow: 0 0 0 2px #b197fc, 0 0 14px rgba(177,151,252,.85), inset 0 0 16px rgba(229,219,255,.35);
+  animation: cos-cellglow 2.4s ease-in-out infinite; }
+.inv-cell.r-cosmic::before, .shop-cell.r-cosmic .shop-pic::before, .tu-slot.r-cosmic::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: conic-gradient(from var(--cos-a), rgba(247,131,172,.45), rgba(151,117,250,.05), rgba(102,217,232,.45), rgba(99,230,190,.08), rgba(247,131,172,.45));
+  mix-blend-mode: screen; animation: cos-turn 5s linear infinite; }
+.inv-cell.r-cosmic small { color: #fff; text-shadow: 0 0 6px #9775fa, 0 1px 2px #000; }
+@keyframes cos-turn { to { --cos-a: 360deg; } }
+@keyframes cos-cellglow { 0%, 100% { box-shadow: 0 0 0 2px #b197fc, 0 0 12px rgba(177,151,252,.7), inset 0 0 14px rgba(229,219,255,.3); }
+  50% { box-shadow: 0 0 0 2px #e5dbff, 0 0 22px rgba(102,217,232,.85), inset 0 0 20px rgba(229,219,255,.5); } }
+
+/* Svarta hålet */
+:is(.mascot, .item-icon) .m-disk-f { animation: cos-dash .7s linear infinite; }
+:is(.mascot, .item-icon) .m-disk-b { animation: cos-dash-r 1.1s linear infinite; }
+:is(.mascot, .item-icon) .m-dash-c { animation: cos-dash 1.4s linear infinite; }
+@keyframes cos-dash { to { stroke-dashoffset: -24; } }
+@keyframes cos-dash-r { to { stroke-dashoffset: 24; } }
+:is(.mascot, .item-icon) .m-ring { transform-box: fill-box; transform-origin: center; animation: ch-spin 3s linear infinite; }
+:is(.mascot, .item-icon) .m-fall { transform-box: fill-box; transform-origin: center; animation: cos-fall 2.2s ease-in infinite; }
+:is(.mascot, .item-icon) .m-fall.f2 { animation-duration: 2.6s; animation-delay: -.6s; }
+:is(.mascot, .item-icon) .m-fall.f3 { animation-duration: 2.4s; animation-delay: -1.2s; }
+:is(.mascot, .item-icon) .m-fall.f4 { animation-duration: 2.9s; animation-delay: -1.8s; }
+@keyframes cos-fall {
+  0% { transform: translate(46px, 1px) scale(1); opacity: 0; } 8% { opacity: 1; }
+  25% { transform: translate(0, 11px) scale(1); } 45% { transform: translate(-34px, 0) scale(.85); }
+  62% { transform: translate(0, -7px) scale(.7); opacity: .8; } 80% { transform: translate(15px, 1px) scale(.5); }
+  100% { transform: translate(0, 0) scale(.1); opacity: 0; } }
+/* Supernova-ögonen */
+:is(.mascot, .item-icon) .m-spin { transform-box: fill-box; transform-origin: center; animation: ch-spin 5s linear infinite; }
+:is(.mascot, .item-icon) .m-spin-r { transform-box: fill-box; transform-origin: center; animation: ch-spin 8s linear infinite reverse; }
+:is(.mascot, .item-icon) .m-nova { transform-box: fill-box; transform-origin: center; animation: cos-nova 2.6s ease-out infinite; }
+@keyframes cos-nova { 0% { transform: scale(.6); opacity: 1; } 70% { opacity: .25; } 100% { transform: scale(3.4); opacity: 0; } }
+:is(.mascot, .item-icon) .m-core { transform-box: fill-box; transform-origin: center; animation: cos-core 1.3s ease-in-out infinite; }
+@keyframes cos-core { 50% { transform: scale(1.3); } }
+:is(.mascot, .item-icon) .m-orb { animation: cos-orb 2.2s linear infinite; }
+@keyframes cos-orb { 0%, 100% { transform: translate(15px, 0); } 12.5% { transform: translate(10.6px, 10.6px); } 25% { transform: translate(0, 15px); }
+  37.5% { transform: translate(-10.6px, 10.6px); } 50% { transform: translate(-15px, 0); } 62.5% { transform: translate(-10.6px, -10.6px); }
+  75% { transform: translate(0, -15px); } 87.5% { transform: translate(10.6px, -10.6px); } }
+/* Galaxmanteln */
+:is(.mascot, .item-icon) .m-cape { transform-box: view-box; transform-origin: 100px 130px; animation: cos-cape 3.2s ease-in-out infinite; }
+@keyframes cos-cape { 0%, 100% { transform: skewX(0) scaleY(1); } 30% { transform: skewX(2deg) scaleY(1.015); } 70% { transform: skewX(-2deg) scaleY(.995); } }
+:is(.mascot, .item-icon) .m-galaxy { transform-box: fill-box; transform-origin: center; animation: ch-spin 9s linear infinite reverse; }
+:is(.mascot, .item-icon) .m-galaxy.g2 { animation-duration: 6s; }
+:is(.mascot, .item-icon) .m-galaxy.g3 { animation-duration: 7.5s; animation-direction: normal; }
+:is(.mascot, .item-icon) .m-neb { transform-box: fill-box; transform-origin: center; animation: cos-neb 5s ease-in-out infinite alternate; }
+:is(.mascot, .item-icon) .m-neb.n2 { animation-delay: -2s; }
+:is(.mascot, .item-icon) .m-neb.n3 { animation-delay: -3.5s; }
+@keyframes cos-neb { 0% { transform: scale(.85) translate(-3px, 2px); opacity: .7; } 100% { transform: scale(1.15) translate(3px, -2px); opacity: 1; } }
+:is(.mascot, .item-icon) .m-shoot { opacity: 0; animation: cos-shoot 4.5s linear infinite; }
+:is(.mascot, .item-icon) .m-shoot.s2 { animation-delay: -2.2s; }
+@keyframes cos-shoot { 0%, 68% { transform: translate(0, 0); opacity: 0; } 71% { opacity: 1; } 86%, 100% { transform: translate(44px, 20px); opacity: 0; } }
+/* Stjärnvalen */
+:is(.mascot, .item-icon) .m-swim { transform-box: fill-box; transform-origin: center; animation: cos-swim 6s ease-in-out infinite; }
+@keyframes cos-swim { 0%, 100% { transform: translate(0, 0) rotate(0); } 12.5% { transform: translate(-6px, -5px) rotate(-5deg); } 25% { transform: translate(-11px, 0) rotate(0); }
+  37.5% { transform: translate(-6px, 5px) rotate(5deg); } 50% { transform: translate(0, 0) rotate(0); } 62.5% { transform: translate(6px, -5px) rotate(-5deg); }
+  75% { transform: translate(11px, 0) rotate(0); } 87.5% { transform: translate(6px, 5px) rotate(5deg); } }
+:is(.mascot, .item-icon) .m-node { transform-box: fill-box; transform-origin: center; animation: cos-node 1.6s ease-in-out infinite; }
+@keyframes cos-node { 0%, 100% { transform: scale(.7); opacity: .6; } 50% { transform: scale(1.5); opacity: 1; } }
+:is(.mascot, .item-icon) .m-const { animation: cos-dash 2.2s linear infinite; }
+:is(.mascot, .item-icon) .m-spout { transform-box: fill-box; transform-origin: 50% 100%; animation: cos-spout 3.6s ease-out infinite; }
+@keyframes cos-spout { 0%, 55% { transform: translateY(8px) scale(.2); opacity: 0; } 62% { opacity: 1; } 80% { transform: translateY(-3px) scale(1.1); opacity: 1; } 100% { transform: translateY(-8px) scale(1.25); opacity: 0; } }
+:is(.mascot, .item-icon) .m-trail { animation: cos-trail 1.4s ease-out infinite; }
+@keyframes cos-trail { 0% { transform: translateX(-4px); opacity: 1; } 100% { transform: translateX(8px); opacity: 0; } }
+/* Norrskenet när hela Kosmos-setet är på */
+.mascot .m-au1, .mascot .m-au2 { transform-box: fill-box; transform-origin: center; animation: cos-au 6s ease-in-out infinite alternate; }
+.mascot .m-au2 { animation-duration: 8s; animation-delay: -3s; animation-direction: alternate-reverse; }
+@keyframes cos-au { 0% { transform: translateX(-8px) skewX(-6deg); opacity: .5; } 100% { transform: translateX(8px) skewX(6deg); opacity: 1; } }
+/* Drakvingar och Drakögon (Legendary) */
+:is(.mascot, .item-icon) .m-dflap-l { transform-box: view-box; transform-origin: 76px 138px; animation: cos-dflap-l 1.2s ease-in-out infinite; }
+:is(.mascot, .item-icon) .m-dflap-r { transform-box: view-box; transform-origin: 124px 138px; animation: cos-dflap-r 1.2s ease-in-out infinite; }
+@keyframes cos-dflap-l { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(16deg) scaleY(.92); } }
+@keyframes cos-dflap-r { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-16deg) scaleY(.92); } }
+:is(.mascot, .item-icon) .m-ember { transform-box: fill-box; animation: cos-ember 1.8s ease-out infinite; }
+:is(.mascot, .item-icon) .m-ember.e2 { animation-delay: -.9s; }
+@keyframes cos-ember { 0% { transform: translate(0, 0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(-6px, -26px); opacity: 0; } }
+:is(.mascot, .item-icon) .m-slit { transform-box: fill-box; transform-origin: center; animation: cos-slit 3.5s ease-in-out infinite; }
+@keyframes cos-slit { 0%, 80%, 100% { transform: scaleX(1); } 88% { transform: scaleX(.3); } }
+:is(.mascot, .item-icon) .m-smoke { animation: cos-smoke 2.6s ease-out infinite; }
+@keyframes cos-smoke { 0% { transform: translateY(4px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-14px); opacity: 0; } }
+[data-anim="off"] :is(.mascot, .item-icon) :is(.m-disk-f, .m-disk-b, .m-dash-c, .m-ring, .m-fall, .m-spin, .m-spin-r, .m-nova, .m-core, .m-orb, .m-cape, .m-galaxy, .m-neb,
+  .m-shoot, .m-swim, .m-node, .m-const, .m-spout, .m-trail, .m-au1, .m-au2, .m-dflap-l, .m-dflap-r, .m-ember, .m-slit, .m-smoke, .m-tw, .m-glow, .m-float) { animation: none !important; }
+[data-anim="off"] :is(.mascot, .item-icon) :is(.m-fall, .m-shoot) { opacity: 0; }
+[data-anim="off"] :is(.inv-cell, .tu-slot, .shop-pic, .rar-tag).r-cosmic, [data-anim="off"] :is(.inv-cell, .tu-slot, .shop-pic).r-cosmic::before { animation: none !important; }
+
+/* Avslöjandet: fem Legendary blir en kosmisk pryl */
+.cos-bg { position: fixed; inset: 0; z-index: 990; display: grid; place-items: center; overflow: hidden; cursor: pointer; background: #000;
+  opacity: 0; transition: opacity .45s; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+.cos-bg.show { opacity: 1; }
+.cos-bg.out { opacity: 0; }
+.cos-space { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, #14072e 0%, #000 72%); }
+.cos-neb { position: absolute; inset: -60%; opacity: 0; transition: opacity 1.4s;
+  background: radial-gradient(30vmax circle at 40% 42%, rgba(247,131,172,.55), transparent), radial-gradient(30vmax circle at 60% 56%, rgba(77,171,247,.5), transparent),
+    radial-gradient(26vmax circle at 48% 62%, rgba(99,230,190,.35), transparent), radial-gradient(26vmax circle at 56% 38%, rgba(151,117,250,.55), transparent);
+  animation: ch-spin 50s linear infinite; }
+.cos-bg.reveal .cos-neb { opacity: 1; }
+.cos-stars { position: absolute; inset: 0; }
+.cos-st { position: absolute; width: 3px; height: 3px; margin: -1.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px #e5dbff; opacity: 0; transform: scale(var(--s)); }
+.cos-bg.twinkle .cos-st { animation: cos-tw 1.1s ease-in-out var(--dl) infinite alternate; }
+.cos-bg.pull .cos-st { animation: cos-pull 1.45s cubic-bezier(.6,0,.9,.4) var(--dl) forwards; }
+@keyframes cos-tw { from { opacity: .15; } to { opacity: 1; } }
+@keyframes cos-pull { 0% { opacity: 1; transform: translate(0, 0) scale(var(--s)); } 100% { opacity: 1; transform: translate(var(--dx), var(--dy)) scale(.2); } }
+.cos-bg.pull::after { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: #fff; z-index: 2;
+  box-shadow: 0 0 30px 12px #e5dbff, 0 0 80px 30px #9775fa; animation: cos-coregrow 1.5s ease-in forwards; }
+@keyframes cos-coregrow { from { transform: scale(.2); } to { transform: scale(2.6); } }
+.cos-bg.bang::after { display: none; }
+.cos-bg.bang .cos-stars { opacity: 0; }
+.cos-bg.bang::before { content: ""; position: absolute; inset: 0; background: #fff; z-index: 5; pointer-events: none; animation: cos-flash 1s ease-out forwards; }
+@keyframes cos-flash { from { opacity: 1; } to { opacity: 0; } }
+.cos-wave { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px; border-radius: 50%; border: 4px solid #e5dbff; z-index: 4; pointer-events: none;
+  box-shadow: 0 0 24px #b197fc, inset 0 0 24px #66d9e8; animation: cos-wave 1.4s ease-out both; }
+@keyframes cos-wave { from { transform: scale(.2); opacity: 1; } to { transform: scale(26); opacity: 0; } }
+.cos-bg.quake { animation: cos-quake .7s linear; }
+@keyframes cos-quake { 10%, 50%, 90% { transform: translate(-9px, 4px); } 30%, 70% { transform: translate(9px, -5px); } }
+.cos-stage { position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 20px; text-align: center; }
+.cos-card { position: relative; width: min(60vw, 240px); aspect-ratio: 1; border-radius: 28px; display: grid; place-items: center; opacity: 0; transform: scale(.2) rotate(-25deg);
+  box-shadow: 0 0 0 3px #e5dbff, 0 0 40px 10px rgba(151,117,250,.85), 0 0 120px 40px rgba(102,217,232,.35); animation: none; }
+.cos-bg.reveal .cos-card { animation: cos-cardin 1s cubic-bezier(.2,1.5,.4,1) forwards, cos-cardbob 3s ease-in-out 1s infinite; }
+@keyframes cos-cardin { to { opacity: 1; transform: none; } }
+@keyframes cos-cardbob { 0%, 100% { opacity: 1; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-8px); } }
+.cos-pic { width: 80%; height: 80%; display: grid; place-items: center; }
+.cos-pic .item-icon, .cos-pic .item-icon svg { width: 100%; height: 100%; display: block; }
+.cos-rays { position: absolute; inset: -65%; z-index: -1; pointer-events: none; border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(229,219,255,.32) 0deg 6deg, transparent 6deg 18deg);
+  -webkit-mask: radial-gradient(circle, #000 22%, transparent 66%); mask: radial-gradient(circle, #000 22%, transparent 66%); animation: ch-spin 14s linear infinite; }
+.cos-ring { position: absolute; inset: -18%; border-radius: 50%; border: 2px dashed rgba(229,219,255,.65); pointer-events: none; animation: ch-spin 10s linear infinite reverse; }
+.cos-sign { display: flex; font: 900 clamp(2.3rem, 11vw, 4.2rem)/1 system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: .04em; }
+.cos-sign span { display: inline-block; opacity: 0; transform: translateY(30px) scale(.4); color: transparent;
+  background: linear-gradient(180deg, #fff 0%, #e5dbff 30%, #b197fc 55%, #66d9e8 80%, #fff 100%); -webkit-background-clip: text; background-clip: text;
+  filter: drop-shadow(0 0 10px rgba(177,151,252,.9)) drop-shadow(0 3px 0 #3b1a7a); }
+.cos-bg.reveal .cos-sign span { animation: cos-letter .5s cubic-bezier(.2,1.6,.4,1) calc(.35s + var(--i) * .09s) forwards, cos-letterbob 2s ease-in-out calc(1.4s + var(--i) * .1s) infinite; }
+@keyframes cos-letter { to { opacity: 1; transform: none; } }
+@keyframes cos-letterbob { 0%, 100% { opacity: 1; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-6px); } }
+.cos-name { opacity: 0; transform: translateY(10px); transition: opacity .5s, transform .5s; color: #fff; max-width: 340px; }
+.cos-name b { display: block; font-size: 1.5rem; font-weight: 900; text-shadow: 0 0 12px rgba(177,151,252,.9); }
+.cos-name small { display: block; margin-top: 4px; font-size: .9rem; color: #d0bfff; font-weight: 650; line-height: 1.35; }
+.cos-bg.named .cos-name { opacity: 1; transform: none; }
+.cos-hint { opacity: 0; color: #b197fc; font-weight: 800; font-size: .85rem; transition: opacity .4s; }
+.cos-bg.ready .cos-hint { opacity: .9; }
+[data-anim="off"] .cos-bg *, [data-anim="off"] .cos-bg::before, [data-anim="off"] .cos-bg::after { animation: none !important; }
+[data-anim="off"] .cos-card, [data-anim="off"] .cos-sign span { opacity: 1; transform: none; }
+.tu-slot.r-cosmic { position: relative; }

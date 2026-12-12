@@ -535,6 +535,34 @@ sfxDef("chest", 3, .3, (x, o = {}) => {
       }
       return 1.2;
     }
+    // 🌌 Kosmisk (cosmic.js): stjärnorna dras ihop – djup svällande ton, rymdglitter som stiger och ett mullrande sug
+    case "cosmic-charge": {
+      const d = 2.2;
+      sfxOsc(x, "sine", 38, 0, d, .32, { to: 92, atk: d * .9 });
+      sfxOsc(x, "sawtooth", 55, .2, d - .2, .035, { to: 220, lp: 900, q: 8, atk: d * .8 });
+      sfxNoise(x, .1, d - .1, .08, { f: 300, to: 7000, q: 2, atk: d * .9 });
+      sfxRumble(x, .3, d - .3, .24);
+      for (let k = 0; k < 9; k++) sfxBell(x, sfxPenta(8 + k), .2 + k * .2, .5, .03 + k * .004, { ratio: 3.01, index: .6, shine: .3 });
+      sfxOsc(x, "triangle", 880, d * .45, d * .55, .03, { to: 3520, atk: d * .5 });
+      return d + .05;
+    }
+    // Big bang: enorm smäll, krasch, en svävande kör (C-dur med 7:a och 9:a), djup drön och klockor som klättrar uppåt
+    case "cosmic-boom": {
+      sfxThump(x, 0, 1.4, 64, 18, 1.4);
+      sfxThump(x, .05, 1, 110, 30, .7);
+      sfxNoise(x, 0, 2, .34, { type: "lowpass", f: 3200, to: 90, atk: .001 });
+      sfxCrash(x, .02, 3.4, .13);
+      sfxRumble(x, 0, 2.6, .3);
+      sfxChoir(x, [sfxM(48), sfxM(55), sfxM(64), sfxM(71), sfxM(74)], .15, 3.6, .16, { atk: .5 });
+      sfxChoir(x, [sfxM(76), sfxM(79), sfxM(83)], .6, 3, .07, { atk: .8 });
+      sfxOsc(x, "sine", 65.4, .1, 3.6, .2, { atk: .3 });
+      const up = [60, 64, 67, 71, 74, 76, 79, 83, 86, 88];
+      up.forEach((m, i) => sfxBell(x, sfxM(m), .5 + i * .11, 1.2, .07, { index: .9, shine: .3 }));
+      sfxSparkle(x, .4, 14, .08, 15);
+      sfxSparkle(x, 1.6, 12, .06, 16);
+      sfxSparkle(x, 2.8, 10, .045, 17);
+      return 4;
+    }
     case "reveal": {
       const n = Math.min(7, lvl + 2);
       for (let k = 0; k < n; k++) { const f = sfxPenta(5 + k); sfxMallet(x, f, k * .065, .35, .2); sfxBell(x, f, k * .065, .5, .08, { index: .8 }); }

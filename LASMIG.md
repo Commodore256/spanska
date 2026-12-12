@@ -248,6 +248,7 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
 | `notes.js` / `chat.js` | Notes med flikar och chattarna med AI:n |
 | `exam.js` | Provläget: provet, låsningen, rättningen och resultatet |
 | `chest.js` | Kistorna: XP-mätaren, raritet, kistprylarna och öppningsanimationen |
+| `cosmic.js` | 🌌 Kosmiska prylar (över Legendary, bara genom Byt upp 5 Legendary → 1), norrskenet för hela setet och avslöjandet |
 | `pager.js` | Startsidans fyra sidor (garderob ← hem → klassrummet → äventyr) och svepet |
 | `teacher.js` | 🎓 Klassrummet: läraren (ugglan vid tavlan), planen, lektionerna, pratbubblan på startsidan och läraren under provet i kalendern |
 | `larare/` | Klassrummets bild (`klassrum.jpg` + suddig kopia) och reservtypsnittet för kritan (`tavla-reserv.woff`, Comic Relief, OFL) |
@@ -331,3 +332,14 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
   "Inte nu"/✕ = vänta 3 timmar.
 - **Kalendern**: `tchExamPanel(ex)` under ett kommande prov i dagvyn (betyg, sammanfattning, lektioner, svåraste områden,
   "Till klassrummet"). I lektionen: ✕ (spara och gå ut), 📄 anteckningar, ✋ räck upp handen.
+
+### 🌌 Kosmisk raritet (`cosmic.js`)
+- `RARITIES` har `cosmic` sist med `noChest: true` (visas inte i kistornas lista, kistornas vikter når den aldrig).
+  Prylarna (`COSMIC_ITEMS`, `it.cosmic = true`): `cos-blackhole` (huvud), `cos-supernova` (ansikte), `cos-galaxy` (kropp,
+  `back` = manteln bakom ugglan) och `cos-whale` (tillbehör). Ingen `price`/`chest`, så de finns varken i butiken eller i kistor.
+- Byt upp (`mascot.js`): `tradePool("cosmic")` = `cosmicPool()` (de du inte har). Bytet frågar först (`confirmDialog`) och
+  visar sedan `cosmicReveal(it)`: tystnad → stjärnor → de dras ihop → big bang (`sfx("chest", {kind: "cosmic-charge" / "cosmic-boom"})`)
+  → kortet, "KOSMISK!" bokstav för bokstav och namnet. Tryck för att stänga.
+- `cosmicAura(equip)` i `mascotSVG`: norrsken (maskat så att kanterna tonar ut) när alla fyra platser har kosmiska prylar.
+- Legendary är nu fem: Diamantkrona, Drakögon (`face-dragon`), Drakvingar (`body-dragon`, `dragonWing()` i `chest.js`), Jetpack och Kristallkula.
+- Animationerna är CSS-klasser `m-…` i style.css ("Kosmiska prylar"); allt stängs av med ✨ Animationer av.

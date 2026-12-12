@@ -332,6 +332,7 @@ function mascotSVG(mood = "idle", equip = getWardrobe().equip) {
   return `<svg viewBox="0 -34 200 252" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs><radialGradient id="mi{U}" cx=".42" cy=".38" r=".65"><stop offset="0" stop-color="#ffd884"/><stop offset=".5" stop-color="#f0a53c"/><stop offset="1" stop-color="#b8650f"/></radialGradient></defs>
 <ellipse class="m-shadow" cx="100" cy="212" rx="50" ry="7" fill="rgba(0,0,0,.16)"/>
+${typeof cosmicAura === "function" ? cosmicAura(equip) : ""}
 <g class="m-all">
   ${body?.back || ""}
   <g class="m-tail">${O.tail}</g>
@@ -372,7 +373,7 @@ function rarTag(it) { return typeof itemRarity === "function" ? el("span", "rar-
 function rarLvl(it) { return typeof itemRarity === "function" ? itemRarity(it).lvl : 0; }
 function itemIcon(it) {
   const d = el("span", "item-icon");
-  d.innerHTML = `<svg viewBox="${it.view || SLOT_VIEW[it.slot]}" aria-hidden="true">${it.back || ""}${it.svg.replaceAll("{U}", "i" + (++mascotUid))}</svg>`;
+  d.innerHTML = `<svg viewBox="${it.view || SLOT_VIEW[it.slot]}" aria-hidden="true">${((it.back || "") + it.svg).replaceAll("{U}", "i" + (++mascotUid))}</svg>`;
   return d;
 }
 
@@ -596,6 +597,7 @@ function showMascot(tab = "inv") {
     else if (!rar) info.textContent = "Välj 5 prylar med samma raritet. Du får en slumpad pryl med en raritet högre som du inte har.";
     else if (!nextRar) info.textContent = `${rar.name} är den högsta rariteten – den kan inte bytas upp.`;
     else if (!tradePool(nextRar.id).length) info.textContent = `Du har redan alla ${nextRar.name}-prylar – det finns inget att byta till.`;
+    else if (nextRar.id === "cosmic") info.textContent = picks.length < 5 ? `Legendary → 🌌 Kosmisk: välj ${5 - picks.length} till. Kosmiska prylar finns aldrig i kistor – bara här.` : "Tryck på Omvandla så smälter de fem ihop till en kosmisk pryl!";
     else info.textContent = picks.length < 5 ? `${rar.name} → ${nextRar.name}: välj ${5 - picks.length} till.` : `Tryck på Omvandla så blir de fem till en slumpad ${nextRar.name}-pryl.`;
     const go = el("button", "adv-btn tu-go", "OMVANDLA");
     go.type = "button"; go.disabled = !can;
@@ -628,6 +630,7 @@ function showMascot(tab = "inv") {
   // Prylar med rariteten som du inte har och som kan fås i kistor eller köpas
   function tradePool(rid) {
     const w = getWardrobe();
+    if (rid === "cosmic") return typeof cosmicPool === "function" ? cosmicPool() : [];
     return chDroppable().filter(it => itemRarity(it).id === rid && !w.owned[it.id]);
   }
   async function tradeGo(row, res, go) {
@@ -637,6 +640,8 @@ function showMascot(tab = "inv") {
     if (!next || ids.some(id => itemRarity(ITEM_BY_ID[id]).id !== r.id)) return;
     const pool = tradePool(next.id);
     if (!pool.length) return;
+    const cosmic = next.id === "cosmic";
+    if (cosmic && !(await confirmDialog({ title: "Byta 5 Legendary?", text: "De fem Legendary-prylarna försvinner (du kan få dem igen i kistor) och blir en kosmisk pryl som du inte har.", ok: "🌌 Byt", cancel: "Avbryt", icon: "🌌" }))) return;
     const got = mPick(pool);
     // Sparas direkt: de fem försvinner (tas av om du har dem på dig) och den nya läggs till
     const w = getWardrobe();
@@ -668,6 +673,7 @@ function showMascot(tab = "inv") {
       sfx("chest", { kind: "tease", lvl: next.lvl });
       await new Promise(ok => setTimeout(ok, 650));
     }
+    if (cosmic && typeof cosmicReveal === "function") { await cosmicReveal(got); drawTabs(); refreshMascotBits(); return; }
     sfx("chest", { kind: "reveal", lvl: next.lvl });
     drawTabs();
     const nr = view.querySelector(".tu-res");
@@ -718,7 +724,23 @@ function showMascot(tab = "inv") {
       }
       body.append(g3);
     }
-    const locked = ITEMS.filter(it => !it.price && !it.chest && !w.owned[it.id] && (filter === "all" || it.slot === filter));
+    // Kosmiska: finns inte i kistor – byt 5 Legendary mot 1
+    const cos = ITEMS.filter(it => it.cosmic && !w.owned[it.id] && (filter === "all" || it.slot === filter));
+    if (cos.length) {
+      body.append(el("h3", "shop-h", "🌌 Kosmiska"), el("p", "muted small", "Över Legendary. De finns aldrig i kistor och går inte att köpa – byt 5 Legendary-prylar mot 1 i 🎒 Inventory → 🔄 Byt upp. Tryck för att prova."));
+      const g4 = el("div", "shop-grid");
+      for (const [i, it] of cos.entries()) {
+        const b = el("button", "shop-cell chest-only" + rarCls(it) + (tryOn?.id === it.id ? " trying" : ""));
+        b.style.setProperty("--i", Math.min(i, 18));
+        const pic = el("span", "shop-pic"); pic.append(itemIcon(it));
+        if (tryOn?.id === it.id) pic.append(el("span", "shop-try", "Provar"));
+        b.append(pic, rarTag(it), el("b", "", it.name), el("span", "price", "🔄 5 Legendary"));
+        b.onclick = () => { tryOn = tryOn?.id === it.id ? null : it; drawTabs(); playClass(fig, "pop"); };
+        g4.append(b);
+      }
+      body.append(g4);
+    }
+    const locked = ITEMS.filter(it => !it.price && !it.chest && !it.cosmic && !w.owned[it.id] && (filter === "all" || it.slot === filter));
     if (locked.length) {
       body.append(el("h3", "shop-h", "🔒 Belöningar"), el("p", "muted small", "De här går inte att köpa – de låses upp med märken och utmaningar."));
       const g2 = el("div", "shop-grid");
@@ -742,7 +764,7 @@ function showMascot(tab = "inv") {
     const it = tryOn;
     bar.append(itemIcon(it));
     const info = el("div", "buy-info");
-    info.append(el("b", "", it.name), el("small", "muted", it.price ? "Du provar den nu" : it.chest ? `${typeof itemRarity === "function" ? itemRarity(it).name + " – " : ""}finns bara i kistor 🎁` : "Lås upp: " + unlockText(it)));
+    info.append(el("b", "", it.name), el("small", "muted", it.price ? "Du provar den nu" : it.cosmic ? "Kosmisk – byt 5 Legendary mot 1 i Inventory → Byt upp" : it.chest ? `${typeof itemRarity === "function" ? itemRarity(it).name + " – " : ""}finns bara i kistor 🎁` : "Lås upp: " + unlockText(it)));
     bar.append(info);
     if (it.price) {
       const lack = it.price - getCoins();
