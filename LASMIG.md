@@ -280,3 +280,12 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
   samma genus efter en artikel, `MC_GENDER`), 3) närmaste kort oavsett form, 4) felstavningar. Inget av det kräver AI.
 - **Toast/Ångra** ligger ovanför svep-raden när startsidans pager visas (`body.pager-on`).
 
+### 🔥 Dagliga belöningar (`daily.js`)
+- 🔥-rutan på startsidan (`.streak-chip`) öppnar menyn. `drReward(n)` för dag n i streaken: mynt `10 + 0,8·n` (max 80)
+  och kist-XP `10 + n/2` (max 50, via `chAdd`); var 5:e dag en kista (`normal`, från dag 30 `big`) + 1,5× mynt; var 10:e
+  dag `mega` + 2× mynt. Kistan öppnas med samma tryck-igenom-flöde som vanliga kistor (`drChestGift`, använder
+  `chRoll/chApply/chOne/chSummary`) men räknas inte mot kistmätaren.
+- Hämtad dag sparas i `app.daily = {d: "ÅÅÅÅ-MM-DD", n}` (synkas, så samma dag inte kan hämtas på två enheter).
+  Kan hämtas när `todayCount() > 0` och `d` inte är idag. Röd prick `.dr-dot.on` på 🔥-rutan när den väntar;
+  `awardPractice` är inlindad så att första svaret för dagen ger en toast.
+

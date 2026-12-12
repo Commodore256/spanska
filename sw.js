@@ -34,6 +34,7 @@ const FILES = [
   "./mathcore.js",
   "./math.js",
   "./fabdrag.js",
+  "./daily.js",
   "./perks.js",
   "./fx.js",
   "./voice.js",
