@@ -305,9 +305,29 @@ function srOn() { return load("app.sr", "on") !== "off"; }
 
 // Anropas varje gång ett kort besvaras i en övning. Returnerar vad som hände.
 // opt: { mult (combo-multiplikator), mode (övningssätt), combo, isCard (räknas som kort), noBox (bara XP) }
+// XP för ett rätt svar efter hur mycket jobb frågan är (xq = { kind: "mc"|"write", q, a, opts, pct, ms }).
+//  Flerval: 3 XP, 4 om frågan/alternativen är längre, 5 om de är mycket långa.
+//  Skriv: max = 4 + 1 per ~5 ord i facit (högst 15). AI-rättat: du får så stor del av max som du hade rätt (60 % → 60 %).
+//  Över 85 % rätt och svar inom 1,5 s per ord i facit: +2 XP (snabbt svar). Fel ger alltid 1 XP.
+function xpRightFor(xq) {
+  if (!xq) return { base: XP_RIGHT, bonus: 0 };
+  if (xq.kind === "mc") {
+    const qw = wordCount(String(xq.q || "")), os = (xq.opts || []).map(o => wordCount(String(o || "")));
+    const ow = os.length ? os.reduce((a, b) => a + b, 0) / os.length : 1;
+    return { base: qw > 20 || ow > 8 ? 5 : qw > 8 || ow > 3 ? 4 : 3, bonus: 0 };
+  }
+  const aw = Math.max(1, wordCount(String(xq.a || ""))), max = Math.min(15, 4 + Math.round(aw / 5));
+  const pct = xq.pct == null || isNaN(xq.pct) ? 1 : Math.max(0, Math.min(1, xq.pct));
+  const fast = pct > .85 && xq.ms > 0 && xq.ms <= 1500 * aw ? 2 : 0;
+  return { base: Math.max(1, Math.round(max * pct)), bonus: fast, max };
+}
+// AI:ns rättning: 50 % eller mer räknas som rätt
+function aiOk(g) { return typeof g?.score === "number" && !isNaN(g.score) ? g.score >= 50 : !!g?.ok; }
 function awardPractice(key, ok, box, opt = {}) {
-  const { mult = 1, mode = "cards", combo = 0, isCard = true, noBox = false } = opt;
-  let gained = ok ? XP_RIGHT * mult : XP_WRONG, mastered = false;
+  const { mult = 1, mode = "cards", combo = 0, isCard = true, noBox = false, xq = null } = opt;
+  const xr = ok ? xpRightFor(xq) : null;
+  let gained = ok ? xr.base * mult + xr.bonus : XP_WRONG, mastered = false;
+  if (xr?.bonus && typeof perkPop === "function") setTimeout(() => perkPop(`SNABBT SVAR! +${xr.bonus} XP`, "xp2"), 350);
   if (isCard) {
     stats.studied[key] = 1;
     if (!noBox && ok && box >= MAX_BOX && !stats.mastered[key]) {
@@ -2351,6 +2371,7 @@ function practiceSession() {
   comboCarry(combo);
   const history = practiceHistory();
   const mult = () => { const [t5, t10] = typeof cosComboT === "function" ? cosComboT() : [5, 10]; return combo >= t10 ? 3 : combo >= t5 ? 2 : 1; };
+  let qT0 = 0;   // när frågan visades (mark()), för bonusen Snabbt svar
   function show() {
     const b = view.querySelector("#combo");
     if (!b) return;
@@ -2362,14 +2383,16 @@ function practiceSession() {
   }
   return {
     // Svar på ett kort. retry = kortet kom tillbaka efter fel (ger ingen XP)
-    answer(item, ok, fromEl, mode, retry = false, xpOnly = false) {
+    answer(item, ok, fromEl, mode, retry = false, xpOnly = false, xq = null) {
+      if (xq && xq.ms == null && qT0) xq = { ...xq, ms: Date.now() - qT0 };
+      qT0 = 0;
       combo = ok ? combo + 1 : (typeof perkShield === "function" && perkShield(combo) ? combo : 0);   // uppgraderingen Kombo-sköld kan rädda kombon
       comboSave(combo);
       // Svåra ord (många fel) övas mer i Äventyret och Smart pluggande. Para ihop i Äventyret (xpOnly) räknas inte.
       if (!(mode === "adv" && xpOnly)) hardNote(item, ok, mode);
       let res = null;
       if (!retry) {
-        const opt = { mult: ok ? mult() : 1, mode, combo };
+        const opt = { mult: ok ? mult() : 1, mode, combo, xq };
         res = xpOnly && item.touch ? item.touch(ok, opt) : item.record(ok, opt);
         showXP(res, fromEl);
       } else if (typeof fxOnAnswer === "function") fxOnAnswer(ok, combo, fromEl);   // ingen XP – men ljud, effekt och kombo ändå
@@ -2377,6 +2400,7 @@ function practiceSession() {
       return res;
     },
     breakCombo() { combo = 0; comboSave(0); show(); },
+    mark() { qT0 = Date.now(); },
     log(entry) { history.log(entry); }
   };
 }
@@ -2684,6 +2708,7 @@ function runWrite(deck) {
       return;
     }
     input.focus();
+    sess.mark();
     if (!showSv) speak(item.es);
   }
 
@@ -2708,7 +2733,7 @@ function runWrite(deck) {
     input.disabled = true;
     if (result !== "no") {
       if (!cur.retry) right++;
-      sess.answer(item, true, promptCard, "write", cur.retry);
+      sess.answer(item, true, promptCard, "write", cur.retry, false, { kind: "write", q: showSv ? item.sv : item.es, a: correct });
       feedback.className = "feedback " + (result === "ok" ? "ok" : "almost");
       if (vres) vo.showResult(feedback, vres);
       else feedback.textContent = result === "ok" ? `✓ Rätt! ${correct}` : almostText(correct);
@@ -3071,12 +3096,13 @@ function runHard(deck) {
       input.lang = cur.showSv && isLanguage() ? cfg().lang : "sv";
       input.placeholder = long ? `Skriv ${answerLabel().toLowerCase()} med egna ord…` : `Skriv ${isLanguage() ? "på " + answerLabel().toLowerCase() : answerLabel().toLowerCase()}…`;
       input.focus();
+      sess.mark();
     }
     if (!cur.showSv && isLanguage()) speak(cur.item.es);
   }
 
   // Resultat av ett kort (gemensamt för alla vägar)
-  let lastGiven = null, lastNote = null, lastHow = null, lastRead = 0, lastAi = null;
+  let lastGiven = null, lastNote = null, lastHow = null, lastRead = 0, lastAi = null, lastScore = null;
   function finish(ok, mode, fromEl) {
     answered = true; dk.hide();
     sess.log({ ...histEntry(cur, lastGiven, ok, lastHow), note: lastNote, ai: lastAi });
@@ -3084,7 +3110,9 @@ function runHard(deck) {
     lastGiven = lastNote = lastHow = lastAi = null; lastRead = 0;
     if (ok) { if (!cur.retry) right++; done++; playClass(promptCard, "pop"); burst(promptCard, ["✨", "⭐", "💪", "💫"], 10); }
     else { requeueWrong(queue, cur, deck); playClass(promptCard, "shake"); }
-    sess.answer(cur.item, ok, fromEl || promptCard, mode, cur.retry);
+    const xq = mode === "write" ? { kind: "write", q: q(), a: facit(), pct: typeof lastScore === "number" ? lastScore / 100 : null } : null;
+    lastScore = null;
+    sess.answer(cur.item, ok, fromEl || promptCard, mode, cur.retry, false, xq);
     setPbar(done, total);
     if (isLanguage()) speak(cur.item.es);
     revealNext(btnNext, ok, feedback, read);
@@ -3149,11 +3177,13 @@ function runHard(deck) {
       try {
         const g = await aiGrade(q(), correct, given);
         if (cur !== id || !alive(feedback)) return;
-        showFacit(g.ok ? "ok" : "no", g.ok ? `✓ ${phrPick("praise")}` : "✗ Inte riktigt", aiFbBox(g));
+        const gok = aiOk(g);
+        showFacit(gok ? "ok" : "no", gok ? `✓ ${phrPick("praise")}` : "✗ Inte riktigt", aiFbBox({ ...g, ok: gok }));
         lastNote = aiNoteText(g);
-        lastAi = { ok: !!g.ok, score: g.score, good: g.good, missing: g.missing, feedback: g.feedback };
+        lastAi = { ok: gok, score: g.score, good: g.good, missing: g.missing, feedback: g.feedback };
         lastRead = aiReadMs(q(), g, correct);
-        return finish(!!g.ok, "write");
+        lastScore = typeof g.score === "number" ? g.score : null;
+        return finish(gok, "write");
       } catch (err) {
         if (cur !== id || !alive(feedback)) return;
         showFacit("almost", "AI:n kunde inte rätta just nu – jämför själv med facit:", String(err.message || err));
@@ -3546,6 +3576,8 @@ function runMC(deck) {
     playClass(promptCard, "deal-in");
     btnNext.classList.add("hidden");
     const choices = mcChoices(correct, answerSide, pool, { prompt: showSv ? item.sv : item.es });
+    cur.xq = { kind: "mc", q: showSv ? item.sv : item.es, opts: choices.map(c => c.text) };
+    sess.mark();
     opts.innerHTML = "";
     choices.forEach((c, i) => {
       const b = el("button", "mc-opt");
@@ -3567,7 +3599,7 @@ function runMC(deck) {
       if (!cur.retry) right++;
       done++;
       playClass(btn, "pop"); burst(btn);
-      sess.answer(cur.item, true, btn, "mc", cur.retry);
+      sess.answer(cur.item, true, btn, "mc", cur.retry, false, cur.xq);
       speak(cur.item.es);
       setPbar(done, total);
       if (autoNextOn()) return revealNext(btnNext, true, promptCard);   // med nedräkning (Inställningar)

@@ -753,6 +753,7 @@ function tchNext() {
 // En fråga på tavlan
 function tchAsk(e) {
   const L = tchL, S = L.S, s = e.s;
+  L.sess.mark();   // tiden för Snabbt svar
   e.tries = e.tries || 0;
   const lines = [];
   if (e.review) lines.push({ text: "Repetition", cls: "tag" });
@@ -843,7 +844,7 @@ async function tchCheckWrite(e, given, fromEl) {
   if (!res.ok && navigator.onLine && (s.long || wordCount(given) >= 2 || !isLanguage())) {
     L.busy = true;
     tchSay(L.S, "Låt mig läsa ditt svar …", "think");
-    try { const g = await aiGrade(s.q, s.answer, given); res = { ok: !!g.ok, ai: g }; } catch { /* rättas mot facit */ }
+    try { const g = await aiGrade(s.q, s.answer, given); res = { ok: aiOk(g), ai: g }; } catch { /* rättas mot facit */ }
     L.busy = false;
     if (tchL !== L) return;
   }
@@ -863,10 +864,11 @@ function tchResult(e, ok, given, fromEl, extra = {}) {
   const first = e.tries === 1, counts = !e.review && !e.extra;
   const item = tchItem(s.key), topic = s.topic || cur.title;
   const g = extra.ai;
+  const xq = s.type === "mc" ? { kind: "mc", q: s.q, opts: s.options } : { kind: "write", q: s.q, a: s.answer, pct: typeof g?.score === "number" ? g.score / 100 : null };
   if (ok) {
     e.done = true;
     if (first && counts) { cur.right++; cur.asked++; tchArea(cur, topic, true); }
-    L.sess.answer(item, true, fromEl, "teach", !first || !counts, true);
+    L.sess.answer(item, true, fromEl, "teach", !first || !counts, true, xq);
     cur.wrongRun = 0;
     const add = [];
     if (s.type === "write") add.push({ text: "✓ " + (extra.almost ? s.answer : tchCut(given, 120)), cls: "ok" });

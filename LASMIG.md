@@ -348,3 +348,11 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
   Galaxmanteln → +25 % i `earnCoins` (perks.js) och en extra dragning i megakistor (`chRoll`). Stjärnvalen → 10 % raritet bättre
   i `chRoll` och `cosWhaleGift()` (15–30 mynt, `app.cosGift` = dagens datum). Hela setet → `awardPractice` dubblar XP:n för
   dagens 10 första rätta svar (`app.cosSetXp = {d, n}`). Inventory visar krafterna (`.cos-powers`), butiken och bytet visar `it.perk`.
+
+### XP efter hur mycket jobb frågan är (`xpRightFor` i app.js)
+- `awardPractice(..., { xq })` där `xq = { kind: "mc"|"write", q, a, opts, pct, ms }`. Fel = alltid `XP_WRONG` (1).
+- Flerval: 3 / 4 (frågan > 8 ord eller alternativen i snitt > 3 ord) / 5 (> 20 ord eller > 8 ord).
+- Skriv: max = min(15, 4 + round(ord i facit / 5)); XP = max × AI:ns procent (`pct`, annars 100 %). Över 85 % och
+  `ms ≤ 1500 × ord i facit` → +2 (efter kombon, popup "SNABBT SVAR!"). `aiOk(g)`: AI-svar med minst 50 % räknas som rätt.
+- `practiceSession().mark()` startar tiden när frågan visas; `answer(item, ok, el, mode, retry, xpOnly, xq)`.
+  Skickas från Flerval, Skrivförhör, Svårt läge, Smart pluggande och Klassrummet. Andra lägen (utan xq) ger 3 XP som förut.

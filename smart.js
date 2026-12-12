@@ -961,7 +961,10 @@ function smartPlay(deck, len, ctx0, opts = {}) {
       answered = true;
       dk.classList.add("hidden");
       stage.querySelector(".sm-form")?.classList.add("answered");
-      grade(st, node, fmt, G, { given, card, fb, nextRow, nextBtn, ...extra });
+      // Underlag för XP:n (app.js xpRightFor): flerval efter längd, skrivsvar efter facit och AI:ns procent
+      const xq = fmt.type === "mc" ? { kind: "mc", q: askText, opts: (opts || []).map(o => o?.text ?? o) }
+        : fmt.type === "write" || fmt.type === "explain" ? { kind: "write", q: askText, a: correct, pct: typeof extra.aiScore === "number" ? extra.aiScore / 100 : null, ms: Date.now() - t0 } : null;
+      grade(st, node, fmt, G, { given, card, fb, nextRow, nextBtn, xq, ...extra });
     };
     dk.onclick = () => done(1, null, { how: "dk" });
 
@@ -1051,7 +1054,7 @@ function smartPlay(deck, len, ctx0, opts = {}) {
         try {
           const g = await aiGrade(askText, correct, given);
           if (S.cur !== was || !alive(fb)) return;
-          return done(!g.ok ? 1 : g.score >= 85 ? 3 : 2, given, { note: aiNoteText(g), aiScore: g.score, ai: g, read: aiReadMs(askText, g, correct), fromEl: card });
+          return done(!aiOk(g) ? 1 : g.score >= 85 ? 3 : 2, given, { note: aiNoteText(g), aiScore: g.score, ai: g, read: aiReadMs(askText, g, correct), fromEl: card });
         } catch (err) {
           if (S.cur !== was || !alive(fb)) return;
           return selfJudge(given, "AI:n kunde inte rätta just nu – jämför själv med facit:");
@@ -1071,8 +1074,8 @@ function smartPlay(deck, len, ctx0, opts = {}) {
     const retry = st.tag === "again";
     if (!ns.recorded) {
       ns.recorded = true; S.stats.firstN++; if (ok) S.stats.firstOk++;
-      sess.answer(node.item, ok, x.fromEl || x.card, "smart", false, false);
-    } else sess.answer(node.item, ok, x.fromEl || x.card, "smart", retry || !ok, true);
+      sess.answer(node.item, ok, x.fromEl || x.card, "smart", false, false, x.xq);
+    } else sess.answer(node.item, ok, x.fromEl || x.card, "smart", retry || !ok, true, x.xq);
     sess.log({ q: fmt.type === "listen" ? "🎧 " + node.es : node[fmt.ask], correct: node[fmt.ans], label: `${fmt.ask === "sv" ? L.sv : L.es} → ${fmt.ans === "sv" ? L.sv : L.es}`,
       given: x.given, ok, how: x.how === "self" ? "self" : null, note: x.note || null,
       ai: x.ai ? { ok: !!x.ai.ok, score: x.ai.score, good: x.ai.good, missing: x.ai.missing, feedback: x.ai.feedback } : null });
