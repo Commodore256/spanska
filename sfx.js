@@ -267,10 +267,40 @@ function sfxRumble(x, at, dur, vol, { f = 42, to = 70 } = {}) {
 
 // ---------- Ljuden ----------
 // Klick på knappar: kort och mjukt (som en riktig knapp)
+// Sex varianter (originalet + 5), en slumpas fram vid varje klick (aldrig samma två gånger i rad)
+const SFX_TAPS = [
+  x => {   // originalet: ett kort "tick"
+    sfxNoise(x, 0, .016, .14, { type: "highpass", f: 2500, atk: .001 });
+    sfxOsc(x, "sine", 1500 * (1 + (Math.random() - .5) * .06), 0, .045, .09, { to: 900, atk: .001 });
+  },
+  x => {   // plopp
+    sfxOsc(x, "sine", 620, 0, .05, .1, { to: 1150, atk: .001 });
+    sfxNoise(x, 0, .012, .06, { f: 2200, q: 1.5, atk: .001 });
+  },
+  x => {   // träkloss
+    sfxOsc(x, "triangle", 880, 0, .04, .1, { to: 760, atk: .001 });
+    sfxOsc(x, "sine", 880 * 2.76, 0, .018, .035, { atk: .001 });
+    sfxNoise(x, 0, .02, .08, { f: 1800, q: 2, atk: .001 });
+  },
+  x => {   // bubbla
+    sfxOsc(x, "sine", 420, 0, .055, .1, { to: 1300, atk: .002 });
+  },
+  x => {   // glas
+    sfxBell(x, 2350 * (1 + (Math.random() - .5) * .04), 0, .07, .09, { ratio: 3.5, index: .35 });
+    sfxNoise(x, 0, .01, .06, { type: "highpass", f: 5000, atk: .001 });
+  },
+  x => {   // mjuk knapp
+    sfxNoise(x, 0, .014, .12, { type: "highpass", f: 3200, atk: .001 });
+    sfxOsc(x, "triangle", 340, 0, .045, .11, { to: 200, atk: .001 });
+  }
+];
+let sfxTapLast = -1;
 sfxDef("tap", 0, .04, x => {
-  sfxNoise(x, 0, .016, .14, { type: "highpass", f: 2500, atk: .001 });
-  sfxOsc(x, "sine", 1500 * (1 + (Math.random() - .5) * .06), 0, .045, .09, { to: 900, atk: .001 });
-  return .06;
+  let i = Math.floor(Math.random() * SFX_TAPS.length);
+  if (i === sfxTapLast) i = (i + 1 + Math.floor(Math.random() * (SFX_TAPS.length - 1))) % SFX_TAPS.length;
+  sfxTapLast = i;
+  SFX_TAPS[i](x);
+  return .07;
 }, 55);
 // Välja ett svar eller en ordbricka (innan man rättar): träkloss
 sfxDef("select", 0, .08, x => {
