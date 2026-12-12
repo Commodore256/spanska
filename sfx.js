@@ -204,6 +204,66 @@ function sfxSparkle(x, at, n, vol, base = 11) {
   for (let i = 0; i < n; i++) sfxBell(x, sfxPenta(base + i), at + i * .045, .28, vol * (1 - i / (n + 3)), { ratio: 4.01, index: .5 });
 }
 const sfxM = sfxHz;
+// ---------- Större instrument (för Mythic och Legendary i kistor) ----------
+// Kör "aaah": sågtänder med vibrato genom två formantfilter (vokalen a)
+function sfxChoir(x, freqs, at, dur, vol, { atk = .12 } = {}) {
+  const { ac } = x, t = x.t + at;
+  const g = ac.createGain(); sfxEnv(g.gain, t, atk, vol, dur); g.connect(x.out);
+  const f1 = ac.createBiquadFilter(), f2 = ac.createBiquadFilter();
+  f1.type = f2.type = "bandpass"; f1.frequency.value = 800; f2.frequency.value = 1150; f1.Q.value = 5; f2.Q.value = 6;
+  f1.connect(g); f2.connect(g);
+  const lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = 5.2; lg.gain.value = 9;
+  lfo.connect(lg); lfo.start(t); lfo.stop(t + dur + .05);
+  for (const f of freqs) for (const c of [-9, 0, 9]) {
+    const o = ac.createOscillator(), og = ac.createGain();
+    o.type = "sawtooth"; o.frequency.value = f; o.detune.value = c; lg.connect(o.detune);
+    og.gain.value = 1.4 / (freqs.length * 3);
+    o.connect(og); og.connect(f1); og.connect(f2); o.start(t); o.stop(t + dur + .05);
+  }
+}
+// Trumpetton: sågtand som glider upp lite i början och ett filter som öppnar sig
+function sfxBrass(x, f, at, dur, vol) {
+  const { ac } = x, t = x.t + at;
+  const g = ac.createGain(), fl = ac.createBiquadFilter();
+  fl.type = "lowpass"; fl.Q.value = 2;
+  fl.frequency.setValueAtTime(400, t); fl.frequency.exponentialRampToValueAtTime(3200, t + .05); fl.frequency.exponentialRampToValueAtTime(1300, t + dur);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .025);
+  g.gain.setValueAtTime(vol, t + dur * .7); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  fl.connect(g); g.connect(x.out);
+  for (const c of [-6, 6]) {
+    const o = ac.createOscillator(); o.type = "sawtooth";
+    o.frequency.setValueAtTime(f * .94, t); o.frequency.exponentialRampToValueAtTime(f, t + .04); o.detune.value = c;
+    const og = ac.createGain(); og.gain.value = .5; o.connect(og); og.connect(fl); o.start(t); o.stop(t + dur + .03);
+  }
+}
+// Cymbalkrasch: ljust brus med lång svans + metalliska toner
+function sfxCrash(x, at, dur, vol) {
+  sfxNoise(x, at, dur, vol, { type: "highpass", f: 6500, atk: .002 });
+  sfxNoise(x, at, dur * .6, vol * .7, { type: "bandpass", f: 4200, q: .6, atk: .002 });
+  [3150, 4870, 6420].forEach((f, i) => sfxOsc(x, "square", f, at, dur * .35, vol * .05, { atk: .001, lp: 9000 }));
+}
+// Trumvirvel som blir snabbare (virvelslag av brus)
+function sfxRoll(x, at, dur, vol, { from = 9, to = 26 } = {}) {
+  let t = 0, k = 0;
+  while (t < dur) {
+    const rate = from + (to - from) * (t / dur);
+    sfxNoise(x, at + t, .06, vol * (.55 + .45 * t / dur) * (k % 2 ? .8 : 1), { f: 1900, q: .8, atk: .001 });
+    sfxOsc(x, "triangle", 190, at + t, .04, vol * .3, { to: 150, atk: .001 });
+    t += 1 / rate; k++;
+  }
+}
+// Mullrande bas som växer (som en motor som varvar upp)
+function sfxRumble(x, at, dur, vol, { f = 42, to = 70 } = {}) {
+  const { ac } = x, t = x.t + at;
+  const o = ac.createOscillator(), o2 = ac.createOscillator(), fl = ac.createBiquadFilter(), g = ac.createGain();
+  o.type = "sawtooth"; o2.type = "sine";
+  o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + dur);
+  o2.frequency.setValueAtTime(f / 2, t); o2.frequency.exponentialRampToValueAtTime(to / 2, t + dur);
+  fl.type = "lowpass"; fl.frequency.setValueAtTime(160, t); fl.frequency.exponentialRampToValueAtTime(520, t + dur); fl.Q.value = 3;
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * .92); g.gain.exponentialRampToValueAtTime(.0001, t + dur + .08);
+  o.connect(fl); o2.connect(fl); fl.connect(g); g.connect(x.out);
+  o.start(t); o2.start(t); o.stop(t + dur + .1); o2.stop(t + dur + .1);
+}
 
 // ---------- Ljuden ----------
 // Klick på knappar: kort och mjukt (som en riktig knapp)
@@ -398,22 +458,52 @@ sfxDef("chest", 3, .3, (x, o = {}) => {
       for (let k = 0; k < 6; k++) sfxThump(x, k * (.12 - k * .01), .13 + k * .03, 160 + k * 30 + lvl * 20, 90, .1);
       sfxOsc(x, "triangle", 220 + lvl * 40, 0, .6, .05, { to: 660 + lvl * 80, atk: .2 });
       return .7;
-    // Laddning innan något sällsynt vänds: ett svep uppåt som blir längre och högre för Mythic och Legendary
+    // Laddning innan något sällsynt vänds: ett svep uppåt. Mythic: + mullrande bas. Legendary: + trumvirvel och ett högt "skrik" som stiger
     case "charge": {
-      const dur = .45 + Math.max(0, lvl - 3) * .35;
+      const dur = .45 + Math.max(0, lvl - 3) * .45;
       sfxOsc(x, "sawtooth", 98, 0, dur, .045, { to: 98 * (2 + Math.max(0, lvl - 3)), lp: 1800, q: 5, atk: dur * .85 });
       sfxNoise(x, 0, dur, .07, { f: 500, to: 5200 + lvl * 400, atk: dur * .9 });
-      if (lvl >= 5) sfxOsc(x, "triangle", 392, 0, dur, .035, { to: 1568, atk: dur * .9 });
+      if (lvl >= 4) sfxRumble(x, 0, dur, lvl >= 5 ? .22 : .15);
+      if (lvl >= 5) {
+        sfxRoll(x, .05, dur - .05, .09);
+        sfxOsc(x, "sawtooth", 392, dur * .25, dur * .78, .03, { to: 1760, lp: 4200, q: 3, atk: dur * .7 });
+        sfxOsc(x, "triangle", 784, dur * .3, dur * .72, .035, { to: 2637, atk: dur * .7 });
+      }
       return dur + .1;
     }
-    // Smällen när kortet vänds: djup boom, en "krasch" för Mythic, och ett guldackord för Legendary
+    // Smällen när kortet vänds: djup boom. Mythic: + krasch och mörk kör. Legendary: explosion, krasch, kör i dur,
+    // en segerfanfar och glitter som klingar ut
     case "boom": {
       const k = Math.max(0, lvl - 3);
       sfxThump(x, 0, .9, 120, 32, .55 + k * .2);
       sfxNoise(x, 0, .45 + k * .3, .26, { type: "lowpass", f: 2600, to: 280, atk: .001 });
-      if (lvl >= 4) sfxNoise(x, .02, 1.1 + k * .4, .07, { type: "highpass", f: 5200, atk: .01 });
-      if (lvl >= 5) { sfxStab(x, [sfxM(60), sfxM(64), sfxM(67), sfxM(72), sfxM(76)], .08, 1.8, .1); sfxSparkle(x, .25, 12, .08, 14); sfxThump(x, .42, .6, 90, 30, .5); }
-      return 1.2 + k * .4;
+      if (lvl === 4) {
+        sfxCrash(x, .01, 1.6, .09);
+        sfxChoir(x, [sfxM(57), sfxM(64), sfxM(69)], .02, 1.5, .12);
+        sfxStab(x, [sfxM(57), sfxM(60), sfxM(64), sfxM(69)], .04, 1.1, .08);
+        return 1.8;
+      }
+      if (lvl >= 5) {
+        // Explosionen
+        sfxThump(x, 0, 1, 70, 24, 1.2);
+        sfxNoise(x, 0, 1.4, .3, { type: "lowpass", f: 1400, to: 120, atk: .001 });
+        sfxCrash(x, .01, 2.6, .11);
+        // Kören "aaah" (C-dur) och ett brassackord
+        sfxChoir(x, [sfxM(60), sfxM(64), sfxM(67), sfxM(72)], .05, 2.4, .14, { atk: .18 });
+        sfxStab(x, [sfxM(48), sfxM(60), sfxM(64), sfxM(67), sfxM(72)], .05, 1.4, .09);
+        // Segerfanfaren: ta-ta-ta-taaa
+        const fan = [[67, .42, .13], [72, .56, .13], [76, .70, .13], [79, .84, 1.1]];
+        for (const [m, at, d] of fan) { sfxBrass(x, sfxM(m), at, d, .085); sfxBrass(x, sfxM(m - 12), at, d, .05); }
+        sfxThump(x, .84, .5, 100, 40, .4);
+        sfxCrash(x, .84, 1.8, .06);
+        // Glitter och klingande mynt medan kortet syns
+        sfxSparkle(x, .3, 12, .08, 14);
+        sfxSparkle(x, 1.3, 10, .06, 15);
+        sfxSparkle(x, 2.1, 8, .045, 16);
+        for (let i = 0; i < 6; i++) sfxBell(x, sfxPenta(16 + (i % 3)), 1.0 + i * .22, .4, .05, { ratio: 4.01, index: .7, shine: .2 });
+        return 3.2;
+      }
+      return 1.2;
     }
     case "reveal": {
       const n = Math.min(7, lvl + 2);

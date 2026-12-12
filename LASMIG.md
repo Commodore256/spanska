@@ -297,6 +297,8 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
   (`chSnd("boom")`, skärmskak `quake-N`, chockvågar `.ch-wave` 1/2/3, partiklar `.ch-pt`, konfetti för Legendary),
   skylt `.ch-banner` ("EPIC!" …), bakgrunden tar färgen (`rar-N`) och kortet får en snurrande ram (`glory-N`, `@property --ch-ang`).
   Vibration på mobilen (`chVibe`). Kistan skakar hårdare med `best-N`. Allt i CSS/SVG, inga emojis.
-- Ljud i `sfx.js` (`chest`): nya `charge` (svep uppåt) och `boom` (djup smäll, krasch, guldackord för Legendary).
+- Ljud i `sfx.js` (`chest`): `charge` (svep uppåt; Mythic + mullrande bas `sfxRumble`; Legendary + trumvirvel `sfxRoll`
+  och ett stigande "skrik") och `boom` (djup smäll; Mythic + cymbalkrasch `sfxCrash` och mörk kör `sfxChoir`;
+  Legendary: explosion, krasch, kör i dur, brassackord, segerfanfar ta-ta-ta-taaa med `sfxBrass` och glitter som klingar ut, ca 3 s).
 - `.ch-card.settled` stoppar att kortets ut-animation startar om när skakningen tas bort.
 
