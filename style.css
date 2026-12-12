@@ -5023,3 +5023,7 @@ html[data-theme="dark"] .tt-sum.avg b { color: #ffa94d; }
   filter: drop-shadow(0 14px 18px rgba(0,0,0,.35)); transition: transform .15s !important; }
 body.fd-dragging { cursor: grabbing; -webkit-user-select: none; user-select: none; }
 body.fd-dragging .chat-fab:not(.fd-drag), body.fd-dragging .notes-fab:not(.fd-drag), body.fd-dragging .ch-fab:not(.fd-drag) { opacity: .55; }
+/* Meddelanden (toast/Ångra) ska inte hamna på svep-raden längst ner på startsidan */
+.toast { z-index: 970; }
+body.pager-on .toast, body.pager-on .undo-snack { bottom: calc(92px + env(safe-area-inset-bottom)); }
+body.pager-on.notes-full .toast, body.pager-on.chat-full .toast { bottom: calc(24px + env(safe-area-inset-bottom)); }

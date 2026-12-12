@@ -3360,36 +3360,145 @@ function mcMask(text, term) {
 }
 function mcHasTerm(text, term) { return mcMask(text, term) !== String(text || ""); }
 function mcLong(t) { return wordCount(t) >= 4 || String(t || "").length > 30; }
+// ---------- Samma form som facit ----------
+// Alla alternativ ska kunna passa in: är facit en fråga (?/¿) är alla alternativ frågor, är det en mening är alla meningar,
+// har det en artikel (el/la, en/ett) eller "att" har alla det.
+function mcShape(t) {
+  const s = String(t || "").trim(), w = wordCount(s), low = s.toLowerCase();
+  const first = low.split(/\s+/)[0] || "";
+  return {
+    q: /\?\s*["»”)]?\s*$/.test(s) || /^\s*¿/.test(s),
+    ex: /!\s*["»”)]?\s*$/.test(s) || /^\s*¡/.test(s),
+    dot: /\.\s*$/.test(s) && !/\.\.\.$|…$/.test(s),
+    // En hel mening (slutar med . ? ! eller börjar med stor bokstav) – inte en fras som "hacer la maleta"
+    sent: w > 1 && (/[.?!]\s*["»”)]?\s*$/.test(s) && !/(\.\.\.|…)\s*$/.test(s) || /^[¿¡"«]?\p{Lu}/u.test(s)),
+    size: w <= 1 ? 1 : w <= 3 ? 2 : 3,
+    lead: ["el", "la", "los", "las", "un", "una", "en", "ett", "att", "the", "a", "an", "to"].includes(first) ? first.replace(/^(la|las|una)$/, m => ({ la: "el", las: "los", una: "un" })[m]).replace(/^ett$/, "en").replace(/^an$/, "a") : ""
+  };
+}
+// Hur bra passar formen? Fel frågetecken/utropstecken = passar inte alls (strikt), resten ger avdrag
+function mcShapeFits(c, A) { return c.q === A.q && c.ex === A.ex && c.sent === A.sent && (c.size === A.size || (A.size > 1 && c.size > 1)); }
+function mcShapeScore(c, A) {
+  let s = 0;
+  if (c.size === A.size) s += 3;
+  if (c.dot === A.dot) s += 2;
+  if (c.lead === A.lead) s += 3; else if (!!c.lead !== !!A.lead) s -= 4;
+  return s;
+}
+// Ord att byta mellan när appen gör egna felsvar av facit (utan AI)
+const MC_QW = {
+  es: ["qué", "quién", "quiénes", "dónde", "adónde", "cuándo", "cómo", "cuánto", "cuánta", "cuántos", "cuántas", "cuál", "cuáles", "por qué"],
+  sv: ["vad", "vem", "vilka", "var", "vart", "när", "hur", "varför", "vilken", "vilket"]
+};
+const MC_ART = { es: { el: "la", la: "el", los: "las", las: "los", un: "una", una: "un", mi: "mis", mis: "mi", tu: "tus", tus: "tu" }, sv: { en: "ett", ett: "en", min: "mitt", mitt: "min", din: "ditt", ditt: "din" } };
+// Spanska verbändelser (presens och preteritum): vives → vive/vivo, hablé → habló
+const MC_VERB_END = [["amos", ["o", "as", "an"]], ["emos", ["o", "es", "en"]], ["imos", ["o", "es", "en"]], ["aste", ["é", "ó", "aron"]], ["iste", ["í", "ió", "ieron"]],
+  ["aron", ["ó", "é", "aste"]], ["ieron", ["ió", "í", "iste"]], ["as", ["a", "o", "an"]], ["es", ["e", "o", "en"]], ["an", ["a", "as", "amos"]], ["en", ["e", "es", "o"]],
+  ["ió", ["í", "ieron", "iste"]], ["ó", ["é", "aron", "aste"]], ["é", ["ó", "aste", "amos"]], ["o", ["as", "a", "amos"]]];
+function mcCase(src, word) { return /^[A-ZÁÉÍÓÚÑÅÄÖ¿¡]/.test(src) ? word.charAt(0).toUpperCase() + word.slice(1) : word; }
+// Gör felsvar av facit genom att byta ett ord: frågeord, artikel, verbform eller ett ord ur dina egna kort
+// Artikel → genus (för att byta substantiv mot ett med samma genus)
+const MC_GENDER = { el: "m", un: "m", los: "mp", unos: "mp", la: "f", una: "f", las: "fp", unas: "fp", en: "n1", ett: "n2" };
+function mcVariants(A, lang, words, nouns = []) {
+  const out = [], seen = new Set([stripAccents(A.toLowerCase())]);
+  const add = t => { const k = stripAccents(t.toLowerCase()); if (!seen.has(k)) { seen.add(k); out.push(t); } };
+  const toks = [...A.matchAll(/[\p{L}]+/gu)].map(m => ({ a: m.index, b: m.index + m[0].length, w: m[0], l: m[0].toLowerCase() }));
+  const put = (t, rep) => A.slice(0, t.a) + mcCase(t.w, rep) + A.slice(t.b);
+  // 1) Frågeord
+  const qw = MC_QW[lang] || [];
+  for (const t of toks) {
+    if (!qw.includes(t.l)) continue;
+    for (const r of shuffle(qw.filter(x => x !== t.l && !x.includes(" "))).slice(0, 2)) add(put(t, r));
+    break;
+  }
+  // 2) Artiklar och possessiva ord
+  const art = MC_ART[lang] || {};
+  for (const t of toks) if (art[t.l]) { add(put(t, art[t.l])); break; }
+  // 3) Spanska verbformer
+  if (lang === "es") {
+    for (const t of toks) {
+      if (t.l.length < 4 || qw.includes(t.l) || art[t.l]) continue;
+      const hit = MC_VERB_END.find(([e]) => t.l.endsWith(e) && t.l.length - e.length >= 2);
+      if (!hit) continue;
+      const stem = t.w.slice(0, t.w.length - hit[0].length);
+      let ends = hit[1];
+      // "vivo": finns "vivir"/"comer" i korten är det ett -ir/-er-verb (vives, vive, vivimos)
+      if (hit[0] === "o") {
+        const st = stem.toLowerCase();
+        if (words.includes(st + "ir")) ends = ["es", "e", "imos"];
+        else if (words.includes(st + "er")) ends = ["es", "e", "emos"];
+      }
+      for (const e of ends) add(put(t, stem + e));
+      break;   // bara verbet (första ordet som ser ut som ett verb)
+    }
+  }
+  // 4) Ett ord ur dina kort: efter en artikel ett annat substantiv med samma genus ("un abrazo" → "un perro"),
+  //    annars ett ord med samma ändelse (comes → bebes), så att det fortfarande ser ut som rätt sorts ord
+  const content = toks.filter(t => t.l.length >= 3 && !qw.includes(t.l) && !art[t.l]);
+  const near = (w, t) => w !== t.l && Math.abs(w.length - t.l.length) <= 4;
+  for (const t of shuffle(content).slice(0, 2)) {
+    const i = toks.indexOf(t), prev = i > 0 ? toks[i - 1].l : "";
+    const g = MC_GENDER[prev];
+    let alt;
+    if (g) alt = nouns.filter(x => x.g === g && near(x.w, t)).map(x => x.w);
+    else {
+      const end = stripAccents(t.l).slice(-2);
+      alt = words.filter(w => near(w, t) && stripAccents(w).slice(-2) === end);
+    }
+    for (const r of shuffle([...new Set(alt)]).slice(0, 2)) add(put(t, r));
+  }
+  return out;
+}
+
 // Väljer felsvar. pool: [{sv, es, key?}], side: sidan som svaren står på, prompt: det som frågas.
 // Ger [{text, label, ok}] i blandad ordning – text = kortets text, label = det som visas.
+// Ordning: 1) kort med samma form (fråga/mening/ord, artikel) ur kortleken och resten av konfigen,
+// 2) felsvar som appen gör av facit genom att byta ett ord, 3) närmaste kort oavsett form, 4) felstavningar.
 function mcChoices(correct, side, pool, o = {}) {
   const n = o.n || 3, other = side === "sv" ? "es" : "sv", prompt = o.prompt || "";
   const A = String(correct || "").trim(), Al = A.toLowerCase(), long = mcLong(A);
-  const seen = new Set([Al]), cands = [];
+  const shapeA = mcShape(A);
+  const seen = new Set([Al]), cands = [], alsoRight = new Set();
   for (const p of pool) {
     const c = (p[side] || "").trim(), C = c.toLowerCase();
     if (!c || seen.has(C)) continue;
     seen.add(C);
-    if (prompt && sameText(p[other], prompt)) continue;              // ett annat kort med samma fråga – det svaret är också rätt
-    let score = distractorScore(C, Al) + (o.bonus ? o.bonus(p) : 0);
+    if (prompt && sameText(p[other], prompt)) { alsoRight.add(stripAccents(C)); continue; }   // ett annat kort med samma fråga – det svaret är också rätt
+    const sh = mcShape(c);
+    let score = distractorScore(C, Al) + mcShapeScore(sh, shapeA) + (o.bonus ? o.bonus(p) : 0);
     if (long) {
       const r = Math.abs(c.length - A.length) / Math.max(A.length, 1);
       score += 6 * (1 - Math.min(1, r));                              // ungefär lika långt
       if (mcHasTerm(c, p[other]) === mcHasTerm(A, prompt)) score += 2;  // döljs något i alla – inget sticker ut
     }
-    cands.push({ text: c, own: p[other] || "", score });
+    cands.push({ text: c, own: p[other] || "", score, fits: mcShapeFits(sh, shapeA) });
   }
   cands.sort((x, y) => y.score - x.score);
   const picked = [];
-  for (const c of cands) {
-    if (picked.length >= n) break;
-    if (mcSame(c.text, A) || picked.some(p => mcSame(p.text, c.text))) continue;
-    if (long && mcSame(mcMask(c.text, c.own), mcMask(A, prompt))) continue;
-    picked.push(c);
+  const ok = t => !mcSame(t, A) && !picked.some(p => mcSame(p.text, t) || sameText(p.text, t)) && !alsoRight.has(stripAccents(t.toLowerCase()));
+  const take = list => {
+    for (const c of list) {
+      if (picked.length >= n) break;
+      if (!ok(c.text)) continue;
+      if (long && c.own && mcSame(mcMask(c.text, c.own), mcMask(A, prompt))) continue;
+      picked.push(c);
+    }
+  };
+  // 1) Samma form
+  take(cands.filter(c => c.fits));
+  // 2) Felsvar gjorda av facit (bara korta meningar/fraser – långa förklaringar blir konstiga)
+  if (picked.length < n && shapeA.size > 1 && wordCount(A) <= 12) {
+    const lang = isLanguage() && side === "es" ? (cfg().lang || "es") : "sv";
+    const texts = [...new Set(pool.map(p => String(p[side] || "").trim().toLowerCase()).filter(Boolean))];
+    const words = texts.filter(w => /^\p{L}+$/u.test(w));
+    // Substantiv med artikel ur korten ("el perro", "la casa", "en katt") → ord + genus
+    const nouns = texts.map(t => t.match(/^(el|la|los|las|un|una|unos|unas|en|ett)\s+(\p{L}+)$/u)).filter(Boolean).map(m => ({ w: m[2], g: MC_GENDER[m[1]] }));
+    take(mcVariants(A, lang, words, nouns).map(t => ({ text: t, own: "" })));
   }
-  if (picked.length < n && !long) for (const f of nearMisses(A)) {
-    if (picked.length < n && !sameText(f, A) && !picked.some(p => sameText(p.text, f))) picked.push({ text: f, own: "" });
-  }
+  // 3) Närmaste kort oavsett form
+  if (picked.length < n) take(cands);
+  // 4) Felstavningar
+  if (picked.length < n && !long) take(nearMisses(A).map(f => ({ text: f, own: "" })));
   // Begreppet som frågas om döljs i alla alternativ – och varje felsvars eget begrepp i det felsvaret
   const label = (t, own) => (long ? mcMask(own ? mcMask(t, own) : t, prompt) : t);
   return shuffle([{ text: A, label: label(A, ""), ok: true }, ...picked.map(c => ({ text: c.text, label: label(c.text, c.own), ok: false }))]);

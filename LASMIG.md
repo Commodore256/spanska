@@ -273,3 +273,10 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
   svaret inte syns helt och skrollar till början av svaret. Den försvinner när man har skrollat dit.
 - **Plugg-tid** (`studytime.js`): rutan "snitt per dag" = all tid i perioden / antal dagar i perioden.
 
+### Flervalsalternativ med samma form och meddelanden ovanför svep-raden
+- **`mcChoices`** (`app.js`): `mcShape()` (fråga, utrop, hel mening, storlek, artikel). Ordning: 1) kort med samma form
+  (`mcShapeFits`), 2) felsvar gjorda av facit med `mcVariants()` – byter frågeord (`MC_QW`), artikel (`MC_ART`),
+  spansk verbform (`MC_VERB_END`, -ir/-er gissas från infinitiven i korten) eller ett ord ur korten (substantiv med
+  samma genus efter en artikel, `MC_GENDER`), 3) närmaste kort oavsett form, 4) felstavningar. Inget av det kräver AI.
+- **Toast/Ångra** ligger ovanför svep-raden när startsidans pager visas (`body.pager-on`).
+
