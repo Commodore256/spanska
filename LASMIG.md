@@ -251,7 +251,7 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
 | `cosmic.js` | 🌌 Kosmiska prylar (över Legendary, bara genom Byt upp 5 Legendary → 1), norrskenet för hela setet och avslöjandet |
 | `pager.js` | Startsidans fyra sidor (garderob ← hem → klassrummet → äventyr) och svepet |
 | `teacher.js` | 🎓 Klassrummet: läraren (ugglan vid tavlan), planen, lektionerna, pratbubblan på startsidan och läraren under provet i kalendern |
-| `larare/` | Klassrummets bild (`klassrum.jpg` + suddig kopia) och reservtypsnittet för kritan (`tavla-reserv.woff`, Comic Relief, OFL) |
+| `larare/` | Klassrummets bild (`klassrum.jpg` + suddig kopia), bänken (`bord.jpg`) och reservtypsnittet för kritan (`tavla-reserv.woff`, Comic Relief, OFL) |
 | `studytime.js` | Plugg-tiden: räknar tiden i övningarna och ritar diagrammet |
 | `mathcore.js` | Mattemotorn: läser/ritar matte, räknar, rättar svar och kör uppgiftsmallarna (+ exempelkapitlet) |
 | `math.js` | Matte-konfigen: kapitel, kartan, uppgiftsvyn, formelskrivaren, knappsatsen och ritplattan |
@@ -356,3 +356,16 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
   `ms ≤ 1500 × ord i facit` → +2 (efter kombon, popup "SNABBT SVAR!"). `aiOk(g)`: AI-svar med minst 50 % räknas som rätt.
 - `practiceSession().mark()` startar tiden när frågan visas; `answer(item, ok, el, mode, retry, xpOnly, xq)`.
   Skickas från Flerval, Skrivförhör, Svårt läge, Smart pluggande och Klassrummet. Andra lägen (utan xq) ger 3 XP som förut.
+
+### 🎓 Klassrummet: bänken och pappret (`teacher.js`)
+- Lektionens scen har två "ytor" i `.tch-rig`: `.tch-bface` (tavlan, ugglan, pratbubblan och knapparna) och `.tch-dface`
+  (bänken: `larare/bord.jpg`, papperet i `.tch-dscroll > .tch-stack > .tch-sheet` och `.tch-dtray` med ugglans pratbubbla och knapparna).
+  `tchLook(S, true|false)` tippar blicken ner/upp (CSS 3D: tavlan glider upp och lutar, bänken reser sig från grazing-vinkel till rakt ovanifrån).
+- Frågor: `tchAsk` skriver frågan på tavlan, och efter en stund `tchToPaper` → `tchPaperAsk` (frågan med blyerts, ett ord i taget).
+  Flerval = rutor (`.tch-po`, `tchTick`), skriv = `textarea.tch-pin` direkt på raderna (`tchSubmitWrite`). Rättningen (`tchResult`)
+  skriver också på pappret: `tchMark` (röd bock/kryss i marginalen), `tchPen` (rödpenna/grön penna), `tchScoreMark` (AI-procent),
+  `tchFreeze` (svaret blir blyerts, överstruket vid fel). Genomgångar/✋/slut tittar upp först (`tchStep`, `tchHand`, `tchFinish`).
+- Pappret: `tchPaperLayout` räknar ut bredden (mobil: hela bredden, skrollbart; dator: får plats på höjden, knapparna bredvid
+  – `.tch-dface.side`), radavståndet `--sp` och raderna (17 per papper som i fotot). Får nästa fråga inte plats: nytt papper (`tchNewSheet`).
+- Typsnitt: Caveat (Google Fonts) för blyertsen, reserv "Tavla Reserv". Ljud: `sfx("pencil")`, `sfx("paper")`.
+- Tangenter (`tchKey`): ↓ till pappret, ↑ till tavlan, 1–4/A–D kryssar i. Pappret sparas inte (`tchCurSave` hoppar över `pq`/`ta`).

@@ -39,6 +39,7 @@ const FILES = [
   "./teacher.js",
   "./larare/klassrum.jpg",
   "./larare/klassrum-suddig.jpg",
+  "./larare/bord.jpg",
   "./larare/tavla-reserv.woff",
   "./perks.js",
   "./fx.js",

@@ -5663,3 +5663,118 @@ body.tch-dots-side[data-pg-page="teach"] .pg-dots { left: var(--tch-dots-x, 50%)
 .cos-perk { display: block; margin-top: 8px; padding: 6px 10px; border-radius: 10px; background: rgba(151,117,250,.25); border: 1px solid rgba(229,219,255,.45); color: #fff; font-size: .85rem; font-weight: 800; }
 .cos-perk-s { display: block; font-size: .66rem; font-weight: 800; color: #7048e8; line-height: 1.2; margin: 2px 0; }
 [data-theme="dark"] .cos-perk-s { color: #d0bfff; }
+
+/* =====================================================================
+   Klassrummet: tavlan och bänken. Man tittar ner på sitt papper och upp på tavlan (teacher.js tchLook).
+   ===================================================================== */
+.tch-rig { position: absolute; inset: 0; perspective: 1000px; perspective-origin: 50% 50%; overflow: hidden; }
+.tch-face { position: absolute; inset: 0; overflow: hidden; will-change: transform; backface-visibility: hidden;
+  transition: transform 1.1s cubic-bezier(.62, 0, .3, 1), visibility 0s linear 0s; }
+.tch-bface { transform-origin: 50% 100%; }
+.tch-dface { transform-origin: 50% 0%; transform: translateY(100%) rotateX(68deg); visibility: hidden;
+  transition: transform 1.1s cubic-bezier(.62, 0, .3, 1), visibility 0s linear 1.1s; }
+/* Ner: tavlan glider upp (och lutar, som när man böjer huvudet), bänken reser sig underifrån och blir platt */
+.tch-rig.down .tch-bface { transform: translateY(-100%) rotateX(-28deg); visibility: hidden;
+  transition: transform 1.1s cubic-bezier(.62, 0, .3, 1), visibility 0s linear 1.1s; }
+.tch-rig.down .tch-dface { transform: none; visibility: visible; transition: transform 1.1s cubic-bezier(.62, 0, .3, 1), visibility 0s linear 0s; }
+.tch-rig.instant .tch-face { transition: none !important; }
+.tch-rig.moving .tch-face { animation: tch-mblur 1.1s ease-in-out; }
+@keyframes tch-mblur { 0%, 100% { filter: none; } 50% { filter: blur(1.6px); } }
+[data-anim="off"] .tch-face { transition: none !important; animation: none !important; }
+
+/* Bänken: träbordet och pappret */
+.tch-wood { position: absolute; inset: 0; background: #e6d3ae url(larare/bord.jpg) center / cover no-repeat; box-shadow: inset 0 0 140px rgba(90, 55, 20, .28); }
+.tch-dscroll { position: absolute; left: 0; right: 0; top: 60px; bottom: 110px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; padding: 10px 12px 18px; -webkit-overflow-scrolling: touch; }
+.tch-stack { position: relative; width: var(--pw, 400px); margin: 0 auto; }
+.tch-sheet { position: relative; width: var(--pw, 400px); margin: 0 auto; color: #47474d;
+  min-height: max(calc(var(--pw, 400px) * 1.3647), calc(var(--ptop, 20px) + var(--sp, 30px) * (var(--rows, 17) + 1)));
+  background: linear-gradient(100deg, rgba(0, 0, 0, .04), transparent 7%, transparent 93%, rgba(0, 0, 0, .03)), linear-gradient(180deg, #fbfbf9, #f5f5f2);
+  border-radius: 2px 3px 3px 2px; box-shadow: 0 1px 1px rgba(60, 40, 20, .25), 0 3px 8px rgba(90, 60, 25, .2), 0 14px 30px rgba(90, 60, 25, .22); }
+.tch-sheet::before { content: ""; position: absolute; top: 0; bottom: 0; left: 13%; width: 1.4px; background: rgba(132, 150, 178, .6); pointer-events: none; }
+.tch-rules { position: absolute; left: 0; right: 0; top: var(--ptop, 20px); height: calc(var(--sp, 30px) * var(--rows, 17)); pointer-events: none;
+  background: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--sp, 30px) - 1.4px), rgba(148, 160, 176, .55) calc(var(--sp, 30px) - 1.4px), rgba(148, 160, 176, .55) var(--sp, 30px)); }
+.tch-sheet.away { position: absolute; left: 0; z-index: 2; pointer-events: none; animation: tch-sheet-away .65s ease-in forwards; }
+@keyframes tch-sheet-away { to { transform: translate(-118%, 36px) rotate(-9deg); opacity: 0; } }
+.tch-sheet.tch-sheet-in { animation: tch-sheet-in .55s cubic-bezier(.2, .9, .3, 1) both; }
+@keyframes tch-sheet-in { from { transform: translateY(26px) rotate(1.6deg); opacity: 0; } }
+/* Blyertsskriften: varje rad står på en linje */
+.tch-sin { position: relative; padding: calc(var(--ptop, 20px) + var(--sp, 30px) * .12) 4.5% var(--sp, 30px) 15.5%;
+  font: 500 calc(var(--sp, 30px) * .92) / var(--sp, 30px) "Caveat", "Tavla Reserv", "Segoe Print", "Comic Sans MS", cursive;
+  color: #45454b; text-shadow: 0 0 .6px rgba(69, 69, 75, .55); overflow-wrap: anywhere; font-size-adjust: .47; }
+.tch-sin .pw, .tch-sin .tch-box { display: inline-block; }
+.tch-sin .pw:not(.on), .tch-sin .tch-box:not(.on) { opacity: 0; }
+.tch-sin .pw.on, .tch-sin .tch-box.on { animation: tch-pw .34s ease-out backwards; }
+.tch-sin .pw.now { animation: none; }
+@keyframes tch-pw { 0% { opacity: 0; clip-path: inset(-25% 100% -35% 0); } 100% { opacity: 1; clip-path: inset(-25% -10% -35% 0); } }
+[data-anim="off"] .tch-sin .pw, [data-anim="off"] .tch-sin .tch-box { opacity: 1; animation: none; }
+.tch-pq { position: relative; }
+.tch-pgap { height: var(--sp, 30px); }
+.tch-pnum { font-weight: 700; margin-right: .1em; }
+.tch-pq.review .tch-pnum::after { content: " (igen)"; font-weight: 500; opacity: .7; }
+/* Flerval: rutor att kryssa i */
+.tch-po-list { padding-left: .5em; }
+.tch-po { position: relative; display: block; width: 100%; margin: 0; padding: 0 .2em; border: 0; border-radius: 6px; background: none; text-align: left;
+  font: inherit; line-height: var(--sp, 30px); color: inherit; text-shadow: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tch-po:hover:not(.ticked):not(.crossed) { background: rgba(69, 69, 75, .06); }
+.tch-pq.tch-qdone .tch-po { cursor: default; }
+.tch-pq.tch-qdone .tch-po:hover { background: none; }
+.tch-po:focus-visible { outline: 2px dashed rgba(69, 69, 75, .45); outline-offset: 1px; }
+.tch-po-t { position: relative; }
+.tch-box { width: .66em; height: .66em; vertical-align: -.04em; margin-right: .38em; overflow: visible; }
+.tch-box path, .tch-box ellipse { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.tch-box .bx { stroke: #55555c; stroke-width: 1.8; }
+.tch-box .x1, .tch-box .x2 { stroke: #39393f; stroke-width: 2.6; stroke-dasharray: 20; stroke-dashoffset: 20; transition: stroke-dashoffset .16s ease-out; }
+.tch-box .x2 { transition-delay: .15s; }
+.tch-po.ticked .x1, .tch-po.ticked .x2 { stroke-dashoffset: 0; }
+.tch-box .rc { stroke: #e03131; stroke-width: 2.2; stroke-dasharray: 82; stroke-dashoffset: 82; transition: stroke-dashoffset .55s ease-out .2s; }
+.tch-po.circled .rc { stroke-dashoffset: 0; }
+.tch-po.crossed { cursor: default; }
+.tch-po.crossed .tch-po-t::after { content: ""; position: absolute; left: -3%; right: -3%; top: 52%; height: 2px; border-radius: 2px; background: #45454b;
+  transform: rotate(-1.2deg); transform-origin: left center; animation: tch-strike .3s ease-out both; }
+@keyframes tch-strike { from { transform: rotate(-1.2deg) scaleX(0); } }
+/* Skrivsvar: man skriver direkt på raderna */
+.tch-pa { padding-left: .5em; }
+.tch-pin { display: block; width: 100%; min-height: var(--sp, 30px); margin: 0; padding: 0; border: 0; outline: 0; resize: none; overflow: hidden;
+  background: transparent; font: inherit; color: #3d3d43; text-shadow: inherit; caret-color: #2b2b2b; }
+.tch-pin::placeholder { color: rgba(69, 69, 75, .36); }
+.tch-pin:read-only { cursor: default; }
+.tch-pans { position: relative; width: fit-content; max-width: 100%; padding: 0 .15em 0 .5em; margin-left: -.15em; color: #3d3d43; }
+.tch-pans.crossed { background-clip: content-box; background-origin: content-box; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--sp, 30px) * .56),
+  rgba(69, 69, 75, .85) calc(var(--sp, 30px) * .56), rgba(69, 69, 75, .85) calc(var(--sp, 30px) * .56 + 2px), transparent calc(var(--sp, 30px) * .56 + 2px), transparent var(--sp, 30px)); }
+/* Läraren rättar: röd bock eller rött kryss i marginalen, rödpenna (och grönt för det som var bra) */
+.tch-pmark { position: absolute; left: calc(var(--pw, 400px) * -.14); top: calc(var(--sp, 30px) * -.08); width: calc(var(--pw, 400px) * .1); height: calc(var(--sp, 30px) * 1.1); pointer-events: none; }
+.tch-pmark svg { width: 100%; height: 100%; overflow: visible; }
+.tch-pmark path { fill: none; stroke: #e03131; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 60; stroke-dashoffset: 60; animation: tch-mark .45s ease-out .1s forwards; }
+.tch-pmark.bad path + path { animation-delay: .35s; }
+@keyframes tch-mark { to { stroke-dashoffset: 0; } }
+.tch-pn { color: #e03131; font-weight: 700; font-size: .9em; line-height: var(--sp, 30px); padding-left: .5em; text-shadow: 0 0 .4px rgba(224, 49, 49, .5); }
+.tch-pn.green { color: #2b8a3e; text-shadow: 0 0 .4px rgba(43, 138, 62, .5); }
+.tch-pscore { position: absolute; left: calc(var(--pw, 400px) * -.145); top: calc(var(--sp, 30px) * 1.05); padding: 0 .22em; border: 2px solid #e03131; border-radius: 50%;
+  color: #e03131; font: 700 calc(var(--sp, 30px) * .52) / 1.5 "Caveat", "Tavla Reserv", cursive; transform: rotate(-9deg); pointer-events: none; }
+[data-anim="off"] .tch-pmark path { animation: none; stroke-dashoffset: 0; }
+/* Nere på bänken: lärarens pratbubbla och knapparna */
+.tch-dtray { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); pointer-events: none;
+  background: linear-gradient(180deg, rgba(70, 45, 20, 0), rgba(70, 45, 20, .2) 35%, rgba(70, 45, 20, .32)); }
+.tch-dtray > * { pointer-events: auto; }
+.tch-dbub { display: flex; align-items: flex-end; gap: 4px; max-width: min(640px, 100%); }
+.tch-dbub.hidden { display: none; }
+.tch-dbub.tch-pop { animation: tch-bubin .35s cubic-bezier(.2, 1.5, .4, 1); transform-origin: 10% 100%; }
+.tch-dowl { width: 54px; height: 64px; flex: none; }
+.tch-dowl svg { width: 100%; height: 100%; display: block; }
+.tch-dtxt { position: relative; min-width: 0; max-height: 26vh; overflow-y: auto; padding: 7px 12px 8px; margin-bottom: 8px; border-radius: 16px; background: #fffdf7; color: #2b2b2b;
+  border: 2.5px solid #2b2b2b; box-shadow: 0 4px 0 rgba(0, 0, 0, .18); font: 700 .95rem/1.32 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.tch-dtxt::before { content: ""; position: absolute; left: -10px; bottom: 10px; width: 14px; height: 14px; background: #fffdf7; border-left: 2.5px solid #2b2b2b; border-bottom: 2.5px solid #2b2b2b; transform: rotate(45deg); border-radius: 0 0 0 3px; }
+.tch-dtxt { overflow: visible; }
+.tch-dtxt > .tch-bub-typed { overflow: hidden; }
+.tch-dbtns { display: flex; flex-direction: column; align-items: center; gap: 6px; width: min(640px, 100%); }
+.tch-dbtns:empty { display: none; }
+.tch-dbtns .tch-note { color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .55); }
+.tch-dbtns .tch-acc { justify-content: center; }
+/* Bred skärm: pratbubblan och knapparna står bredvid pappret */
+.tch-dface.side .tch-dtray { left: auto; right: 16px; bottom: calc(14px + env(safe-area-inset-bottom)); width: var(--trayw, 300px); padding: 0; background: none; align-items: stretch; }
+.tch-dface.side.pleft .tch-stack { margin-left: 4px; }
+.tch-dface.side .tch-dbub { max-width: none; }
+.tch-dface.side .tch-dbtns { width: auto; }
+.tch-dface.side .tch-dtxt { max-height: 40vh; }

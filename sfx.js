@@ -601,6 +601,21 @@ sfxDef("chalk", 0, .05, (x, d = .5) => {
   }
   return dur + .05;
 }, 60);
+// Blyertspenna på papper (klassrummet): kort, mjukt och ljust skrap
+sfxDef("pencil", 0, .04, (x, d = .25) => {
+  const dur = Math.max(.08, Math.min(.9, Number(d) || .25)), n = Math.max(2, Math.round(dur * 14));
+  for (let i = 0; i < n; i++) {
+    const at = i * dur / n + Math.random() * .015, len = .02 + Math.random() * .035;
+    sfxNoise(x, at, len, .011 + Math.random() * .008, { f: 4200 + Math.random() * 2600, q: 2.2, atk: .004 });
+  }
+  return dur + .04;
+}, 40);
+// Ett nytt papper läggs fram: ett mjukt prassel
+sfxDef("paper", 0, .06, x => {
+  sfxNoise(x, 0, .26, .05, { type: "lowpass", f: 2400, to: 500, atk: .02 });
+  for (let i = 0; i < 5; i++) sfxNoise(x, .03 + i * .045 + Math.random() * .02, .025, .025, { f: 3200 + Math.random() * 2000, q: 1.4, atk: .003 });
+  return .32;
+}, 120);
 // Skolklockan när en lektion börjar: en mjuk ding-dong-dong
 sfxDef("bell", 2, .35, x => {
   [[79, 0], [76, .42], [72, .84]].forEach(([m, t]) => sfxBell(x, sfxM(m), t, 1.4, .1, { ratio: 2.76, index: .9, shine: .25 }));
