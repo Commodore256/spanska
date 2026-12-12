@@ -5279,3 +5279,12 @@ html[data-theme="dark"] .dr-tile.ready { background: linear-gradient(180deg, #5c
 [data-anim="off"] .ch-zap path { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .ch-banner.in { animation: none; opacity: 1; } .ch-pt, .ch-wave { display: none; } }
 .ch-zap.fade { opacity: 0; transition: opacity .5s; }
+/* Glömda belöningar (tidigare dagar i streaken) går att hämta i efterhand */
+.dr-tile.ready.back, .dr-tile.ready.back.noanim { animation: dr-tin .4s cubic-bezier(.2,1.5,.4,1) both; box-shadow: 0 0 0 2px #74c0fc, 0 0 12px rgba(116,192,252,.6);
+  border-color: #339af0; background: linear-gradient(180deg, #e7f5ff, #d0ebff); }
+.dr-tile.ready.back.noanim { animation: none; }
+html[data-theme="dark"] .dr-tile.ready.back { background: linear-gradient(180deg, #1c3a5c, #173049); }
+.dr-tile.ready.back .dr-day { color: #1971c2; }
+html[data-theme="dark"] .dr-tile.ready.back .dr-day { color: #74c0fc; }
+.dr-tile.ready.back .dr-ribbon { background: linear-gradient(180deg, #4dabf7, #1c7ed6); box-shadow: 0 2px 0 #1864ab; }
+.dr-tile.ready.back .dr-ic { animation: none; }

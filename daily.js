@@ -24,7 +24,14 @@ function drPracticedToday() { return todayCount() > 0; }
 // Vilken dag i streaken idag är (räknas även om du inte har övat än – då är det dagen du kan låsa upp)
 function drDayToday() { return drPracticedToday() ? currentStreak() : currentStreak() + 1; }
 function drClaimedToday() { return drState().d === todayKey(); }
-function drCanClaim() { return drPracticedToday() && !drClaimedToday(); }
+// Dagar i streaken (före idag) vars belöning inte har hämtats – de kan alltid hämtas i efterhand
+function drMissed() {
+  const today = drDayToday(), h = drHistory(), out = [];
+  for (let n = 1; n < today; n++) if (h[todayKey(drDateOf(n, today))] == null) out.push(n);
+  return out;
+}
+function drTodayReady() { return drPracticedToday() && !drClaimedToday(); }
+function drCanClaim() { return drTodayReady() || drMissed().length > 0; }
 
 // Belöningen för dag n i streaken
 function drReward(n) {
@@ -118,18 +125,23 @@ function drDraw(box, close, justClaimed = 0) {
       const r = drReward(n), date = drDateOf(n, today), key = todayKey(date);
       const isToday = n === today, past = n < today;
       const got = (isToday && claimed) || (past && hist[key] != null);
-      const t = el("div", "dr-tile" + (r.big === 2 ? " mega" : r.big === 1 ? " five" : "") + (got ? " done" : "") + (past && !got ? " missed" : "")
+      const t = el("div", "dr-tile" + (r.big === 2 ? " mega" : r.big === 1 ? " five" : "") + (got ? " done" : "") + (past && !got ? " ready back" : "")
         + (isToday && !claimed ? (practiced ? " ready" : " locked") : "") + (n > today ? " future" : ""));
       t.style.setProperty("--i", pg === cur ? n - pg * 10 - 1 : 0);
+      t.dataset.n = n;
       if (pg !== cur) t.classList.add("noanim");
       t.append(el("small", "dr-day", isToday ? "IDAG" : `Dag ${n}`), drIcon(r), el("b", "dr-amt" + (r.kind === "chest" ? " chest" : ""), drLabel(r)));
       if (r.kind === "chest") t.append(el("span", "dr-plus", `+${r.coins}`));
       t.append(el("small", "dr-date", drDateText(date)));
       if (got) { const c = el("span", "dr-check"); c.innerHTML = `<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>`; t.append(c); }
-      if (past && !got) t.title = "Ingen belöning hämtades den dagen";
+      if (past && !got) {
+        t.title = "Du glömde hämta den här – tryck för att hämta den nu";
+        t.append(el("span", "dr-ribbon", "HÄMTA")); t.setAttribute("role", "button"); t.tabIndex = 0;
+        t.onclick = () => drClaim(box, close, t, n);
+      }
       if (isToday && !claimed && !practiced) { const l = el("span", "dr-lock"); l.innerHTML = `<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`; t.append(l); }
-      if (isToday && !claimed && practiced) { t.append(el("span", "dr-ribbon", "ÖPPNA")); t.setAttribute("role", "button"); t.tabIndex = 0; t.onclick = () => drClaim(box, close, t); }
-      if (isToday && justClaimed) t.classList.add("just");
+      if (isToday && !claimed && practiced) { t.append(el("span", "dr-ribbon", "ÖPPNA")); t.setAttribute("role", "button"); t.tabIndex = 0; t.onclick = () => drClaim(box, close, t, n); }
+      if (justClaimed === n) t.classList.add("just");
       page.append(t);
     }
     pager.append(page);
@@ -194,13 +206,21 @@ function drDraw(box, close, justClaimed = 0) {
   // Knappen
   const btn = el("button", "btn dr-claim");
   btn.type = "button";
-  if (claimed) { btn.disabled = true; btn.textContent = `Nästa belöning om ${drUntilMidnight()}`; }
+  const missed = drMissed();
+  if (missed.length && !(practiced && !claimed)) {
+    // Glömda belöningar: hämta den äldsta först
+    const m = missed[0];
+    btn.textContent = missed.length === 1 ? `Hämta glömd belöning (dag ${m})` : `Hämta glömda belöningar (${missed.length} st)`;
+    btn.classList.add("go");
+    btn.onclick = () => drClaim(box, close, box.querySelector(`.dr-tile[data-n="${m}"]`), m);
+  }
+  else if (claimed) { btn.disabled = true; btn.textContent = `Nästa belöning om ${drUntilMidnight()}`; }
   else if (!practiced) {
     btn.textContent = "Öva för att låsa upp";
     btn.onclick = () => { close(); if (typeof showPracticeMenu === "function" && typeof myCardsDeck === "function") { try { showPracticeMenu({ ...myCardsDeck(cards), back: showHome }); } catch { /* startsidan får duga */ } } };
-  } else { btn.textContent = "Öppna dagens belöning"; btn.classList.add("go"); btn.onclick = () => drClaim(box, close, box.querySelector(".dr-page.cur .dr-tile.ready")); }
+  } else { btn.textContent = "Öppna dagens belöning"; btn.classList.add("go"); btn.onclick = () => drClaim(box, close, box.querySelector(`.dr-tile[data-n="${today}"]`), today); }
   box.append(btn);
-  box.append(el("p", "dr-foot", "Belöningen blir lite bättre för varje dag i rad. Var 5:e dag: en kista. Var 10:e dag: en megakista. Missar du en dag börjar streaken om från dag 1."));
+  box.append(el("p", "dr-foot", "Belöningen blir lite bättre för varje dag i rad. Var 5:e dag: en kista. Var 10:e dag: en megakista. Glömmer du att hämta en dag kan du hämta den i efterhand. Missar du att öva en dag börjar streaken om från dag 1."));
 }
 function drUntilMidnight() {
   const now = new Date(), m = new Date(now); m.setHours(24, 0, 0, 0);
@@ -210,20 +230,25 @@ function drUntilMidnight() {
 
 // ---------- Hämta dagens belöning ----------
 let drBusy = false;
-async function drClaim(box, close, tile) {
-  if (drBusy || !drCanClaim()) return;
+async function drClaim(box, close, tile, n) {
+  if (drBusy) return;
+  const today = drDayToday();
+  n = n || today;
+  const isToday = n === today;
+  // Idag: bara om du har övat. Tidigare dagar i streaken: bara om de inte redan är hämtade.
+  if (isToday ? !drTodayReady() : !drMissed().includes(n)) return;
   drBusy = true;
-  const n = currentStreak(), r = drReward(n);
+  const r = drReward(n), key = todayKey(drDateOf(n, today)), st = drState();
   // Sparas direkt – stänger du appen mitt i animationen har du ändå fått allt
-  const h = drHistory(); h[todayKey()] = n;
+  const h = drHistory(); h[key] = n;
   const keep = Object.keys(h).sort().slice(-400);
-  save("app.daily", { d: todayKey(), n, h: Object.fromEntries(keep.map(k => [k, h[k]])) });
+  save("app.daily", { d: isToday ? todayKey() : (st.d || ""), n: isToday ? n : (st.n || 0), h: Object.fromEntries(keep.map(k => [k, h[k]])) });
   earnCoins(r.coins);
   if (r.kind === "coins" && r.xp && typeof chAdd === "function") chAdd(r.xp);
   try {
     if (tile) { tile.classList.add("opening"); await drSleep(520); }
     if (r.kind === "chest") {
-      await drChestGift(CHEST_TYPES[r.chest], `Dag ${n} · dagens belöning`);
+      await drChestGift(CHEST_TYPES[r.chest], isToday ? `Dag ${n} · dagens belöning` : `Dag ${n} · glömd belöning`);
       if (r.coins) toast(`🪙 +${r.coins} mynt från dag ${n}`);
     } else await drReveal(box, r);
   } finally {
@@ -311,7 +336,7 @@ function drDecorate() {
   const can = drCanClaim();
   dot.classList.toggle("on", can);
   chip.classList.toggle("dr-ready", can);
-  chip.title = can ? "Dagens belöning väntar – tryck för att öppna!" : drClaimedToday() ? "Dagens belöning är hämtad – tryck för att se kommande belöningar" : "Öva idag för att låsa upp dagens belöning – tryck för att se belöningarna";
+  chip.title = can ? (drTodayReady() ? "Dagens belöning väntar – tryck för att öppna!" : "Du har glömda belöningar att hämta – tryck för att öppna!") : drClaimedToday() ? "Dagens belöning är hämtad – tryck för att se kommande belöningar" : "Öva idag för att låsa upp dagens belöning – tryck för att se belöningarna";
 }
 (function drHooks() {
   const prev = typeof klViewChange === "function" ? klViewChange : null;

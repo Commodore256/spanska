@@ -301,4 +301,6 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
   och ett stigande "skrik") och `boom` (djup smäll; Mythic + cymbalkrasch `sfxCrash` och mörk kör `sfxChoir`;
   Legendary: explosion, krasch, kör i dur, brassackord, segerfanfar ta-ta-ta-taaa med `sfxBrass` och glitter som klingar ut, ca 3 s).
 - `.ch-card.settled` stoppar att kortets ut-animation startar om när skakningen tas bort.
+- Glömda belöningar: `drMissed()` = dagar 1…(idag−1) i streaken utan post i `app.daily.h`. De visas blå (`.ready.back`,
+  "HÄMTA") och kan hämtas när som helst med `drClaim(box, close, tile, n)`; `app.daily.d` ändras bara när dagens hämtas.
 
