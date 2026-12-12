@@ -1,15 +1,24 @@
 "use strict";
 // =====================================================================
-//  Startsidan som tre sidor bredvid varandra: 👕 Elliot (garderob & butik) ← 🏠 Hem → 🗺️ Äventyr
+//  Startsidan som sidor bredvid varandra: 👕 garderob & butik ← 🏠 Hem → 🎓 Klassrummet → 🗺️ Äventyr
 // =====================================================================
-// Svep åt vänster för Äventyr och åt höger för garderoben. Sidorna finns redan där bredvid varandra,
-// så de följer fingret när du sveper. Prickarna längst ner visar var du är (och går att trycka på).
+// Svep åt vänster för klassrummet (läraren, teacher.js) och äventyret, åt höger för garderoben. Sidorna finns
+// redan där bredvid varandra, så de följer fingret när du sveper. Menyn längst ner visar var du är (och går att trycka på).
+// I Matte finns inget klassrum (än) – då är det tre sidor.
 
-const PG_PAGES = [
+const PG_ALL = [
   { id: "mascot", name: "Garderob & butik", icon: "👕" },
   { id: "home", name: "Hem", icon: "🏠" },
+  { id: "teach", name: "Klassrummet", icon: "🎓" },
   { id: "adv", name: "Äventyr", icon: "🗺️" }
 ];
+const PG_PAGES = PG_ALL.slice();
+// Vilka sidor som finns i den här konfigen (samma objekt, så att namnbyten följer med)
+function pgSetPages() {
+  const list = PG_ALL.filter(p => p.id !== "teach" || cfg().type !== "math");
+  PG_PAGES.length = 0; PG_PAGES.push(...list);
+}
+function pgIdx(id) { return PG_PAGES.findIndex(p => p.id === id); }
 let pgIndex = 1, pgEl = null, pgTrack = null, pgFromAdv = false, pgFilling = false;
 
 // Kör en vy-funktion (t.ex. showAdventure) men lägger innehållet i en sida i stället för att byta vy
@@ -27,13 +36,15 @@ function pgFill(slide, fn) {
 }
 function pgTitle(i) {
   if (PG_PAGES[i].id === "adv") return "Äventyr";
+  if (PG_PAGES[i].id === "teach") return "🎓 Klassrummet";
   if (PG_PAGES[i].id === "mascot") return `${mascotName()} 🦉`;
   return homeTitle();
 }
 // Sidorna bredvid ritas när telefonen har tid över (inte samtidigt som startsidan) – eller direkt om du sveper dit
 const PG_FILL = {
   adv: s => { pgFill(s, () => showAdventure({ back: showHome })); const coins = s.querySelector("#advCoins"); if (coins) coins.textContent = getCoins(); },
-  mascot: s => pgFill(s, () => showMascot("inv"))
+  mascot: s => pgFill(s, () => showMascot("inv")),
+  teach: s => { if (typeof tchLobbyBuild === "function") tchLobbyBuild(s); }
 };
 function pgEnsure(i) {
   const s = pgTrack && alive(pgTrack) ? pgTrack.children[i] : null;
@@ -57,16 +68,19 @@ function pgGo(i, instant = false) {
   titleEl.textContent = pgTitle(pgIndex);
   document.body.classList.toggle("adv-bg", PG_PAGES[pgIndex].id === "adv");
   document.body.dataset.pgPage = PG_PAGES[pgIndex].id;
+  if (PG_PAGES[pgIndex].id === "teach" && typeof tchOnShow === "function") tchOnShow();
 }
 
 function pgBuild() {
   if (currentView !== "home" || view.querySelector(".pager")) return;
   const home = view.querySelector("section.home");
   if (!home) return;
+  pgSetPages();
   pgEl = el("div", "pager");
   pgTrack = el("div", "pg-track");
   const slides = PG_PAGES.map(p => { const s = el("div", "pg-slide pg-" + p.id); s.dataset.page = p.id; pgTrack.append(s); return s; });
-  slides[1].append(home);
+  const homeAt = pgIdx("home");
+  slides[homeAt].append(home);
   const dots = el("nav", "pg-dots");
   dots.setAttribute("aria-label", "Sidor");
   PG_PAGES.forEach((p, j) => {
@@ -79,15 +93,16 @@ function pgBuild() {
   pgEl.append(pgTrack, dots);
   view.append(pgEl);
   document.body.classList.add("pager-on");
-  pgIndex = 1; pgGo(1, true);
+  pgIndex = homeAt; pgGo(homeAt, true);
   // Klick i äventyret: kom tillbaka hit (till äventyrssidan) efter lektionen
-  slides[2].addEventListener("click", () => { pgFromAdv = true; }, true);
+  slides[pgIdx("adv")].addEventListener("click", () => { pgFromAdv = true; }, true);
   pgHomeButtons();
   pgSwipe();
-  if (pgStart !== null) { const s = pgStart; pgStart = null; pgGo(s, true); }
+  // pgStart: sidans id ("adv", "teach" …) eller nummer
+  if (pgStart !== null) { const s = typeof pgStart === "string" ? pgIdx(pgStart) : pgStart; pgStart = null; if (s >= 0 && s < PG_PAGES.length) pgGo(s, true); }
   // Sidorna bredvid ritas en i taget när startsidan har ritats klart, så att den inte hackar när den visas.
   // När appen startar visas laddningsskärmen tills allt är ritat (index.html).
-  pgIdle(() => { pgEnsure(2); pgIdle(() => { pgEnsure(0); pgSplashDone(); }); });
+  pgIdle(() => { pgEnsure(pgIdx("adv")); pgIdle(() => { pgEnsure(pgIdx("mascot")); pgSplashDone(); pgIdle(() => { if (pgIdx("teach") >= 0) pgEnsure(pgIdx("teach")); }); }); });
 }
 function pgSplashDone() { requestAnimationFrame(() => requestAnimationFrame(() => window.splashDone?.())); }
 // Startar appen på något annat än startsidan (t.ex. inloggningen): göm laddningsskärmen när sidan har laddat
@@ -95,8 +110,8 @@ addEventListener("load", () => setTimeout(() => { if (!document.querySelector(".
 // Knapparna på startsidan sveper till garderoben i stället för att öppna en ny vy
 function pgHomeButtons() {
   const open = view.querySelector(".hm-open"), chal = view.querySelector(".hm-chal");
-  if (open) open.onclick = () => { pgGo(0); view.querySelector('.pg-mascot [data-tab="inv"]')?.click(); };
-  if (chal) chal.onclick = () => { pgGo(0); view.querySelector('.pg-mascot [data-tab="chal"]')?.click(); };
+  if (open) open.onclick = () => { pgGo(pgIdx("mascot")); view.querySelector('.pg-mascot [data-tab="inv"]')?.click(); };
+  if (chal) chal.onclick = () => { pgGo(pgIdx("mascot")); view.querySelector('.pg-mascot [data-tab="chal"]')?.click(); };
 }
 
 // ---------- Svepet ----------
@@ -157,7 +172,7 @@ document.addEventListener("keydown", e => {
 });
 
 // ---------- Kopplingar ----------
-let pgStart = null;   // sidan startsidan ska öppnas på (t.ex. äventyret efter en lektion)
+let pgStart = null;   // sidan startsidan ska öppnas på (id, t.ex. "adv" efter en lektion i äventyret)
 (function pgHooks() {
   const prev = typeof klViewChange === "function" ? klViewChange : null;
   window.klViewChange = function (name) {
@@ -178,14 +193,14 @@ let pgStart = null;   // sidan startsidan ska öppnas på (t.ex. äventyret efte
   const sa = showAdventure;
   showAdventure = function (opts = {}) {
     if (pgFilling || !pgFromAdv) return sa(opts);
-    pgStart = 2;
+    pgStart = "adv";
     return showHome();
   };
   // Garderoben från andra ställen (t.ex. en popup): visa den på startsidan
   const sm = showMascot;
   showMascot = function (tab = "inv", ...rest) {
     if (pgFilling) return sm(tab, ...rest);
-    pgStart = 0;
+    pgStart = "mascot";
     showHome();
     setTimeout(() => view.querySelector(`.pg-mascot [data-tab="${tab}"]`)?.click(), 0);
   };

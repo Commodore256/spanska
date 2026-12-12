@@ -21,6 +21,9 @@
     @keyframes spl-run { from { transform: translateX(-110%); } to { transform: translateX(230%); } }
   </style>
   <link rel="stylesheet" href="style.css">
+  <!-- Handskriven "krita" på tavlan i klassrummet (läraren). Laddas utan att blockera; offline används reservfonten i larare/. -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" media="print" onload="this.media='all'">
   <script>
     // Sätt ljust/mörkt läge direkt, innan sidan ritas (ingen blinkning).
     // Har du inte valt själv används enhetens inställning.
@@ -324,6 +327,7 @@
   </template>
 
   <!-- ✍️ Meningsbyggaren -->
+  <template id="tpl-teach"><section class="tch-view"></section></template>
   <template id="tpl-sentence">
     <section class="write sentence">
       <div class="practice-head"><p id="progress" class="muted"></p><span id="combo" class="combo hidden"></span>
@@ -1424,5 +1428,6 @@
   <script src="voice.js"></script>
   <script src="fabdrag.js"></script>
   <script src="daily.js"></script>
+  <script src="teacher.js"></script>
 </body>
 </html>

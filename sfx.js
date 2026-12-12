@@ -564,6 +564,20 @@ sfxDef("xpOrb", 0, .12, (x, k = 0) => {
   sfxBell(x, f, 0, .16, .1, { ratio: 4.01, index: .4 }); sfxOsc(x, "sine", f / 2, 0, .06, .06, { atk: .001 });
   return .18;
 }, 45);
+// Krita på tavlan (läraren skriver): korta, ljusa skrap. d = hur länge (sekunder)
+sfxDef("chalk", 0, .05, (x, d = .5) => {
+  const dur = Math.max(.12, Math.min(1.2, Number(d) || .5)), n = Math.max(2, Math.round(dur * 11));
+  for (let i = 0; i < n; i++) {
+    const at = i * dur / n + Math.random() * .02, len = .03 + Math.random() * .05;
+    sfxNoise(x, at, len, .022 + Math.random() * .014, { f: 2600 + Math.random() * 2200, q: 1.6, atk: .006 });
+  }
+  return dur + .05;
+}, 60);
+// Skolklockan när en lektion börjar: en mjuk ding-dong-dong
+sfxDef("bell", 2, .35, x => {
+  [[79, 0], [76, .42], [72, .84]].forEach(([m, t]) => sfxBell(x, sfxM(m), t, 1.4, .1, { ratio: 2.76, index: .9, shine: .25 }));
+  return 2.3;
+}, 400);
 // Råa toner (för äldre anrop, t.ex. röstlägets "svaret är tömt")
 sfxDef("raw", 1, .1, (x, o = {}) => { sfxOsc(x, o.type || "triangle", o.f || 440, o.start || 0, o.dur || .2, o.vol || .1, { to: o.f2 || 0, atk: .01 }); return (o.start || 0) + (o.dur || .2); }, 0);
 

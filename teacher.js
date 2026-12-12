@@ -1,0 +1,1172 @@
+"use strict";
+// =====================================================================
+//  🎓 Läraren – ugglan undervisar i ett klassrum (en egen sida bredvid startsidan)
+// =====================================================================
+// • Går igenom kalendern: proven i den här konfigen och betyget du siktar på (sparas på provet: ex.grade),
+//   och gör en lektionsplan som börjar från grunden och bygger uppåt (AI-läget "teachPlan").
+// • Lektionerna hålls i klassrummet: läraren skriver på tavlan med krita, pratar i en pratbubbla och du svarar
+//   i ditt block. Fel svar: först en ledtråd, sedan förklaring – och frågan kommer tillbaka i slutet.
+//   Flera fel i rad: läraren förklarar på ett annat sätt ("teachMore"). Räck upp handen: fråga vad du vill ("teachAsk").
+// • Tar initiativ: en pratbubbla med ugglan dyker ibland upp på startsidan – oftare när provet närmar sig,
+//   när du ligger efter eller när något är svårt. Går en lektion dåligt läggs en repetition in direkt efter.
+// • I kalendern: tryck på ett prov för att se betyget du siktar på, lektionerna och det som är svårast.
+// Sparas per konfig i lsKey("teach") (synkas): { ctx: { "ex:<prov-id>" | "free": { plan, hist, areas, wish, grade } } }
+//   plan = { at, grade, summary, focus: [], lessons: [{ id, title, goal, topics, level, extra, keys, done, score }] }
+// Bara på enheten: "app.tchCur" (pågående lektion), "app.tchNudge" (när pratbubblan visades), "app.tchSel" (valt prov).
+// Gäller inte Matte (än).
+// =====================================================================
+
+const TCH_IW = 1280, TCH_IH = 720;                          // klassrumsbilden (larare/klassrum.jpg)
+const TCH_BOARD = { x1: 357, y1: 117, x2: 1125, y2: 436 };  // den gröna tavlan i bilden
+const TCH_FRAME = { x1: 341, y1: 104, x2: 1141, y2: 452 };  // tavlan med ram och kritlist
+const TCH_GRADES = ["E", "D", "C", "B", "A"];
+const TCH_PRAISE = ["Rätt!", "Snyggt!", "Precis!", "Helt rätt!", "Bra jobbat!", "Ja, så är det!", "Perfekt!", "Där satt den!", "Klockrent!"];
+const TCH_COMFORT = ["Ingen fara – nu vet du.", "Bra försök! Så här är det:", "Det här är lätt att missa.", "Inget konstigt – så här hänger det ihop:"];
+if (typeof SYNC_DEVICE_ONLY !== "undefined") ["app.tchCur", "app.tchNudge", "app.tchSel"].forEach(k => SYNC_DEVICE_ONLY.add(k));
+if (typeof STUDY_VIEWS !== "undefined") STUDY_VIEWS.add("teach");
+
+const tchPick = a => a[Math.floor(Math.random() * a.length)];
+const tchCut = (s, n) => { s = String(s ?? "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s; };
+const tchEsc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const tchCap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+function tchOn(c = cfg()) { return !!c && !(typeof isMath === "function" && isMath(c)); }
+
+// ---------- Sparat ----------
+function tchData(cfgId = activeId) {
+  const d = load(keyFor(cfgId, "teach"), null);
+  return d && typeof d === "object" && !Array.isArray(d) ? { ...d, ctx: d.ctx && typeof d.ctx === "object" ? d.ctx : {} } : { ctx: {} };
+}
+function tchCtxIn(d, id) {
+  const c = d.ctx[id] && typeof d.ctx[id] === "object" ? d.ctx[id] : (d.ctx[id] = {});
+  if (!Array.isArray(c.hist)) c.hist = [];
+  if (!c.areas || typeof c.areas !== "object") c.areas = {};
+  if (c.plan && !Array.isArray(c.plan.lessons)) c.plan = null;
+  return c;
+}
+function tchGet(id, cfgId = activeId) { return tchCtxIn(tchData(cfgId), id); }
+function tchMutate(id, fn, cfgId = activeId) {
+  const d = tchData(cfgId), c = tchCtxIn(d, id);
+  const r = fn(c);
+  save(keyFor(cfgId, "teach"), d);
+  return r === undefined ? c : r;
+}
+function tchCurLoad() { const c = load("app.tchCur", null); return c && c.v === 1 && Array.isArray(c.queue) ? c : null; }
+function tchCurSave(c) { if (c) { c.at = Date.now(); save("app.tchCur", c); } }
+
+// ---------- Prov och betyg ----------
+function tchExamsHere() { return typeof upcomingExams === "function" ? upcomingExams().filter(e => e.cfg === activeId) : []; }
+function tchSelExam() {
+  const list = tchExamsHere();
+  if (!list.length) return null;
+  const sel = load("app.tchSel", "");
+  return list.find(e => e.id === sel) || list[0];
+}
+function tchCtxId(ex) { return ex ? "ex:" + ex.id : "free"; }
+function tchGrade(ex, ctx) { const g = ex ? ex.grade : ctx?.grade; return TCH_GRADES.includes(g) ? g : ""; }
+function tchSetGrade(ex, g) {
+  if (!TCH_GRADES.includes(g)) return;
+  if (ex) { const list = examsLoad(), e = list.find(x => x.id === ex.id); if (e) { e.grade = g; examsSave(list); } ex.grade = g; }
+  else tchMutate("free", c => { c.grade = g; });
+}
+
+// ---------- Materialet: korten i provet (eller hela konfigen) och dina anteckningar ----------
+function tchItems(ex) {
+  const ids = ex ? examDeckIds(ex) : new Set(klDecks().map(d => d.id));
+  const items = klPracticeDeckIds(ids, {}).items;
+  if (!ex || ex.all) items.push(...myCardsDeck(cards.filter(c => c.sv && c.es)).items);
+  const seen = new Set();
+  return items.filter(it => { const k = (String(it.sv) + "|" + String(it.es)).toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
+}
+function tchWeakScore(it, hard) { return (hard[hardKeyOf(it)]?.w || 0) * 3 + Math.max(0, KNOWN_BOX - Math.min(KNOWN_BOX, Number(it.box?.()) || 0)); }
+// Får inte allt plats tas de svagaste korten med (men i kortlekarnas ordning – den är ofta pedagogisk)
+function tchPickMaterial(items, max = 220) {
+  if (items.length <= max) return items.slice();
+  const hard = hardAll();
+  return items.map((it, i) => ({ it, i, s: tchWeakScore(it, hard) })).sort((a, b) => b.s - a.s).slice(0, max).sort((a, b) => a.i - b.i).map(x => x.it);
+}
+function tchCardsPayload(list) { return list.map((it, i) => ({ i, sv: tchCut(it.sv, 150), es: tchCut(it.es, 230) })); }
+function tchWeakList(items, n = 14) {
+  const hard = hardAll();
+  return items.map(it => ({ it, w: hard[hardKeyOf(it)]?.w || 0 })).filter(x => x.w >= 2).sort((a, b) => b.w - a.w).slice(0, n)
+    .map(x => tchCut(x.it.sv, 60) + " = " + tchCut(x.it.es, 90));
+}
+function tchHtmlText(html) {
+  const s = String(html || "").replace(/<(br|\/p|\/div|\/li|\/h[1-6]|\/blockquote)\b[^>]*>/gi, "\n").replace(/<li\b[^>]*>/gi, "• ");
+  const doc = new DOMParser().parseFromString(s, "text/html");
+  return (doc.body.textContent || "").replace(/ /g, " ").replace(/[ \t]+/g, " ").replace(/\n\s*\n\s*\n+/g, "\n\n").trim();
+}
+// Dina anteckningar (för konfigen och provets kortlekar) – t.ex. grammatiska lathundar
+function tchNotes(ex, max = 7000) {
+  if (typeof notesDoc !== "function") return "";
+  const all = notesAll(), scopes = ["cfg", ...(ex ? examDeckIds(ex) : klDecks().map(d => d.id))];
+  let out = "";
+  for (const sc of scopes) {
+    if (!all[sc]) continue;
+    for (const t of notesDoc(sc, all).tabs) {
+      const tx = tchHtmlText(t.html);
+      if (!tx) continue;
+      out += `\n## ${t.name}\n${tx}\n`;
+      if (out.length >= max) return out.slice(0, max);
+    }
+  }
+  return out.trim();
+}
+function tchExamInfo(ex) { return ex ? { title: ex.title || "Prov", daysLeft: Math.max(0, daysUntil(ex.date)), grade: tchGrade(ex) || "C" } : null; }
+function tchHistPayload(ctx, n) { return ctx.hist.slice(-n).map(h => ({ title: h.title, score: h.score, hard: h.hard || [] })); }
+
+async function tchApi(mode, payload, timeout = 90000) {
+  const ai = aiConfig();
+  return fetchJson(ai.url.replace(/\/+$/, ""), {
+    method: "POST", headers: aiHeaders(ai),
+    body: JSON.stringify({ mode, cfg: aiCfgPayload(), name: mName(), ...payload })
+  }, timeout);
+}
+
+// ---------- Planen ----------
+async function tchMakePlan(ex) {
+  const id = tchCtxId(ex), ctx = tchGet(id), items = tchItems(ex);
+  if (!items.length) throw new Error(ex ? "Provet har inga kort än – lägg till kortlekar till provet i kalendern." : "Det finns inga kort att plugga på än – lägg till kort eller kortlekar först.");
+  const mat = tchPickMaterial(items);
+  const known = items.filter(it => (Number(it.box?.()) || 0) >= KNOWN_BOX).length;
+  const r = await tchApi("teachPlan", {
+    exam: tchExamInfo(ex), cards: tchCardsPayload(mat), notes: tchNotes(ex, 7000), known: { known, total: items.length },
+    weak: tchWeakList(items), done: tchHistPayload(ctx, 10), wish: ctx.wish || ""
+  }, 100000);
+  const stamp = Date.now().toString(36);
+  const lessons = (Array.isArray(r.lessons) ? r.lessons : []).map((l, n) => ({
+    id: "L" + stamp + n, title: tchCut(l.title, 50), goal: tchCut(l.goal, 200),
+    topics: (Array.isArray(l.topics) ? l.topics : []).map(t => tchCut(t, 40)).filter(Boolean).slice(0, 4),
+    level: Math.max(1, Math.min(5, Math.round(Number(l.level) || 1))), extra: !!l.extra,
+    keys: (Array.isArray(l.cards) ? l.cards : []).map(i => mat[i]?.key).filter(Boolean).slice(0, 30)
+  })).filter(l => l.title);
+  if (!lessons.length) throw new Error("Läraren kunde inte göra en plan just nu.");
+  return tchMutate(id, c => {
+    // Gjorda lektioner finns kvar överst – den nya planen gäller det som är kvar
+    const kept = c.plan ? c.plan.lessons.filter(l => l.done) : [];
+    c.plan = { at: Date.now(), grade: tchGrade(ex, c), summary: tchCut(r.summary, 320),
+      focus: (Array.isArray(r.focus) ? r.focus : []).map(f => tchCut(f, 40)).filter(Boolean).slice(0, 5), lessons: [...kept, ...lessons] };
+    return c.plan;
+  });
+}
+function tchNextLesson(ctx) { return ctx.plan?.lessons.find(l => !l.done) || null; }
+function tchLessonById(ctx, lid) { return ctx.plan?.lessons.find(l => l.id === lid) || null; }
+function tchLessonsLeft(ctx) { return ctx.plan ? ctx.plan.lessons.filter(l => !l.done && !l.extra).length : 0; }
+function tchDoneToday(ctx) { const k = todayKey(); return ctx.hist.filter(h => todayKey(new Date(h.at)) === k).length; }
+function tchLastScore(ctx) { return ctx.hist.length ? ctx.hist[ctx.hist.length - 1].score : null; }
+// Hur många lektioner om dagen som behövs för att hinna klart dagen före provet
+function tchPerDay(ctx, ex) {
+  const left = tchLessonsLeft(ctx);
+  if (!left) return 0;
+  return ex ? Math.max(1, Math.ceil(left / Math.max(1, daysUntil(ex.date)))) : 1;
+}
+// Det som har varit svårast (minst 2 fel och minst 30 % fel)
+function tchHardAreas(ctx, n = 4) {
+  return Object.entries(ctx.areas).map(([t, a]) => ({ t, w: a.w || 0, r: a.r || 0 }))
+    .filter(a => a.w >= 2 && a.w / (a.w + a.r) >= .3)
+    .sort((a, b) => b.w / (b.w + b.r) - a.w / (a.w + a.r) || b.w - a.w).slice(0, n).map(a => a.t);
+}
+function tchPace(ctx) {
+  const s = tchLastScore(ctx);
+  return s === null ? "slow" : s < 60 ? "slow" : s >= 85 ? "fast" : "normal";
+}
+// En egen lektion: något du har bett om, en slutrepetition eller en utmaning
+function tchAddLesson(ex, kind, text = "") {
+  const id = tchCtxId(ex), ctx = tchGet(id), stamp = Date.now().toString(36);
+  const allKeys = [...new Set((ctx.plan?.lessons || []).flatMap(l => l.keys || []))].slice(0, 40);
+  const hard = tchHardAreas(ctx, 4), focus = (ctx.plan?.focus || []).slice(0, 4);
+  const l = kind === "wish" ? { id: "W" + stamp, title: tchCut(text, 44), goal: tchCut(text, 200), topics: [tchCut(text, 40)], level: 2, keys: [], wish: true }
+    : kind === "review" ? { id: "X" + stamp, title: "Slutrepetition", goal: "Det viktigaste inför provet – och det som har varit svårast.", topics: hard.length ? hard : focus, level: 3, keys: allKeys }
+    : { id: "U" + stamp, title: "Utmaning: över ditt mål", goal: "Svårare uppgifter som går längre än provet kräver.", topics: focus, level: 5, extra: true, keys: allKeys };
+  tchMutate(id, c => {
+    if (kind === "wish") c.wish = tchCut(text, 300);
+    if (!c.plan) c.plan = { at: Date.now(), grade: tchGrade(ex, c), summary: "", focus: [], lessons: [] };
+    const i = c.plan.lessons.findIndex(x => !x.done);
+    c.plan.lessons.splice(i < 0 ? c.plan.lessons.length : i, 0, l);
+  });
+  return l;
+}
+
+// ---------- En lektion ----------
+function tchLines(b) { return (Array.isArray(b) ? b : typeof b === "string" ? b.split("\n") : []).map(x => tchCut(x, 130)).filter(Boolean).slice(0, 10); }
+function tchNormStep(s, mat) {
+  if (!s || typeof s !== "object") return null;
+  const type = ["teach", "mc", "write"].includes(s.type) ? s.type : Array.isArray(s.options) ? "mc" : s.q ? "write" : "teach";
+  const st = { type, say: tchCut(s.say, 260), board: tchLines(s.board) };
+  if (type === "teach") return st.board.length || st.say ? st : null;
+  st.q = tchCut(s.q, 260);
+  if (!st.q) return null;
+  st.hint = tchCut(s.hint, 220); st.explain = tchCut(s.explain, 320); st.topic = tchCut(s.topic, 40);
+  st.key = Number.isInteger(s.card) && mat[s.card] ? mat[s.card].key : null;
+  if (type === "mc") {
+    const opts = (Array.isArray(s.options) ? s.options : []).map(o => tchCut(o, 110)).filter(Boolean).slice(0, 5);
+    const a = Math.round(Number(s.answer));
+    if (opts.length < 2 || !(a >= 0 && a < opts.length)) return null;
+    // AI:n lägger ofta det rätta svaret först – blanda
+    const order = shuffle(opts.map((_, i) => i));
+    st.options = order.map(i => opts[i]); st.answer = order.indexOf(a);
+  } else {
+    st.answer = tchCut(s.answer, 260);
+    if (!st.answer) return null;
+    st.accept = (Array.isArray(s.accept) ? s.accept : []).map(x => tchCut(x, 140)).filter(Boolean).slice(0, 6);
+    st.long = !!s.long || wordCount(st.answer) > 6;
+  }
+  return st;
+}
+async function tchMakeLesson(ex, lesson) {
+  const id = tchCtxId(ex), ctx = tchGet(id), items = tchItems(ex), hard = hardAll();
+  const byKey = new Map(items.map(it => [it.key, it]));
+  let mat = (lesson.keys || []).map(k => byKey.get(k)).filter(Boolean);
+  if (lesson.wish) {
+    const words = String(lesson.goal || lesson.title).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(w => w.length >= 4);
+    mat.push(...items.filter(it => words.some(w => (it.sv + " " + it.es).toLowerCase().includes(w))).slice(0, 30));
+  }
+  const inMat = new Set(mat.map(it => it.key));
+  mat.push(...items.filter(it => !inMat.has(it.key) && (hard[hardKeyOf(it)]?.w || 0) >= 2).sort((a, b) => (hard[hardKeyOf(b)]?.w || 0) - (hard[hardKeyOf(a)]?.w || 0)).slice(0, 8));
+  if (mat.length < 14) mat.push(...items.filter(it => !mat.includes(it)).sort((a, b) => tchWeakScore(b, hard) - tchWeakScore(a, hard)).slice(0, 30 - mat.length));
+  mat = [...new Set(mat)].slice(0, 50);
+  const r = await tchApi("teachLesson", {
+    lesson: { title: lesson.title, goal: lesson.goal, topics: lesson.topics, level: lesson.level, extra: !!lesson.extra, repeat: !!lesson.repeat, wish: !!lesson.wish },
+    exam: tchExamInfo(ex), pace: tchPace(ctx), cards: tchCardsPayload(mat), notes: tchNotes(ex, 4500),
+    weak: tchWeakList(items, 10), earlier: tchHistPayload(ctx, 5), wish: ctx.wish || ""
+  }, 150000);
+  const steps = (Array.isArray(r.steps) ? r.steps : []).map(s => tchNormStep(s, mat)).filter(Boolean);
+  if (!steps.some(s => s.type !== "teach")) throw new Error("Läraren kunde inte göra lektionen just nu.");
+  const part = p => ({ say: tchCut(p?.say, 300), board: tchLines(p?.board) });
+  return { title: tchCut(r.title || lesson.title, 60), intro: part(r.intro), steps, outro: part(r.outro), keys: mat.map(it => it.key) };
+}
+
+// =====================================================================
+//  Klassrummet: bilden, tavlan, ugglan, pratbubblan och ditt block
+// =====================================================================
+const TCH_STICK = `<svg viewBox="0 0 130 14" aria-hidden="true"><rect x="2" y="4" width="118" height="6" rx="3" fill="#8a5a2b"/><rect x="2" y="4" width="118" height="2" rx="1" fill="#b07a42"/><rect x="112" y="3" width="16" height="8" rx="4" fill="#f3ead6"/></svg>`;
+function tchScene({ hud = false, lobby = false, owlLeft = false } = {}) {
+  const sc = el("div", "tch-scene" + (lobby ? " lobby" : ""));
+  const img = el("div", "tch-img");
+  img.append(el("div", "tch-img-sharp"), el("div", "tch-img-blur"));
+  const board = el("div", "tch-board"), chalk = el("div", "tch-chalk");
+  board.append(chalk);
+  const owlWrap = el("div", "tch-owl");
+  const stick = el("span", "tch-stick"); stick.innerHTML = TCH_STICK;
+  const owl = typeof mascotEl === "function" ? mascotEl("idle", "tch-owl-fig") : el("div", "tch-owl-fig");
+  owlWrap.append(stick, owl);
+  const bubble = el("div", "tch-bubble hidden"), bin = el("div", "tch-bubble-in");
+  const ghost = el("span", "tch-bub-ghost"), typed = el("span", "tch-bub-typed");
+  bin.append(ghost, typed); bubble.append(bin);
+  const desk = el("div", "tch-desk"), floor = el("i", "tch-floor");
+  sc.append(img, el("div", "tch-vignette"), board, owlWrap, bubble, desk, floor);
+  let hudEl = null;
+  if (hud) { hudEl = el("div", "tch-hud"); sc.append(hudEl); }
+  const S = { sc, img, board, chalk, owlWrap, owl, bubble, ghost, typed, desk, floor, hud: hudEl, lines: [], owlLeft };
+  // Ugglan till vänster (på startsidan ligger bubblorna för chatten, dokumentet och kistan till höger)
+  if (owlLeft) { owlWrap.classList.add("left"); bubble.classList.add("left"); board.classList.add("owl-left"); }
+  if ("ResizeObserver" in window) {
+    S.ro = new ResizeObserver(() => tchLayout(S));
+    S.ro.observe(sc); S.ro.observe(desk); if (hudEl) S.ro.observe(hudEl);
+  }
+  // Tryck på tavlan: skriv klart direkt
+  board.addEventListener("click", e => { if (!e.target.closest("button")) tchSkipWrite(S); });
+  document.fonts?.load?.('24px "Patrick Hand"').then(() => tchFit(S), () => {});
+  return S;
+}
+// Placerar bilden (som "cover", med tavlan i mitten), tavlan, ugglan och pratbubblan
+function tchLayout(S) {
+  const sc = S.sc;
+  if (!sc.isConnected) { S.ro?.disconnect(); return; }
+  const W = sc.clientWidth, H = sc.clientHeight;
+  if (W < 60 || H < 60) return;
+  // Låg och bred skärm (mobilen på tvären): ditt block och pratbubblan i en spalt till vänster, tavlan till höger
+  const wide = W >= 600 && H < 480 && W > H * 1.3;
+  if (sc.classList.contains("tch-wide") !== wide) sc.classList.toggle("tch-wide", wide);
+  // Startsidan: prickarna för sidbyte flyttas till mitten under tavlan så att spalten får plats ända ner
+  if (sc.classList.contains("lobby")) document.body.classList.toggle("tch-dots-side", wide);
+  const L = wide || S.owlLeft;
+  S.owlWrap.classList.toggle("left", L);
+  S.bubble.classList.toggle("left", L && !wide);
+  S.board.classList.toggle("owl-left", L);
+  const hudB = S.hud ? S.hud.offsetTop + S.hud.offsetHeight + 6 : 8;
+  const deskTop = S.desk.offsetTop, topLim = S.hud ? hudB : 8;
+  const bubIn = S.bubble.firstElementChild;
+  if (wide) { tchLayoutWide(S, W, H, hudB, deskTop, topLim, bubIn); tchFit(S); return; }
+  const s = Math.max(W / TCH_IW, H / TCH_IH), iw = TCH_IW * s, ih = TCH_IH * s;
+  const ox = Math.min(0, Math.max(W - iw, W / 2 - (TCH_FRAME.x1 + TCH_FRAME.x2) / 2 * s));
+  const oy = Math.min(0, Math.max(H - ih, (H - ih) * 0.3));
+  Object.assign(S.img.style, { width: iw + "px", height: ih + "px", left: ox + "px", top: oy + "px" });
+  const X = x => x * s + ox, Y = y => y * s + oy;
+  const bx1 = Math.max(X(TCH_BOARD.x1), 6), bx2 = Math.min(X(TCH_BOARD.x2), W - 6);
+  const by1 = Math.max(Y(TCH_BOARD.y1), hudB);
+  // Lämna plats för en pratbubbla på två rader ovanför bänken
+  let by2 = Math.min(Y(TCH_BOARD.y2), deskTop - 70);
+  if (by2 - by1 < 110) by2 = Math.min(deskTop - 4, by1 + 110);
+  // Ugglan: bredvid tavlan om det finns plats (dator), annars framför tavlans nedre hörn (mobil).
+  // Fötterna står bakom bänken (ditt block). owlLeft = till vänster om tavlan i stället för till höger.
+  const frameEdge = L ? X(TCH_FRAME.x1) : X(TCH_FRAME.x2), room = L ? frameEdge : W - frameEdge, side = room >= 96;
+  const oh = side ? Math.max(120, Math.min(270, (by2 - by1) * 0.66, room * 2.1)) : Math.max(84, Math.min(165, deskTop - by2 + 52));
+  const ow = oh * 0.794;
+  const owlX = L ? (side ? Math.max(4, frameEdge - ow * 0.7) : 4) : (side ? Math.min(W - ow - 4, frameEdge - ow * 0.3) : W - ow - 4);
+  const owlTop = deskTop + oh * 0.1 - oh;
+  Object.assign(S.owlWrap.style, { width: ow + "px", height: oh + "px", left: owlX + "px", top: owlTop + "px" });
+  S.owlWrap.dataset.side = side ? "side" : "front";
+  // Pratbubblan börjar/slutar vid ugglan, ovanför bänken
+  if (L) {
+    const bl = owlX + ow * 0.84, bw = Math.max(150, Math.min(540, W - bl - 8));
+    Object.assign(S.bubble.style, { left: Math.min(bl, W - bw - 6) + "px", width: bw + "px", bottom: (H - deskTop + 8) + "px" });
+  } else {
+    const br = owlX + ow * 0.16, bw = Math.max(150, Math.min(540, br - 8));
+    Object.assign(S.bubble.style, { left: Math.max(6, br - bw) + "px", width: bw + "px", bottom: (H - deskTop + 8) + "px" });
+  }
+  bubIn.style.maxHeight = Math.max(40, Math.min(H * 0.46, deskTop - 8 - topLim) - 26) + "px";
+  // Kritan slutar ovanför pratbubblan, så att ingen text hamnar bakom den
+  const bubTop = S.bubble.classList.contains("hidden") ? deskTop : deskTop - 8 - S.bubble.offsetHeight;
+  const cy2 = Math.max(Math.min(by2, by1 + 110), Math.min(by2, bubTop - 6));
+  Object.assign(S.board.style, { left: bx1 + "px", top: by1 + "px", width: (bx2 - bx1) + "px", height: Math.max(60, cy2 - by1) + "px" });
+  // Tavlans text går runt ugglan
+  const ovX = Math.max(0, L ? (owlX + ow * 0.86) - bx1 : bx2 - (owlX + ow * 0.14)), ovY = Math.max(0, cy2 - (owlTop + oh * 0.12));
+  S.chalk.style.setProperty("--owl-w", (ovY > 6 ? ovX : 0) + "px");
+  S.chalk.style.setProperty("--owl-h", (ovX > 0 ? ovY : 0) + "px");
+  tchFit(S);
+}
+// Spalten till vänster (pratbubblan ovanför ditt block), tavlan till höger och ugglan mellan dem.
+// Bilden förstoras så att tavlan fyller ytan till höger om spalten (resten av tavlan ligger bakom spalten).
+function tchLayoutWide(S, W, H, hudB, deskTop, topLim, bubIn) {
+  const colR = S.desk.offsetLeft + S.desk.offsetWidth;
+  const floor = S.floor.offsetTop;                                  // startsidan: ovanför prickarna för sidbyte
+  const xR = W - (S.sc.classList.contains("lobby") ? 84 : 10);       // startsidan: knapparna (chatt, dokument, kista) till höger
+  const s = Math.max(W / TCH_IW, H / TCH_IH, (xR + 6) / TCH_BOARD.x2, (xR - colR) / (TCH_BOARD.x2 - TCH_BOARD.x1));
+  const iw = TCH_IW * s, ih = TCH_IH * s;
+  const ox = Math.min(0, Math.max(W - iw, xR + 6 - TCH_BOARD.x2 * s));
+  const oy = Math.min(0, Math.max(H - ih, (hudB + floor) / 2 - (TCH_BOARD.y1 + TCH_BOARD.y2) / 2 * s));
+  Object.assign(S.img.style, { width: iw + "px", height: ih + "px", left: ox + "px", top: oy + "px" });
+  const X = x => x * s + ox, Y = y => y * s + oy;
+  const bx1 = Math.max(X(TCH_BOARD.x1), colR + 10), bx2 = Math.min(X(TCH_BOARD.x2), xR);
+  const by1 = Math.max(Y(TCH_BOARD.y1), hudB), by2 = Math.max(by1 + 80, Math.min(Y(TCH_BOARD.y2), floor - 6));
+  if (S.sc.classList.contains("lobby")) document.body.style.setProperty("--tch-dots-x", Math.round((bx1 + bx2) / 2) + "px");
+  Object.assign(S.board.style, { left: bx1 + "px", top: by1 + "px", width: Math.max(80, bx2 - bx1) + "px", height: (by2 - by1) + "px" });
+  // Ugglan står längst ner vid spaltens kant och pekar mot tavlan
+  const oh = Math.max(84, Math.min(150, (H - hudB) * 0.42)), ow = oh * 0.794;
+  const owlX = colR - ow * 0.22, owlTop = H - oh * 0.95;
+  Object.assign(S.owlWrap.style, { width: ow + "px", height: oh + "px", left: owlX + "px", top: owlTop + "px" });
+  S.owlWrap.dataset.side = "side";
+  const ovX = Math.max(0, owlX + ow * 0.86 - bx1), ovY = Math.max(0, by2 - (owlTop + oh * 0.12));
+  S.chalk.style.setProperty("--owl-w", (ovY > 6 ? ovX : 0) + "px");
+  S.chalk.style.setProperty("--owl-h", (ovX > 0 ? ovY : 0) + "px");
+  // Pratbubblan i spalten, ovanför ditt block (pilen pekar mot ugglan till höger)
+  Object.assign(S.bubble.style, { left: "8px", width: Math.max(150, colR - 14) + "px", bottom: (H - deskTop + 8) + "px" });
+  bubIn.style.maxHeight = Math.max(40, deskTop - 8 - topLim - 26) + "px";
+}
+// Kritan blir så stor som möjligt utan att texten tar slut på tavlan
+function tchFit(S) {
+  const c = S.chalk;
+  if (!c.isConnected) return;
+  const h = c.clientHeight, w = c.clientWidth;
+  if (h < 30 || w < 60) return;
+  let fs = Math.round(Math.max(14, Math.min(36, h / 6.4, w / 15)));
+  c.style.fontSize = fs + "px";
+  for (let i = 0; i < 40 && fs > 11 && (c.scrollHeight > h + 2 || c.scrollWidth > w + 2); i++) { fs -= 1; c.style.fontSize = fs + "px"; }
+}
+// En rad på tavlan: "# rubrik", "- punkt", **gul krita**, __understruket__
+function tchFmt(text) {
+  let t = String(text ?? ""), cls = "";
+  if (/^#\s+/.test(t)) { cls = "h"; t = t.replace(/^#\s+/, ""); }
+  else if (/^[-•*]\s+/.test(t)) { cls = "li"; t = t.replace(/^[-•*]\s+/, ""); }
+  return { cls, html: tchEsc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/__(.+?)__/g, "<u>$1</u>") };
+}
+// Skriver rader på tavlan (som med krita, en rad i taget). items: text eller { text, cls, prefix, button, data, row }
+function tchBoard(S, items, opt = {}) {
+  S.chalk.innerHTML = '<i class="tch-sp1"></i><i class="tch-sp2"></i>';
+  S.lines = [];
+  return tchAdd(S, items, opt);
+}
+function tchAdd(S, items, { instant = false } = {}) {
+  if (S.writeDone) S.writeDone();
+  const c = S.chalk, els = [];
+  for (const it of items) {
+    if (it == null || it === "") continue;
+    const o = typeof it === "string" ? { text: it } : it;
+    let e;
+    if (o.row) {
+      e = el("div", "tch-l row " + (o.cls || ""));
+      for (const b of o.row) { const x = el("button", "tch-chip " + (b.cls || ""), b.label); x.type = "button"; x.onclick = b.onclick; if (b.title) x.title = b.title; e.append(x); }
+    } else {
+      const f = tchFmt(o.text);
+      e = el(o.button ? "button" : "div", ["tch-l", f.cls, o.cls].filter(Boolean).join(" "));
+      if (o.button) { e.type = "button"; e.onclick = o.button; }
+      if (o.prefix) e.append(el("span", "tch-pre", o.prefix));
+      const t = el("span", "tch-tx"); t.innerHTML = f.html; e.append(t);
+      S.lines.push(o.text);
+    }
+    if (o.data) Object.assign(e.dataset, o.data);
+    c.append(e); els.push(e);
+  }
+  tchFit(S);
+  return new Promise(resolve => {
+    if (instant || !animOn() || !els.length) { resolve(); return; }
+    const total = els.reduce((n, e) => n + e.textContent.length, 0);
+    const k = Math.min(1, 3.4 / Math.max(.5, total * 0.024));
+    let t = 0;
+    for (const e of els) {
+      const d = Math.max(.16, Math.min(1.1, (.16 + e.textContent.length * .024) * k));
+      e.style.setProperty("--d", d.toFixed(2) + "s"); e.style.setProperty("--dl", t.toFixed(2) + "s");
+      e.classList.add("w");
+      const at = t;
+      setTimeout(() => { if (e.isConnected && e.classList.contains("w")) sfx("chalk", d); }, at * 1000);
+      t += d * .92;
+    }
+    const done = () => { clearTimeout(S.writeT); S.writeDone = null; resolve(); };
+    S.writeDone = done;
+    S.writeT = setTimeout(done, t * 1000 + 150);
+  });
+}
+// Tryck på tavlan: allt som skrivs just nu syns direkt
+function tchSkipWrite(S) {
+  if (!S.writeDone) return;
+  S.chalk.querySelectorAll(".tch-l.w").forEach(e => e.classList.remove("w"));
+  S.writeDone();
+}
+// Ugglan säger något (pratbubblan skrivs fram)
+function tchSay(S, text, mood) {
+  if (mood && S.owl?.dataset && typeof setMood === "function" && S.owl.dataset.mood !== mood) setMood(S.owl, mood);
+  clearInterval(S.typeT);
+  const full = String(text || "").trim();
+  S.bubble.classList.toggle("hidden", !full);
+  S.ghost.textContent = full;
+  S.typed.textContent = animOn() ? "" : full;
+  tchLayout(S);   // tavlans text ska sluta ovanför bubblan
+  if (!full) return;
+  playClass(S.bubble, "tch-pop");
+  S.owlWrap.classList.add("talk");
+  clearTimeout(S.talkT);
+  S.talkT = setTimeout(() => S.owlWrap.classList.remove("talk"), Math.min(4200, 500 + full.length * 24));
+  if (!animOn()) return;
+  let i = 0;
+  S.typeT = setInterval(() => { i = Math.min(full.length, i + 2); S.typed.textContent = full.slice(0, i); if (i >= full.length) clearInterval(S.typeT); }, 22);
+}
+// Ditt block längst ner (knappar, svarsrutan)
+function tchDesk(S, parts) {
+  S.desk.replaceChildren();
+  const list = (parts || []).filter(Boolean);
+  if (!list.length) return;
+  const paper = el("div", "tch-paper");
+  paper.append(...list);
+  S.desk.append(paper);
+}
+function tchBtn(label, onclick, cls = "") { const b = el("button", "tch-btn " + cls, label); b.type = "button"; b.onclick = onclick; return b; }
+function tchRow(...kids) { const r = el("div", "tch-row"); r.append(...kids.filter(Boolean)); return r; }
+
+// =====================================================================
+//  Sidan bredvid startsidan: klassrummet med planen
+// =====================================================================
+let tchLob = null;   // { S, slide, busy, sig }
+function tchPageActive() { return currentView === "home" && document.body.dataset.pgPage === "teach"; }
+function tchLobbyBuild(slide) {
+  slide.dataset.filled = "1";
+  slide.replaceChildren();
+  const S = tchScene({ lobby: true, owlLeft: true });
+  slide.append(S.sc);
+  tchLob = { S, slide, busy: false, sig: "" };
+  tchLobbyDraw();
+}
+function tchOnShow() {
+  if (!tchLob || !tchLob.S.sc.isConnected) return;
+  tchLobbyDraw(true);
+}
+// Vad läraren säger när du kommer in (tar initiativ utifrån hur det går)
+function tchInitiative(ex, ctx, next, resumable) {
+  if (resumable) return { text: `Vi var mitt i "${resumable.title}". Ska vi fortsätta där vi slutade?`, mood: "wave" };
+  const n = ex ? daysUntil(ex.date) : null, last = tchLastScore(ctx), hard = tchHardAreas(ctx, 2);
+  if (!next) return { text: ex ? "Alla lektioner är klara – snyggt! Vill du köra en slutrepetition eller en utmaning över ditt mål?" : "Alla lektioner är klara! Vill du ha en utmaning, eller ska jag göra en ny plan?", mood: "celebrate" };
+  if (n === 0) return { text: `Provet är idag! Vi kör "${next.title}" – snabbt och fokuserat. Du fixar det!`, mood: "proud" };
+  if (last !== null && last < 60) return { text: `Förra lektionen var tuff (${last} %). Nu tar vi "${next.title}" i lugn takt – det kommer att sitta.`, mood: "idle" };
+  const per = tchPerDay(ctx, ex), today = tchDoneToday(ctx);
+  if (ex && today >= per) return { text: `Bra jobbat idag – du ligger i fas! Vill du köra en lektion till? Nästa: "${next.title}".`, mood: "happy" };
+  if (ex && per > 1) return { text: `${tchCap(untilText(n))} är provet och vi har ${tchLessonsLeft(ctx)} lektioner kvar – ${per} om dagen behövs. Nästa: "${next.title}".`, mood: "proud" };
+  if (hard.length) return { text: `Idag tar vi "${next.title}". Jag blandar in ${hard.join(" och ")} också – det har varit svårt.`, mood: "idle" };
+  return { text: ctx.hist.length ? `Välkommen tillbaka! Idag tar vi "${next.title}". Redo?` : `Hej! Vi börjar från grunden: "${next.title}". Redo?`, mood: "wave" };
+}
+function tchLobbyDraw(active = tchPageActive(), force = false) {
+  const L = tchLob;
+  if (!L || !L.S.sc.isConnected || L.busy) return;
+  const S = L.S, ai = aiEnabled();
+  const exams = tchExamsHere(), ex = tchSelExam(), id = tchCtxId(ex), ctx = tchGet(id), grade = tchGrade(ex, ctx);
+  const cur = tchCurLoad();
+  const resumable = cur && cur.cfg === activeId && cur.ctx === id && cur.pos > 0 && Date.now() - cur.at < 5 * 86400000 ? cur : null;
+  const next = tchNextLesson(ctx);
+  const needPlan = !!(ex && grade && (!ctx.plan || (ctx.plan.grade && ctx.plan.grade !== grade)));
+  const sig = JSON.stringify([ai, activeId, ex?.id, ex?.date, grade, ctx.plan?.at, ctx.plan?.lessons.map(l => l.id + (l.done ? 1 : 0)), ctx.hist.length, !!resumable, exams.length, todayKey()]);
+  if (needPlan && active && ai) { L.sig = ""; tchLobbyPlan(ex, ctx.plan ? `Du siktar nu på ${grade} – jag gör om planen så att den passar.` : ""); return; }
+  if (sig === L.sig && !force) return;
+  L.sig = sig;
+  const parts = [];
+  // Flera prov: välj vilket
+  if (exams.length > 1) {
+    const chips = el("div", "tch-exams");
+    for (const e of exams) {
+      const b = el("button", "tch-exam" + (e.id === ex?.id ? " on" : ""), `${tchCut(e.title || "Prov", 22)} · ${daysUntil(e.date) === 0 ? "idag" : daysUntil(e.date) + " d"}`);
+      b.type = "button";
+      b.onclick = () => { save("app.tchSel", e.id); L.sig = ""; tchLobbyDraw(true); };
+      chips.append(b);
+    }
+    parts.push(chips);
+  }
+  if (!ai) {
+    tchBoard(S, ["# Klassrummet", "Läraren behöver AI:n för att undervisa.", "Koppla AI:n under ⚙ Inställningar."]);
+    tchSay(S, "Hej! Koppla AI:n så kan jag börja undervisa dig.", "think");
+    tchDesk(S, [tchRow(tchBtn("⚙ Inställningar", () => showSettings(), "go"))]);
+    return;
+  }
+  // Inget prov och ingen plan
+  if (!ex && !ctx.plan) {
+    tchBoard(S, ["# Klassrummet", `Inga prov i ${cfg().name} i kalendern.`, "Lägg in ett prov – då gör jag en plan", "som ser till att du klarar det.", { text: "Eller så pluggar vi ändå!", cls: "yel" }]);
+    tchSay(S, "Hej! Inget prov i sikte – men vi kan alltid lära oss något. Vill du att jag gör en plan för det du har i dina kortlekar?", "wave");
+    parts.push(tchRow(tchBtn("▶ Gör en plan", () => tchLobbyPlan(null), "go"), tchBtn("📅 Lägg in ett prov", () => showCalendar())), tchWishForm(ex));
+    tchDesk(S, parts);
+    return;
+  }
+  // Vilket betyg siktar du på?
+  if (ex && !grade) {
+    tchBoard(S, [`# ${ex.title || "Prov"}`, `${tchCap(dayLabel(ex.date))} · ${untilText(daysUntil(ex.date))}`, { text: "Vilket betyg siktar du på?", cls: "q" },
+      { row: TCH_GRADES.map(g => ({ label: g, cls: "grade", onclick: () => { tchSetGrade(ex, g); sfx("select"); L.sig = ""; tchLobbyPlan(ex, `${g} – bra mål! Ge mig en stund så gör jag en plan som tar dig dit.`); } })) }]);
+    tchSay(S, `${ex.title || "Provet"} är ${untilText(daysUntil(ex.date))}. Vilket betyg siktar du på? Då vet jag hur djupt vi ska gå.`, "think");
+    parts.push(el("span", "tch-note", "Tryck på ett betyg på tavlan"));
+    tchDesk(S, parts);
+    return;
+  }
+  // Planen behövs men sidan syns inte än: gör den när du sveper hit
+  if (needPlan || !ctx.plan) {
+    tchBoard(S, [`# ${ex ? ex.title || "Prov" : "Klassrummet"}`, "Jag gör en plan när du kommer in."]);
+    tchSay(S, "Kom in så gör jag en plan åt dig!", "wave");
+    parts.push(tchRow(tchBtn("▶ Gör en plan", () => tchLobbyPlan(ex), "go")));
+    tchDesk(S, parts);
+    return;
+  }
+  // Planen
+  const ls = ctx.plan.lessons, ni = ls.findIndex(l => !l.done), doneN = ls.filter(l => l.done).length;
+  const lines = [`# ${ex ? ex.title || "Prov" : "Din plan"}${grade ? " · mål " + grade : ""}`,
+    { text: (ex ? `${tchCap(untilText(daysUntil(ex.date)))} · ` : "") + `${doneN} av ${ls.length} lektioner klara`, cls: "sub" }];
+  const at = ni < 0 ? ls.length : ni;
+  let from = Math.max(0, at - 1), to = Math.min(ls.length, from + 5);
+  from = Math.max(0, to - 5);
+  if (from > 0) lines.push({ text: `… ${from} ${from === 1 ? "lektion" : "lektioner"} till`, cls: "dim tsm" });
+  for (let i = from; i < to; i++) {
+    const l = ls[i];
+    lines.push({ text: `${i + 1}. ${l.title}` + (l.done ? ` – ${l.score} %` : ""), prefix: l.done ? "✓" : i === ni ? "▶" : l.extra ? "★" : "○",
+      cls: "lesson " + (l.done ? "done" : i === ni ? "next" : "todo"), button: () => tchStartLesson(ex, l.id), data: { id: l.id } });
+  }
+  if (to < ls.length) lines.push({ text: `… och ${ls.length - to} till`, cls: "dim tsm" });
+  const hard = ctx.hist.length >= 2 ? tchHardAreas(ctx, 3) : [];
+  if (hard.length) lines.push({ text: "Svårast: " + hard.join(", "), cls: "pink tsm" });
+  else if (ctx.plan.focus?.length) lines.push({ text: "Fokus: " + ctx.plan.focus.slice(0, 3).join(", "), cls: "blue tsm" });
+  tchBoard(S, lines);
+  const say = tchInitiative(ex, ctx, next, resumable);
+  tchSay(S, say.text, say.mood);
+  const main = [];
+  if (resumable) main.push(tchBtn("▶ Fortsätt lektionen", () => tchStartLesson(ex, resumable.lessonId, { resume: true }), "go"), tchBtn("Börja om", () => { save("app.tchCur", null); tchStartLesson(ex, resumable.lessonId); }));
+  else if (next) main.push(tchBtn(`▶ ${tchCut(next.title, 34)}`, () => tchStartLesson(ex, next.id), "go"));
+  else main.push(tchBtn("🔁 Slutrepetition", () => tchStartLesson(ex, tchAddLesson(ex, "review").id), "go"), tchBtn("🚀 Utmaning", () => tchStartLesson(ex, tchAddLesson(ex, "challenge").id)));
+  parts.push(tchRow(...main));
+  parts.push(tchWishForm(ex));
+  const small = tchRow(tchBtn("↻ Gör om planen", () => tchLobbyPlan(ex, "Okej! Jag gör en ny plan utifrån hur det har gått hittills."), "small"),
+    tchBtn("📅 Kalendern", () => showCalendar(ex?.date), "small"));
+  small.classList.add("small");
+  parts.push(small);
+  tchDesk(S, parts);
+}
+// "Säg till läraren vad du behöver lära dig" → en lektion om det direkt
+function tchWishForm(ex) {
+  const f = el("form", "tch-wish");
+  f.autocomplete = "off";
+  const inp = el("input", "tch-in");
+  inp.type = "text"; inp.maxLength = 200; inp.placeholder = "Säg vad du behöver lära dig…";
+  inp.setAttribute("aria-label", "Säg till läraren vad du behöver lära dig");
+  inp.setAttribute("enterkeyhint", "send");
+  const b = el("button", "tch-send"); b.type = "submit"; b.title = "Skicka till läraren";
+  b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15 M13 6l6 6-6 6"/></svg>`;
+  f.append(inp, b);
+  f.onsubmit = e => {
+    e.preventDefault();
+    const t = inp.value.trim();
+    if (t.length < 3) { playClass(inp, "shake"); inp.focus(); return; }
+    if (!aiEnabled()) { toast("Koppla AI:n först"); return; }
+    const l = tchAddLesson(ex, "wish", t);
+    if (tchLob) tchSay(tchLob.S, "Bra att du säger till! Då kör vi en lektion om det direkt.", "happy");
+    setTimeout(() => tchStartLesson(ex, l.id), 700);
+  };
+  inp.onkeydown = e => e.stopPropagation();
+  return f;
+}
+async function tchLobbyPlan(ex, why = "") {
+  const L = tchLob;
+  if (!L || L.busy) return;
+  if (!aiEnabled()) { toast("Koppla AI:n först"); return; }
+  L.busy = true;
+  const S = L.S;
+  tchDesk(S, []);
+  tchSay(S, why || "Ge mig en liten stund – jag går igenom dina kort och anteckningar och gör en plan.", "think");
+  tchBoard(S, ["# Jag gör en plan …", "Jag läser dina kort och anteckningar", { text: "· · ·", cls: "dots" }]);
+  try {
+    await tchMakePlan(ex);
+    L.busy = false; L.sig = "";
+    if (!S.sc.isConnected) return;
+    sfx("powerup");
+    tchLobbyDraw(false, true);
+    const ctx = tchGet(tchCtxId(ex));
+    if (ctx.plan?.summary) setTimeout(() => { if (S.sc.isConnected && !L.busy) tchSay(S, ctx.plan.summary + " Ska vi börja?", "happy"); }, 300);
+  } catch (e) {
+    L.busy = false; L.sig = "";
+    if (!S.sc.isConnected) return;
+    tchSay(S, "Oj, det gick inte att göra planen just nu.", "sad");
+    tchBoard(S, ["# Hoppsan!", tchCut(e?.message || e, 110)]);
+    tchDesk(S, [tchRow(tchBtn("Försök igen", () => tchLobbyPlan(ex), "go"))]);
+  }
+}
+
+// =====================================================================
+//  Lektionen (en egen vy i helskärm)
+// =====================================================================
+let tchL = null;   // { S, ex, id, cur, sess, busy, finished }
+function tchStartLesson(ex, lessonId, { resume = false } = {}) {
+  if (!aiEnabled()) { toast("Koppla AI:n först"); return; }
+  if (ex && ex.cfg !== activeId) switchConfig(ex.cfg);
+  titleEl.textContent = "Klassrummet";
+  goBack = tchLeave; reopen = null;
+  render("tpl-teach", "teach");
+  document.body.classList.add("tch-lesson");
+  const S = tchScene({ hud: true });
+  view.querySelector(".tch-view").append(S.sc);
+  tchL = { S, ex, id: tchCtxId(ex), cur: null, sess: practiceSession(), busy: false, finished: false };
+  tchHud();
+  sfx("bell");
+  const saved = resume ? tchCurLoad() : null;
+  if (saved && saved.ctx === tchL.id && saved.cfg === activeId && saved.lessonId === lessonId) {
+    tchL.cur = saved;
+    tchHud();
+    tchSay(S, "Välkommen tillbaka! Vi fortsätter där vi var.", "wave");
+    setTimeout(() => { if (tchL?.cur === saved) tchStep(); }, 900);
+    return;
+  }
+  tchPrepare(lessonId);
+}
+function tchHud() {
+  const L = tchL, h = L?.S.hud;
+  if (!h) return;
+  h.replaceChildren();
+  const x = el("button", "tch-hud-btn");
+  x.type = "button"; x.title = "Lämna lektionen"; x.setAttribute("aria-label", "Lämna lektionen");
+  x.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12 M18 6L6 18"/></svg>`;
+  x.onclick = tchLeave;
+  const mid = el("div", "tch-hud-mid"), bar = el("div", "tch-hud-bar"), row = el("div", "tch-hud-row");
+  bar.append(el("i"));
+  row.append(el("b", "tch-hud-title", L.cur?.title || "Lektion"));
+  // XP-räknaren för lektionen (fx.js) sitter här i stället för över ✋-knappen
+  if (typeof FX_ICON !== "undefined") {
+    const xp = el("span", "fx-hud");
+    xp.innerHTML = `<span class="fx-hud-ic">${FX_ICON.bolt}</span><b class="fx-hud-n">${typeof fxRound !== "undefined" ? fxRound.xp : 0}</b><small>XP</small>`;
+    xp.title = "XP du har fått den här lektionen";
+    row.append(xp);
+  }
+  mid.append(row, bar);
+  const hand = el("button", "tch-hud-btn tch-hand");
+  hand.type = "button"; hand.title = "Räck upp handen – fråga läraren"; hand.setAttribute("aria-label", "Räck upp handen");
+  hand.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11 M11 11V4a1.5 1.5 0 0 1 3 0v7 M14 11V5.5a1.5 1.5 0 0 1 3 0V13 M17 13v-2a1.5 1.5 0 0 1 3 0v4.5c0 4-2.7 6.5-6.5 6.5h-1c-2.3 0-3.6-.8-5-2.4L4.3 15.2a1.6 1.6 0 0 1 2.4-2.1L8 14.5"/></svg>`;
+  hand.onclick = tchHand;
+  // Anteckningarna (i stället för den runda knappen, som annars hamnar över tavlan)
+  const nb = el("button", "tch-hud-btn tch-notes");
+  nb.type = "button"; nb.title = "Anteckningar"; nb.setAttribute("aria-label", "Öppna anteckningar");
+  nb.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z M15 3v4h4 M9 11h7 M9 14.5h7 M9 18h4"/></svg>`;
+  nb.onclick = () => document.querySelector(".notes-fab")?.click();
+  nb.hidden = !document.querySelector(".notes-fab");
+  h.append(x, mid, nb, hand);
+  tchHudUpdate();
+}
+function tchHudUpdate() {
+  const L = tchL;
+  if (!L?.S.hud) return;
+  const q = L.cur?.queue || [];
+  const p = q.length ? Math.round(100 * Math.min(1, (L.cur.pos) / Math.max(1, q.length - 1))) : 0;
+  L.S.hud.querySelector(".tch-hud-bar i")?.style.setProperty("width", p + "%");
+  const t = L.S.hud.querySelector(".tch-hud-title");
+  if (t && L.cur) t.textContent = L.cur.title;
+}
+async function tchPrepare(lessonId) {
+  const L = tchL, S = L.S, ctx = tchGet(L.id), lesson = tchLessonById(ctx, lessonId);
+  if (!lesson) { toast("Lektionen finns inte längre"); return tchLeave(); }
+  L.cur = null; L.finished = false;
+  tchDesk(S, []);
+  tchSay(S, tchPick(["Sätt dig, så skriver jag upp dagens lektion på tavlan!", "Välkommen! Ge mig en sekund så förbereder jag lektionen.", "Hej! Jag gör i ordning lektionen – snart kör vi."]), "wave");
+  tchBoard(S, [`# ${lesson.title}`, lesson.goal || "", { text: "Förbereder lektionen · · ·", cls: "dots" }]);
+  L.busy = true;
+  try {
+    const script = await tchMakeLesson(L.ex, lesson);
+    if (tchL !== L) return;
+    L.cur = {
+      v: 1, cfg: activeId, ctx: L.id, lessonId, title: script.title || lesson.title, keys: script.keys,
+      queue: [{ k: "intro", ...script.intro }, ...script.steps.map((s, i) => ({ k: "step", s, uid: "s" + i })), { k: "outro", ...script.outro }],
+      pos: 0, right: 0, asked: 0, mistakes: [], wrongRun: 0, remed: 0, areas: {}
+    };
+    L.busy = false;
+    tchCurSave(L.cur);
+    tchHud();
+    tchStep();
+  } catch (e) {
+    if (tchL !== L) return;
+    L.busy = false;
+    tchSay(S, "Oj, något gick fel när jag skulle förbereda lektionen.", "sad");
+    tchBoard(S, ["# Hoppsan!", tchCut(e?.message || e, 110), "Försök igen om en stund."]);
+    tchDesk(S, [tchRow(tchBtn("Försök igen", () => tchPrepare(lessonId), "go"), tchBtn("Tillbaka", tchLeave))]);
+  }
+}
+function tchStep() {
+  const L = tchL;
+  if (!L?.cur) return;
+  const cur = L.cur, S = L.S;
+  if (cur.pos >= cur.queue.length) return tchFinish();
+  const e = cur.queue[cur.pos];
+  tchHudUpdate();
+  tchCurSave(cur);
+  if (e.k === "intro") {
+    tchBoard(S, e.board?.length ? e.board : [`# ${cur.title}`]);
+    tchSay(S, e.say || "Nu kör vi!", "happy");
+    tchDesk(S, [tchRow(tchBtn("Nu kör vi! →", tchNext, "go"))]);
+    return;
+  }
+  if (e.k === "outro") return tchFinish();
+  if (e.s.type === "teach") {
+    tchBoard(S, e.s.board.length ? e.s.board : [`# ${cur.title}`]);
+    tchSay(S, e.s.say, "idle");
+    tchDesk(S, [tchRow(tchBtn("Fortsätt →", tchNext, "go"))]);
+    return;
+  }
+  tchAsk(e);
+}
+function tchNext() {
+  const L = tchL;
+  if (!L?.cur || L.busy) return;
+  if (L.pendingRemed) { L.pendingRemed = false; tchRemediate(); return; }
+  L.cur.pos++;
+  tchStep();
+}
+// En fråga på tavlan
+function tchAsk(e) {
+  const L = tchL, S = L.S, s = e.s;
+  e.tries = e.tries || 0;
+  const lines = [];
+  if (e.review) lines.push({ text: "Repetition", cls: "tag" });
+  else if (e.extra) lines.push({ text: "Extra övning", cls: "tag" });
+  if (s.board?.length) lines.push(...s.board);
+  lines.push({ text: s.q, cls: "q" });
+  if (s.type === "mc") s.options.forEach((o, i) => lines.push({ text: o, prefix: "ABCDE"[i] + ")", cls: "opt", data: { i: String(i) }, button: ev => tchPickOpt(e, i, ev.currentTarget) }));
+  tchBoard(S, lines);
+  tchSay(S, e.review ? "Den här tar vi en gång till – nu ska den sitta!" : s.say || (s.type === "mc" ? "Vilket svar stämmer?" : "Skriv svaret i ditt block."), "idle");
+  if (s.type === "mc") tchDesk(S, [tchRow(el("span", "tch-note", "Tryck på rätt svar på tavlan"), tchHintBtn(e))]);
+  else tchWriteDesk(e);
+}
+function tchHintBtn(e) {
+  if (!e.s.hint) return null;
+  const b = tchBtn("💡 Ledtråd", () => { tchSay(tchL.S, "Ledtråd: " + e.s.hint, "think"); b.disabled = true; e.hinted = true; }, "small");
+  if (e.hinted) b.disabled = true;
+  return b;
+}
+function tchPickOpt(e, i, b) {
+  const L = tchL;
+  if (!L || e.done || L.busy || b.disabled) return;
+  tchSkipWrite(L.S);
+  const ok = i === e.s.answer;
+  b.classList.add(ok ? "right" : "wrong");
+  if (!ok) b.disabled = true;
+  tchResult(e, ok, e.s.options[i], b);
+  if (e.done) {
+    L.S.chalk.querySelector(`.tch-l.opt[data-i="${e.s.answer}"]`)?.classList.add("right");
+    L.S.chalk.querySelectorAll(".tch-l.opt").forEach(x => { x.disabled = true; });
+  }
+}
+function tchWriteDesk(e) {
+  const L = tchL, s = e.s;
+  const f = el("form", "tch-form");
+  f.autocomplete = "off";
+  const inp = el(s.long ? "textarea" : "input", "tch-in");
+  if (s.long) inp.rows = 2; else inp.type = "text";
+  inp.placeholder = s.long ? "Skriv ditt svar med egna ord…" : "Skriv ditt svar…";
+  inp.spellcheck = false; inp.setAttribute("autocapitalize", "off"); inp.setAttribute("enterkeyhint", "done");
+  inp.lang = isLanguage() ? cfg().lang : "sv";
+  inp.setAttribute("aria-label", "Ditt svar");
+  const sub = el("button", "tch-btn go", "Lämna in"); sub.type = "submit";
+  f.append(inp, sub);
+  f.onsubmit = async ev => {
+    ev.preventDefault();
+    const v = inp.value.trim();
+    if (!v) { playClass(inp, "shake"); inp.focus(); return; }
+    inp.disabled = sub.disabled = true;
+    await tchCheckWrite(e, v, f);
+  };
+  inp.onkeydown = ev => {
+    ev.stopPropagation();
+    if (ev.key === "Enter" && s.long && !ev.shiftKey) { ev.preventDefault(); f.requestSubmit(); }
+  };
+  const parts = [f];
+  // Accentknappar (á é í ó ú ñ ¿ ¡ …) för språk
+  const chars = isLanguage() ? (langInfo().accents || "").split(" ").filter(Boolean) : [];
+  const extra = tchRow(tchHintBtn(e));
+  if (chars.length) {
+    const acc = el("div", "tch-acc");
+    for (const ch of chars) {
+      const b = el("button", "", ch); b.type = "button";
+      b.onmousedown = ev => ev.preventDefault();
+      b.onclick = () => { const a = inp.selectionStart ?? inp.value.length, z = inp.selectionEnd ?? a; inp.value = inp.value.slice(0, a) + ch + inp.value.slice(z); inp.focus(); inp.setSelectionRange(a + 1, a + 1); };
+      acc.append(b);
+    }
+    extra.prepend(acc);
+  }
+  parts.push(extra);
+  tchDesk(L.S, parts);
+  setTimeout(() => { if (inp.isConnected) inp.focus({ preventScroll: true }); }, 250);
+}
+// Rätta ett skrivet svar: först själv (stavfel och accenter är okej), annars får AI:n bedöma längre svar
+function tchLocalCheck(s, given) {
+  const alts = [s.answer, ...(s.accept || [])];
+  const langs = isLanguage() ? [cfg().lang || "es", "sv"] : ["sv"];
+  let almost = false;
+  for (const a of alts) for (const lg of langs) {
+    const r = check(given, a, lg);
+    if (r === "ok") return { ok: true };
+    if (r === "almost") almost = true;
+  }
+  return almost ? { ok: true, almost: true } : { ok: false };
+}
+async function tchCheckWrite(e, given, fromEl) {
+  const L = tchL, s = e.s;
+  let res = tchLocalCheck(s, given);
+  if (!res.ok && navigator.onLine && (s.long || wordCount(given) >= 2 || !isLanguage())) {
+    L.busy = true;
+    tchSay(L.S, "Låt mig läsa ditt svar …", "think");
+    try { const g = await aiGrade(s.q, s.answer, given); res = { ok: !!g.ok, ai: g }; } catch { /* rättas mot facit */ }
+    L.busy = false;
+    if (tchL !== L) return;
+  }
+  tchResult(e, res.ok, given, fromEl, res);
+}
+function tchArea(cur, topic, ok) { const a = cur.areas[topic] || (cur.areas[topic] = { w: 0, r: 0 }); if (ok) a.r++; else a.w++; }
+function tchItem(key) {
+  if (key) { const it = (tchL._items ||= tchItems(tchL.ex)).find(x => x.key === key); if (it) return it; }
+  // Frågor som inte gäller ett visst kort: bara XP (inga svåra ord)
+  return { touch: (ok, opt = {}) => awardPractice("t:teach", ok, 0, { ...opt, isCard: false, noBox: true }), record: (ok, opt = {}) => awardPractice("t:teach", ok, 0, { ...opt, isCard: false, noBox: true }) };
+}
+// Resultatet av ett svar: rätt → beröm. Fel första gången → ledtråd och ett nytt försök.
+// Fel igen → rätt svar och förklaring på tavlan, och frågan kommer tillbaka i slutet av lektionen.
+function tchResult(e, ok, given, fromEl, extra = {}) {
+  const L = tchL, cur = L.cur, S = L.S, s = e.s;
+  e.tries = (e.tries || 0) + 1;
+  const first = e.tries === 1, counts = !e.review && !e.extra;
+  const item = tchItem(s.key), topic = s.topic || cur.title;
+  const g = extra.ai;
+  if (ok) {
+    e.done = true;
+    if (first && counts) { cur.right++; cur.asked++; tchArea(cur, topic, true); }
+    L.sess.answer(item, true, fromEl, "teach", !first || !counts, true);
+    cur.wrongRun = 0;
+    const add = [];
+    if (s.type === "write") add.push({ text: "✓ " + (extra.almost ? s.answer : tchCut(given, 120)), cls: "ok" });
+    if (g?.good?.length) add.push({ text: "✓ " + g.good[0], cls: "ok tsm" });
+    if (g?.missing?.length) g.missing.slice(0, 2).forEach(m => add.push({ text: "+ " + m, cls: "pink tsm" }));
+    if (add.length) tchAdd(S, add);
+    let say = tchPick(TCH_PRAISE);
+    if (extra.almost) say += ` Men kolla stavningen: ${s.answer}.`;
+    else if (!first) say += " Nu satt den!";
+    else if (g?.missing?.length) say += " Tänk på det rosa till nästa gång.";
+    tchSay(S, say, first ? "happy" : "proud");
+    tchDesk(S, [tchRow(tchBtn("Fortsätt →", tchNext, "go"))]);
+  } else if (first) {
+    if (counts) { cur.asked++; tchArea(cur, topic, false); }
+    L.sess.answer(item, false, fromEl, "teach", !counts, true);
+    if (s.type === "write") tchAdd(S, [{ text: "✗ " + tchCut(given, 120), cls: "bad" }]);
+    tchSay(S, s.hint && !e.hinted ? "Inte riktigt. Ledtråd: " + s.hint : "Inte riktigt – försök en gång till!", "think");
+    e.hinted = true;
+    if (s.type === "write") tchWriteDesk(e);
+    else tchDesk(S, [tchRow(el("span", "tch-note", "Försök igen – tryck på ett annat svar"))]);
+  } else {
+    e.done = true;
+    L.sess.answer(item, false, fromEl, "teach", true, true);
+    cur.mistakes.push({ q: s.q, answer: s.type === "mc" ? s.options[s.answer] : s.answer, given: tchCut(given, 160), topic: s.topic || "" });
+    if (cur.mistakes.length > 20) cur.mistakes = cur.mistakes.slice(-20);
+    cur.wrongRun++;
+    const add = [];
+    if (s.type === "write") add.push({ text: "✗ " + tchCut(given, 120), cls: "bad" }, { text: "Rätt: " + s.answer, cls: "ok" });
+    if (s.explain) add.push({ text: s.explain, cls: "expl" });
+    else if (g?.missing?.length) g.missing.slice(0, 2).forEach(m => add.push({ text: "+ " + m, cls: "pink tsm" }));
+    tchAdd(S, add);
+    tchSay(S, tchPick(TCH_COMFORT) + (e.review ? " Vi övar mer på det här nästa gång." : " Den tar vi igen i slutet."), "idle");
+    // Frågan kommer tillbaka innan lektionen slutar (en gång)
+    if (!e.review) {
+      const o = cur.queue.findIndex(q => q.k === "outro");
+      cur.queue.splice(o < 0 ? cur.queue.length : o, 0, { k: "step", s, uid: (e.uid || "x") + "r", review: true });
+    }
+    // Flera fel i rad: läraren förklarar på ett annat sätt (högst två gånger per lektion)
+    if (cur.wrongRun >= 2 && cur.remed < 2 && navigator.onLine) L.pendingRemed = true;
+    tchDesk(S, [tchRow(tchBtn("Fortsätt →", tchNext, "go"))]);
+  }
+  tchCurSave(cur);
+  tchHudUpdate();
+}
+async function tchRemediate() {
+  const L = tchL, cur = L.cur, S = L.S;
+  cur.remed++; cur.wrongRun = 0;
+  L.busy = true;
+  tchSay(S, "Vänta lite – jag förklarar det på ett annat sätt.", "think");
+  tchBoard(S, ["# Vi tar det en gång till", { text: "· · ·", cls: "dots" }]);
+  tchDesk(S, []);
+  try {
+    const items = (L._items ||= tchItems(L.ex)), byKey = new Map(items.map(it => [it.key, it]));
+    const mat = (cur.keys || []).map(k => byKey.get(k)).filter(Boolean).slice(0, 40);
+    const r = await tchApi("teachMore", { title: cur.title, mistakes: cur.mistakes.slice(-4), cards: tchCardsPayload(mat) }, 70000);
+    if (tchL !== L) return;
+    const steps = (Array.isArray(r.steps) ? r.steps : []).map(s => tchNormStep(s, mat)).filter(Boolean);
+    if (steps.length && r.say) steps[0] = { ...steps[0], say: tchCut(r.say + (steps[0].say ? " " + steps[0].say : ""), 300) };
+    cur.queue.splice(cur.pos + 1, 0, ...steps.map((s, i) => ({ k: "step", s, uid: "m" + cur.remed + "_" + i, extra: true })));
+  } catch { /* fortsätt som vanligt */ }
+  if (tchL !== L) return;
+  L.busy = false;
+  cur.pos++;
+  tchStep();
+}
+// ✋ Räck upp handen: fråga läraren vad som helst
+function tchHand() {
+  const L = tchL;
+  if (!L || L.busy || !L.cur || L.finished) return;
+  const S = L.S, keep = S.lines.slice(), e = L.cur.queue[L.cur.pos];
+  const back = () => {
+    if (e?.k === "step" && e.s.type !== "teach" && !e.done) { tchStep(); return; }
+    tchBoard(S, keep, { instant: true });
+    tchSay(S, "Då fortsätter vi!", "happy");
+    tchDesk(S, [tchRow(tchBtn("Fortsätt →", tchNext, "go"))]);
+  };
+  const ask = () => {
+    const f = el("form", "tch-form");
+    const inp = el("textarea", "tch-in"); inp.rows = 2; inp.maxLength = 500;
+    inp.placeholder = "Vad undrar du? T.ex. Varför har hablé accent?";
+    inp.setAttribute("aria-label", "Din fråga till läraren");
+    const sub = el("button", "tch-btn go", "Fråga"); sub.type = "submit";
+    f.append(inp, sub);
+    inp.onkeydown = ev => { ev.stopPropagation(); if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); f.requestSubmit(); } };
+    f.onsubmit = async ev => {
+      ev.preventDefault();
+      const q = inp.value.trim();
+      if (q.length < 3) { playClass(inp, "shake"); inp.focus(); return; }
+      L.busy = true;
+      tchDesk(S, []);
+      tchSay(S, "Bra fråga! Jag skriver på tavlan …", "think");
+      tchBoard(S, [{ text: q, cls: "q" }, { text: "· · ·", cls: "dots" }]);
+      try {
+        const items = (L._items ||= tchItems(L.ex)), byKey = new Map(items.map(it => [it.key, it]));
+        const mat = (L.cur.keys || []).map(k => byKey.get(k)).filter(Boolean).slice(0, 40);
+        const r = await tchApi("teachAsk", { title: L.cur.title, question: q, board: keep, cards: tchCardsPayload(mat) }, 60000);
+        if (tchL !== L) return;
+        L.busy = false;
+        tchBoard(S, [{ text: tchCut(q, 90), cls: "tag" }, ...tchLines(r.board)]);
+        tchSay(S, r.say || "Hoppas det blev tydligare!", "happy");
+      } catch {
+        if (tchL !== L) return;
+        L.busy = false;
+        tchSay(S, "Oj, jag kunde inte svara just nu. Fråga gärna igen om en stund.", "sad");
+      }
+      tchDesk(S, [tchRow(tchBtn("Fråga något mer", ask), tchBtn("Tillbaka till lektionen", back, "go"))]);
+    };
+    tchDesk(S, [f, tchRow(tchBtn("Tillbaka", back, "small"))]);
+    setTimeout(() => inp.focus({ preventScroll: true }), 200);
+  };
+  tchSay(S, "Ja? Vad undrar du?", "happy");
+  ask();
+}
+function tchFinish() {
+  const L = tchL, cur = L.cur, S = L.S;
+  if (L.finished) return;
+  L.finished = true;
+  const n = cur.asked, score = n ? Math.round(100 * cur.right / n) : 100;
+  const hard = Object.entries(cur.areas).filter(([, a]) => a.w > 0).sort((a, b) => b[1].w - a[1].w).slice(0, 3).map(([t]) => t);
+  let nextL = null;
+  tchMutate(cur.ctx, c => {
+    c.hist.push({ id: cur.lessonId, title: cur.title, at: Date.now(), score, n, right: cur.right, hard });
+    if (c.hist.length > 60) c.hist = c.hist.slice(-60);
+    for (const [t, a] of Object.entries(cur.areas)) { const x = c.areas[t] || { w: 0, r: 0 }; x.w += a.w; x.r += a.r; c.areas[t] = x; }
+    const ls = c.plan?.lessons || [], i = ls.findIndex(l => l.id === cur.lessonId);
+    if (i >= 0) {
+      const l = ls[i];
+      l.done = Date.now(); l.score = score;
+      // Gick det dåligt: en repetition direkt efter (högst två per lektion)
+      const base = l.base || l.id;
+      if (score < 60 && ls.filter(x => x.base === base).length < 2) {
+        ls.splice(i + 1, 0, { id: "R" + Date.now().toString(36), base, repeat: true, title: tchCut("Repetition: " + l.title.replace(/^Repetition: /, ""), 50),
+          goal: "Vi tar det som var svårt en gång till – i lugnare takt.", topics: hard.length ? hard : l.topics || [], level: Math.max(1, (l.level || 1) - 1), keys: l.keys || [] });
+      }
+    }
+    nextL = ls.find(l => !l.done) || null;
+  });
+  save("app.tchCur", null);
+  // Bonus för en hel lektion
+  const bonus = 10 + Math.round(score / 10) * 2, lvl = addXP(bonus);
+  showXP({ gained: bonus, levelUp: lvl }, S.board);
+  const o = cur.queue.find(q => q.k === "outro") || {};
+  const lines = [...(o.board?.length ? o.board : ["# Bra jobbat!"])];
+  lines.push({ text: `Resultat: ${cur.right} av ${n} rätt direkt (${score} %)`, cls: score >= 85 ? "ok" : score >= 60 ? "yel" : "pink" });
+  if (hard.length) lines.push({ text: "Öva mer på: " + hard.join(", "), cls: "pink tsm" });
+  tchBoard(S, lines);
+  tchSay(S, (o.say || "Bra jobbat idag!") + (score < 60 ? " Nästa gång tar vi en repetition, så sitter det." : score >= 85 ? " Du var grym idag!" : ""), score >= 85 ? "celebrate" : score >= 60 ? "happy" : "idle");
+  sfx(score >= 60 ? "complete" : "goal");
+  if (score >= 85 && animOn() && typeof chParticles === "function") setTimeout(() => { if (S.sc.isConnected) chParticles(S.sc, S.board, { n: 30, colors: ["#ffe066", "#8ce99a", "#a5d8ff", "#ffa8c5", "#fff"], speed: 1, confetti: true }); }, 500);
+  tchHudUpdate();
+  const btns = [];
+  if (nextL) btns.push(tchBtn(`Nästa: ${tchCut(nextL.title, 28)} →`, () => tchPrepare(nextL.id), "go"));
+  btns.push(tchBtn("Till klassrummet", tchLeave, nextL ? "" : "go"));
+  tchDesk(S, [tchRow(...btns)]);
+}
+function tchLeave() {
+  const L = tchL;
+  if (L?.cur && !L.finished && L.cur.pos > 0) toast("Lektionen är sparad – du kan fortsätta senare");
+  tchL = null;
+  if (typeof pgStart !== "undefined") pgStart = "teach";
+  showHome();
+}
+
+// =====================================================================
+//  Kalendern: läraren under varje prov (betyg, lektioner och det som är svårast)
+// =====================================================================
+function tchExamPanel(ex, onChange = () => {}) {
+  const c = configs.find(x => x.id === ex.cfg);
+  if (!c || !tchOn(c)) return null;
+  const ctx = tchGet(tchCtxId(ex), ex.cfg), grade = tchGrade(ex);
+  const p = el("div", "tch-panel");
+  const head = el("div", "tch-p-head");
+  if (typeof mascotEl === "function") head.append(mascotEl("idle", "tch-p-owl"));
+  const ht = el("div", "");
+  ht.append(el("b", "", `${mName()} · läraren`), el("small", "", ctx.plan ? `Plan inför provet · ${ctx.plan.lessons.filter(l => l.done).length} av ${ctx.plan.lessons.length} lektioner klara` : "Gör en plan som ser till att du klarar provet"));
+  head.append(ht);
+  p.append(head);
+  const gr = el("div", "tch-p-grade");
+  gr.append(el("span", "", "🎯 Betyget du siktar på"));
+  const chips = el("div", "tch-p-chips");
+  for (const g of TCH_GRADES) {
+    const b = el("button", "tch-p-chip" + (g === grade ? " on" : ""), g); b.type = "button";
+    b.title = `Sikta på ${g}`;
+    b.onclick = e => { e.stopPropagation(); tchSetGrade(ex, g); sfx("select"); onChange(); };
+    chips.append(b);
+  }
+  gr.append(chips);
+  p.append(gr);
+  if (ctx.plan) {
+    if (ctx.plan.summary) p.append(el("p", "tch-p-sum", ctx.plan.summary));
+    const ol = el("ol", "tch-p-list"), ni = ctx.plan.lessons.findIndex(l => !l.done);
+    ctx.plan.lessons.forEach((l, i) => {
+      const li = el("li", l.done ? "done" : i === ni ? "next" : "");
+      li.append(el("span", "tch-p-ic", l.done ? "✓" : i === ni ? "▶" : l.extra ? "★" : "○"), el("span", "tch-p-t", l.title), el("small", "", l.done ? `${l.score} %` : l.repeat ? "repetition" : l.extra ? "extra" : ""));
+      ol.append(li);
+    });
+    p.append(ol);
+  } else p.append(el("p", "tch-p-sum muted", grade ? "Läraren gör en plan när du öppnar klassrummet – utifrån kortlekarna, dina anteckningar och betyget du siktar på." : "Välj betyget du siktar på – sedan gör läraren en plan med lektioner fram till provet."));
+  const hard = ctx.hist.length >= 2 ? tchHardAreas(ctx, 4) : [];
+  if (hard.length) {
+    const h = el("div", "tch-p-hard");
+    h.append(el("span", "", "Svårast hittills:"), ...hard.map(t => el("span", "tch-p-tag", t)));
+    p.append(h);
+  }
+  const go = el("button", "kd-btn play tch-p-go");
+  go.type = "button";
+  go.innerHTML = `<span class="kd-btn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v11H3z M8 21l4-5 4 5"/></svg></span><span class="kd-btn-text"><b>Till klassrummet</b><small></small></span>`;
+  go.querySelector("small").textContent = ctx.plan ? (tchNextLesson(ctx) ? `Nästa: ${tchNextLesson(ctx).title}` : "Alla lektioner är klara") : "Läraren gör en plan åt dig";
+  go.onclick = e => { e.stopPropagation(); tchGoClass(ex); };
+  p.append(go);
+  return p;
+}
+function tchGoClass(ex) {
+  if (ex) save("app.tchSel", ex.id);
+  if (typeof pgStart !== "undefined") pgStart = "teach";
+  if (ex && ex.cfg !== activeId) switchConfig(ex.cfg); else showHome();
+}
+
+// =====================================================================
+//  Läraren tar initiativ: en pratbubbla med ugglan på startsidan ibland
+// =====================================================================
+function tchNudgeMsg() {
+  if (!aiEnabled() || !tchOn()) return null;
+  const ex = tchSelExam(), ctx = tchGet(tchCtxId(ex)), next = tchNextLesson(ctx);
+  const cur = tchCurLoad(), resum = cur && cur.cfg === activeId && cur.ctx === tchCtxId(ex) && cur.pos > 0;
+  if (!ex) {
+    if (!cards.length && !klCards().length) return null;
+    return { u: -1, text: ctx.plan && next ? `Ska vi köra en lektion? Nästa på tur: "${next.title}".` : `Hej! Vill du ha en lektion? Jag kan lära dig det du har i ${cfg().name} från grunden.` };
+  }
+  const n = daysUntil(ex.date), last = tchLastScore(ctx), per = tchPerDay(ctx, ex), today = tchDoneToday(ctx);
+  let u = 0;
+  if (n <= 3) u += 2; else if (n <= 7) u += 1;
+  if (ctx.plan && today < per) u += 1;
+  if (last !== null && last < 60) u += 1;
+  if (tchHardAreas(ctx).length >= 2) u += 1;
+  if (ctx.plan && today >= Math.max(1, per) && u < 3) return null;   // klart för idag
+  const title = ex.title || "provet";
+  let text;
+  if (resum) text = `Vi var mitt i "${cur.title}". Ska vi köra klart den?`;
+  else if (!tchGrade(ex)) text = `Jag såg att du har ${title} ${untilText(n)}. Vilket betyg siktar du på? Kom in så gör vi en plan!`;
+  else if (!ctx.plan) text = `${tchCap(title)} är ${untilText(n)}. Ska jag göra en plan så att du klarar det?`;
+  else if (!next) text = n <= 2 ? `${tchCap(untilText(n))} är provet! Ska vi köra en slutrepetition?` : "Alla lektioner är klara – vill du ha en utmaning över ditt mål?";
+  else if (n === 0) text = `Provet är idag! En snabb lektion innan? "${next.title}".`;
+  else if (last !== null && last < 60) text = `Förra lektionen var tuff. Jag har en repetition redo – ska vi ta den nu?`;
+  else if (n <= 3) text = `Bara ${n === 1 ? "en dag" : n + " dagar"} kvar till ${title}! ${tchLessonsLeft(ctx)} lektioner kvar – ska vi köra en nu?`;
+  else text = `Dags för dagens lektion? Idag: "${next.title}".`;
+  return { u, text };
+}
+function tchNudgeCheck() {
+  if (currentView !== "home" || !document.body.classList.contains("pager-on") || document.body.dataset.pgPage === "teach") return;
+  if (document.querySelector(".tch-nudge, .cdlg-bg, .mpop-bg, .chest-bg, .chat-panel.open, .notes-panel.open, .dr-bg, .drawer-bg.open")) return;
+  const st = load("app.tchNudge", null) || {}, now = Date.now(), today = todayKey();
+  if (now < (st.snooze || 0)) return;
+  const m = tchNudgeMsg();
+  if (!m) return;
+  const shown = st.day === today ? st.n || 0 : 0;
+  const gapH = m.u < 0 ? 46 : m.u >= 3 ? 1.5 : m.u === 2 ? 3 : m.u === 1 ? 5 : 12;
+  const maxDay = m.u < 0 ? 1 : 1 + Math.min(3, m.u);
+  if (shown >= maxDay || now - (st.at || 0) < gapH * 3600000) return;
+  save("app.tchNudge", { at: now, day: today, n: shown + 1, snooze: 0 });
+  tchNudgeShow(m.text);
+}
+function tchNudgeShow(text) {
+  document.querySelector(".tch-nudge")?.remove();
+  const box = el("div", "tch-nudge");
+  box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Meddelande från läraren");
+  const owl = typeof mascotEl === "function" ? mascotEl("wave", "tch-nudge-owl") : el("div");
+  const bub = el("div", "tch-nudge-bub");
+  const x = el("button", "tch-nudge-x"); x.type = "button"; x.setAttribute("aria-label", "Stäng");
+  x.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12 M18 6L6 18"/></svg>`;
+  const go = el("button", "tch-btn go", "Till klassrummet"); go.type = "button";
+  const no = el("button", "tch-btn small", "Inte nu"); no.type = "button";
+  const row = el("div", "tch-row");
+  row.append(go, no);
+  bub.append(x, el("b", "", `${mName()} · läraren`), el("p", "", text), row);
+  box.append(owl, bub);
+  document.body.append(box);
+  requestAnimationFrame(() => box.classList.add("show"));
+  try { sfx("popup"); } catch { /* inget ljud */ }
+  let t = 0;
+  const hide = snoozeH => {
+    clearTimeout(t);
+    if (snoozeH) { const st = load("app.tchNudge", null) || {}; save("app.tchNudge", { ...st, snooze: Date.now() + snoozeH * 3600000 }); }
+    box.classList.remove("show"); box.classList.add("out");
+    setTimeout(() => box.remove(), 350);
+  };
+  go.onclick = () => {
+    hide(0);
+    const i = typeof pgIdx === "function" ? pgIdx("teach") : -1;
+    if (currentView === "home" && view.querySelector(".pager") && i >= 0) pgGo(i); else tchGoClass(tchSelExam());
+  };
+  no.onclick = () => hide(3);
+  x.onclick = () => hide(3);
+  t = setTimeout(() => hide(0), 30000);
+}
+
+// ---------- Kopplingar ----------
+(function tchHooks() {
+  const prev = typeof klViewChange === "function" ? klViewChange : null;
+  window.klViewChange = function (name) {
+    if (prev) prev(name);
+    if (name !== "teach") { document.body.classList.remove("tch-lesson"); if (tchL && !view.querySelector(".tch-view")) tchL = null; }
+    if (name !== "home") document.querySelector(".tch-nudge")?.remove();
+    if (name === "home") setTimeout(() => { if (currentView === "home") tchNudgeCheck(); }, 4500);
+  };
+  // Ändras ett prov (betyg, kortlekar) syns det i klassrummet nästa gång
+  const es = examsSave;
+  examsSave = function (list) { const r = es(list); if (tchLob) tchLob.sig = ""; return r; };
+})();

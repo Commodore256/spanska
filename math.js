@@ -151,7 +151,7 @@ function mathPrefetch(chId, secId) {
 {
   const prevHome = showHome;
   showHome = function (...a) {
-    if (typeof PG_PAGES !== "undefined") { PG_PAGES[2].name = isMath() ? "Kartan" : "Äventyr"; }
+    if (typeof PG_ALL !== "undefined") { const adv = PG_ALL.find(p => p.id === "adv"); if (adv) adv.name = isMath() ? "Kartan" : "Äventyr"; }
     const r = prevHome(...a);
     if (currentView === "home" && isMath()) mathHome();
     return r;
@@ -282,10 +282,10 @@ function mathGoMap() {
   if (currentView === "home" && typeof pgGo === "function" && view.querySelector(".pager")) {
     const slide = view.querySelector(".pg-adv");
     if (slide) pgFill(slide, () => showAdventure({ back: showHome }));
-    pgGo(2);
+    pgGo(pgIdx("adv"));
     return;
   }
-  if (typeof pgGo === "function") { pgStart = 2; showHome(); return; }
+  if (typeof pgGo === "function") { pgStart = "adv"; showHome(); return; }
   showMathMap();
 }
 
@@ -1490,7 +1490,7 @@ function mathBackToMap(justDone = null) {
   // Startades omgången från kartan som egen vy: tillbaka dit. Annars: till kartan på startsidan.
   if (mathOrigin === "math-map" || typeof pgGo !== "function") { showMathMap({ justDone }); return; }
   mathJustDone = justDone;
-  pgStart = 2;
+  pgStart = "adv";
   showHome();
 }
 let mathJustDone = null;

@@ -248,7 +248,9 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
 | `notes.js` / `chat.js` | Notes med flikar och chattarna med AI:n |
 | `exam.js` | Provläget: provet, låsningen, rättningen och resultatet |
 | `chest.js` | Kistorna: XP-mätaren, raritet, kistprylarna och öppningsanimationen |
-| `pager.js` | Startsidans tre sidor (garderob ← hem → äventyr) och svepet |
+| `pager.js` | Startsidans fyra sidor (garderob ← hem → klassrummet → äventyr) och svepet |
+| `teacher.js` | 🎓 Klassrummet: läraren (ugglan vid tavlan), planen, lektionerna, pratbubblan på startsidan och läraren under provet i kalendern |
+| `larare/` | Klassrummets bild (`klassrum.jpg` + suddig kopia) och reservtypsnittet för kritan (`tavla-reserv.woff`, Comic Relief, OFL) |
 | `studytime.js` | Plugg-tiden: räknar tiden i övningarna och ritar diagrammet |
 | `mathcore.js` | Mattemotorn: läser/ritar matte, räknar, rättar svar och kör uppgiftsmallarna (+ exempelkapitlet) |
 | `math.js` | Matte-konfigen: kapitel, kartan, uppgiftsvyn, formelskrivaren, knappsatsen och ritplattan |
@@ -304,3 +306,28 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
 - Glömda belöningar: `drMissed()` = dagar 1…(idag−1) i streaken utan post i `app.daily.h`. De visas blå (`.ready.back`,
   "HÄMTA") och kan hämtas när som helst med `drClaim(box, close, tile, n)`; `app.daily.d` ändras bara när dagens hämtas.
 
+### 🎓 Klassrummet – AI-läraren (`teacher.js`)
+- **Sidan**: `PG_ALL` i `pager.js` = garderob, hem, `teach`, äventyr. `pgSetPages()` tar bort `teach` i matte-konfigar,
+  `pgIdx(id)` ger platsen och `pgStart` kan vara ett id ("teach", "adv"). `PG_FILL.teach` → `tchLobbyBuild`, `pgGo` → `tchOnShow`.
+- **Sparat**: `keyFor(cfg, "teach")` (synkas) = `{ ctx: { "ex:<prov-id>" | "free": { plan, hist, areas, wish, grade } } }`.
+  Betyget sparas också i provet (`app.exams[].grade`, väljs i provformuläret `.ex-grades`). Bara på enheten
+  (`SYNC_DEVICE_ONLY`): `app.tchCur` (pågående lektion – kön, platsen, svaren), `app.tchNudge` (pratbubblan), `app.tchSel` (valt prov).
+- **Workern** (`ai-worker/worker.js`): `teachPlan` (Sonnet, ≤ 4000 tokens: `{summary, focus, lessons: [{title, goal, topics,
+  level, extra, cards}]}`), `teachLesson` (≤ 7000: `{title, intro, steps, outro}`; stegen är `teach`, `mc` och `write`),
+  `teachMore` (≤ 2500: extra förklaring + övningar efter två fel i rad, högst 2 per lektion) och `teachAsk` (≤ 1200: ✋-frågor).
+  Långa `write`-svar (och svar i ämnen) rättas med det vanliga `grade`-läget (`aiGrade`). Kortens index i svaren mappas tillbaka till kortens nycklar.
+- **Fel svar**: 1:a felet → ledtråd + nytt försök, 2:a → svaret och en förklaring, och frågan läggs sist i lektionen igen.
+- **Slut**: `hist` (procent, svåra områden), `areas` (rätt/fel per område), en "Repetition:"-lektion läggs in under 60 %
+  (högst 2 per lektion), bonus-XP `10 + round(procent/10)·2`. Svaren ger XP/streak via `practiceSession().answer(…, xpOnly)`.
+- **Bilden**: `tchScene` + `tchLayout`. Bilden läggs som "cover" med tavlan i mitten; `TCH_BOARD`/`TCH_FRAME` är tavlans
+  pixlar i 1280×720-bilden. Ugglan står bredvid tavlan (dator) eller framför tavlans hörn (mobil) med fötterna bakom ditt
+  block; kritans text går runt ugglan (`--owl-w/--owl-h`) och slutar ovanför pratbubblan. Låg och bred skärm (`tch-wide`:
+  bredd ≥ 600, höjd < 480, t.ex. mobilen på tvären): pratbubblan och blocket i en spalt till vänster, tavlan till höger,
+  och på startsidan flyttas prickarna för sidbyte in under tavlan (`body.tch-dots-side`, `--tch-dots-x`).
+- **Kritan**: Patrick Hand från Google Fonts, `larare/tavla-reserv.woff` (Comic Relief) när man är offline. Raderna skrivs
+  med en `clip-path`-animation och `sfx("chalk")`; tryck på tavlan skriver klart direkt. `sfx("bell")` när lektionen börjar.
+- **Pratbubblan på startsidan**: `tchNudgeCheck()` 4,5 s efter att startsidan visats. `tchNudgeMsg()` räknar ut hur
+  bråttom det är (dagar kvar, lektioner per dag, förra resultatet, svåra områden) och därmed hur ofta den får komma;
+  "Inte nu"/✕ = vänta 3 timmar.
+- **Kalendern**: `tchExamPanel(ex)` under ett kommande prov i dagvyn (betyg, sammanfattning, lektioner, svåraste områden,
+  "Till klassrummet"). I lektionen: ✕ (spara och gå ut), 📄 anteckningar, ✋ räck upp handen.

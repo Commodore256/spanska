@@ -154,7 +154,7 @@ function examCard(ex, big = false) {
   else count.append(el("b", "", n === 0 ? "🍀" : String(n)), el("small", "", n === 0 ? "idag" : n === 1 ? "dag kvar" : "dagar kvar"));
   const info = el("div", "ex-info");
   info.append(el("small", "ex-kicker", past ? "TIDIGARE PROV" : "PROV"), el("b", "ex-title", ex.title || "Prov"),
-    el("span", "ex-when", `${c.icon || ""} ${c.name} · ${past ? "var" : "till"} ${dayLabel(ex.date)} (${untilText(n)})`));
+    el("span", "ex-when", `${c.icon || ""} ${c.name} · ${past ? "var" : "till"} ${dayLabel(ex.date)} (${untilText(n)})` + (ex.grade ? ` · 🎯 mål ${ex.grade}` : "")));
   const decks = examDeckNames(ex);
   if (decks.length) info.append(el("small", "ex-decks", "🗂️ " + decks.join(", ")));
   const bar = el("div", "ex-bar"), fill = el("i"); fill.style.width = p.pct + "%"; bar.append(fill);
@@ -300,6 +300,8 @@ function showCalendar(selectKey) {
       row.onclick = null;
       row.append(tools);
       box.append(row);
+      // Läraren: betyget du siktar på, lektionerna och det som är svårast (teacher.js)
+      if (typeof tchExamPanel === "function" && daysUntil(ex.date) >= 0) { const tp = tchExamPanel(ex, () => drawDay()); if (tp) box.append(tp); }
     });
     if (editId) box.append(examForm(examsLoad().find(e => e.id === editId)));
 
@@ -412,6 +414,19 @@ function showCalendar(selectKey) {
     };
     drawCfgs(); drawDecks();
     f.append(deckBox);
+    // Betyget du siktar på (läraren planerar efter det)
+    f.append(el("span", "ex-lbl", "🎯 Vilket betyg siktar du på?"));
+    const gradeRow = el("div", "ex-grades");
+    const drawGrades = () => {
+      gradeRow.innerHTML = "";
+      for (const g of ["E", "D", "C", "B", "A"]) {
+        const b = el("button", "ex-grade" + (draft.grade === g ? " on" : ""), g); b.type = "button";
+        b.onclick = () => { draft.grade = draft.grade === g ? "" : g; drawGrades(); };
+        gradeRow.append(b);
+      }
+    };
+    drawGrades();
+    f.append(gradeRow);
     const row = el("div", "ex-form-row");
     const saveBtn = el("button", "kd-btn play ex-save");
     saveBtn.innerHTML = `<span class="kd-btn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><span class="kd-btn-text"><b>${ex ? "Spara" : "Lägg in provet"}</b><small>${dayLabel(selected)}</small></span>`;
@@ -420,8 +435,8 @@ function showCalendar(selectKey) {
       if (!t) { title.focus(); playClass(title, "shake"); toast("Skriv vad det är för prov"); return; }
       if (!draft.decks.length && !draft.all) { playClass(deckBox, "shake"); toast("Välj minst en kortlek (eller Mina kort)"); return; }
       const list = examsLoad();
-      if (ex) Object.assign(list.find(x => x.id === ex.id) || {}, { title: t, cfg: draft.cfg, decks: draft.decks, all: draft.all });
-      else list.push({ id: "ex" + Date.now().toString(36), date: selected, title: t, cfg: draft.cfg, decks: draft.decks, all: draft.all, created: Date.now() });
+      if (ex) Object.assign(list.find(x => x.id === ex.id) || {}, { title: t, cfg: draft.cfg, decks: draft.decks, all: draft.all, grade: draft.grade || "" });
+      else list.push({ id: "ex" + Date.now().toString(36), date: selected, title: t, cfg: draft.cfg, decks: draft.decks, all: draft.all, grade: draft.grade || "", created: Date.now() });
       examsSave(list);
       toast(ex ? "Sparat" : `📅 ${t} – ${dayLabel(selected)}`);
       burst(saveBtn, ["📅", "✨", "📚"], 10);
