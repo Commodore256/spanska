@@ -285,7 +285,7 @@ async function drChestGift(type, subText) {
     const loot = chRoll(type);
     chApply(loot);
     title.textContent = type.name;
-    sub.textContent = `${subText} · ${loot.length} saker inuti`;
+    sub.textContent = `${subText} · ${loot.length} ${loot.length === 1 ? "sak" : "saker"} inuti`;
     await chOne(bg, stage, hint, type, loot, tap, () => skip);
     hint.textContent = "";
     chSummary(bg, loot, "Tryck för att stänga");

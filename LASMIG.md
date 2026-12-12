@@ -292,3 +292,11 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
   med musen). Upp till 30 omgångar bakåt och 5 framåt, med datum (`drDateOf`). Hämtade dagar sparas i `app.daily.h`
   (datum → dag, de senaste 400); passerade dagar utan hämtning visas grå (`.missed`).
 
+### Sällsynta saker i kistor (`chest.js`: `chHype`, `chBoom`, `chParticles`, `chZap`)
+- Epic (3) / Mythic (4) / Legendary (5): laddning (1/2/3 pulser, `charge-N`, blixtar `chZap` från Mythic), smäll
+  (`chSnd("boom")`, skärmskak `quake-N`, chockvågar `.ch-wave` 1/2/3, partiklar `.ch-pt`, konfetti för Legendary),
+  skylt `.ch-banner` ("EPIC!" …), bakgrunden tar färgen (`rar-N`) och kortet får en snurrande ram (`glory-N`, `@property --ch-ang`).
+  Vibration på mobilen (`chVibe`). Kistan skakar hårdare med `best-N`. Allt i CSS/SVG, inga emojis.
+- Ljud i `sfx.js` (`chest`): nya `charge` (svep uppåt) och `boom` (djup smäll, krasch, guldackord för Legendary).
+- `.ch-card.settled` stoppar att kortets ut-animation startar om när skakningen tas bort.
+

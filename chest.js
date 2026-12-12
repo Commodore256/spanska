@@ -356,7 +356,7 @@ async function chRun() {
       s.opened++; chSave(s);
       chRefreshHome();
       title.textContent = type.name;
-      sub.textContent = (total > 1 ? `${Math.min(k, total)} av ${total} · ` : "") + `${loot.length} saker inuti`;
+      sub.textContent = (total > 1 ? `${Math.min(k, total)} av ${total} · ` : "") + `${loot.length} ${loot.length === 1 ? "sak" : "saker"} inuti`;
       await chOne(bg, stage, hint, type, loot, tap, () => skip);
       const left = chPending();
       hint.textContent = "";
@@ -391,13 +391,16 @@ async function chOne(bg, stage, hint, type, loot, tap, skipped) {
   if (!skipped()) {
     // Kistan skakar och lyser i färgen på det bästa som finns inuti – sen flyger locket av
     hint.textContent = "";
+    // Är något Epic eller bättre skakar kistan längre och hårdare, och lyser i den färgen
+    bg.classList.add("best-" + best);
     chest.classList.add("shake");
-    for (let i = 0; i < 3; i++) { chSnd("thud", i); await chSleep(230); }
+    const thuds = 3 + (best >= 4 ? 1 : 0) + (best >= 5 ? 1 : 0);
+    for (let i = 0; i < thuds; i++) { chSnd("thud", i); if (best >= 4) chVibe(25 + i * 10); await chSleep(best >= 5 ? 260 - i * 25 : 230); }
     chest.classList.remove("shake");
     chest.classList.add("open");
     bg.classList.add("flash");
     chSnd("open");
-    if (anim) burst(chest, ["✨", "⭐", "💫"], 14);
+    if (anim) chParticles(bg, chest, { n: 14 + best * 4, colors: ["#fff", "#fff3b0", RARITIES[best].c1], speed: .8 });
     await chSleep(650);
     bg.classList.remove("flash");
   }
@@ -409,33 +412,156 @@ async function chOne(bg, stage, hint, type, loot, tap, skipped) {
     left--; count.textContent = String(left); count.classList.toggle("zero", left === 0);
     chSnd("out");
     await chSleep(380);
+    let fx = null;
     if (d.kind === "coins") { card.classList.add("flip"); chSnd("coin"); }
     else {
-      // Spänning: ju bättre, desto längre skakar kortet innan det vänds
-      if (d.rar.lvl >= 3 && !skipped()) {
-        card.classList.add("tease"); chSnd("tease", d.rar.lvl);
-        bg.style.setProperty("--best", d.rar.c1); bg.classList.add("hype");
-        await chSleep(450 + (d.rar.lvl - 3) * 280);
-        card.classList.remove("tease");
-      }
+      const lvl = d.rar.lvl;
+      // Spänning: ju bättre, desto längre och vildare laddar kortet innan det vänds (Epic → Mythic → Legendary)
+      if (lvl >= 3 && !skipped()) await chHype(bg, card, d.rar, skipped);
       card.classList.add("flip");
-      chSnd("reveal", d.rar.lvl);
-      if (d.rar.lvl >= 4) {
-        bg.classList.add("flash-r");
-        if (anim) burst(card, d.rar.lvl === 5 ? ["⭐", "🌟", "✨", "👑", "💛"] : ["✨", "💖", "⭐", "💫"], 22);
-        setTimeout(() => bg.classList.remove("flash-r"), 700);
-      } else if (d.rar.lvl >= 2 && anim) burst(card, ["✨", "⭐"], 8);
+      chSnd("reveal", lvl);
+      if (lvl >= 3 && !skipped()) fx = chBoom(bg, stage, card, d.rar);
+      else if (lvl >= 1 && anim) chParticles(bg, card, { n: lvl === 2 ? 16 : 8, colors: [d.rar.c1, d.rar.glow, "#fff"], speed: .7 });
     }
     hint.textContent = left ? "Tryck för nästa" : "Tryck för att se allt";
-    await chSleep(350);   // man hinner se saken innan ett tryck räknas
+    await chSleep(fx ? fx.hold : 350);   // man hinner se saken innan ett tryck räknas
     await tap();
     bg.classList.remove("hype");
+    fx?.end();
     card.classList.add("away");
     setTimeout(() => card.remove(), 400);
   }
   chest.classList.add("gone");
+  bg.classList.remove("best-" + best);
   hint.textContent = "";
   await chSleep(200);
+}
+
+// =====================================================================
+//  Sällsynta saker: överdrivna effekter som i Brawl Stars – ju sällsyntare, desto mäktigare
+//  Epic (3): lila laddning, chockvåg, partiklar och en "EPIC!"-skylt
+//  Mythic (4): mörkare skärm, röda blixtar runt kortet, två chockvågar, skärmen skakar
+//  Legendary (5): tre laddningar som pulserar, guldstrålar, tre chockvågar, konfetti, glittrande guldram
+//  Allt ritas med CSS/SVG (inga emojis). Med Animationer av blir det bara blixten och skylten.
+// =====================================================================
+function chVibe(p) { try { if (navigator.vibrate && animOn()) navigator.vibrate(p); } catch { /* inget */ } }
+// Partiklar som sprutar ut från ett element (stjärnor, diamanter, prickar, streck och konfetti)
+function chParticles(bg, from, { n = 20, colors = ["#fff"], speed = 1, confetti = false, lines = 0 } = {}) {
+  if (!animOn() || !from?.isConnected) return;
+  const r = from.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const base = Math.max(r.width, 120);
+  const shapes = confetti ? ["star", "dia", "dot", "conf", "conf"] : ["star", "dia", "dot", "star"];
+  for (let i = 0; i < n + lines; i++) {
+    const isLine = i >= n;
+    const p = el("i", "ch-pt " + (isLine ? "line" : shapes[i % shapes.length]));
+    const a = (i / (isLine ? lines : n)) * Math.PI * 2 + Math.random() * .5;
+    const dist = (isLine ? 1.1 : .55 + Math.random() * .9) * base * 1.4 * speed;
+    p.style.left = cx + "px"; p.style.top = cy + "px";
+    p.style.setProperty("--x", Math.cos(a) * dist + "px");
+    p.style.setProperty("--y", Math.sin(a) * dist + (confetti ? 60 + Math.random() * 120 : 0) + "px");
+    p.style.setProperty("--r", (Math.random() * 720 - 360) + "deg");
+    p.style.setProperty("--a", a + "rad");
+    p.style.setProperty("--s", (.6 + Math.random() * .9).toFixed(2));
+    p.style.setProperty("--c", colors[i % colors.length]);
+    p.style.setProperty("--d", (isLine ? .55 : .8 + Math.random() * .7).toFixed(2) + "s");
+    p.style.setProperty("--dl", (Math.random() * .12).toFixed(2) + "s");
+    bg.append(p);
+    setTimeout(() => p.remove(), 1800);
+  }
+}
+// Laddningen innan kortet vänds
+async function chHype(bg, card, rar, skipped) {
+  const lvl = rar.lvl;
+  bg.style.setProperty("--best", rar.c1);
+  bg.style.setProperty("--best2", rar.c2);
+  bg.classList.add("hype", "dim", "lv-" + lvl);
+  card.classList.add("tease", "charge-" + lvl);
+  if (lvl >= 4) card.append(chZap(lvl === 5 ? "#ffe46b" : "#ff6f8e"));
+  chSnd("charge", lvl);
+  // Legendary: tre pulser som blir starkare. Mythic: två. Epic: en.
+  const pulses = lvl - 2;
+  for (let k = 0; k < pulses && !skipped(); k++) {
+    card.classList.remove("pulse"); void card.offsetWidth; card.classList.add("pulse");
+    bg.classList.remove("blink"); void bg.offsetWidth; bg.classList.add("blink");
+    chSnd("tease", lvl + k);
+    chVibe(lvl >= 5 ? [30 + k * 30] : 30);
+    if (animOn()) chParticles(bg, card, { n: 6 + k * 4, colors: [rar.glow, rar.c1], speed: .35 + k * .12 });
+    await chSleep(lvl >= 5 ? 520 - k * 60 : 480);
+  }
+  // Utan "settled" skulle kortets ut-animation (ur kistan) börja om när skakningen tas bort
+  card.classList.remove("tease", "pulse");
+  card.classList.add("settled");
+}
+// Blixtar runt kortet (Mythic: röda, Legendary: guld)
+function chZap(color) {
+  const z = el("span", "ch-zap");
+  const bolt = (x0, y0, x1, y1) => {
+    let d = `M${x0} ${y0}`;
+    for (let k = 1; k <= 6; k++) {
+      const t = k / 6, x = x0 + (x1 - x0) * t + (Math.random() * 16 - 8), y = y0 + (y1 - y0) * t + (Math.random() * 16 - 8);
+      d += ` L${x.toFixed(1)} ${y.toFixed(1)}`;
+    }
+    return d;
+  };
+  const paths = [bolt(-10, 10, 30, 60), bolt(110, 5, 70, 55), bolt(-8, 120, 35, 80), bolt(108, 125, 65, 85), bolt(50, -15, 45, 30), bolt(55, 140, 50, 100)];
+  z.innerHTML = `<svg viewBox="-20 -20 140 170" preserveAspectRatio="none">${paths.map((d, i) =>
+    `<path d="${d}" style="--k:${i}" stroke="${color}" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`).join("")}</svg>`;
+  return z;
+}
+// Själva smällen när kortet vänds. Ger { hold: ms innan ett tryck räknas, end(): städar }.
+function chBoom(bg, stage, card, rar) {
+  const lvl = rar.lvl, anim = animOn(), made = [];
+  bg.classList.add("flash-r", "rar-" + lvl);
+  setTimeout(() => bg.classList.remove("flash-r"), 800);
+  bg.classList.remove("dim");
+  chSnd("boom", lvl);
+  chVibe(lvl >= 5 ? [80, 40, 120, 40, 160] : lvl >= 4 ? [60, 40, 100] : [60]);
+  if (anim) {
+    // Skärmen skakar
+    bg.classList.remove("quake"); void bg.offsetWidth; bg.classList.add("quake", "quake-" + lvl);
+    setTimeout(() => bg.classList.remove("quake", "quake-" + lvl), 900);
+    // Chockvågar från kortet
+    const r = card.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    for (let k = 0; k < lvl - 2; k++) {
+      const w = el("i", "ch-wave");
+      w.style.left = cx + "px"; w.style.top = cy + "px"; w.style.animationDelay = (k * .14) + "s";
+      bg.append(w); setTimeout(() => w.remove(), 1500);
+    }
+    const colors = lvl >= 5 ? ["#ffe46b", "#fff3b0", "#f59f00", "#fff", "#ff922b"] : lvl === 4 ? ["#ff6f8e", "#ffb1c2", "#c4123d", "#fff"] : ["#d991ff", "#e7b8ff", "#7a2bd1", "#fff"];
+    chParticles(bg, card, { n: [0, 0, 0, 26, 38, 54][lvl], colors, speed: 1 + (lvl - 3) * .25, confetti: lvl >= 5, lines: lvl >= 4 ? 16 : 10 });
+    if (lvl >= 5) setTimeout(() => chParticles(bg, card, { n: 30, colors, speed: 1.6, confetti: true }), 380);
+  }
+  // Skylten: EPIC! / MYTHIC! / LEGENDARY!
+  const sign = el("div", "ch-banner r-" + rar.id);
+  sign.append(el("b", "", rar.name.toUpperCase() + "!"));
+  bg.append(sign); made.push(sign);
+  requestAnimationFrame(() => {
+    const r = card.getBoundingClientRect();
+    sign.style.top = Math.max(70, r.top - 74) + "px";
+    sign.classList.add("in");
+  });
+  // Kortet: glödande ram, och glitter runt Legendary. Blixtarna slocknar efter en stund så att namnet går att läsa.
+  card.classList.add("glory-" + lvl);
+  setTimeout(() => card.querySelector(".ch-zap")?.classList.add("fade"), 900);
+  if (lvl >= 5 && anim) {
+    for (let k = 0; k < 12; k++) {
+      const t = el("i", "ch-twinkle");
+      const a = (k / 12) * Math.PI * 2;
+      t.style.setProperty("--tx", (50 + Math.cos(a) * 64) + "%");
+      t.style.setProperty("--ty", (50 + Math.sin(a) * 60) + "%");
+      t.style.animationDelay = (k * .17) + "s";
+      card.append(t); made.push(t);
+    }
+  }
+  return {
+    hold: lvl >= 5 ? 1100 : lvl >= 4 ? 850 : 600,
+    end() {
+      sign.classList.add("out");
+      setTimeout(() => made.forEach(m => m.remove()), 300);
+      card.querySelector(".ch-zap")?.remove();
+      bg.classList.remove("rar-" + lvl, "lv-" + lvl, "dim", "blink");
+    }
+  };
 }
 
 // Allt man fick ur kistan (inga knappar – ett tryck går vidare)

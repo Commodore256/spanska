@@ -5165,3 +5165,117 @@ html[data-theme="dark"] .dr-tile.ready { background: linear-gradient(180deg, #5c
 .dr-date { font-size: .58rem; font-weight: 800; color: var(--muted); opacity: .85; white-space: nowrap; }
 .dr-tile.missed { opacity: .5; filter: grayscale(.9); border-style: dashed; }
 .dr-tile.missed .dr-amt { text-decoration: line-through; text-decoration-thickness: 2px; }
+
+/* ===== Sällsynta saker i kistor: Epic → Mythic → Legendary blir allt mäktigare (chest.js: chHype/chBoom) ===== */
+@property --ch-ang { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+/* Kistan skakar hårdare och lyser starkare när något fint finns inuti */
+.chest-bg.best-4 .ch-chest.shake { animation: ch-shake-hard .17s ease-in-out infinite; }
+.chest-bg.best-5 .ch-chest.shake { animation: ch-shake-hard .13s ease-in-out infinite; }
+.chest-bg.best-4 .ch-chest.shake::before { opacity: .9; transform: scale(1.35); }
+.chest-bg.best-5 .ch-chest.shake::before { opacity: 1; transform: scale(1.6); }
+@keyframes ch-shake-hard { 0%, 100% { transform: rotate(0) scale(1.06); } 25% { transform: rotate(-9deg) scale(1.12) translateY(-4px); } 75% { transform: rotate(9deg) scale(1.12) translateY(-4px); } }
+
+/* Skärmen mörknar under laddningen (strålarna i rätt färg syns över) */
+.chest-bg::before { content: ""; position: absolute; inset: 0; background: #000; opacity: 0; transition: opacity .35s; pointer-events: none; }
+.chest-bg.dim::before { opacity: .5; }
+.chest-bg.lv-5.dim::before { opacity: .72; }
+.chest-bg.blink::after { background: radial-gradient(circle at 50% 40%, var(--best) 0%, transparent 60%); animation: ch-flash .45s ease-out; }
+.chest-bg.lv-4 .ch-rays-bg, .chest-bg.lv-5 .ch-rays-bg { opacity: .55; animation-duration: 4s; }
+.chest-bg.lv-5 .ch-rays-bg { animation-duration: 2.5s; }
+
+/* Efter smällen: hela bakgrunden tar rarietetens färg */
+.chest-bg.rar-3 { background: radial-gradient(circle at 50% 42%, #9b4dff 0%, #3b0f78 50%, #12032b 100%); }
+.chest-bg.rar-4 { background: radial-gradient(circle at 50% 42%, #ff4d74 0%, #7a0c2c 50%, #1f0410 100%); }
+.chest-bg.rar-5 { background: radial-gradient(circle at 50% 42%, #ffc845 0%, #b45f00 45%, #3a1a00 100%); }
+.chest-bg.rar-3 .ch-rays-bg, .chest-bg.rar-4 .ch-rays-bg, .chest-bg.rar-5 .ch-rays-bg { opacity: .5; animation-duration: 6s;
+  -webkit-mask: radial-gradient(circle, #000 0%, transparent 60%); mask: radial-gradient(circle, #000 0%, transparent 60%); }
+.chest-bg.rar-5 .ch-rays-bg { opacity: .75; animation-duration: 4s; background: repeating-conic-gradient(from 0deg, #fff3b0 0deg 6deg, transparent 6deg 15deg); }
+
+/* Kortet laddar */
+.ch-card.settled:not(.away):not(.tease) { animation: none; }
+.ch-card.charge-4.tease { animation: ch-tease-hard .11s ease-in-out infinite; }
+.ch-card.charge-5.tease { animation: ch-tease-hard .08s ease-in-out infinite; }
+.ch-card.charge-4::before, .ch-card.charge-5::before { opacity: 1 !important; transform: scale(1.5); transition: transform .4s; }
+.ch-card.charge-5::before { transform: scale(1.9); }
+.ch-card.pulse .ch-card-in { animation: ch-cpulse .42s cubic-bezier(.2,1.6,.4,1); }
+@keyframes ch-tease-hard { 0%, 100% { transform: translateY(-50%) rotate(-4deg) scale(1.05); } 50% { transform: translateY(-50%) rotate(4deg) scale(1.09); } }
+@keyframes ch-cpulse { 0% { scale: 1; } 40% { scale: 1.16; filter: brightness(1.6); } 100% { scale: 1; } }
+
+/* Blixtar runt kortet */
+.ch-zap { position: absolute; inset: -18% -22%; pointer-events: none; z-index: 3; }
+.ch-zap svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px currentColor); }
+.ch-zap path { opacity: 0; animation: ch-zap .36s steps(2, jump-none) infinite; animation-delay: calc(var(--k) * -.09s); }
+@keyframes ch-zap { 0%, 30% { opacity: 1; } 31%, 100% { opacity: 0; } }
+
+/* Skärmen skakar */
+.chest-bg.quake-3 .ch-stage { animation: ch-quake .4s ease-out; }
+.chest-bg.quake-4 .ch-stage, .chest-bg.quake-4 .ch-banner { animation: ch-quake2 .6s ease-out; }
+.chest-bg.quake-5 .ch-stage, .chest-bg.quake-5 .ch-banner { animation: ch-quake3 .85s ease-out; }
+@keyframes ch-quake { 0%, 100% { transform: none; } 20% { transform: translate(-6px, 4px); } 40% { transform: translate(6px, -4px); } 60% { transform: translate(-4px, 2px); } 80% { transform: translate(2px, -1px); } }
+@keyframes ch-quake2 { 0%, 100% { transform: none; } 10% { transform: translate(-10px, 6px) rotate(-1deg); } 25% { transform: translate(10px, -6px) rotate(1deg); } 40% { transform: translate(-8px, 4px); } 55% { transform: translate(6px, -3px); } 75% { transform: translate(-3px, 2px); } }
+@keyframes ch-quake3 { 0%, 100% { transform: none; } 8% { transform: translate(-16px, 8px) rotate(-2deg) scale(1.03); } 18% { transform: translate(14px, -10px) rotate(2deg); } 30% { transform: translate(-12px, 6px) rotate(-1deg); }
+  44% { transform: translate(10px, -6px); } 60% { transform: translate(-6px, 4px); } 78% { transform: translate(3px, -2px); } }
+
+/* Chockvågar */
+.ch-wave { position: absolute; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; border: 7px solid var(--best); pointer-events: none; z-index: 1;
+  box-shadow: 0 0 20px var(--best), inset 0 0 20px var(--best); animation: ch-wave 1s cubic-bezier(.1,.7,.3,1) both; }
+@keyframes ch-wave { 0% { transform: scale(.3); opacity: 1; } 100% { transform: scale(14); opacity: 0; border-width: 1px; } }
+
+/* Partiklar */
+.ch-pt { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; background: var(--c); pointer-events: none; z-index: 4;
+  animation: ch-pt var(--d) cubic-bezier(.12,.75,.3,1) var(--dl) both; box-shadow: 0 0 8px var(--c); }
+.ch-pt.star { width: 26px; height: 26px; margin: -13px 0 0 -13px; box-shadow: none; filter: drop-shadow(0 0 4px var(--c));
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+.ch-pt.dia { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); box-shadow: none; }
+.ch-pt.dot { border-radius: 50%; width: 9px; height: 9px; }
+.ch-pt.conf { width: 10px; height: 18px; border-radius: 2px; box-shadow: none; }
+.ch-pt.line { width: 70px; height: 4px; margin: -2px 0 0 0; border-radius: 4px; transform-origin: 0 50%; background: linear-gradient(90deg, transparent, var(--c));
+  animation: ch-line var(--d) ease-out var(--dl) both; }
+@keyframes ch-pt { 0% { transform: translate(0, 0) scale(0) rotate(0); opacity: 1; } 12% { transform: translate(calc(var(--x) * .12), calc(var(--y) * .12)) scale(var(--s)); opacity: 1; }
+  100% { transform: translate(var(--x), var(--y)) scale(calc(var(--s) * .35)) rotate(var(--r)); opacity: 0; } }
+@keyframes ch-line { 0% { transform: rotate(var(--a)) translateX(40px) scaleX(.2); opacity: 1; } 100% { transform: rotate(var(--a)) translateX(min(60vw, 320px)) scaleX(1.3); opacity: 0; } }
+
+/* Skylten: EPIC! / MYTHIC! / LEGENDARY! */
+.ch-banner { position: absolute; left: 0; right: 0; top: 80px; z-index: 5; text-align: center; pointer-events: none; opacity: 0; }
+.ch-banner b { display: inline-block; font-size: clamp(2.1rem, 11vw, 3.6rem); font-weight: 900; font-style: italic; letter-spacing: .02em; line-height: 1; padding: 0 .15em;
+  color: transparent; -webkit-background-clip: text; background-clip: text; -webkit-text-stroke: 2px rgba(255,255,255,.95);
+  filter: drop-shadow(0 5px 0 rgba(0,0,0,.45)) drop-shadow(0 0 22px var(--best)); background-size: 100% 260%; }
+.ch-banner.r-epic b { background-image: linear-gradient(180deg, #fbefff 0%, #e2a8ff 35%, #a74bff 60%, #6a1fc2 100%); }
+.ch-banner.r-mythic b { background-image: linear-gradient(180deg, #fff0f3 0%, #ff9db3 35%, #ff3d6b 60%, #b00d36 100%); }
+.ch-banner.r-legendary b { background-image: linear-gradient(180deg, #fffef2 0%, #fff08a 25%, #ffc61a 50%, #ff8a00 75%, #fff08a 100%); animation: ch-goldtext 1.6s linear infinite; }
+.ch-banner.in { animation: ch-slam .55s cubic-bezier(.2,1.7,.4,1) forwards; }
+.ch-banner.r-legendary.in { animation: ch-slam .7s cubic-bezier(.2,1.7,.4,1) forwards, ch-bob 1.6s ease-in-out .7s infinite; }
+.ch-banner.r-mythic.in { animation: ch-slam .6s cubic-bezier(.2,1.7,.4,1) forwards, ch-bob 2s ease-in-out .6s infinite; }
+.ch-banner.out { animation: ch-bannerout .25s ease-in forwards !important; }
+@keyframes ch-slam { 0% { opacity: 0; transform: scale(3.2) rotate(-6deg); filter: blur(6px); } 60% { opacity: 1; transform: scale(.88) rotate(2deg); filter: none; } 100% { opacity: 1; transform: scale(1) rotate(-3deg); } }
+@keyframes ch-bob { 0%, 100% { opacity: 1; transform: scale(1) rotate(-3deg); } 50% { opacity: 1; transform: scale(1.07) rotate(-1deg); } }
+@keyframes ch-bannerout { from { opacity: 1; } to { opacity: 0; transform: scale(.6) translateY(-20px); } }
+@keyframes ch-goldtext { from { background-position: 0 0; } to { background-position: 0 -260%; } }
+
+/* Kortet efter smällen */
+.ch-card.glory-3::after, .ch-card.glory-4::after, .ch-card.glory-5::after { content: ""; position: absolute; inset: -9px; border-radius: 26px; z-index: -1; pointer-events: none;
+  animation: ch-ring 2.2s linear infinite; filter: blur(1.5px); }
+.ch-card.glory-3::after { background: conic-gradient(from var(--ch-ang), #d991ff, #fff, #7a2bd1, #e7b8ff, #d991ff); opacity: .8; }
+.ch-card.glory-4::after { background: conic-gradient(from var(--ch-ang), #ff6f8e, #fff, #c4123d, #ffb1c2, #ff6f8e); animation-duration: 1.6s; }
+.ch-card.glory-5::after { inset: -13px; background: conic-gradient(from var(--ch-ang), #ffe46b, #fff, #ff8a00, #fff3b0, #ffc61a, #fff, #ffe46b); animation-duration: 1.2s; filter: blur(2px) drop-shadow(0 0 16px #ffd43b); }
+@keyframes ch-ring { to { --ch-ang: 360deg; } }
+.ch-card.glory-5 .ch-card-in { animation: ch-float 2.4s ease-in-out infinite; }
+@keyframes ch-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+.ch-twinkle { position: absolute; left: var(--tx); top: var(--ty); width: 16px; height: 16px; margin: -8px 0 0 -8px; z-index: 4; pointer-events: none; background: #fff;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); filter: drop-shadow(0 0 6px #ffe46b);
+  animation: ch-twinkle 1.4s ease-in-out infinite both; }
+@keyframes ch-twinkle { 0%, 100% { transform: scale(0) rotate(0); opacity: 0; } 50% { transform: scale(1.2) rotate(90deg); opacity: 1; } }
+
+/* Sammanfattningen: de fina sakerna glänser */
+.ch-mini.r-epic { box-shadow: 0 0 14px rgba(217,145,255,.7), 0 6px 14px rgba(0,0,0,.4); }
+.ch-mini.r-mythic { box-shadow: 0 0 18px rgba(255,111,142,.85), 0 6px 14px rgba(0,0,0,.4); border-color: #ffd1dc; }
+.ch-mini.r-legendary { box-shadow: 0 0 22px rgba(255,214,64,.95), 0 6px 14px rgba(0,0,0,.4); border-color: #fff3b0; }
+.ch-mini.r-legendary::after, .ch-mini.r-mythic::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.6) 48%, transparent 60%); background-size: 260% 100%; animation: ch-shine 2.4s ease-in-out infinite; }
+
+[data-anim="off"] .ch-banner.in { animation: none; opacity: 1; transform: rotate(-3deg); }
+[data-anim="off"] .ch-card.glory-3::after, [data-anim="off"] .ch-card.glory-4::after, [data-anim="off"] .ch-card.glory-5::after,
+[data-anim="off"] .ch-card-in, [data-anim="off"] .ch-zap path, [data-anim="off"] .ch-mini::after { animation: none !important; }
+[data-anim="off"] .ch-zap path { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .ch-banner.in { animation: none; opacity: 1; } .ch-pt, .ch-wave { display: none; } }
+.ch-zap.fade { opacity: 0; transition: opacity .5s; }

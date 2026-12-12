@@ -398,6 +398,23 @@ sfxDef("chest", 3, .3, (x, o = {}) => {
       for (let k = 0; k < 6; k++) sfxThump(x, k * (.12 - k * .01), .13 + k * .03, 160 + k * 30 + lvl * 20, 90, .1);
       sfxOsc(x, "triangle", 220 + lvl * 40, 0, .6, .05, { to: 660 + lvl * 80, atk: .2 });
       return .7;
+    // Laddning innan något sällsynt vänds: ett svep uppåt som blir längre och högre för Mythic och Legendary
+    case "charge": {
+      const dur = .45 + Math.max(0, lvl - 3) * .35;
+      sfxOsc(x, "sawtooth", 98, 0, dur, .045, { to: 98 * (2 + Math.max(0, lvl - 3)), lp: 1800, q: 5, atk: dur * .85 });
+      sfxNoise(x, 0, dur, .07, { f: 500, to: 5200 + lvl * 400, atk: dur * .9 });
+      if (lvl >= 5) sfxOsc(x, "triangle", 392, 0, dur, .035, { to: 1568, atk: dur * .9 });
+      return dur + .1;
+    }
+    // Smällen när kortet vänds: djup boom, en "krasch" för Mythic, och ett guldackord för Legendary
+    case "boom": {
+      const k = Math.max(0, lvl - 3);
+      sfxThump(x, 0, .9, 120, 32, .55 + k * .2);
+      sfxNoise(x, 0, .45 + k * .3, .26, { type: "lowpass", f: 2600, to: 280, atk: .001 });
+      if (lvl >= 4) sfxNoise(x, .02, 1.1 + k * .4, .07, { type: "highpass", f: 5200, atk: .01 });
+      if (lvl >= 5) { sfxStab(x, [sfxM(60), sfxM(64), sfxM(67), sfxM(72), sfxM(76)], .08, 1.8, .1); sfxSparkle(x, .25, 12, .08, 14); sfxThump(x, .42, .6, 90, 30, .5); }
+      return 1.2 + k * .4;
+    }
     case "reveal": {
       const n = Math.min(7, lvl + 2);
       for (let k = 0; k < n; k++) { const f = sfxPenta(5 + k); sfxMallet(x, f, k * .065, .35, .2); sfxBell(x, f, k * .065, .5, .08, { index: .8 }); }
