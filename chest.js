@@ -141,7 +141,8 @@ let chBackfill = false;
 })();
 function chAdd(n) {
   const s = chState(), before = chEarned(s);
-  s.xp += Math.round(n * (1 + (typeof perkVal === "function" ? perkVal("chestxp") : 0) / 100));   // uppgraderingen Snabbare kistor
+  s.xp += Math.round(n * (1 + (typeof perkVal === "function" ? perkVal("chestxp") : 0) / 100)   // uppgraderingen Snabbare kistor
+    * (typeof cosOn === "function" && cosOn("cos-blackhole") ? CHEST_COST / 90 : 1));               // Svarta hålet: en kista kostar 90 XP
   chSave(s);
   const got = chEarned(s) - before;
   // Syns kistbubblan räknas siffran upp där (med ljud) – annars, t.ex. i en övning, kommer en liten popup
@@ -164,8 +165,10 @@ function chRoll(type) {
   const perk = id => typeof perkRoll === "function" && perkRoll(id);
   let extra = false;
   if (perk("extra")) { lv.push(chRollRarity(type.w)); extra = true; }
+  if (type.id === "mega" && typeof cosOn === "function" && cosOn("cos-galaxy")) lv.push(chRollRarity(type.w));   // Galaxmanteln
   const lucky = new Set();
-  lv = lv.map((l, i) => { if (l < 5 && perk("luck")) { lucky.add(i); return l + 1; } return l; });
+  const whale = typeof cosOn === "function" && cosOn("cos-whale");   // Stjärnvalen: 10 % extra chans
+  lv = lv.map((l, i) => { if (l < 5 && (perk("luck") || (whale && Math.random() < .1))) { lucky.add(i); return l + 1; } return l; });
   if (type.min && Math.max(...lv) < RAR_BY_ID[type.min].lvl) lv[lv.length - 1] = RAR_BY_ID[type.min].lvl;
   const luckyLv = lv.filter((l, i) => lucky.has(i));
   lv.sort((a, b) => a - b);   // bästa sist, som i spelen

@@ -343,3 +343,8 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
 - `cosmicAura(equip)` i `mascotSVG`: norrsken (maskat så att kanterna tonar ut) när alla fyra platser har kosmiska prylar.
 - Legendary är nu fem: Diamantkrona, Drakögon (`face-dragon`), Drakvingar (`body-dragon`, `dragonWing()` i `chest.js`), Jetpack och Kristallkula.
 - Animationerna är CSS-klasser `m-…` i style.css ("Kosmiska prylar"); allt stängs av med ✨ Animationer av.
+- **Krafter** (gäller när ugglan har prylen på sig, `cosOn(id)`): Svarta hålet → `chAdd` ger XP × 100/90 (kista = 90 XP).
+  Supernova-ögonen → `cosComboT()` = [4, 8] i stället för [5, 10] (app.js, fx.js, math.js) och 25 % stjärnsköld i `perkShield`.
+  Galaxmanteln → +25 % i `earnCoins` (perks.js) och en extra dragning i megakistor (`chRoll`). Stjärnvalen → 10 % raritet bättre
+  i `chRoll` och `cosWhaleGift()` (15–30 mynt, `app.cosGift` = dagens datum). Hela setet → `awardPractice` dubblar XP:n för
+  dagens 10 första rätta svar (`app.cosSetXp = {d, n}`). Inventory visar krafterna (`.cos-powers`), butiken och bytet visar `it.perk`.

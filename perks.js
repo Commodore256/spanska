@@ -52,7 +52,7 @@ const PERK_FREE_ICON = `<svg viewBox="0 0 32 32"><path d="M3 9a3 3 0 0 1 3-3h20a
   earnCoins = function (n) {
     n = Math.round(n || 0);
     if (n <= 0) return realEarn(n);
-    n = Math.round(n * (1 + perkVal("coinplus") / 100));
+    n = Math.round(n * (1 + perkVal("coinplus") / 100 + (typeof cosOn === "function" && cosOn("cos-galaxy") ? .25 : 0)));   // + Galaxmanteln
     if (perkRoll("coins2")) { n *= 2; perkPop("DUBBLA MYNT!", "coins2"); }
     return realEarn(n);
   };
@@ -74,9 +74,12 @@ const PERK_FREE_ICON = `<svg viewBox="0 0 32 32"><path d="M3 9a3 3 0 0 1 3-3h20a
 // Kombo-skölden: anropas av övningarna när du svarar fel
 let perkShieldHit = false;
 function perkShield(combo) {
-  if (combo < 2 || !perkRoll("shield")) return false;
+  if (combo < 2) return false;
+  // Supernova-ögonen: 25 % extra chans (utöver uppgraderingen)
+  const star = typeof cosOn === "function" && cosOn("cos-supernova") && Math.random() < .25;
+  if (!star && !perkRoll("shield")) return false;
   perkShieldHit = true;
-  perkPop("KOMBO-SKÖLD!", "shield");
+  perkPop(star ? "STJÄRNSKÖLD!" : "KOMBO-SKÖLD!", "shield");
   return true;
 }
 

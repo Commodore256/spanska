@@ -548,6 +548,18 @@ function showMascot(tab = "inv") {
     const w = getWardrobe(), mine = ITEMS.filter(it => w.owned[it.id] && (filter === "all" || it.slot === filter)).sort((a, b) => rarLvl(b) - rarLvl(a));
     const total = ITEMS.filter(it => filter === "all" || it.slot === filter).length;
     body.append(filterChips(), el("p", "muted small", `Du har ${mine.length} av ${total} prylar. Tryck för att ta på eller av – en per plats, precis som rustningen i Minecraft.`));
+    // Kosmiska krafter som gäller just nu (prylarna ugglan har på sig)
+    if (typeof cosActive === "function") {
+      const act = cosActive(), set = cosSetOn();
+      if (act.length) {
+        const box = el("div", "cos-powers");
+        box.append(el("b", "", "🌌 Kosmiska krafter just nu"));
+        for (const it of act) { const r = el("div", "cos-pw"); r.append(itemIcon(it), el("span", "", `${it.name}: ${it.perk}`)); box.append(r); }
+        if (set) box.append(el("div", "cos-pw set", "✨ Hela setet: norrsken och dubbel XP på dagens 10 första rätta svar"));
+        else if (act.length < 4) box.append(el("small", "", `Ha alla fyra kosmiska på dig för en bonus (${act.length}/4).`));
+        body.append(box);
+      }
+    }
     const grid = el("div", "inv-grid");
     for (const [i, it] of mine.entries()) {
       const on = w.equip[it.slot] === it.id;
@@ -555,7 +567,10 @@ function showMascot(tab = "inv") {
       b.style.setProperty("--i", Math.min(i, 18));
       b.title = `${it.name} (${SLOTS.find(s => s.id === it.slot).name}, ${typeof itemRarity === "function" ? itemRarity(it).name : ""})` + (on ? " – på" : "");
       b.append(itemIcon(it), el("small", "", it.name));
-      b.onclick = () => { equipItem(it.id, !on); setMood(fig, on ? "think" : "happy", equipWith()); playClass(fig, "pop"); };
+      b.onclick = () => {
+        equipItem(it.id, !on); setMood(fig, on ? "think" : "happy", equipWith()); playClass(fig, "pop");
+        if (it.cosmic) { toast(on ? `${it.name}: kraften är av` : `🌌 ${it.perk}`); drawTabs(); }
+      };
       grid.append(b);
     }
     // Tomma rutor så att det ser ut som ett riktigt inventory
@@ -734,7 +749,7 @@ function showMascot(tab = "inv") {
         b.style.setProperty("--i", Math.min(i, 18));
         const pic = el("span", "shop-pic"); pic.append(itemIcon(it));
         if (tryOn?.id === it.id) pic.append(el("span", "shop-try", "Provar"));
-        b.append(pic, rarTag(it), el("b", "", it.name), el("span", "price", "🔄 5 Legendary"));
+        b.append(pic, rarTag(it), el("b", "", it.name), el("small", "cos-perk-s", "⚡ " + it.perk), el("span", "price", "🔄 5 Legendary"));
         b.onclick = () => { tryOn = tryOn?.id === it.id ? null : it; drawTabs(); playClass(fig, "pop"); };
         g4.append(b);
       }
@@ -764,7 +779,7 @@ function showMascot(tab = "inv") {
     const it = tryOn;
     bar.append(itemIcon(it));
     const info = el("div", "buy-info");
-    info.append(el("b", "", it.name), el("small", "muted", it.price ? "Du provar den nu" : it.cosmic ? "Kosmisk – byt 5 Legendary mot 1 i Inventory → Byt upp" : it.chest ? `${typeof itemRarity === "function" ? itemRarity(it).name + " – " : ""}finns bara i kistor 🎁` : "Lås upp: " + unlockText(it)));
+    info.append(el("b", "", it.name), el("small", "muted", it.price ? "Du provar den nu" : it.cosmic ? `⚡ ${it.perk} · byt 5 Legendary mot 1 i Inventory → Byt upp` : it.chest ? `${typeof itemRarity === "function" ? itemRarity(it).name + " – " : ""}finns bara i kistor 🎁` : "Lås upp: " + unlockText(it)));
     bar.append(info);
     if (it.price) {
       const lack = it.price - getCoins();

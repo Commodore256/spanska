@@ -123,16 +123,79 @@ ${COS_WHALE_PTS.map(([x, y], i) => `<circle class="m-node" style="animation-dela
 // ---------- Prylarna ----------
 const COSMIC_ITEMS = [
   { id: "cos-blackhole", slot: "head", name: "Svarta hålet", rarity: "cosmic", svg: COS_BLACKHOLE,
-    about: "En virvel som svävar över huvudet. Stjärnor och ljus sugs in i den." },
+    about: "En virvel som svävar över huvudet. Stjärnor och ljus sugs in i den.", perk: "Kistor kostar 90 XP i stället för 100" },
   { id: "cos-supernova", slot: "face", name: "Supernova-ögonen", rarity: "cosmic", svg: COS_SUPERNOVA,
-    about: "Ögonen är två stjärnor som roterar och exploderar i ljusringar." },
+    about: "Ögonen är två stjärnor som roterar och exploderar i ljusringar.", perk: "2× XP redan vid 4 i rad och 3× vid 8 i rad · 25 % chans att kombon klarar ett fel" },
   { id: "cos-galaxy", slot: "body", name: "Galaxmanteln", rarity: "cosmic", view: "18 118 164 108", back: COS_GALAXY_BACK, svg: COS_GALAXY_FRONT,
-    about: "En mantel med snurrande galaxer, nebulosor och stjärnfall." },
+    about: "En mantel med snurrande galaxer, nebulosor och stjärnfall.", perk: "+25 % mynt från allt · en extra pryl i varje megakista" },
   { id: "cos-whale", slot: "hand", name: "Stjärnvalen", rarity: "cosmic", view: "122 80 104 80", svg: COS_WHALE,
-    about: "En val av stjärnbilder som simmar runt ugglan och sprutar glitter." }
+    about: "En val av stjärnbilder som simmar runt ugglan och sprutar glitter.", perk: "10 % chans att en pryl i kistan blir en raritet bättre · en gåva varje dag" }
 ];
 for (const it of COSMIC_ITEMS) { it.cosmic = true; ITEMS.push(it); ITEM_BY_ID[it.id] = it; }
 function cosmicPool() { const w = getWardrobe(); return COSMIC_ITEMS.filter(it => !w.owned[it.id]); }
+
+// =====================================================================
+//  Krafter – gäller när ugglan har prylen på sig
+// =====================================================================
+//  Svarta hålet: kistor kostar 90 XP (chest.js chAdd). Supernova-ögonen: kombon ger 2×/3× XP vid 4/8 i rad
+//  (cosComboT, används i app.js, fx.js och math.js) och 25 % stjärnsköld (perks.js perkShield).
+//  Galaxmanteln: +25 % mynt (perks.js earnCoins) och en extra pryl i megakistor (chest.js chRoll).
+//  Stjärnvalen: 10 % chans till en raritet bättre i kistor (chRoll) och en gåva första gången appen öppnas varje dag.
+//  Hela setet: dubbel XP på dagens 10 första rätta svar.
+function cosOn(id) { const it = ITEM_BY_ID[id]; return !!it && getWardrobe().equip[it.slot] === id; }
+function cosComboT() { return cosOn("cos-supernova") ? [4, 8] : [5, 10]; }
+function cosSetOn() { return cosmicSetOn(getWardrobe().equip); }
+function cosActive() { const e = getWardrobe().equip; return COSMIC_ITEMS.filter(it => e[it.slot] === it.id); }
+// En liten lila skylt (samma stil som uppgraderingarnas)
+function cosPop(text) {
+  const b = el("div", "perk-pop cos-pop");
+  b.style.setProperty("--p1", "#b197fc"); b.style.setProperty("--p2", "#3b1a7a");
+  const ic = el("span", "perk-pop-ic"); ic.innerHTML = `<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="#1b0a3d" stroke="#e5dbff" stroke-width="1.5"/><path d="${cosStar(16, 16, 10, .3, 4)}" fill="#fff"/><circle cx="23" cy="9" r="1.6" fill="#a5d8ff"/><circle cx="9" cy="23" r="1.3" fill="#f3d9fa"/></svg>`;
+  b.append(ic, el("b", "", text));
+  document.querySelectorAll(".perk-pop").forEach((o, i) => o.style.setProperty("--off", (i + 1) * 46 + "px"));
+  document.body.append(b);
+  if (typeof burst === "function") setTimeout(() => burst(b, ["#b197fc", "#e5dbff", "#66d9e8", "#ffffff"], 10), 120);
+  sfx("powerup");
+  setTimeout(() => b.remove(), 1900);
+}
+// Hela setet: dubbel XP på dagens 10 första rätta svar
+const COS_SET_XP = 10;
+(function cosHookXP() {
+  const real = awardPractice;
+  awardPractice = function (...a) {
+    const res = real(...a);
+    if (res && res.gained > 0 && cosSetOn()) {
+      const today = todayKey(), st = load("app.cosSetXp", null);
+      const n = st && st.d === today ? Number(st.n) || 0 : 0;
+      if (n < COS_SET_XP) {
+        save("app.cosSetXp", { d: today, n: n + 1 });
+        const lv = addXP(res.gained);
+        res.gained *= 2;
+        if (lv && !res.levelUp) res.levelUp = lv;
+        cosPop(`KOSMISK XP ×2 (${n + 1}/${COS_SET_XP})`);
+      }
+    }
+    return res;
+  };
+})();
+// Stjärnvalen: en gåva första gången du kommer till startsidan varje dag
+function cosWhaleGift() {
+  if (!cosOn("cos-whale") || currentView !== "home") return;
+  const today = todayKey();
+  if (load("app.cosGift", "") === today) return;
+  save("app.cosGift", today);
+  const coins = 15 + Math.floor(Math.random() * 16);
+  earnCoins(coins);
+  cosPop(`STJÄRNVALEN GAV DIG ${coins} MYNT!`);
+  if (typeof refreshMascotBits === "function") refreshMascotBits();
+}
+(function cosHooks() {
+  const prev = typeof klViewChange === "function" ? klViewChange : null;
+  window.klViewChange = function (name) {
+    if (prev) prev(name);
+    if (name === "home") setTimeout(cosWhaleGift, 1800);
+  };
+})();
 
 // ---------- Hela setet på sig: norrsken runt ugglan ----------
 function cosmicSetOn(equip) { return ["head", "face", "body", "hand"].every(s => ITEM_BY_ID[equip?.[s]]?.cosmic); }
@@ -167,6 +230,7 @@ function cosmicReveal(it) {
     "KOSMISK!".split("").forEach((ch, i) => { const s = el("span", "", ch); s.style.setProperty("--i", i); sign.append(s); });
     const name = el("div", "cos-name");
     name.append(el("b", "", it.name), el("small", "", (SLOTS.find(s => s.id === it.slot)?.name || "") + " · " + (it.about || "")));
+    if (it.perk) name.append(el("span", "cos-perk", "⚡ " + it.perk + " (när ugglan har den på sig)"));
     const hint = el("div", "cos-hint", "Tryck för att fortsätta");
     stage.append(sign, card, name, hint);
     bg.append(space, neb, stars, stage);

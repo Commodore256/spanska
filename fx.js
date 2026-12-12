@@ -147,7 +147,8 @@ function fxDrawCombo(combo) {
   const cb = view.querySelector("#combo");
   if (!cb) return;
   if (combo < 2) { cb.classList.add("hidden"); return; }
-  const mult = combo >= 10 ? 3 : combo >= 5 ? 2 : 1;
+  const [t5, t10] = typeof cosComboT === "function" ? cosComboT() : [5, 10];
+  const mult = combo >= t10 ? 3 : combo >= t5 ? 2 : 1;
   cb.classList.remove("hidden");
   cb.className = "combo fx-combo t-" + fxTier(combo);
   cb.innerHTML = `<span class="fx-flame">${FX_ICON.flame}</span><b>×${combo}</b><small>i rad</small>` + (mult > 1 && currentView !== "math-play" ? `<em>${mult}× XP</em>` : "");

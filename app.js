@@ -2350,7 +2350,7 @@ function practiceSession() {
   let combo = comboLoad();
   comboCarry(combo);
   const history = practiceHistory();
-  const mult = () => combo >= 10 ? 3 : combo >= 5 ? 2 : 1;
+  const mult = () => { const [t5, t10] = typeof cosComboT === "function" ? cosComboT() : [5, 10]; return combo >= t10 ? 3 : combo >= t5 ? 2 : 1; };
   function show() {
     const b = view.querySelector("#combo");
     if (!b) return;
