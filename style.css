@@ -2995,7 +2995,7 @@ html[data-theme="dark"] .exs-c-more { color: #b197fc; }
   background: linear-gradient(135deg, #3bc9db, #0c8599); box-shadow: 0 4px 0 #0b5f6b; animation: kl-bob 4s ease-in-out infinite; }
 .tt-badge .tt-ic { width: 38px; height: 38px; }
 .tt-card .ticker-val b { font-size: 1.7rem; }
-.tt-sums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 2px; }
+.tt-sums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0 2px; }
 .tt-sum { text-align: center; padding: 8px 6px; border-radius: 14px; background: color-mix(in srgb, #15aabf 10%, var(--card));
   border: 2px solid color-mix(in srgb, #15aabf 30%, var(--border)); box-shadow: 0 3px 0 color-mix(in srgb, #15aabf 30%, var(--border)); }
 .tt-sum b { display: block; font-size: 1rem; white-space: nowrap; }
@@ -4999,3 +4999,27 @@ html[data-theme="dark"] .aifb { --g-tx: #6fe0a3; --r-tx: #ff9a8f; --g-bg: rgba(9
 @media (prefers-reduced-motion: reduce) { .aifb, .aifb-owl, .aifb-list li { animation: none; } .aifb-ring-fg { transition: none; } }
 .rv-aifb { margin-top: 10px; font-size: 1rem; }
 .rv-aifb .aifb { margin-top: 8px; }
+/* Snitt per dag i plugg-tiden */
+.tt-sum.avg { background: color-mix(in srgb, #e8590c 14%, var(--card)); box-shadow: inset 0 0 0 2px color-mix(in srgb, #e8590c 45%, transparent); }
+.tt-sum.avg b { color: #d9480f; }
+html[data-theme="dark"] .tt-sum.avg b { color: #ffa94d; }
+@media (max-width: 460px) { .tt-sums { grid-template-columns: repeat(2, 1fr); } }
+/* Chatten: röd knapp när AI:n har svarat längre ner (ingen hoppning) */
+.chat-newmsg { position: absolute; left: 50%; bottom: 120px; transform: translateX(-50%); z-index: 6;
+  display: flex; align-items: center; gap: 7px; padding: 8px 14px 8px 10px; border: 0; border-radius: 999px; cursor: pointer;
+  background: linear-gradient(180deg, #ff4d4f, #e03131); color: #fff; font: inherit; font-weight: 800; font-size: .88rem; white-space: nowrap;
+  box-shadow: 0 4px 0 #a61e1e, 0 10px 24px rgba(224,49,49,.45); animation: cnm-bob 1.4s ease-in-out infinite; }
+.chat-newmsg.hidden { display: none; }
+.chat-newmsg svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.chat-newmsg:active { transform: translateX(-50%) translateY(3px); box-shadow: 0 1px 0 #a61e1e, 0 6px 14px rgba(224,49,49,.4); }
+.cnm-dot { width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 0 rgba(255,255,255,.8); animation: cnm-ping 1.2s ease-out infinite; }
+@keyframes cnm-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+@keyframes cnm-ping { 0% { box-shadow: 0 0 0 0 rgba(255,255,255,.85); } 100% { box-shadow: 0 0 0 9px rgba(255,255,255,0); } }
+.chat-newmsg.cnm-pop { animation: cnm-in .4s cubic-bezier(.2,1.5,.4,1), cnm-bob 1.4s ease-in-out .4s infinite; }
+@keyframes cnm-in { from { opacity: 0; scale: .6; } to { opacity: 1; scale: 1; } }
+/* Flyttbara bubblor (fabdrag.js): håll in och dra */
+.chat-fab, .notes-fab, .ch-fab { touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.fd-drag { transform: scale(1.14) rotate(-4deg) !important; z-index: 950 !important; cursor: grabbing !important;
+  filter: drop-shadow(0 14px 18px rgba(0,0,0,.35)); transition: transform .15s !important; }
+body.fd-dragging { cursor: grabbing; -webkit-user-select: none; user-select: none; }
+body.fd-dragging .chat-fab:not(.fd-drag), body.fd-dragging .notes-fab:not(.fd-drag), body.fd-dragging .ch-fab:not(.fd-drag) { opacity: .55; }

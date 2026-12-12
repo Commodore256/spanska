@@ -125,9 +125,12 @@ function drawTimeCard(slot) {
     const s = card.querySelector(".tt-sums"), data = xpSeries(range === "all" ? "all" : range);
     const tot = data.reduce((t, p) => t + (p.t || 0), 0), daysOn = data.filter(p => (p.t || 0) >= 60).length;
     s.innerHTML = "";
-    for (const [v, l] of [[fmtDur(tot), range === "all" ? "totalt" : `senaste ${data.length} dagarna`],
+    // Snitt per dag = all tid delat på alla dagar i perioden (även dagar utan plugg)
+    const avg = data.length ? tot / data.length : 0;
+    for (const [v, l, cls] of [[fmtDur(tot), range === "all" ? "totalt" : `senaste ${data.length} dagarna`],
+      [fmtDur(avg), range === "all" ? "snitt per dag" : `snitt per dag (${data.length} d)`, "avg"],
       [fmtDur(daysOn ? tot / daysOn : 0), "per pluggdag"], [String(daysOn), daysOn === 1 ? "dag med plugg" : "dagar med plugg"]]) {
-      const t = el("div", "tt-sum"); t.append(el("b", "", v), el("small", "", l)); s.append(t);
+      const t = el("div", "tt-sum" + (cls ? " " + cls : "")); t.append(el("b", "", v), el("small", "", l)); s.append(t);
     }
   };
   const draw = () => { chips.forEach(c => c.classList.toggle("active", c.dataset.range === String(range))); sums(); drawDayChart(card, range, TK_TIME); };

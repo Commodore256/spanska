@@ -24,6 +24,9 @@ Startsidan: tre sidor bredvid varandra. Svep åt vänster (eller tryck på prick
 Lägga till flashcards: Startsidan → Mina kort. Skriv i rutorna (svenska och målspråket, eller begrepp och förklaring) och tryck ＋ Lägg till. Fyller man bara i en ruta fyller AI:n i den andra. Stavfel markeras gult med "Menar du …?". Andra sätt: "Importera flashcards från text 📋" (klistra in en text, AI:n plockar ut begrepp, svep höger för att lägga till) – en färdig kortlista med "spanska = svenska" på varje rad (rader med # hoppas över) läggs in direkt utan AI och utan gräns: välj "Lägg till alla" eller "Välj själv" för att svepa), "Från bild eller PDF" i Mina kort (fota boken, eller välj en PDF eller bild – PNG/JPG – och gör kort, sammanfatta eller få svar), "✨ Föreslå kort" i Anteckningar, och knappen 🃏 "Gör ett kort" här i chatten (gör ett kort av det vi pratade om). I Mina kort finns sök 🔍, filter, kategorier 📁 (Hantera kategorier), ✏️ för att ändra ett kort och 🤖 Hitta dubletter. ☑️ Markera alla markerar alla kort som syns i listan (tryck på ett kort för att avmarkera det) – sedan kan man ta bort dem, öva bara på dem, flytta dem till en kategori eller lägga dem i en kortlek. 🗑 Papperskorg: kort man tar bort hamnar där (man kan ångra direkt, återställa dem senare eller tömma papperskorgen).
 Kortlekar: Startsidan → Kortlekar (eller 🗂️ vid konfigen i ☰-menyn). Skapa lekar och underlekar med typ (grammatik, begrepp, frågor, blandat), färg och ikon. Varje lek har knapparna Öva, Provläge, Importera kort, Ny underlek och Ändra leken. Importera kort (fungerar för både lekar och underlekar) har fyra sätt: Från text (AI:n plockar ut begreppen, man sveper), Från bild eller PDF, Skriv in kort (fyller man bara i en ruta skriver AI:n den andra) och Från Mina kort (kopior av kort man redan har). Med de tre första hamnar korten bara i leken – inte i Mina kort. ✕ vid ett kort i leken tar bort det (med Ångra).
 AI-rättning av långa skrivsvar (Svårt läge och Smart pluggande): resultatet visas i en egen ruta med ugglan och procenten i en ring. Allt AI:n säger är färgat: grönt "Det här kunde du" = det som var rätt i svaret, rött "Lägg till nästa gång" (eller "Det här saknades eller blev fel") = det som saknades eller var fel. Facit står under rutan.
+Bubblorna (ugglan = AI-chatten, dokumentet = Anteckningar, kistan): håll in en bubbla en halv sekund och dra den dit du vill – när du släpper fäster den vid närmaste kant (som appar på en mobil) och stannar där. Platserna sparas på enheten. Återställ: ⚙ Inställningar → Utseende → 📍 Bubblornas platser → ↺ Återställ.
+Chatten: när AI:n har svarat stannar chatten där du var (den hoppar inte ner). Finns svaret längre ner visas en röd knapp "Nytt svar från …" – tryck på den för att gå till början av svaret.
+Plugg-tid: tryck på plugg-tidsgrafen på startsidan för mer info: totalt, snitt per dag (all tid delat på alla dagar i perioden, även dagar utan plugg), per pluggdag och antal dagar med plugg, för 7 D, 30 D, 90 D eller Allt.
 Öva: Startsidan → Öva (eller Öva i en kortlek/Mina kort). Lägen: 🧠 Smart pluggande (lär in i bästa ordning, grunderna först, och repeterar precis när du håller på att glömma), Flashcards (svep/tryck för att vända, 🟡 Gulmarkera svåra kort), Flerval, Skriv, Svårt läge, Memory, Lyssna, Prata och Verb (språk). Äventyr finns i Öva-menyn och till höger på startsidan: lektioner nivå för nivå. Svep i sidled i en övning för att se tidigare kort. ✍️ Meningsbyggare (språk, kräver AI): appen visar ett ord ur kortleken (ibland med en valfri utmaning, t.ex. "Skriv en fråga") och man skriver en egen mening med ordet. AI:n rättar: den visar din mening med felen överstrukna i rött och den rättade meningen med ändringarna i grönt (🔊 läser upp den), vad meningen betyder, varje fel med en kort förklaring av regeln, ett tips för att göra meningen bättre och procent. Rätt = ordet används rätt och meningen är grammatiskt rätt (ett litet accentfel är okej). En fel mening kommer tillbaka en gång. Enter rättar (Shift+Enter = ny rad), "Hoppa över" går till nästa ord utan att det räknas.
 Provläge: knappen Provläge på startsidan eller i en kortlek. Välj längd (kort/mellan/långt) och innehåll. AI:n skriver ett prov som ett riktigt skolprov; appen är låst tills provet är inlämnat. Sedan poäng, betyg A–F, kommentarer (tryck på en kommentar för att fråga varför) och "Öva på det du missade".
 Tema: ⚙ Inställningar → Utseende → 🎨 Tema. Välj Original, Original outline (mörkgrå knappar med färgad kant), Midnatt (mörkt och stilrent), Pastell, Havet, Solnedgång, Skogen, Neon eller Svart & guld. Där kan du också slå på Kantlinje runt knapparna och välja tjocklek och färg.
@@ -226,6 +229,9 @@ const chatUI = (() => {
     </div>
     <div class="chat-body">
       <div class="chat-msgs" aria-live="polite"></div>
+      <button class="chat-newmsg hidden" type="button" aria-label="Visa det nya svaret">
+        <span class="cnm-dot"></span><span class="cnm-tx">Nytt svar</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14 M6 13l6 6 6-6"/></svg></button>
       <div class="chat-chips"></div>
       <form class="chat-form" autocomplete="off">
         <button class="chat-cam" type="button" title="Läs av en bild eller PDF (foto av boken, anteckningar, ett dokument)" aria-label="Bild eller PDF">
@@ -387,7 +393,9 @@ const chatUI = (() => {
       chips.append(b);
     }
   }
-  function draw() {
+  // keep = stanna kvar där man är i chatten (t.ex. när AI:n har svarat klart) i stället för att hoppa längst ner
+  function draw(keep = false) {
+    const keepTop = keep ? msgsEl.scrollTop : null;
     const c = cfg(), chat = cur(), list = chat?.msgs || [];
     const hasIcon = chat && /^\p{Extended_Pictographic}/u.test(chat.title);
     sub.textContent = chat ? (chat.pinned ? "📌 " : hasIcon ? "" : "💬 ") + chat.title : `✨ Ny chatt · ${c.icon || ""} ${c.name}`;
@@ -416,7 +424,8 @@ const chatUI = (() => {
     panel.querySelector(".chat-new").disabled = !list.length && !chat;
     sendBtn.disabled = !!busy;
     if (chat?.unread) chatMutate(activeId, chat.id, x => { if (!x.unread) return false; x.unread = false; });
-    scrollDown();
+    if (keepTop != null) msgsEl.scrollTop = keepTop;
+    else { scrollDown(); newMsgHide(); }
     if (drawer.classList.contains("open")) drawList();
   }
   function typingEl() {
@@ -428,6 +437,35 @@ const chatUI = (() => {
     return row;
   }
   function scrollDown() { requestAnimationFrame(() => { msgsEl.scrollTop = msgsEl.scrollHeight; }); }
+  // ---------- Nytt svar: ingen hoppning – en röd knapp visar att det finns ett nytt svar längre ner ----------
+  const newBtn = panel.querySelector(".chat-newmsg");
+  let newRow = null;
+  function newMsgHide() { newRow = null; newBtn.classList.add("hidden"); }
+  // Syns hela det nya svaret (eller är man längst ner)? Då behövs inte knappen
+  function newMsgSeen() {
+    if (!newRow || !newRow.isConnected) return true;
+    const box = msgsEl.getBoundingClientRect(), r = newRow.getBoundingClientRect();
+    return r.bottom <= box.bottom + 4 || msgsEl.scrollTop + msgsEl.clientHeight >= msgsEl.scrollHeight - 6;
+  }
+  function newMsgShow(row) {
+    newRow = row;
+    if (newMsgSeen()) return newMsgHide();
+    newBtn.querySelector(".cnm-tx").textContent = "Nytt svar från " + mName();
+    // Precis ovanför förslagsknapparna och skrivfältet
+    const body = msgsEl.parentElement;
+    newBtn.style.bottom = Math.max(12, body.getBoundingClientRect().bottom - msgsEl.getBoundingClientRect().bottom + 12) + "px";
+    newBtn.classList.remove("hidden");
+    playClass(newBtn, "cnm-pop");
+  }
+  msgsEl.addEventListener("scroll", () => { if (newRow && newMsgSeen()) newMsgHide(); }, { passive: true });
+  newBtn.onclick = () => {
+    const row = newRow;
+    newMsgHide();
+    if (!row || !row.isConnected) return scrollDown();
+    // Till början av svaret, så att man kan läsa det uppifrån
+    const top = row.getBoundingClientRect().top - msgsEl.getBoundingClientRect().top + msgsEl.scrollTop - 8;
+    msgsEl.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+  };
   function autosize() { input.style.height = "auto"; input.style.height = Math.min(140, input.scrollHeight) + "px"; }
 
   // ---------- 🃏 Gör ett flashcard av samtalet ----------
@@ -716,8 +754,12 @@ const chatUI = (() => {
     setTimeout(() => setAvatar("idle"), 2500);
     if (!open) fab.classList.add("unread");
     if (open && activeId === forCfg) {
-      draw();
-      if (chatCurId() === id) { const last = msgsEl.lastElementChild; if (last) playClass(last, "chat-pop"); }
+      // Stanna kvar på samma höjd i chatten – en röd knapp visar att det finns ett nytt svar
+      draw(true);
+      if (chatCurId() === id) {
+        const rows = msgsEl.querySelectorAll(".chat-row.ai"), last = rows[rows.length - 1];
+        if (last) { playClass(last, "chat-pop"); newMsgShow(last); }
+      }
     }
     // Första svaret: AI:n ger chatten en rubrik
     if (saved && !reply.error && saved.auto && saved.msgs.filter(m => m.role === "assistant" && !m.error).length === 1) nameChat(forCfg, id);
@@ -732,7 +774,12 @@ const chatUI = (() => {
       const title = String(r.title || "").trim().slice(0, 48);
       if (!title) return;
       chatMutate(forCfg, id, c => { if (!c.auto) return false; c.title = title; c.auto = "ai"; });
-      if (open && activeId === forCfg) { draw(); if (drawer.classList.contains("open")) drawList(); }
+      if (open && activeId === forCfg) {
+        const row = newRow, idx = row ? [...msgsEl.children].indexOf(row) : -1;
+        draw(true);
+        if (idx >= 0 && msgsEl.children[idx]) newMsgShow(msgsEl.children[idx]);
+        if (drawer.classList.contains("open")) drawList();
+      }
     } catch { /* rubriken från första frågan får duga */ }
   }
   // Lägger till ett meddelande i den öppna chatten – eller i en ny om ingen är öppen

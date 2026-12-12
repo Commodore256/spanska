@@ -263,3 +263,13 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
 ## Nästa steg
 - Steg 2: lägg upp på GitHub Pages så den kan installeras på Chromebook och Android.
 - Senare: glosor efter kapitlen i Caminando 3.
+
+### Flyttbara bubblor, chattens "Nytt svar" och snitt i plugg-tiden
+- **`fabdrag.js`**: håll in `.chat-fab`, `.notes-fab` eller `.ch-fab` i 0,38 s och dra. Vid släpp fäster bubblan vid
+  närmaste kant (sidorna väger tyngst) och flyttas längs kanten om den krockar med en annan bubbla. Platsen sparas som
+  `{e: "l"|"r"|"t"|"b", f: 0–1}` i `app.fabPos` (bara på enheten, `SYNC_DEVICE_ONLY`) och läggs med inline-stil
+  (`!important`), så den går före de vanliga placeringsreglerna. Inställningar → Utseende → 📍 `#btnFabReset` återställer.
+- **Chatten** (`chat.js`): `draw(true)` behåller skrollningen när AI:n har svarat; `.chat-newmsg` (röd knapp) visas om
+  svaret inte syns helt och skrollar till början av svaret. Den försvinner när man har skrollat dit.
+- **Plugg-tid** (`studytime.js`): rutan "snitt per dag" = all tid i perioden / antal dagar i perioden.
+
