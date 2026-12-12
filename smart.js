@@ -1074,7 +1074,8 @@ function smartPlay(deck, len, ctx0, opts = {}) {
       sess.answer(node.item, ok, x.fromEl || x.card, "smart", false, false);
     } else sess.answer(node.item, ok, x.fromEl || x.card, "smart", retry || !ok, true);
     sess.log({ q: fmt.type === "listen" ? "🎧 " + node.es : node[fmt.ask], correct: node[fmt.ans], label: `${fmt.ask === "sv" ? L.sv : L.es} → ${fmt.ans === "sv" ? L.sv : L.es}`,
-      given: x.given, ok, how: x.how === "self" ? "self" : null, note: x.note || null });
+      given: x.given, ok, how: x.how === "self" ? "self" : null, note: x.note || null,
+      ai: x.ai ? { ok: !!x.ai.ok, score: x.ai.score, good: x.ai.good, missing: x.ai.missing, feedback: x.ai.feedback } : null });
 
     let msg = "", extraInfo = [], got = [];
     // Svårt ord (många fel i alla övningar): kommer tillbaka tidigare, fler försök, och ska sitta två gånger innan det är inlärt

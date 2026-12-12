@@ -4997,3 +4997,5 @@ html[data-theme="dark"] .aifb { --g-tx: #6fe0a3; --r-tx: #ff9a8f; --g-bg: rgba(9
 .aifb-hold { display: block; text-align: center; color: var(--muted); font-size: .78rem; margin-top: 8px; }
 .feedback .aifb + .hard-facit { margin-top: 10px; }
 @media (prefers-reduced-motion: reduce) { .aifb, .aifb-owl, .aifb-list li { animation: none; } .aifb-ring-fg { transition: none; } }
+.rv-aifb { margin-top: 10px; font-size: 1rem; }
+.rv-aifb .aifb { margin-top: 8px; }

@@ -2308,8 +2308,17 @@ function practiceHistory() {
       el("span", "", h.given == null || h.given === "" ? "🤷 Jag vet inte" : h.given));
     const right = el("div", "rv-row right");
     right.append(el("small", "", "Rätt svar"), el("span", "", h.correct));
-    card.append(yours, right);
-    if (h.note) card.append(el("div", "rv-note", "🤖 " + h.note));
+    if (h.ai) {
+      // AI-rättat svar: samma ruta som när det rättades (grönt = det du kunde, rött = det som saknades) och facit under
+      const fb = el("div", "feedback rv-aifb " + (h.ai.ok ? "ok" : "no"));
+      fb.append(el("b", "", h.ai.ok ? "✓ Godkänt" : "✗ Inte riktigt"), aiFbBox(h.ai, { review: true }));
+      const f = el("div", "hard-facit"); f.append(el("small", "", "Rätt svar:"), el("span", "", h.correct));
+      fb.append(f);
+      card.append(yours, fb);
+    } else {
+      card.append(yours, right);
+      if (h.note) card.append(el("div", "rv-note", "🤖 " + h.note));
+    }
     const back = el("button", "rv-return", "Tillbaka till frågan ›");
     back.onclick = () => { idx = -1; draw(1); };
     panel.append(card, back);
@@ -2964,7 +2973,7 @@ function aiReadMs(question, g, facitText = "") {
   const ms = 1200 + 220 * wordCount(question) + 380 * wordCount(missing.join(" ")) + (g?.ok ? 0 : 150 * wordCount(facitText));
   return Math.min(30000, ms);
 }
-function aiFbBox(g) {
+function aiFbBox(g, { review = false } = {}) {
   const { good, missing } = aiFbLists(g);
   const score = Math.max(0, Math.min(100, Math.round(Number(g?.score) || 0)));
   const ok = !!g?.ok;
@@ -2999,7 +3008,7 @@ function aiFbBox(g) {
   };
   sec("good", "✓", "Det här kunde du", good);
   sec("bad", "+", ok ? "Lägg till nästa gång" : "Det här saknades eller blev fel", missing);
-  if (autoNextOn() && (missing.length || !ok)) box.append(el("small", "aifb-hold", "Tryck i rutan om du vill stanna kvar och läsa"));
+  if (!review && autoNextOn() && (missing.length || !ok)) box.append(el("small", "aifb-hold", "Tryck i rutan om du vill stanna kvar och läsa"));
   // Ringen fylls och siffran räknas upp
   requestAnimationFrame(() => requestAnimationFrame(() => {
     ring.querySelector(".aifb-ring-fg")?.setAttribute("stroke-dasharray", `${score} 100`);
@@ -3067,12 +3076,12 @@ function runHard(deck) {
   }
 
   // Resultat av ett kort (gemensamt för alla vägar)
-  let lastGiven = null, lastNote = null, lastHow = null, lastRead = 0;
+  let lastGiven = null, lastNote = null, lastHow = null, lastRead = 0, lastAi = null;
   function finish(ok, mode, fromEl) {
     answered = true; dk.hide();
-    sess.log({ ...histEntry(cur, lastGiven, ok, lastHow), note: lastNote });
+    sess.log({ ...histEntry(cur, lastGiven, ok, lastHow), note: lastNote, ai: lastAi });
     const read = lastRead;
-    lastGiven = lastNote = lastHow = null; lastRead = 0;
+    lastGiven = lastNote = lastHow = lastAi = null; lastRead = 0;
     if (ok) { if (!cur.retry) right++; done++; playClass(promptCard, "pop"); burst(promptCard, ["✨", "⭐", "💪", "💫"], 10); }
     else { requeueWrong(queue, cur, deck); playClass(promptCard, "shake"); }
     sess.answer(cur.item, ok, fromEl || promptCard, mode, cur.retry);
@@ -3142,6 +3151,7 @@ function runHard(deck) {
         if (cur !== id || !alive(feedback)) return;
         showFacit(g.ok ? "ok" : "no", g.ok ? `✓ ${phrPick("praise")}` : "✗ Inte riktigt", aiFbBox(g));
         lastNote = aiNoteText(g);
+        lastAi = { ok: !!g.ok, score: g.score, good: g.good, missing: g.missing, feedback: g.feedback };
         lastRead = aiReadMs(q(), g, correct);
         return finish(!!g.ok, "write");
       } catch (err) {
