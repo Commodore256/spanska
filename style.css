@@ -5704,9 +5704,10 @@ body.tch-dots-side[data-pg-page="teach"] .pg-dots { left: var(--tch-dots-x, 50%)
   color: #45454b; text-shadow: 0 0 .6px rgba(69, 69, 75, .55); overflow-wrap: anywhere; font-size-adjust: .47; }
 .tch-sin .pw, .tch-sin .tch-box { display: inline-block; }
 .tch-sin .pw:not(.on), .tch-sin .tch-box:not(.on) { opacity: 0; }
-.tch-sin .pw.on, .tch-sin .tch-box.on { animation: tch-pw .34s ease-out backwards; }
+.tch-sin .pw.on, .tch-sin .tch-box.on { animation: tch-pw .2s linear backwards; }
 .tch-sin .pw.now { animation: none; }
-@keyframes tch-pw { 0% { opacity: 0; clip-path: inset(-25% 100% -35% 0); } 100% { opacity: 1; clip-path: inset(-25% -10% -35% 0); } }
+/* Skrivs fram från vänster till höger (teacher.js tchPencil ger varje ord sin start och längd, en rad i taget) */
+@keyframes tch-pw { 0% { clip-path: inset(-30% 100% -40% -6%); } 100% { clip-path: inset(-30% -12% -40% -6%); } }
 [data-anim="off"] .tch-sin .pw, [data-anim="off"] .tch-sin .tch-box { opacity: 1; animation: none; }
 .tch-pq { position: relative; }
 .tch-pgap { height: var(--sp, 30px); }
@@ -5783,3 +5784,31 @@ body.tch-dots-side[data-pg-page="teach"] .pg-dots { left: var(--tch-dots-x, 50%)
 .tch-dface::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
   background: radial-gradient(ellipse 75% 70% at 50% 42%, rgba(28, 16, 5, .1), rgba(28, 16, 5, .42)); }
 .tch-sheet { filter: brightness(.95) sepia(.06); }
+
+/* Grönt = det du kan / hade rätt på, rött = det som blev fel eller saknades */
+.tch-pmark.ok path { stroke: #2b8a3e; }
+.tch-pscore.good { color: #2b8a3e; border-color: #2b8a3e; }
+/* Längst ner i klassrummet: tryck där för att titta ner på pappret */
+.tch-downhint { display: inline-block; animation: tch-downbob 1.8s ease-in-out infinite; }
+@keyframes tch-downbob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+[data-anim="off"] .tch-downhint { animation: none; }
+/* Blyertspennan (teacher.js tchPen…): spetsen sitter i --x/--y, pennan pekar snett ner åt höger */
+.tch-pen { position: absolute; left: 0; top: 0; z-index: 5; width: calc(var(--penh, 150px) * 24 / 170); height: var(--penh, 150px); pointer-events: none;
+  --rot: -28deg; transform-origin: 50% 0; transform: translate(calc(var(--x, 0px) - 50%), var(--y, 0px)) rotate(var(--rot));
+  transition: transform .34s cubic-bezier(.3, .7, .3, 1), filter .34s; filter: drop-shadow(8px 12px 5px rgba(40, 25, 10, .3)); }
+.tch-pen svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.tch-pen-in { width: 100%; height: 100%; transform-origin: 50% 0; }
+.tch-pen-in.scribble { animation: tch-scrib .16s ease-out; }
+@keyframes tch-scrib { 30% { transform: rotate(-3deg) translateX(-1px); } 65% { transform: rotate(2deg); } }
+.tch-pen[data-mode="mouse"] { transition: transform .05s linear, filter .3s; }
+.tch-pen[data-mode="write"] { transition: transform .12s ease-out, filter .3s; }
+.tch-pen[data-mode="draw"] { transition: transform .13s linear, filter .3s; filter: drop-shadow(5px 7px 3px rgba(40, 25, 10, .3)); }
+.tch-pen.rest { --rot: 34deg; transition: transform .6s cubic-bezier(.4, .1, .3, 1), filter .6s; filter: drop-shadow(3px 4px 2px rgba(40, 25, 10, .38)); }
+.tch-pen.rest.side { --rot: -14deg; }
+.tch-pen.instant { transition: none !important; }
+.tch-stack.penmode .tch-sheet, .tch-stack.penmode .tch-sheet * { cursor: none !important; }
+[data-anim="off"] .tch-pen { transition: none; }
+/* Den osynliga kopian av svaret som mäter var markören står */
+.tch-pa { position: relative; }
+.tch-pin { overflow-wrap: break-word; white-space: pre-wrap; }
+.tch-mirror { position: absolute; visibility: hidden; pointer-events: none; white-space: pre-wrap; overflow-wrap: break-word; font: inherit; line-height: var(--sp, 30px); padding: 0; margin: 0; }

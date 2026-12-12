@@ -369,3 +369,8 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
   – `.tch-dface.side`), radavståndet `--sp` och raderna (17 per papper som i fotot). Får nästa fråga inte plats: nytt papper (`tchNewSheet`).
 - Typsnitt: Caveat (Google Fonts) för blyertsen, reserv "Tavla Reserv". Ljud: `sfx("pencil")`, `sfx("paper")`.
 - Tangenter (`tchKey`): ↓ till pappret, ↑ till tavlan, 1–4/A–D kryssar i. Pappret sparas inte (`tchCurSave` hoppar över `pq`/`ta`).
+- Pennan (`tchPenEl`, `tchPenMove`, `tchPenRest`, `tchPenLift`, `tchPenCaret`, `tchPenTick`): ligger bredvid pappret (`.tch-pen.rest`),
+  lyfts när frågan är skriven (`e.penLive`), följer musen över pappret (`.tch-stack.penmode` döljer pekaren), markören när man skriver
+  (en osynlig `.tch-mirror` mäter var den står) och ritar kryssen. Spetsen sitter i `--x/--y` och pennan lutar `--rot`.
+  Texten skrivs fram från vänster till höger, en rad i taget (`tchPencil` mäter raderna). Grön bock = rätt, rött kryss = fel.
+  Tryck längst ner i klassrummet (`.tch-bface`, nedre 45 %) när en fråga väntar → ner till pappret.

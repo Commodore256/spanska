@@ -274,6 +274,16 @@ function tchScene({ hud = false, lobby = false, owlLeft = false } = {}) {
     P = { rig, df, ds, stack, tray, dbub, dbtns, dowl, dghost, dtyped, down: false };
     // Tryck utanför pappret: titta upp på tavlan igen
     df.addEventListener("click", ev => { if (!ev.target.closest(".tch-sheet, .tch-dtray, button, textarea, input, a")) tchLook(S, false); });
+    // Tryck längst ner i klassrummet (mot bänken) när en fråga väntar: titta ner på pappret
+    bf.addEventListener("click", ev => {
+      if (ev.target.closest("button, a, input, textarea, .tch-board")) return;
+      const r = bf.getBoundingClientRect();
+      if (ev.clientY < r.top + r.height * .55) return;
+      if (tchL?.S === S && tchL.q && !tchL.q.e.done) tchToPaper(tchL.q.e);
+    });
+    // Pennan: följer musen över pappret (dator)
+    stack.addEventListener("pointermove", ev => { if (ev.pointerType === "mouse") tchPenMouse(S, ev); });
+    stack.addEventListener("pointerleave", ev => { if (ev.pointerType === "mouse") { S.penMouse = null; tchPenIdle(S); } });
   } else sc.append(...parts);
   const S = { sc, img, board, chalk, owlWrap, owl, bubble, ghost, typed, desk, floor, hud: hudEl, lines: [], owlLeft, ...P };
   // Ugglan till vänster (på startsidan ligger bubblorna för chatten, dokumentet och kistan till höger)
@@ -541,6 +551,8 @@ function tchPaperLayout(S) {
   S.df.style.setProperty("--ptop", (ph * TCH_PTOP).toFixed(2) + "px");
   S.stack.querySelectorAll("textarea.tch-pin").forEach(tchGrow);
   S.stack.querySelectorAll(".tch-sheet").forEach(tchRows);
+  S.df.style.setProperty("--penh", Math.round(Math.max(110, Math.min(200, sp * 5.2))) + "px");
+  if (S.pen?.isConnected) { if (tchPenQ(S)) tchPenIdle(S); else tchPenRest(S, true); }
 }
 // Titta ner på pappret (true) eller upp på tavlan (false)
 function tchLook(S, down, { instant = false } = {}) {
@@ -555,6 +567,7 @@ function tchLook(S, down, { instant = false } = {}) {
     clearTimeout(S.moveT); S.moveT = setTimeout(() => S.rig.classList.remove("moving"), 1150);
   }
   if (!down && S.df.contains(document.activeElement)) document.activeElement.blur();
+  if (!down && S.stack) { S.penMouse = null; S.stack.classList.remove("penmode"); }
   if (down) { tchSkipWrite(S); if (!S.stack.querySelector(".tch-sheet:not(.away)")) tchNewSheet(S); }
   return new Promise(r => setTimeout(r, anim ? 1100 : 0));
 }
@@ -581,6 +594,7 @@ function tchNewSheet(S) {
     sfx("paper");
   }
   S.stack.append(sh);
+  if (S.pen?.isConnected) S.stack.append(S.pen);   // pennan ovanpå det nya pappret
   if (old && animOn()) playClass(sh, "tch-sheet-in");
   S.ds.scrollTop = 0;
   return sh;
@@ -595,14 +609,32 @@ function tchWords(box, text) {
   }
   return box;
 }
+// Texten skrivs fram som för hand: från vänster till höger på en rad, sedan nästa rad (snabbt)
 function tchPencil(block) {
   const ws = [...block.querySelectorAll(".pw:not(.on), .tch-box:not(.on)")];
-  if (!animOn()) { ws.forEach(w => w.classList.add("on")); return 0; }
-  const step = Math.max(.03, Math.min(.09, 1.6 / Math.max(1, ws.length)));
-  ws.forEach((w, i) => { w.style.animationDelay = (i * step).toFixed(2) + "s"; w.classList.add("on"); });
-  const dur = ws.length * step + .2;
-  if (tchVisible(tchL?.S || {}) || tchL?.S?.down) sfx("pencil", Math.min(.9, dur));
-  return dur;
+  if (!animOn() || !ws.length) { ws.forEach(w => w.classList.add("on")); return 0; }
+  const rs = ws.map(w => w.getBoundingClientRect());
+  const lines = [];
+  rs.forEach((r, i) => {
+    let ln = lines.find(l => Math.abs(l.top - r.top) < Math.max(4, r.height * .5));
+    if (!ln) lines.push(ln = { top: r.top, items: [] });
+    ln.items.push(i);
+  });
+  lines.sort((a, b) => a.top - b.top);
+  const span = lines.reduce((n, l) => n + Math.max(...l.items.map(i => rs[i].right)) - Math.min(...l.items.map(i => rs[i].left)), 0);
+  const speed = Math.max(650, span / 2.2);   // px per sekund (högst ~2,2 s för ett helt block)
+  let t = 0;
+  for (const l of lines) {
+    const x0 = Math.min(...l.items.map(i => rs[i].left)), x1 = Math.max(...l.items.map(i => rs[i].right));
+    for (const i of l.items) {
+      ws[i].style.animationDelay = (t + (rs[i].left - x0) / speed).toFixed(3) + "s";
+      ws[i].style.animationDuration = Math.max(.03, rs[i].width / speed).toFixed(3) + "s";
+      ws[i].classList.add("on");
+    }
+    t += (x1 - x0) / speed + .07;
+  }
+  if (tchVisible(tchL?.S || {}) || tchL?.S?.down) sfx("pencil", Math.min(.9, t));
+  return t;
 }
 // Lägg ett frågeblock på pappret (får det inte plats: ett nytt papper)
 function tchPaperPlace(S, block) {
@@ -662,13 +694,15 @@ function tchPaperAsk(e) {
   } else pq.append(tchPaperInput(e));
   e.pq = pq;
   tchPaperPlace(S, pq);
+  tchPenRest(S);
   const dur = tchPencil(pq);
-  setTimeout(() => { if (tchL === L && !e.done) L.sess.mark(); }, dur * 1000);   // tiden för Snabbt svar
+  setTimeout(() => { if (tchL === L && !e.done) { L.sess.mark(); tchPenLift(e); } }, dur * 1000);   // tiden för Snabbt svar
   setTimeout(() => { if (tchL === L && L.q?.e === e && S.down) tchPaperFocus(e); }, Math.min(1600, dur * 1000));
 }
 function tchPaperFocus(e) {
   const S = tchL?.S;
   if (!S?.down || e.done) return;
+  if (e.penLive) setTimeout(() => tchPenIdle(S), 380);
   if (e.ta?.isConnected && !e.ta.readOnly) {
     e.ta.focus({ preventScroll: true });
     setTimeout(() => tchPaperShow(S, e.ta.closest(".tch-pa") || e.ta), 350);
@@ -682,7 +716,9 @@ function tchPaperInput(e) {
   ta.spellcheck = false; ta.setAttribute("autocapitalize", "off"); ta.setAttribute("autocomplete", "off");
   ta.setAttribute("enterkeyhint", "done"); ta.setAttribute("aria-label", "Ditt svar");
   ta.lang = isLanguage() ? cfg().lang : "sv";
-  ta.oninput = () => tchGrow(ta);
+  ta.oninput = () => { tchGrow(ta); tchPenType(tchL?.S, ta); };
+  ta.onclick = ta.onkeyup = ev => { if (ev.type === "click" || /^Arrow|Home|End/.test(ev.key)) tchPenType(tchL?.S, ta); };
+  ta.onfocus = () => setTimeout(() => tchPenType(tchL?.S, ta), 60);
   ta.onkeydown = ev => {
     ev.stopPropagation();
     if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); tchSubmitWrite(e); }
@@ -706,6 +742,7 @@ async function tchSubmitWrite(e) {
 function tchTick(e, i, b) {
   const L = tchL;
   if (!L || e.done || L.busy || b.classList.contains("ticked") || b.classList.contains("crossed")) return;
+  tchPenTick(L.S, b.querySelector(".tch-box") || b);
   b.classList.add("ticked");
   sfx("pencil", .22);
   // Tavlan (överblicken) visar samma sak
@@ -748,7 +785,7 @@ function tchPen(e, lines) {
 }
 function tchScoreMark(e, score) {
   if (!e.pq || typeof score !== "number") return;
-  const m = el("i", "tch-pscore", Math.round(score) + "%");
+  const m = el("i", "tch-pscore" + (score >= 50 ? " good" : ""), Math.round(score) + "%");
   e.pq.append(m);
 }
 // Tangenter i lektionen: ↓ till pappret, ↑ till tavlan, 1–4 (eller A–D) kryssar i ett svar
@@ -767,10 +804,110 @@ function tchKey(ev) {
     if (i >= 0 && i < e.s.options.length) { ev.preventDefault(); e.pq.querySelector(`.tch-po[data-i="${i}"]`)?.click(); }
   }
 }
+// =====================================================================
+//  Blyertspennan: ligger bredvid pappret. När frågan står klar lyfts den: på datorn är den muspekaren
+//  över pappret, och när man skriver eller kryssar glider spetsen dit och skriver. Spetsen sitter där nästa
+//  bokstav kommer och pennan pekar snett ner åt höger, så den täcker inte det som redan står.
+// =====================================================================
+const TCH_PENCIL = `<svg viewBox="0 0 24 170" aria-hidden="true"><defs><linearGradient id="tchpb" x1="0" x2="1"><stop offset="0" stop-color="#d99a06"/><stop offset=".35" stop-color="#f6c535"/><stop offset=".7" stop-color="#f2b91c"/><stop offset="1" stop-color="#c88a04"/></linearGradient><linearGradient id="tchpw" x1="0" x2="1"><stop offset="0" stop-color="#c9935a"/><stop offset=".5" stop-color="#efc893"/><stop offset="1" stop-color="#c08a52"/></linearGradient><linearGradient id="tchpf" x1="0" x2="1"><stop offset="0" stop-color="#8d939a"/><stop offset=".45" stop-color="#e3e6ea"/><stop offset="1" stop-color="#7d838a"/></linearGradient></defs><path d="M12 0 L9.2 8 L14.8 8 Z" fill="#3a3a40"/><path d="M9.2 8 L14.8 8 L19 30 L5 30 Z" fill="url(#tchpw)"/><path d="M5 30 C7 27 9 31 12 28 C15 31 17 27 19 30 Z" fill="#f2b91c"/><rect x="5" y="29" width="14" height="111" fill="url(#tchpb)"/><path d="M9.7 31 V140 M14.3 31 V140" stroke="#c88a04" stroke-width=".7" opacity=".7"/><rect x="4.6" y="139" width="14.8" height="13" rx="1.5" fill="url(#tchpf)"/><path d="M4.6 143 H19.4 M4.6 147 H19.4" stroke="#6c7278" stroke-width=".8"/><rect x="5" y="151.5" width="14" height="17" rx="4" fill="#f08a9a"/><rect x="5" y="151.5" width="4" height="17" rx="2" fill="#fbb3be" opacity=".7"/></svg>`;
+function tchPenEl(S) {
+  if (S.pen?.isConnected) return S.pen;
+  S.pen = el("div", "tch-pen rest");
+  S.pen.innerHTML = `<div class="tch-pen-in">${TCH_PENCIL}</div>`;
+  S.stack.append(S.pen);
+  tchPenRest(S, true);
+  return S.pen;
+}
+// Var på pappret (i .tch-stack-koordinater)
+function tchPenPos(S, node, fx = 0, fy = 1) {
+  const a = node.getBoundingClientRect(), b = S.stack.getBoundingClientRect();
+  return { x: a.left - b.left + a.width * fx, y: a.top - b.top + a.height * fy };
+}
+function tchPenMove(S, x, y, mode = "fly") {
+  const p = tchPenEl(S);
+  p.classList.remove("rest");
+  p.dataset.mode = mode;
+  p.style.setProperty("--x", Math.round(x) + "px");
+  p.style.setProperty("--y", Math.round(y) + "px");
+}
+// Pennan läggs ner bredvid pappret (eller nere i hörnet om det inte finns plats bredvid)
+function tchPenRest(S, instant = false) {
+  if (!S.stack) return;
+  const p = S.pen?.isConnected ? S.pen : tchPenEl(S);
+  const sheet = S.stack.querySelector(".tch-sheet:not(.away)");
+  const pw = S.pw || 400, ph = sheet ? sheet.offsetHeight : pw * TCH_PAPER_RATIO;
+  const room = (S.sc.clientWidth - pw) / 2;
+  const besides = room >= 70 && !S.df.classList.contains("pleft");
+  p.classList.toggle("instant", instant);
+  p.classList.add("rest");
+  p.classList.toggle("side", besides);
+  p.dataset.mode = "rest";
+  p.style.setProperty("--x", Math.round(besides ? pw + Math.min(54, room * .55) : pw - 26) + "px");
+  p.style.setProperty("--y", Math.round(besides ? ph * .34 : ph * .62) + "px");
+  if (instant) requestAnimationFrame(() => p.classList.remove("instant"));
+}
+// Den öppna frågan som pennan hör till (bara när man tittar ner)
+function tchPenQ(S) {
+  const L = tchL, e = L?.S === S && L.q?.e;
+  return e && !e.done && e.pq?.isConnected && S.down && e.penLive ? e : null;
+}
+function tchPenMouse(S, ev) {
+  if (!tchPenQ(S)) return;
+  const b = S.stack.getBoundingClientRect();
+  S.penMouse = { x: ev.clientX - b.left, y: ev.clientY - b.top };
+  S.stack.classList.add("penmode");
+  tchPenMove(S, S.penMouse.x, S.penMouse.y, "mouse");
+}
+// Där man ska skriva eller kryssa (när musen inte är över pappret)
+function tchPenIdle(S) {
+  const e = tchPenQ(S);
+  if (!e) return;
+  if (S.penMouse) return tchPenMove(S, S.penMouse.x, S.penMouse.y, "mouse");
+  if (e.ta?.isConnected) return tchPenCaret(S, e.ta);
+  const first = e.pq.querySelector(".tch-po:not(.crossed):not(.ticked) .tch-box");
+  if (first) { const q = tchPenPos(S, first, .5, .5); tchPenMove(S, q.x, q.y, "hover"); }
+}
+// Spetsen till markören i textrutan (en osynlig kopia av texten mäter var den står)
+function tchPenCaret(S, ta) {
+  if (!ta?.isConnected) return;
+  const wrap = ta.parentElement;
+  let m = wrap.querySelector(".tch-mirror");
+  if (!m) { m = el("div", "tch-mirror"); wrap.append(m); }
+  m.style.left = ta.offsetLeft + "px"; m.style.top = ta.offsetTop + "px"; m.style.width = ta.clientWidth + "px";
+  m.textContent = ta.value.slice(0, ta.selectionEnd ?? ta.value.length);
+  const mk = el("span", "", "​"); m.append(mk);
+  const sp = S.sp || 30;
+  const a = mk.getBoundingClientRect(), b = S.stack.getBoundingClientRect();
+  tchPenMove(S, a.left - b.left + 1, a.top - b.top + sp * .78, "write");
+}
+function tchPenType(S, ta) {
+  if (!tchPenQ(S)) return;
+  S.penMouse = null;
+  S.stack.classList.remove("penmode");
+  tchPenCaret(S, ta);
+  const inn = S.pen?.firstElementChild;
+  if (inn && animOn()) { inn.classList.remove("scribble"); void inn.offsetWidth; inn.classList.add("scribble"); }
+}
+// Kryss: spetsen ritar först ena strecket och sedan det andra (i takt med krysset)
+function tchPenTick(S, box) {
+  if (!S.pen || !animOn()) return;
+  const r = box.getBoundingClientRect(), b = S.stack.getBoundingClientRect();
+  const x0 = r.left - b.left, y0 = r.top - b.top, w = r.width, h = r.height;
+  const go = (fx, fy, mode, t) => setTimeout(() => tchPenMove(S, x0 + w * fx, y0 + h * fy, mode), t);
+  go(.27, .29, "fly", 0); go(.75, .76, "draw", 120); go(.73, .28, "fly", 290); go(.28, .77, "draw", 400);
+}
+// När frågan står klar på pappret lyfts pennan
+function tchPenLift(e) {
+  const S = tchL?.S;
+  if (!S || e.done) return;
+  e.penLive = true;
+  tchPenIdle(S);
+}
+
 // Knapparna medan en fråga är öppen (på tavlan och nere på bänken)
 function tchQCtl(e) {
   const L = tchL, S = L.S, s = e.s;
-  tchDesk(S, [tchRow(tchBtn("📝 Till pappret", () => tchToPaper(e), "go"), tchHintBtn(e))]);
+  tchDesk(S, [tchRow(el("span", "tch-note tch-downhint", "▼ Tryck här nere för att titta på pappret"), tchHintBtn(e))]);
   const parts = [];
   if (s.type === "write") {
     const chars = isLanguage() ? (langInfo().accents || "").split(" ").filter(Boolean) : [];
@@ -796,6 +933,8 @@ function tchQCtl(e) {
 function tchDoneCtl() {
   const S = tchL.S, e = tchL.cur?.queue[tchL.cur.pos];
   if (e?.pq) e.pq.classList.add("tch-qdone");
+  if (e) e.penLive = false;
+  if (S.stack) { S.stack.classList.remove("penmode"); setTimeout(() => { if (!tchPenQ(S)) tchPenRest(S); }, 650); }
   tchDesk(S, [tchRow(tchBtn("Fortsätt →", tchNext, "go"))]);
   tchTray(S, [tchRow(tchBtn("Fortsätt →", tchNext, "go"))]);
 }
@@ -1214,6 +1353,7 @@ function tchResult(e, ok, given, fromEl, extra = {}) {
       setTimeout(() => tchPaperFocus(e), 200);
     } else if (fromEl?.classList?.contains("tch-po")) fromEl.classList.add("crossed");
     tchQCtl(e);
+    setTimeout(() => tchPenIdle(S), 700);
   } else {
     e.done = true;
     L.sess.answer(item, false, fromEl, "teach", true, true);
