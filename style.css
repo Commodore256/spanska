@@ -5961,3 +5961,103 @@ body.tch-dots-side[data-pg-page="teach"] .pg-dots { left: var(--tch-dots-x, 50%)
 .tch-scene:not(.lobby) .tch-bubble { font-size: clamp(.98rem, 2.1vh + .35rem, 1.18rem); padding: 11px 16px 12px; }
 .tch-dtxt > .tch-bub-typed { inset: 11px 16px 12px; }
 @media (max-height: 520px) { .tch-dtxt > .tch-bub-typed { inset: 8px 13px 9px; } }
+
+/* ===== Glosboken på bänken (under pennfodralet) ===== */
+.tch-gbook { position: absolute; z-index: 0; cursor: pointer; transform: rotate(var(--rot, -2deg)); border-radius: 6px 10px 10px 6px; outline: none;
+  background: radial-gradient(120% 90% at 30% 30%, #9b2c3a 0%, #7a1f2b 55%, #5e1520 100%);
+  box-shadow: 4px 8px 10px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.06), inset -3px 0 0 #f1e7d0, inset -5px 0 0 #d9ccb0, inset -6px 0 0 #f1e7d0;
+  transition: transform .3s ease, filter .3s; -webkit-tap-highlight-color: transparent; }
+.tch-gbook::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: repeating-linear-gradient(115deg, rgba(255,255,255,.03) 0 2px, transparent 2px 5px); }
+.tch-gbook .gb-spine, .bv-front .gb-spine { position: absolute; left: 0; top: 0; bottom: 0; width: 14%; border-radius: 6px 0 0 6px; background: linear-gradient(90deg, #4a0f18, #6d1a26 70%, #4a0f18); }
+.tch-gbook .gb-label, .bv-front .gb-label { position: absolute; left: 24%; right: 12%; top: 16%; padding: .25em .4em; border-radius: 4px; text-align: center;
+  font: 700 clamp(11px, 1.6vh, 20px) "Caveat", "Segoe Print", cursive; color: #3a2a1a; background: #f4ecd8; box-shadow: inset 0 0 0 1.5px #c9b68e; transform: rotate(-1.5deg); }
+.bv-front .gb-label { font-size: calc(var(--pw) * .09); top: 14%; }
+.tch-gbook .gb-band, .bv-front .gb-band { position: absolute; right: 13%; top: -1px; bottom: -1px; width: 5%; background: linear-gradient(90deg, #111, #333 50%, #111); box-shadow: 1px 0 2px rgba(0,0,0,.4); }
+.tch-gbook .gb-pages { position: absolute; right: -3px; top: 3px; bottom: 3px; width: 4px; border-radius: 0 2px 2px 0; background: repeating-linear-gradient(0deg, #efe6cf 0 1px, #d9ccb0 1px 2px); }
+.tch-gbook .gb-n { position: absolute; right: -8px; top: -8px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: #ffd43b; color: #3b2a00;
+  font: 800 12px/22px system-ui, sans-serif; text-align: center; box-shadow: 0 2px 0 #c77c02; transform: rotate(calc(var(--rot, 0deg) * -1)); }
+.tch-gbook .gb-n[hidden] { display: none; }
+.tch-gbook:hover, .tch-gbook:focus-visible { filter: brightness(1.08); }
+.tch-gbook.away { opacity: 0; pointer-events: none; transition: none; }
+/* Hovra på boken → pennfodralet rullar av */
+.tch-dface.bookhov .tch-case { transform: translate(var(--rx, -120px), var(--ry, 0px)) rotate(calc(var(--rot, -7deg) + var(--spin, -24deg)));
+  transition: transform .55s cubic-bezier(.45, 0, .25, 1.15); pointer-events: none; animation: tch-roll .55s ease; }
+@keyframes tch-roll { 40% { filter: drop-shadow(5px 9px 7px rgba(0,0,0,.5)) brightness(.9); } }
+.tch-dface.bookfocus > :not(.tch-bookv) { filter: blur(6px) brightness(.72); }
+/* Den öppnade boken */
+.tch-bookv { position: absolute; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; perspective: 1600px;
+  background: rgba(10, 8, 5, 0); transition: background .5s ease; }
+.tch-bookv.show { background: rgba(10, 8, 5, .3); }
+.bv-book { position: relative; width: var(--pw); height: var(--ph); transform-style: preserve-3d; transition: transform .55s cubic-bezier(.5, 0, .2, 1); }
+.bv-book.open { transform: translateX(50%); transition: transform .6s cubic-bezier(.5, 0, .2, 1); }
+.bv-page { position: absolute; inset: 0; border-radius: 3px 8px 8px 3px; background: #fbf6ea; overflow: hidden;
+  background-image: linear-gradient(90deg, transparent calc(14% - 1px), rgba(220, 80, 80, .45) calc(14% - 1px) 14%, transparent 14%),
+    repeating-linear-gradient(180deg, transparent 0 calc(var(--ph) * .068 - 1px), rgba(90, 130, 200, .35) calc(var(--ph) * .068 - 1px) calc(var(--ph) * .068));
+  box-shadow: 0 18px 40px rgba(0,0,0,.5), inset 8px 0 14px -6px rgba(0,0,0,.25); }
+.bv-right { padding: calc(var(--ph) * .1) 5% calc(var(--ph) * .05) 16%; }
+.bv-list { height: 100%; overflow-y: auto; scrollbar-width: thin; font: 500 calc(var(--ph) * .052) / calc(var(--ph) * .068) "Caveat", "Segoe Print", cursive; color: #34343a; }
+.bv-row { position: relative; display: flex; align-items: flex-start; gap: 6px; transition: opacity .25s, max-height .25s; max-height: 400px; }
+.bv-t { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.bv-t .pw { display: inline-block; }
+.bv-row.new .pw:not(.on) { opacity: 0; }
+.bv-row.new .pw.on { animation: tch-pw .2s linear backwards; }
+.bv-x { flex: none; width: calc(var(--ph) * .05); height: calc(var(--ph) * .05); margin-top: calc(var(--ph) * .01); padding: 3px; border: 0; border-radius: 50%; background: none; color: #b0a58f; cursor: pointer; opacity: .55; }
+.bv-x svg { width: 100%; height: 100%; display: block; }
+.bv-row:hover .bv-x, .bv-x:focus-visible { opacity: 1; color: #c92a2a; background: rgba(201, 42, 42, .08); }
+.tch-bookv.writing .bv-x { visibility: hidden; }
+.bv-row.struck .bv-t { position: relative; }
+.bv-row.struck .bv-t::after { content: ""; position: absolute; left: -2%; top: calc(var(--ph) * .036); height: 2px; width: 0; background: #c92a2a; border-radius: 2px; animation: bv-strike .4s ease-out forwards; }
+@keyframes bv-strike { to { width: 104%; } }
+.bv-row.gone { opacity: 0; max-height: 0; }
+.bv-empty { font-size: .85em; color: #8d8577; margin: 0; }
+.bv-cover { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 0 50%; transform: translateZ(1px); transition: transform .75s cubic-bezier(.55, 0, .25, 1); }
+.bv-book.open .bv-cover { transform: translateZ(1px) rotateY(-178deg); }
+.bv-front, .bv-back { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.bv-front { border-radius: 4px 10px 10px 4px; background: radial-gradient(120% 90% at 30% 30%, #9b2c3a 0%, #7a1f2b 55%, #5e1520 100%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 18px 40px rgba(0,0,0,.5); }
+.bv-back { transform: rotateY(180deg); border-radius: 8px 3px 3px 8px; padding: calc(var(--ph) * .1) 10% 6% 10%; color: #3a3a40;
+  background: #fbf6ea; box-shadow: inset -8px 0 14px -6px rgba(0,0,0,.25); font-family: "Caveat", "Segoe Print", cursive; }
+.bv-back h3 { margin: 0 0 .3em; font-size: calc(var(--ph) * .07); }
+.bv-back .bv-n { margin: 0 0 1em; font-size: calc(var(--ph) * .05); color: #7a1f2b; font-weight: 700; }
+.bv-back .bv-tip { margin: 0 0 .7em; font-size: calc(var(--ph) * .04); line-height: 1.25; color: #6b6458; }
+/* Stjärnan vid en klar fråga: skriv in i glosboken */
+.tch-star { position: absolute; left: calc(var(--pw, 400px) * -.135); top: calc(var(--sp, 30px) * 1.05); width: calc(var(--sp, 30px) * .95); height: calc(var(--sp, 30px) * .95);
+  padding: 2px; border: 0; background: none; cursor: pointer; color: #b7a77f; -webkit-tap-highlight-color: transparent; z-index: 2; }
+.tch-star svg { width: 100%; height: 100%; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.tch-star:hover { color: #e8a400; transform: scale(1.12) rotate(-6deg); }
+.tch-star.on { color: #f2b705; }
+.tch-star.on svg { fill: #ffd43b; stroke: #d99a00; }
+.tch-star.pop { animation: tch-starpop .45s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes tch-starpop { 40% { transform: scale(1.5) rotate(-18deg); } }
+/* Nästan rätt: grönt det som stämmer, rött det som är fel */
+.tch-dseg.ok { text-decoration: underline 2px #2f9e44; text-underline-offset: 4px; }
+.tch-dseg.bad { color: #c92a2a; text-decoration: underline wavy 2px #e03131; text-underline-offset: 4px; }
+.tch-po.tstruck .tch-po-t::after { background: #e03131; height: 2.5px; }
+.tch-po.tstruck { opacity: .7; }
+.tch-scene .tch-dbtns .tch-btn.tch-helpb { background: linear-gradient(180deg, #ffe3e3, #ffc9c9); color: #a61e1e; border-color: rgba(166, 30, 30, .3); }
+/* Läxlappen i slutet av lektionen */
+.tch-hwslip { position: absolute; z-index: 45; left: 50%; top: 50%; width: min(400px, calc(100% - 28px)); max-height: calc(100% - 40px); overflow-y: auto;
+  padding: 22px 20px 16px; border-radius: 4px; color: #3a3326; background: linear-gradient(180deg, #fff6bf, #ffec99);
+  box-shadow: 0 2px 0 #e0c95a, 0 22px 50px rgba(0,0,0,.45); font-family: system-ui, sans-serif;
+  transform: translate(-50%, -40%) rotate(-3deg) scale(.7); opacity: 0; transition: transform .5s cubic-bezier(.3, 1.4, .5, 1), opacity .3s; }
+.tch-hwslip.show { transform: translate(-50%, -50%) rotate(-1.5deg); opacity: 1; }
+.tch-hwslip.out { transform: translate(-50%, 20%) rotate(4deg) scale(.8); opacity: 0; }
+.tch-hwslip.taken { transform: translate(-150%, -160%) rotate(-12deg) scale(.25); opacity: 0; transition: transform .8s cubic-bezier(.5, 0, .3, 1), opacity .8s; }
+.hw-pin { position: absolute; left: 50%; top: -7px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff8787, #c92a2a 60%, #7a1010); box-shadow: 0 3px 4px rgba(0,0,0,.4); }
+.tch-hwslip h3 { margin: 0 0 4px; font: 700 1.7rem "Caveat", "Segoe Print", cursive; }
+.tch-hwslip .hw-sub { margin: 0 0 12px; font-size: .95rem; line-height: 1.35; }
+.hw-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.hw-it { position: relative; display: flex; align-items: flex-start; gap: 10px; cursor: pointer; font: 600 1.35rem/1.15 "Caveat", "Segoe Print", cursive; }
+.hw-it input { position: absolute; opacity: 0; pointer-events: none; }
+.hw-box { flex: none; width: 20px; height: 20px; margin-top: 2px; border: 2px solid #5c5340; border-radius: 3px; position: relative; }
+.hw-it input:checked + .hw-box::after { content: "✓"; position: absolute; left: 2px; top: -9px; font: 800 1.4rem "Caveat", cursive; color: #2b8a3e; }
+.hw-it input:not(:checked) ~ span { text-decoration: line-through; opacity: .5; }
+/* Läxan uppnålad i klassrummet */
+.tch-hwpin { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; width: 100%; margin: 4px 0 8px; padding: 12px 14px 10px; border: 0; border-radius: 3px;
+  text-align: left; cursor: pointer; color: #3a3326; background: linear-gradient(180deg, #fff6bf, #ffec99); box-shadow: 0 2px 0 #e0c95a, 0 6px 14px rgba(0,0,0,.25);
+  transform: rotate(-1deg); font-family: system-ui, sans-serif; }
+.tch-hwpin b { font-size: 1rem; } .tch-hwpin span { font-size: .9rem; opacity: .8; } .tch-hwpin em { margin-left: auto; font-style: normal; font-weight: 800; color: #2b8a3e; }
+.tch-hwpin:hover { transform: rotate(0deg) translateY(-1px); }
+.tch-hwpin.due { animation: tch-hwwig 2.4s ease-in-out infinite; }
+@keyframes tch-hwwig { 0%, 86%, 100% { transform: rotate(-1deg); } 90% { transform: rotate(1.5deg); } 95% { transform: rotate(-2.5deg); } }
+[data-anim="off"] .tch-hwpin, [data-anim="off"] .tch-hwslip, [data-anim="off"] .bv-book, [data-anim="off"] .bv-cover, [data-anim="off"] .tch-case { animation: none !important; transition: none !important; }

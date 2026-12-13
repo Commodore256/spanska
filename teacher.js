@@ -52,7 +52,7 @@ function tchMutate(id, fn, cfgId = activeId) {
 }
 function tchCurLoad() { const c = load("app.tchCur", null); return c && c.v === 1 && Array.isArray(c.queue) ? c : null; }
 // (frågornas rutor på pappret – pq och ta – är delar av sidan och sparas inte)
-function tchCurSave(c) { if (c) { c.at = Date.now(); save("app.tchCur", JSON.parse(JSON.stringify(c, (k, v) => k === "pq" || k === "ta" ? undefined : v))); } }
+function tchCurSave(c) { if (c && !c.homework) { c.at = Date.now(); save("app.tchCur", JSON.parse(JSON.stringify(c, (k, v) => k === "pq" || k === "ta" ? undefined : v))); } }
 
 // ---------- Prov och betyg ----------
 function tchExamsHere() { return typeof upcomingExams === "function" ? upcomingExams().filter(e => e.cfg === activeId) : []; }
@@ -198,13 +198,20 @@ function tchNormStep(s, mat) {
   if (!st.q) return null;
   st.hint = tchCut(s.hint, 220); st.explain = tchCut(s.explain, 320); st.topic = tchCut(s.topic, 40);
   st.key = Number.isInteger(s.card) && mat[s.card] ? mat[s.card].key : null;
+  // Mer hjälp (när man har svarat fel) och kortet till glosboken
+  const h = s.help && typeof s.help === "object" ? { say: tchCut(s.help.say, 220), board: tchLines(s.help.board).slice(0, 5) } : null;
+  st.help = h && (h.say || h.board.length) ? h : null;
+  st.note = s.note && typeof s.note === "object" && s.note.sv && s.note.es ? { sv: tchCut(s.note.sv, 150), es: tchCut(s.note.es, 230) } : null;
   if (type === "mc") {
-    const opts = (Array.isArray(s.options) ? s.options : []).map(o => tchCut(o, 110)).filter(Boolean).slice(0, 5);
+    const why0 = Array.isArray(s.why) ? s.why : [];
+    const raw = (Array.isArray(s.options) ? s.options : []).map((o, i) => [tchCut(o, 110), tchCut(why0[i], 200)]).filter(x => x[0]).slice(0, 5);
+    const opts = raw.map(x => x[0]), why = raw.map(x => x[1]);
     const a = Math.round(Number(s.answer));
     if (opts.length < 2 || !(a >= 0 && a < opts.length)) return null;
     // AI:n lägger ofta det rätta svaret först – blanda
     const order = shuffle(opts.map((_, i) => i));
     st.options = order.map(i => opts[i]); st.answer = order.indexOf(a);
+    st.why = order.map(i => why[i] || "");
   } else {
     st.answer = tchCut(s.answer, 260);
     if (!st.answer) return null;
@@ -273,7 +280,7 @@ function tchScene({ hud = false, lobby = false, owlLeft = false } = {}) {
     hudEl = el("div", "tch-hud"); sc.append(hudEl);
     P = { rig, df, ds, stack, tray, dbub, dbtns, dowl, dghost, dtyped, down: false };
     // Tryck utanför pappret: titta upp på tavlan igen
-    df.addEventListener("click", ev => { if (!ev.target.closest(".tch-sheet, .tch-dtray, .tch-case, .tch-casev, button, textarea, input, a")) tchLook(S, false); });
+    df.addEventListener("click", ev => { if (!ev.target.closest(".tch-sheet, .tch-dtray, .tch-case, .tch-casev, .tch-gbook, .tch-bookv, button, textarea, input, a")) tchLook(S, false); });
     // Pennfodralet på bänken
     const kase = el("div", "tch-case");
     kase.setAttribute("role", "button"); kase.tabIndex = 0;
@@ -281,7 +288,16 @@ function tchScene({ hud = false, lobby = false, owlLeft = false } = {}) {
     kase.innerHTML = tchCaseSvg();
     kase.onclick = () => tchCaseOpen(S);
     kase.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); tchCaseOpen(S); } };
-    df.append(kase);
+    // Glosboken ligger under pennfodralet: hovra → fodralet rullar av, tryck → boken öppnas
+    const book = el("div", "tch-gbook");
+    book.setAttribute("role", "button"); book.tabIndex = 0;
+    book.setAttribute("aria-label", "Glosbok – det du har sparat"); book.title = "Glosboken";
+    book.innerHTML = `<i class="gb-pages"></i><i class="gb-spine"></i><span class="gb-label">Glosbok</span><i class="gb-band"></i><b class="gb-n"></b>`;
+    book.onmouseenter = () => { if (!S.bookV) df.classList.add("bookhov"); };
+    book.onmouseleave = () => { if (!S.bookV) df.classList.remove("bookhov"); };
+    book.onclick = () => tchBookOpen(S);
+    book.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); tchBookOpen(S); } };
+    df.append(book, kase);
     // Tryck längst ner i klassrummet (mot bänken) när en fråga väntar: titta ner på pappret
     bf.addEventListener("click", ev => {
       if (ev.target.closest("button, a, input, textarea, .tch-board")) return;
@@ -627,6 +643,7 @@ function tchLook(S, down, { instant = false } = {}) {
   if (!down && S.df.contains(document.activeElement)) document.activeElement.blur();
   if (!down && S.stack) { S.penMouse = null; S.stack.classList.remove("penmode"); }
   if (!down && S.caseV) tchCaseClose(S);
+  if (!down && S.bookV && !S.bookV.classList.contains("writing")) tchBookClose(S);
   // Klar fråga + upp till tavlan → läraren börjar skriva 1,5 s efter att blicken är uppe (ingen "Fortsätt" behövs)
   clearTimeout(S.contT);
   const ce = S.contFor;
@@ -768,8 +785,9 @@ function tchPaperFocus(e) {
   if (!S?.down || e.done) return;
   if (e.penLive) setTimeout(() => tchPenIdle(S), 380);
   if (e.ta?.isConnected && !e.ta.readOnly) {
-    e.ta.focus({ preventScroll: true });
-    setTimeout(() => tchPaperShow(S, e.ta.closest(".tch-pa") || e.ta), 350);
+    const ta = e.ta;
+    ta.focus({ preventScroll: true });
+    setTimeout(() => { if (ta.isConnected) tchPaperShow(S, ta.closest(".tch-pa") || ta); }, 350);
   } else tchPaperShow(S, e.pq);
 }
 function tchPaperInput(e) {
@@ -1033,17 +1051,33 @@ function tchCaseSvg() {
 function tchCasePlace(S, W, H, hudB, side, center, pw, trayH) {
   const k = S.df.querySelector(".tch-case");
   if (!k) return;
-  let h, x, y, rot;
+  let h, x, y, rot, bk;   // bk: glosboken (förskjutning i bredder/höjder) och åt vilket håll fodralet rullar av
   if (side && center) {
     const room = (W - pw) / 2;
-    h = Math.min(330, (H - hudB) * .58, room * 1.6); x = room / 2; y = hudB + (H - hudB) * .46; rot = -7;
+    h = Math.min(330, (H - hudB) * .58, room * 1.25); x = room * .42; y = hudB + (H - hudB) * .44; rot = -7;
+    bk = { dx: .36, dy: .1, rx: -1.25, ry: .12, spin: -24 };
   } else if (side) {
     const left = 4 + pw + 12, room = W - left - 12, bottom = H - (S.tray.offsetHeight + 24);
-    h = Math.min(room * .78, 240); x = left + room / 2; y = hudB + Math.max(h * .2, (bottom - hudB) * .3); rot = -83;
+    h = Math.min(room * .7, 230); x = left + room / 2; y = hudB + Math.max(h * .2, (bottom - hudB) * .26); rot = -83;
+    bk = { dx: -.22, dy: .3, rx: .45, ry: -1.35, spin: 16 };
   } else {
-    h = Math.min(200, W * .46); x = h * .36; y = H - trayH - h * .22 - 26; rot = -78;
+    h = Math.min(190, W * .44); x = h * .36; y = H - trayH - h * .22 - 26; rot = -78;
+    bk = { dx: .42, dy: -.1, rx: -1.55, ry: .12, spin: -22 };
   }
   const w = h * .5;
+  const sw = Math.abs(Math.cos(rot * Math.PI / 180)) * w + Math.abs(Math.sin(rot * Math.PI / 180)) * h;   // bredd på skärmen
+  const shh = Math.abs(Math.sin(rot * Math.PI / 180)) * w + Math.abs(Math.cos(rot * Math.PI / 180)) * h;  // höjd på skärmen
+  const gb = S.df.querySelector(".tch-gbook");
+  if (gb) {
+    const bw = w * 1.36, bh = h * .9;
+    Object.assign(gb.style, { width: bw + "px", height: bh + "px", left: (x + bk.dx * sw - bw / 2) + "px", top: (y + bk.dy * shh - bh / 2) + "px" });
+    gb.style.setProperty("--rot", (rot + 5) + "deg");
+    S.bookRot = rot + 5;
+    k.style.setProperty("--rx", Math.round(bk.rx * sw) + "px");
+    k.style.setProperty("--ry", Math.round(bk.ry * shh) + "px");
+    k.style.setProperty("--spin", bk.spin + "deg");
+    tchBookBadge(S);
+  }
   Object.assign(k.style, { width: w + "px", height: h + "px", left: (x - w / 2) + "px", top: (y - h / 2) + "px" });
   k.style.setProperty("--rot", rot + "deg");
   S.caseRot = rot;
@@ -1229,6 +1263,308 @@ function tchNavGo(S, key) {
   else if (key === "hand") tchHand();
 }
 
+// =====================================================================
+//  📒 Glosboken: ligger under pennfodralet på bänken. ☆ vid en klar fråga → boken öppnas, pennan skriver in
+//  begreppet och boken stängs igen. Allt i glosboken läggs också i Mina kort; stryker man något i boken
+//  (öppna den själv) tas det bort ur Mina kort igen. Sparas per konfig i lsKey("tchBook").
+// =====================================================================
+function tchBookLoad() { const b = load(lsKey("tchBook"), []); return Array.isArray(b) ? b.filter(x => x && x.sv && x.es) : []; }
+function tchBookSave(b) { save(lsKey("tchBook"), b.slice(-500)); }
+// Kortet en fråga blir: kortet i materialet, AI:ns förslag eller frågan och svaret
+function tchNoteFor(s) {
+  if (s.note?.sv && s.note?.es) return { sv: s.note.sv, es: s.note.es };
+  if (s.key) { const it = tchItem(s.key); if (it?.sv && it?.es) return { sv: tchCut(String(it.sv), 150), es: tchCut(String(it.es), 230) }; }
+  const ans = s.type === "mc" ? s.options[s.answer] : s.answer;
+  const q = String(s.q || "").replace(/\s*[=:]\s*\?\s*$/, "").replace(/\s*\(\s*\?\s*\)\s*$/, "").trim();
+  return { sv: tchCut(q, 150), es: tchCut(ans, 230) };
+}
+function tchBookHas(note) { return tchBookLoad().some(x => sameText(x.sv, note.sv) && sameText(x.es, note.es)); }
+function tchBookAdd(note) {
+  const b = tchBookLoad();
+  if (b.some(x => sameText(x.sv, note.sv) && sameText(x.es, note.es))) return null;
+  const en = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), sv: note.sv, es: note.es, at: Date.now(), cardId: null };
+  if (typeof addToMyCards === "function" && addToMyCards(note.sv, note.es)) en.cardId = cards[0]?.id || null;
+  b.push(en); tchBookSave(b);
+  return en;
+}
+function tchBookRemove(id) {
+  const b = tchBookLoad(), en = b.find(x => x.id === id);
+  if (!en) return;
+  tchBookSave(b.filter(x => x.id !== id));
+  // Det som glosboken lade i Mina kort tas bort igen (hamnar i papperskorgen)
+  const c = en.cardId && typeof cardById === "function" ? cardById(en.cardId) : null;
+  if (c && typeof trashCards === "function") trashCards([c]);
+}
+function tchBookBadge(S) {
+  const n = tchBookLoad().length, b = S?.df?.querySelector(".tch-gbook .gb-n");
+  if (b) { b.textContent = n ? String(n) : ""; b.hidden = !n; }
+}
+// Stjärnan i marginalen vid en klar fråga
+function tchStar(e) {
+  if (!e?.pq || e.pq.querySelector(".tch-star")) return;
+  const note = tchNoteFor(e.s);
+  const b = el("button", "tch-star");
+  b.type = "button";
+  const draw = () => {
+    const has = tchBookHas(note);
+    b.classList.toggle("on", has);
+    b.innerHTML = `<svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>`;
+    b.title = has ? "Finns i glosboken" : "Skriv in i glosboken";
+    b.setAttribute("aria-label", b.title);
+  };
+  draw();
+  b.addEventListener("tchsync", draw);
+  b.onclick = ev => {
+    ev.stopPropagation();
+    const S = tchL?.S;
+    if (!S) return;
+    if (tchBookHas(note)) { tchBookOpen(S); return; }
+    playClass(b, "pop");
+    b.classList.add("on");
+    tchBookOpen(S, note).then(draw);
+  };
+  e.pq.append(b);
+}
+// Öppna glosboken (med note: skriv in den och stäng sedan av sig själv)
+function tchBookOpen(S, note = null) {
+  if (S.bookV || S.caseV || !S.df || !S.down) return Promise.resolve();
+  const gb = S.df.querySelector(".tch-gbook");
+  if (!gb) return Promise.resolve();
+  const W = S.df.clientWidth, H = S.df.clientHeight;
+  const ph = Math.round(Math.min(H * .74, 520, (W - 24) / 2 / .74)), pw = Math.round(ph * .74);
+  const v = el("div", "tch-bookv" + (note ? " writing" : ""));
+  const bk = el("div", "bv-book");
+  bk.style.setProperty("--pw", pw + "px"); bk.style.setProperty("--ph", ph + "px");
+  const page = el("div", "bv-page bv-right"), list = el("div", "bv-list");
+  page.append(list);
+  const cover = el("div", "bv-cover"), front = el("div", "bv-front"), back = el("div", "bv-back bv-page");
+  front.innerHTML = `<i class="gb-spine"></i><span class="gb-label">Glosbok</span><i class="gb-band"></i>`;
+  const n = el("p", "bv-n");
+  back.append(el("h3", "", "📒 Glosbok"), n, el("p", "bv-tip", "☆ vid en fråga skriver in den här. Allt i glosboken finns också i Mina kort."), el("p", "bv-tip", "✕ stryker ett begrepp – då tas det bort ur Mina kort igen."));
+  cover.append(front, back);
+  bk.append(page, cover);
+  v.append(bk);
+  const drawN = () => { const c = tchBookLoad().length; n.textContent = c ? `${c} ${c === 1 ? "begrepp" : "begrepp"}` : "Tom än så länge"; };
+  const row = en => {
+    const r = el("div", "bv-row"), t = el("span", "bv-t");
+    tchWords(t, `${en.sv} = ${en.es}`);
+    t.querySelectorAll(".pw").forEach(w => w.classList.add("on", "now"));
+    const x = el("button", "bv-x");
+    x.type = "button"; x.title = "Stryk"; x.setAttribute("aria-label", `Stryk ${en.sv}`);
+    x.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12 M18 6L6 18"/></svg>`;
+    x.onclick = ev => {
+      ev.stopPropagation();
+      if (r.classList.contains("struck")) return;
+      r.classList.add("struck");
+      sfx("pencil", .3);
+      tchBookRemove(en.id);
+      tchBookBadge(S); drawN();
+      document.querySelectorAll(".tch-star").forEach(st => st.dispatchEvent(new Event("tchsync")));
+      setTimeout(() => { r.classList.add("gone"); setTimeout(() => { r.remove(); if (!list.querySelector(".bv-row")) list.append(el("p", "bv-empty", "Tomt än så länge.")); }, 260); }, 520);
+    };
+    r.append(t, x);
+    return r;
+  };
+  const all = tchBookLoad();
+  if (all.length || note) all.forEach(en => list.append(row(en)));
+  else list.append(el("p", "bv-empty", "Tomt än så länge. Tryck på ☆ vid en fråga på pappret så skriver du in den här."));
+  drawN();
+  v.onclick = ev => { if (!S.bookBusy && !v.classList.contains("writing") && !ev.target.closest(".bv-x")) tchBookClose(S); };
+  S.df.append(v);
+  S.bookV = v; S.bookB = bk;
+  // Från bänken till mitten (samma storlek och vinkel som boken på bänken)
+  const r0 = gb.getBoundingClientRect(), dr = S.df.getBoundingClientRect();
+  S.bookFrom = `translate(${(r0.left + r0.width / 2) - (dr.left + W / 2)}px, ${(r0.top + r0.height / 2) - (dr.top + H / 2)}px) rotate(${S.bookRot || 0}deg) scale(${gb.offsetWidth / pw}, ${gb.offsetHeight / ph})`;
+  bk.style.transform = S.bookFrom;
+  S.df.classList.add("bookhov");
+  gb.classList.add("away");
+  S.df.classList.add("bookfocus");
+  sfx("tap");
+  const anim = animOn(), d = ms => anim ? ms : 0;
+  return new Promise(res => {
+    S.bookDone = res;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      v.classList.add("show");
+      bk.style.transform = "";
+      setTimeout(() => { bk.classList.add("open"); sfx("paper"); }, d(520));
+      if (note) setTimeout(() => {
+        if (!S.bookV) return;
+        const en = tchBookAdd(note);
+        list.querySelector(".bv-empty")?.remove();
+        tchBookBadge(S); drawN();
+        if (!en) return setTimeout(() => tchBookClose(S), d(700));
+        const r = row(en);
+        r.querySelectorAll(".pw").forEach(w => w.classList.remove("on", "now"));
+        r.classList.add("new");
+        list.append(r);
+        list.scrollTop = list.scrollHeight;
+        const t = tchPencil(r);
+        toast(`📒 "${tchCut(en.es, 40)}" skrevs in i glosboken`);
+        setTimeout(() => { v.classList.remove("writing"); tchBookClose(S); }, d(Math.round(t * 1000) + 1100));
+      }, d(1250));
+    }));
+  }).finally(() => {});
+}
+function tchBookClose(S) {
+  const v = S.bookV, bk = S.bookB;
+  if (!v || S.bookBusy) return;
+  S.bookBusy = true;
+  const anim = animOn(), d = ms => anim ? ms : 0;
+  bk.classList.remove("open");
+  setTimeout(() => { bk.style.transform = S.bookFrom; v.classList.remove("show"); S.df.classList.remove("bookfocus"); }, d(560));
+  setTimeout(() => {
+    v.remove();
+    S.df.querySelector(".tch-gbook")?.classList.remove("away");
+    S.df.classList.remove("bookhov");
+    S.bookV = S.bookB = null; S.bookBusy = false;
+    const done = S.bookDone; S.bookDone = null; done?.();
+    const e = tchL?.q?.e;
+    if (e && !e.done) tchPaperFocus(e);
+  }, d(1150));
+}
+
+// =====================================================================
+//  🆘 Mer hjälp: efter ett fel kan man be om mer hjälp. Läraren går till tavlan och visar ett mönster,
+//  en minnesregel eller första steget (AI:ns "help", annars något appen kan räkna fram själv).
+//  På flerval stryker läraren också ett av de felaktiga alternativen.
+// =====================================================================
+function tchLocalHelp(s) {
+  if (s.type === "mc") {
+    const lines = [];
+    if (s.hint) lines.push("Ledtråd: " + s.hint);
+    lines.push({ text: "Ett av alternativen har jag strukit åt dig.", cls: "yel" });
+    return lines;
+  }
+  const ans = String(s.answer || "").trim(), words = ans.split(/\s+/).filter(Boolean);
+  if (s.long || words.length > 5) return [`Börja så här: "${words.slice(0, Math.min(4, Math.ceil(words.length / 3))).join(" ")} …"`, s.hint ? "Ledtråd: " + s.hint : "Skriv med egna ord – det viktiga är innehållet."];
+  const pat = words.map(w => [...w].map((ch, i) => i === 0 || /[^\p{L}\p{N}]/u.test(ch) ? ch : "_").join(" ")).join("   ");
+  return [`Svaret har ${words.length} ${words.length === 1 ? "ord" : "ord"} och börjar med "${ans[0]}":`, { text: pat, cls: "yel" }, ...(s.hint ? ["Ledtråd: " + s.hint] : [])];
+}
+async function tchMoreHelp(e) {
+  const L = tchL, S = L?.S, s = e.s;
+  if (!L || L.busy || e.done || e.helped) return;
+  e.helped = true;
+  tchTray(S, []);
+  sfx("tap");
+  if (S.down) await tchLook(S, false);
+  if (tchL !== L || e.done) return;
+  const lines = [{ text: "Mer hjälp", cls: "tag" }, { text: s.q, cls: "q" }, ...(s.help?.board?.length ? s.help.board : tchLocalHelp(s))];
+  tchSay(S, s.help?.say || "Okej, vi tar det steg för steg – titta här.", "think");
+  const p = tchBoard(S, lines);
+  // Flerval: läraren stryker ett av de felaktiga alternativen (med rödpenna)
+  if (s.type === "mc" && e.pq) {
+    const left = [...e.pq.querySelectorAll(".tch-po:not(.crossed)")].filter(b => Number(b.dataset.i) !== s.answer);
+    const b = left[Math.floor(Math.random() * left.length)];
+    if (b && left.length > 1) { b.classList.add("crossed", "tstruck"); b.disabled = true; }
+  }
+  tchQCtl(e);
+  // Tillbaka ner till pappret när läraren har skrivit klart (och man hunnit läsa)
+  Promise.race([p, new Promise(r => setTimeout(r, 2600))]).then(() => setTimeout(() => {
+    if (tchL === L && L.q?.e === e && !e.done && !S.down) tchToPaper(e);
+  }, 2600));
+}
+// Skrivfråga nästan rätt: det som stämmer stryks under med grönt, det som är fel med rött
+function tchDiff(given, ans) {
+  const a = String(given || "").trim(), b = String(ans || "").trim();
+  if (!a || !b || a.length > 80 || b.length > 80) return null;
+  const na = stripAccents(a.toLowerCase()), nb = stripAccents(b.toLowerCase());
+  let p = 0; while (p < na.length && p < nb.length && na[p] === nb[p]) p++;
+  let q = 0; while (q < na.length - p && q < nb.length - p && na[na.length - 1 - q] === nb[nb.length - 1 - q]) q++;
+  if ((p + q) / Math.max(nb.length, 1) < .5) return null;
+  return { pre: a.slice(0, p), mid: a.slice(p, a.length - q), post: a.slice(a.length - q) };
+}
+function tchDiffShow(t, d) {
+  if (!t || !d) return;
+  t.replaceChildren();
+  const seg = (txt, cls) => { if (!txt) return; const sp = el("span", "tch-dseg " + cls); tchWords(sp, txt); sp.querySelectorAll(".pw").forEach(w => w.classList.add("on", "now")); t.append(sp); };
+  seg(d.pre, "ok"); seg(d.mid || "‸", "bad"); seg(d.post, "ok");
+}
+
+// =====================================================================
+//  📌 Läxan: det man svarade fel på i en lektion. Läraren ger en läxlapp i slutet – tar man läxan hamnar
+//  begreppen i glosboken (och Mina kort) och läraren påminner om ett läxförhör, i klassrummet och på startsidan.
+//  Sparas i "app.tchHw": [{ id, cfg, title, items: [{sv, es}], at, due, done }]
+// =====================================================================
+function tchHwAll() { const h = load("app.tchHw", []); return Array.isArray(h) ? h.filter(x => x && Array.isArray(x.items)) : []; }
+function tchHwSave(list) { save("app.tchHw", list.slice(-20)); }
+function tchHwPending(cfgId = activeId) { return tchHwAll().filter(h => !h.done && h.cfg === cfgId && h.items.length); }
+function tchHwDue(h) { return Date.now() >= (h.due || 0); }
+function tchHwSlip(S, cur) {
+  // Det man svarade fel på första gången (en gång per begrepp)
+  const seen = new Set(), items = [];
+  for (const q of cur.queue) {
+    if (q.k !== "step" || !q.missed || !q.s || q.s.type === "teach") continue;
+    const n = tchNoteFor(q.s), k = (n.sv + "|" + n.es).toLowerCase();
+    if (seen.has(k)) continue;
+    seen.add(k); items.push(n);
+  }
+  if (!items.length) return;
+  const slip = el("div", "tch-hwslip");
+  slip.setAttribute("role", "dialog"); slip.setAttribute("aria-label", "Läxlapp");
+  slip.append(el("i", "hw-pin"), el("h3", "", "📌 Läxa till nästa gång"), el("p", "hw-sub", "Det här var knepigt idag. Ta läxan så skriver jag in det i din glosbok och förhör dig sen."));
+  const ul = el("div", "hw-list");
+  const checks = items.slice(0, 8).map(n => {
+    const lab = el("label", "hw-it"), cb = el("input"); cb.type = "checkbox"; cb.checked = true;
+    lab.append(cb, el("i", "hw-box"), el("span", "", `${tchCut(n.sv, 60)} = ${tchCut(n.es, 70)}`));
+    ul.append(lab);
+    return [cb, n];
+  });
+  const take = tchBtn("📌 Ta läxan", () => {
+    const pick = checks.filter(([cb]) => cb.checked).map(([, n]) => n);
+    if (!pick.length) { close(); return; }
+    pick.forEach(n => tchBookAdd(n));
+    tchBookBadge(S);
+    const now = Date.now(), t = new Date(); t.setHours(t.getHours() + 3);
+    tchHwSave([...tchHwAll().filter(h => !(h.cfg === activeId && !h.done && h.title === cur.title)),
+      { id: now.toString(36), cfg: activeId, title: cur.title, items: pick, at: now, due: t.getTime(), done: false }]);
+    sfx("select");
+    toast(`📌 Läxan är sparad – ${pick.length} begrepp i glosboken. Jag påminner dig!`);
+    slip.classList.add("taken");
+    setTimeout(() => slip.remove(), 900);
+  }, "go");
+  const no = tchBtn("Inte nu", () => close(), "small");
+  const close = () => { slip.classList.add("out"); setTimeout(() => slip.remove(), 400); };
+  slip.append(ul, tchRow(no, take));
+  slip.addEventListener("click", ev => ev.stopPropagation());
+  S.sc.append(slip);
+  requestAnimationFrame(() => slip.classList.add("show"));
+  sfx("paper");
+}
+// Läxförhöret: en kort lektion som appen gör själv av läxans begrepp
+function tchHwSteps(h) {
+  const pool = [...h.items, ...cards.filter(c => c.sv && c.es).slice(0, 60)];
+  return shuffle(h.items.slice()).map(n => {
+    const long = wordCount(n.es) > 4;
+    if (long) {
+      const others = shuffle(pool.filter(x => !sameText(x.es, n.es)).map(x => x.es)).slice(0, 3);
+      if (others.length >= 2) {
+        const opts = shuffle([n.es, ...others]);
+        return { type: "mc", say: "Vilket stämmer?", q: tchCut(n.sv, 200), options: opts.map(o => tchCut(o, 110)), answer: opts.indexOf(n.es), why: opts.map(() => ""), hint: "", explain: `${n.sv} = ${n.es}`, topic: "Läxa", note: n };
+      }
+    }
+    const lang = isLanguage();
+    return { type: "write", say: "Skriv svaret på pappret.", q: lang ? `${n.sv} = ?` : tchCut(n.sv, 200), answer: n.es, accept: [], long, hint: `Börjar med "${String(n.es).trim().slice(0, 2)}…"`, explain: `${n.sv} = ${n.es}`, topic: "Läxa", note: n };
+  });
+}
+function tchStartHw(hwId) {
+  const h = tchHwAll().find(x => x.id === hwId);
+  if (!h) return;
+  tchStartLesson(tchSelExam(), null, { hw: h });
+}
+function tchHwFinish(L, cur, S) {
+  const n = cur.asked, score = n ? Math.round(100 * cur.right / n) : 100, pass = score >= 80;
+  if (pass) tchHwSave(tchHwAll().map(h => h.id === cur.homework ? { ...h, done: Date.now() } : h));
+  else tchHwSave(tchHwAll().map(h => h.id === cur.homework ? { ...h, due: Date.now() + 3 * 3600000 } : h));
+  const bonus = pass ? 15 : 5, lvl = addXP(bonus);
+  showXP({ gained: bonus, levelUp: lvl }, S.board);
+  tchBoard(S, ["# Läxförhöret", { text: `${cur.right} av ${n} rätt direkt (${score} %)`, cls: pass ? "ok" : "yel" }, pass ? "Läxan är klar – snyggt jobbat!" : "Nästan! Läxan ligger kvar – vi tar den igen lite senare."]);
+  tchSay(S, pass ? "Läxan är avklarad! Du har verkligen övat – det märks." : "Bra kämpat! Öva lite till i glosboken så tar vi förhöret igen.", pass ? "celebrate" : "happy");
+  sfx(pass ? "complete" : "goal");
+  if (pass && animOn() && typeof chParticles === "function") setTimeout(() => { if (S.sc.isConnected) chParticles(S.sc, S.board, { n: 30, colors: ["#ffe066", "#8ce99a", "#a5d8ff", "#ffa8c5", "#fff"], speed: 1, confetti: true }); }, 400);
+  tchHudUpdate();
+  tchDesk(S, [tchRow(tchBtn("Till klassrummet", tchLeave, "go"))]);
+}
+
 // Knapparna medan en fråga är öppen (på tavlan och nere på bänken)
 function tchQCtl(e) {
   const L = tchL, S = L.S, s = e.s;
@@ -1252,13 +1588,13 @@ function tchQCtl(e) {
       }
       parts.push(acc);
     }
-    parts.push(tchRow(tchHintBtn(e), tchBtn("Lämna in ✓", () => tchSubmitWrite(e), "go")));
-  } else parts.push(tchRow(el("span", "tch-note", "Kryssa i rätt svar på pappret"), tchHintBtn(e)));
+    parts.push(tchRow(tchHintBtn(e), tchHelpBtn(e), tchBtn("Lämna in ✓", () => tchSubmitWrite(e), "go")));
+  } else parts.push(tchRow(el("span", "tch-note", "Kryssa i rätt svar på pappret"), tchHintBtn(e), tchHelpBtn(e)));
   tchTray(S, parts);
 }
 function tchDoneCtl() {
   const S = tchL.S, e = tchL.cur?.queue[tchL.cur.pos];
-  if (e?.pq) e.pq.classList.add("tch-qdone");
+  if (e?.pq) { e.pq.classList.add("tch-qdone"); if (e.s && e.s.type !== "teach") tchStar(e); }
   if (e) e.penLive = false;
   S.contFor = e;   // frågan är klar: tittar man upp på tavlan går lektionen vidare av sig själv
   if (S.stack) { S.stack.classList.remove("penmode"); setTimeout(() => { if (!tchPenQ(S)) tchPenRest(S); }, 650); }
@@ -1306,7 +1642,8 @@ function tchLobbyDraw(active = tchPageActive(), force = false) {
   const resumable = cur && cur.cfg === activeId && cur.ctx === id && cur.pos > 0 && Date.now() - cur.at < 5 * 86400000 ? cur : null;
   const next = tchNextLesson(ctx);
   const needPlan = !!(ex && grade && (!ctx.plan || (ctx.plan.grade && ctx.plan.grade !== grade)));
-  const sig = JSON.stringify([ai, activeId, ex?.id, ex?.date, grade, ctx.plan?.at, ctx.plan?.lessons.map(l => l.id + (l.done ? 1 : 0)), ctx.hist.length, !!resumable, exams.length, todayKey()]);
+  const hwP = tchHwPending();
+  const sig = JSON.stringify([ai, activeId, ex?.id, ex?.date, grade, ctx.plan?.at, ctx.plan?.lessons.map(l => l.id + (l.done ? 1 : 0)), ctx.hist.length, !!resumable, exams.length, todayKey(), hwP.map(h => h.id + ":" + (tchHwDue(h) ? 1 : 0))]);
   if (needPlan && active && ai) { L.sig = ""; tchLobbyPlan(ex, ctx.plan ? `Du siktar nu på ${grade} – jag gör om planen så att den passar.` : ""); return; }
   if (sig === L.sig && !force) return;
   L.sig = sig;
@@ -1332,7 +1669,7 @@ function tchLobbyDraw(active = tchPageActive(), force = false) {
   if (!ex && !ctx.plan) {
     tchBoard(S, ["# Klassrummet", `Inga prov i ${cfg().name} i kalendern.`, "Lägg in ett prov – då gör jag en plan", "som ser till att du klarar det.", { text: "Eller så pluggar vi ändå!", cls: "yel" }]);
     tchSay(S, "Hej! Inget prov i sikte – men vi kan alltid lära oss något. Vill du att jag gör en plan för det du har i dina kortlekar?", "wave");
-    parts.push(tchRow(tchBtn("▶ Gör en plan", () => tchLobbyPlan(null), "go"), tchBtn("📅 Lägg in ett prov", () => showCalendar())), tchWishForm(ex));
+    parts.push(tchHwPin(), tchRow(tchBtn("▶ Gör en plan", () => tchLobbyPlan(null), "go"), tchBtn("📅 Lägg in ett prov", () => showCalendar())), tchWishForm(ex));
     tchDesk(S, parts);
     return;
   }
@@ -1372,7 +1709,10 @@ function tchLobbyDraw(active = tchPageActive(), force = false) {
   else if (ctx.plan.focus?.length) lines.push({ text: "Fokus: " + ctx.plan.focus.slice(0, 3).join(", "), cls: "blue tsm" });
   tchBoard(S, lines);
   const say = tchInitiative(ex, ctx, next, resumable);
-  tchSay(S, say.text, say.mood);
+  const hw = hwP.find(tchHwDue);
+  if (hw && !resumable) tchSay(S, `Innan vi kör vidare – har du övat på läxan? ${hw.items.length} begrepp från "${tchCut(hw.title, 30)}". Ett snabbt läxförhör tar bara ett par minuter!`, "wave");
+  else tchSay(S, say.text, say.mood);
+  parts.push(tchHwPin());
   const main = [];
   if (resumable) main.push(tchBtn("▶ Fortsätt lektionen", () => tchStartLesson(ex, resumable.lessonId, { resume: true }), "go"), tchBtn("Börja om", () => { save("app.tchCur", null); tchStartLesson(ex, resumable.lessonId); }));
   else if (next) main.push(tchBtn(`▶ ${tchCut(next.title, 34)}`, () => tchStartLesson(ex, next.id), "go"));
@@ -1384,6 +1724,16 @@ function tchLobbyDraw(active = tchPageActive(), force = false) {
   small.classList.add("small");
   parts.push(small);
   tchDesk(S, parts);
+}
+// Läxlappen som sitter uppnålad i klassrummet (en knapp till läxförhöret)
+function tchHwPin() {
+  const h = tchHwPending()[0];
+  if (!h) return null;
+  const b = el("button", "tch-hwpin" + (tchHwDue(h) ? " due" : ""));
+  b.type = "button";
+  b.innerHTML = `<i class="hw-pin"></i><b>📌 Läxa</b><span>${h.items.length} begrepp · ${tchCut(h.title, 30)}</span><em>Gör läxförhöret →</em>`;
+  b.onclick = () => tchStartHw(h.id);
+  return b;
 }
 // "Säg till läraren vad du behöver lära dig" → en lektion om det direkt
 function tchWishForm(ex) {
@@ -1438,7 +1788,7 @@ async function tchLobbyPlan(ex, why = "") {
 //  Lektionen (en egen vy i helskärm)
 // =====================================================================
 let tchL = null;   // { S, ex, id, cur, sess, busy, finished }
-function tchStartLesson(ex, lessonId, { resume = false } = {}) {
+function tchStartLesson(ex, lessonId, { resume = false, hw = null } = {}) {
   if (!aiEnabled()) { toast("Koppla AI:n först"); return; }
   if (ex && ex.cfg !== activeId) switchConfig(ex.cfg);
   titleEl.textContent = "Klassrummet";
@@ -1452,6 +1802,19 @@ function tchStartLesson(ex, lessonId, { resume = false } = {}) {
   document.addEventListener("keydown", tchL.keyH);
   tchHud();
   sfx("bell");
+  // Läxförhör: appen gör frågorna själv av läxans begrepp
+  if (hw) {
+    const steps = tchHwSteps(hw);
+    tchL.cur = {
+      v: 1, cfg: activeId, ctx: tchL.id, lessonId: null, homework: hw.id, title: "Läxförhör", keys: [],
+      queue: [{ k: "intro", say: "Dags för läxförhör! Visa vad du har övat på.", board: ["# Läxförhör", `${hw.items.length} begrepp från "${tchCut(hw.title, 40)}"`, "Minst 80 % rätt direkt → läxan är klar!"] },
+        ...steps.map((s, i) => ({ k: "step", s, uid: "h" + i })), { k: "outro" }],
+      pos: 0, right: 0, asked: 0, mistakes: [], wrongRun: 0, remed: 2, areas: {}
+    };
+    tchHud();
+    tchStep();
+    return;
+  }
   const saved = resume ? tchCurLoad() : null;
   if (saved && saved.ctx === tchL.id && saved.cfg === activeId && saved.lessonId === lessonId) {
     for (const q of saved.queue) { delete q.pq; delete q.ta; }
@@ -1623,6 +1986,12 @@ function tchAsk(e) {
     if (tchL === L && L.q === q && !e.done && !S.down) tchToPaper(e);
   }, 450));
 }
+function tchHelpBtn(e) {
+  if (!(e.tries >= 1) || e.helped || e.done) return null;
+  const b = tchBtn("🆘 Mer hjälp", () => tchMoreHelp(e), "small tch-helpb");
+  b.onmousedown = ev => ev.preventDefault();
+  return b;
+}
 function tchHintBtn(e) {
   if (!e.s.hint) return null;
   const b = tchBtn("💡 Ledtråd", () => { tchSay(tchL.S, "Ledtråd: " + e.s.hint, "think"); b.disabled = true; e.hinted = true; }, "small");
@@ -1695,20 +2064,38 @@ function tchResult(e, ok, given, fromEl, extra = {}) {
     tchDoneCtl();
     // Rätt svar: titta upp på tavlan efter en stund (längre tid när det finns mer att läsa på pappret)
     const wait = tchUpDelay(s);
-    if (wait != null) setTimeout(() => { if (tchL === L && L.cur === cur && cur.queue[cur.pos] === e && S.down) tchLook(S, false); }, wait);
+    // (inte medan glosboken eller pennfodralet är öppet – då väntar läraren)
+    const up = () => { if (tchL === L && L.cur === cur && cur.queue[cur.pos] === e && S.down) { if (S.bookV || S.caseV) setTimeout(up, 900); else tchLook(S, false); } };
+    if (wait != null) setTimeout(up, wait);
   } else if (first) {
+    e.missed = true;
     if (counts) { cur.asked++; tchArea(cur, topic, false); }
     L.sess.answer(item, false, fromEl, "teach", !counts, true);
     if (s.type === "write") tchAdd(S, [{ text: "✗ " + tchCut(given, 120), cls: "bad" }]);
-    tchSay(S, s.hint && !e.hinted ? "Inte riktigt. Ledtråd: " + s.hint : "Inte riktigt – försök en gång till!", "think");
+    // Läraren säger vad som var fel (inte bara att det var fel): varför alternativet är fel, eller vilken del av svaret
+    const pi = fromEl?.dataset?.i != null ? Number(fromEl.dataset.i) : -1;
+    const why = s.type === "mc" && pi >= 0 ? s.why?.[pi] : "";
+    const dif = s.type === "write" && !g ? tchDiff(given, s.answer) : null;
+    let say = why ? `Inte riktigt – ${why.replace(/[.!?]?\s*$/, ".")}` : dif ? "Nästan! Det gröna stämmer – titta på det röda." : "Inte riktigt.";
+    if (s.hint && !e.hinted) say += " Ledtråd: " + s.hint;
+    else if (!why && !dif) say += " Försök en gång till!";
+    tchSay(S, say + (e.helped ? "" : " (Fastnar du? Tryck på 🆘 Mer hjälp.)"), "think");
     e.hinted = true;
+    const help = [];
+    if (why) help.push(["✗ " + tchCut(why, 140), "red"]);
+    if (g?.good?.length) help.push(["✓ " + tchCut(g.good[0], 140), "green"]);
+    if (g?.missing?.length) help.push(["Tänk på: " + tchCut(g.missing[0], 140), "red"]);
     // Pappret: det felaktiga stryks över, och man försöker igen (en ny rad att skriva på, eller en annan ruta)
     if (s.type === "write") {
-      tchFreeze(e, true);
+      if (dif) tchDiffShow(tchFreeze(e, false), dif); else tchFreeze(e, true);
+      if (help.length) tchPen(e, help);
       e.pq?.append(tchPaperInput(e));
       const sh = e.pq?.closest(".tch-sheet"); if (sh) tchRows(sh);
       setTimeout(() => tchPaperFocus(e), 200);
-    } else if (fromEl?.classList?.contains("tch-po")) fromEl.classList.add("crossed");
+    } else {
+      if (fromEl?.classList?.contains("tch-po")) fromEl.classList.add("crossed");
+      if (help.length) tchPen(e, help);
+    }
     tchQCtl(e);
     setTimeout(() => tchPenIdle(S), 700);
   } else {
@@ -1828,6 +2215,9 @@ function tchFinish() {
   if (S.down) { tchTray(S, []); tchLook(S, false).then(() => { if (tchL === L) tchFinish(); }); return; }
   L.finished = true;
   tchNav(S, null); S.nav?.classList.add("gone");
+  if (cur.homework) return tchHwFinish(L, cur, S);
+  // Läxlappen: det man svarade fel på
+  setTimeout(() => { if (tchL === L && L.finished && S.sc.isConnected) tchHwSlip(S, cur); }, animOn() ? 2600 : 300);
   const n = cur.asked, score = n ? Math.round(100 * cur.right / n) : 100;
   const hard = Object.entries(cur.areas).filter(([, a]) => a.w > 0).sort((a, b) => b[1].w - a[1].w).slice(0, 3).map(([t]) => t);
   let nextL = null;
@@ -1935,7 +2325,10 @@ function tchGoClass(ex) {
 //  Läraren tar initiativ: en pratbubbla med ugglan på startsidan ibland
 // =====================================================================
 function tchNudgeMsg() {
-  if (!aiEnabled() || !tchOn()) return null;
+  if (!tchOn()) return null;
+  const hw = tchHwPending().find(tchHwDue);
+  if (hw) return { u: 3, hw: hw.id, text: `Glöm inte läxan! ${hw.items.length} begrepp från "${tchCut(hw.title, 34)}". Ett snabbt läxförhör tar bara ett par minuter – och ger bonus-XP.` };
+  if (!aiEnabled()) return null;
   const ex = tchSelExam(), ctx = tchGet(tchCtxId(ex)), next = tchNextLesson(ctx);
   const cur = tchCurLoad(), resum = cur && cur.cfg === activeId && cur.ctx === tchCtxId(ex) && cur.pos > 0;
   if (!ex) {
@@ -1973,9 +2366,9 @@ function tchNudgeCheck() {
   const maxDay = m.u < 0 ? 1 : 1 + Math.min(3, m.u);
   if (shown >= maxDay || now - (st.at || 0) < gapH * 3600000) return;
   save("app.tchNudge", { at: now, day: today, n: shown + 1, snooze: 0 });
-  tchNudgeShow(m.text);
+  tchNudgeShow(m.text, m.hw);
 }
-function tchNudgeShow(text) {
+function tchNudgeShow(text, hwId = null) {
   document.querySelector(".tch-nudge")?.remove();
   const box = el("div", "tch-nudge");
   box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Meddelande från läraren");
@@ -1983,7 +2376,7 @@ function tchNudgeShow(text) {
   const bub = el("div", "tch-nudge-bub");
   const x = el("button", "tch-nudge-x"); x.type = "button"; x.setAttribute("aria-label", "Stäng");
   x.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12 M18 6L6 18"/></svg>`;
-  const go = el("button", "tch-btn go", "Till klassrummet"); go.type = "button";
+  const go = el("button", "tch-btn go", hwId ? "📌 Gör läxan" : "Till klassrummet"); go.type = "button";
   const no = el("button", "tch-btn small", "Inte nu"); no.type = "button";
   const row = el("div", "tch-row");
   row.append(go, no);
@@ -2001,6 +2394,7 @@ function tchNudgeShow(text) {
   };
   go.onclick = () => {
     hide(0);
+    if (hwId) { tchStartHw(hwId); return; }
     const i = typeof pgIdx === "function" ? pgIdx("teach") : -1;
     if (currentView === "home" && view.querySelector(".pager") && i >= 0) pgGo(i); else tchGoClass(tchSelExam());
   };

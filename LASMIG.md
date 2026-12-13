@@ -376,6 +376,15 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
   Tryck längst ner i klassrummet (`.tch-bface`, nedre 45 %) när en fråga väntar → ner till pappret.
 - Auto-fortsätt: `tchDoneCtl` sätter `S.contFor = e`; `tchLook(S, false)` startar `S.contT` → `tchNext()` 1,5 s efter att blicken
   är uppe (1,1 s animation). `tchNext` nollar `contFor`.
+- Glosboken (`tchBookLoad/Save/Add/Remove`, `tchNoteFor`, `tchStar`, `tchBookOpen`, `tchBookClose`): `lsKey("tchBook")` = [{id, sv, es, at, cardId}].
+  `.tch-gbook` under fodralet (placeras i `tchCasePlace`, `bk` = förskjutning och åt vilket håll fodralet rullar: `--rx/--ry/--spin`,
+  `df.bookhov`). ☆ (`.tch-star`) i marginalen när en fråga är klar. `tchBookAdd` lägger också i Mina kort (`addToMyCards`, cardId);
+  `tchBookRemove` lägger kortet i papperskorgen. Kortet: AI:ns `note` → kortet i materialet (`s.key`) → frågan/svaret.
+- Mer hjälp (`tchHelpBtn`, `tchMoreHelp`, `tchLocalHelp`, `tchDiff`, `tchDiffShow`): efter ett fel. AI:n ger per fråga `why` (varför varje
+  felaktigt alternativ är fel), `help` {say, board} och `note` (worker.js TEACH_STEP_FORMAT). Utan dem: mönster/första ord/ledtråd.
+- Läxan (`tchHwSlip`, `tchHwPin`, `tchHwSteps`, `tchStartHw`, `tchHwFinish`): "app.tchHw" = [{id, cfg, title, items, at, due, done}].
+  Läxlapp efter lektionen (frågor med `e.missed`), uppnålad i klassrummet, påminnelse i `tchNudgeMsg` (u: 3) när `due` har passerat.
+  Läxförhöret = `tchStartLesson(ex, null, { hw })` med `cur.homework` (sparas inte i app.tchCur, ingen plan/hist).
 - Menyn nere till vänster (`tchNavBuild`, `tchNav(S, fn, label, hint)`, `tchNavSync`, `tchNavToggle`, `tchNavGo`): `.tch-nav` i scenen,
   rund knapp som morphar till en meny (Räck upp handen, Tillbaka, Fortsätt). `S.navNext` = vad Fortsätt gör (null = grå); `.can-next` gör knappen
   grön med pil, `.hint` pulserar (genomgångar). Tangenter: →/Enter, ←, Esc. `.has-nav` ger plats åt den i `.tch-desk`/`.tch-dtray`.
