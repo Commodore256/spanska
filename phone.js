@@ -51,7 +51,12 @@ const PH_CONTACTS = [
   { id: "doctor", who: "Doctor Vidal", sv: "Läkare på en vårdcentral", role: "läkare på en vårdcentral som tar emot tidsbokningar i telefon", icon: "doctor", c1: "#ff8787", c2: "#c92a2a", voice: "alvaro",
     mission: "Boka en tid: säg vad du har för besvär, hur länge du har haft dem och när du kan komma.", goals: ["Beskriv besväret", "Säg hur länge du haft det", "Boka en tid"] }
 ];
-const PH_LEVELS = [{ id: "easy", name: "Lätt", rate: .8 }, { id: "mid", name: "Mellan", rate: .9 }, { id: "hard", name: "Svår", rate: 1 }];
+// Nivån: hur personen pratar (servern), hur fort rösten går och hur mycket hjälp man får
+const PH_LEVELS = [
+  { id: "easy", name: "Lätt", rate: .8, play: .9, about: "Korta, enkla meningar och långsam röst. Svenskan visas direkt." },
+  { id: "mid", name: "Mellan", rate: .9, play: 1, about: "Vardagsspråk i lugnt tempo. Tryck för svenska." },
+  { id: "hard", name: "Svår", rate: 1, play: 1, about: "Som på riktigt: naturligt tempo, uttryck och överraskningar. Ingen översättning." }
+];
 let PH = null, phVoiceOff = false;
 
 if (typeof MODES !== "undefined") MODES.push({
@@ -88,13 +93,17 @@ function showPhone(deck, tab = "contacts") {
         <div class="ph-seg" role="radiogroup" aria-label="Nivå">${PH_LEVELS.map(l => `<button type="button" data-l="${l.id}" class="${l.id === p.level ? "on" : ""}">${l.name}</button>`).join("")}</div>
         <label class="ph-auto"><input type="checkbox" ${p.auto ? "checked" : ""}><span>Mikrofonen startar själv</span></label>
       </div>
+      <p class="ph-lvlabout"></p>
       <div class="ph-tabs"><button type="button" data-t="contacts">Kontakter</button><button type="button" data-t="recent">Senaste</button></div>
       <div class="ph-list"></div>
       <p class="ph-note"></p>
     </div>`;
+  const about = () => { root.querySelector(".ph-lvlabout").textContent = PH_LEVELS.find(l => l.id === phPrefs().level).about; };
+  about();
   root.querySelectorAll(".ph-seg button").forEach(b => b.onclick = () => {
     const q = phPrefs(); q.level = b.dataset.l; phSavePrefs(q); sfx("select");
     root.querySelectorAll(".ph-seg button").forEach(x => x.classList.toggle("on", x === b));
+    about();
   });
   root.querySelector(".ph-auto input").onchange = e => { const q = phPrefs(); q.auto = e.target.checked; phSavePrefs(q); };
   const list = root.querySelector(".ph-list");
@@ -189,7 +198,7 @@ function phCall(c, deck) {
     <div class="ph-top">
       <span class="ph-status">Ringer …</span>
       <div class="ph-avwrap"><i class="ph-ring r1"></i><i class="ph-ring r2"></i><i class="ph-ring r3"></i></div>
-      <b class="ph-name"></b><small class="ph-role"></small>
+      <b class="ph-name"></b><small class="ph-role"></small><span class="ph-lvl"></span>
     </div>
     <div class="ph-mission"><button type="button" class="ph-mhead"><span>Uppdrag</span><small class="ph-mcount"></small></button><p class="ph-mtext"></p><ul class="ph-goals"></ul></div>
     <div class="ph-talk" aria-live="polite"></div>
@@ -208,6 +217,10 @@ function phCall(c, deck) {
   call.querySelector(".ph-avwrap").append(phAvatar(c, "big"));
   call.querySelector(".ph-name").textContent = c.who;
   call.querySelector(".ph-role").textContent = c.sv;
+  const lv = PH_LEVELS.find(l => l.id === PH.level) || PH_LEVELS[0];
+  call.querySelector(".ph-lvl").textContent = lv.name;
+  call.querySelector(".ph-lvl").classList.add("l-" + lv.id);
+  call.classList.add("lv-" + lv.id);
   call.querySelector(".ph-mtext").textContent = c.mission;
   const ul = call.querySelector(".ph-goals");
   c.goals.forEach(g => { const li = el("li"); li.innerHTML = `<span class="ph-chk">${phIcon("ok")}</span>`; li.append(el("span", "", g)); ul.append(li); });
@@ -320,7 +333,8 @@ function phLine(who, text, sv) {
   talk.querySelector(".ph-line.draft")?.remove();
   const line = el("div", "ph-line " + who);
   line.append(el("span", "ph-tx", text));
-  if (who === "ai" && sv) {
+  if (who === "ai" && sv && PH.level === "easy") line.append(el("span", "ph-sv", sv));      // Lätt: svenskan direkt
+  else if (who === "ai" && sv && PH.level !== "hard") {                                       // Svår: ingen översättning
     const b = el("button", "ph-svbtn", "Visa på svenska"); b.type = "button";
     b.onclick = () => { b.replaceWith(el("span", "ph-sv", sv)); sfx("flip"); talk.scrollTop = talk.scrollHeight; };
     line.append(b);
@@ -360,7 +374,8 @@ async function phSay(text, audio, then) {
       const src = PH.ac.createBufferSource();
       src.buffer = buf;
       // Lite långsammare på Lätt (rösten blir lite mörkare, men tydligare)
-      if (rate < 1) src.playbackRate.value = rate < .85 ? .9 : .95;
+      const lvp = (PH_LEVELS.find(l => l.id === PH.level) || PH_LEVELS[1]).play;
+      if (lvp < 1) src.playbackRate.value = lvp;
       src.connect(PH.ac.destination);
       src.onended = () => { if (PH?.src === src) PH.src = null; done(); };
       PH.src = src;

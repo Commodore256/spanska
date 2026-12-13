@@ -6912,3 +6912,8 @@ body.ph-calling .toast.show { transform: translate(-50%, 0); }
 @keyframes lg-passed { 30% { background: rgba(250, 82, 82, .28); } }
 .lg-row.lg-passedme { animation: lg-passedme .9s ease; }
 @keyframes lg-passedme { 30% { background: rgba(252, 196, 25, .3); } }
+
+.ph-lvlabout { margin: -2px 2px 8px; font-size: .82rem; color: var(--muted); }
+.ph-lvl { margin-top: 4px; padding: 2px 10px; border-radius: 999px; font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.ph-lvl.l-easy { color: #0b3d1a; background: #8ce99a; } .ph-lvl.l-mid { color: #3b2a00; background: #ffd43b; } .ph-lvl.l-hard { color: #fff; background: #fa5252; }
+.ph-call.compact .ph-lvl { display: none; }
