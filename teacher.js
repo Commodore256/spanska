@@ -273,7 +273,15 @@ function tchScene({ hud = false, lobby = false, owlLeft = false } = {}) {
     hudEl = el("div", "tch-hud"); sc.append(hudEl);
     P = { rig, df, ds, stack, tray, dbub, dbtns, dowl, dghost, dtyped, down: false };
     // Tryck utanför pappret: titta upp på tavlan igen
-    df.addEventListener("click", ev => { if (!ev.target.closest(".tch-sheet, .tch-dtray, button, textarea, input, a")) tchLook(S, false); });
+    df.addEventListener("click", ev => { if (!ev.target.closest(".tch-sheet, .tch-dtray, .tch-case, .tch-casev, button, textarea, input, a")) tchLook(S, false); });
+    // Pennfodralet på bänken
+    const kase = el("div", "tch-case");
+    kase.setAttribute("role", "button"); kase.tabIndex = 0;
+    kase.setAttribute("aria-label", "Pennfodral – byt penna"); kase.title = "Pennfodral – byt penna";
+    kase.innerHTML = tchCaseSvg();
+    kase.onclick = () => tchCaseOpen(S);
+    kase.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); tchCaseOpen(S); } };
+    df.append(kase);
     // Tryck längst ner i klassrummet (mot bänken) när en fråga väntar: titta ner på pappret
     bf.addEventListener("click", ev => {
       if (ev.target.closest("button, a, input, textarea, .tch-board")) return;
@@ -580,6 +588,7 @@ function tchPaperLayout(S) {
   const trayH = side ? 0 : S.tray.offsetHeight;
   S.ds.style.top = hudB + "px"; S.ds.style.bottom = trayH + "px";
   const pw = side ? pwSide : size(H - hudB - trayH - 22);
+  tchCasePlace(S, W, H, hudB, side, center, side ? pwSide : pw, trayH);
   if (S.pw === pw) return;
   S.pw = pw;
   const ph = pw * TCH_PAPER_RATIO, sp = ph * TCH_PSP;
@@ -590,6 +599,7 @@ function tchPaperLayout(S) {
   S.stack.querySelectorAll("textarea.tch-pin").forEach(tchGrow);
   S.stack.querySelectorAll(".tch-sheet").forEach(tchRows);
   S.df.style.setProperty("--penh", Math.round(Math.max(110, Math.min(200, sp * 5.2))) + "px");
+  S.df.style.setProperty("--ink", tchPenCur().ink);
   if (S.pen?.isConnected) { if (tchPenQ(S)) tchPenIdle(S); else tchPenRest(S, true); }
 }
 // Titta ner på pappret (true) eller upp på tavlan (false)
@@ -606,6 +616,7 @@ function tchLook(S, down, { instant = false } = {}) {
   }
   if (!down && S.df.contains(document.activeElement)) document.activeElement.blur();
   if (!down && S.stack) { S.penMouse = null; S.stack.classList.remove("penmode"); }
+  if (!down && S.caseV) tchCaseClose(S);
   if (down) { tchSkipWrite(S); if (!S.stack.querySelector(".tch-sheet:not(.away)")) tchNewSheet(S); }
   return new Promise(r => setTimeout(r, anim ? 1100 : 0));
 }
@@ -781,6 +792,7 @@ function tchTick(e, i, b) {
   const L = tchL;
   if (!L || e.done || L.busy || b.classList.contains("ticked") || b.classList.contains("crossed")) return;
   tchPenTick(L.S, b.querySelector(".tch-box") || b);
+  b.style.setProperty("--tick", tchPenCur().ink);
   b.classList.add("ticked");
   sfx("pencil", .22);
   // Tavlan (överblicken) visar samma sak
@@ -794,6 +806,7 @@ function tchFreeze(e, crossed = false) {
   const ta = e.ta;
   if (!ta?.isConnected) return null;
   const t = el("div", "tch-pans" + (crossed ? " crossed" : ""));
+  t.style.color = tchPenCur().ink;   // skrivet med den penna man hade
   tchWords(t, ta.value.trim());
   t.querySelectorAll(".pw").forEach(w => w.classList.add("on", "now"));
   ta.replaceWith(t);
@@ -847,11 +860,38 @@ function tchKey(ev) {
 //  över pappret, och när man skriver eller kryssar glider spetsen dit och skriver. Spetsen sitter där nästa
 //  bokstav kommer och pennan pekar snett ner åt höger, så den täcker inte det som redan står.
 // =====================================================================
-const TCH_PENCIL = `<svg viewBox="0 0 24 170" aria-hidden="true"><defs><linearGradient id="tchpb" x1="0" x2="1"><stop offset="0" stop-color="#d99a06"/><stop offset=".35" stop-color="#f6c535"/><stop offset=".7" stop-color="#f2b91c"/><stop offset="1" stop-color="#c88a04"/></linearGradient><linearGradient id="tchpw" x1="0" x2="1"><stop offset="0" stop-color="#c9935a"/><stop offset=".5" stop-color="#efc893"/><stop offset="1" stop-color="#c08a52"/></linearGradient><linearGradient id="tchpf" x1="0" x2="1"><stop offset="0" stop-color="#8d939a"/><stop offset=".45" stop-color="#e3e6ea"/><stop offset="1" stop-color="#7d838a"/></linearGradient></defs><path d="M12 0 L9.2 8 L14.8 8 Z" fill="#3a3a40"/><path d="M9.2 8 L14.8 8 L19 30 L5 30 Z" fill="url(#tchpw)"/><path d="M5 30 C7 27 9 31 12 28 C15 31 17 27 19 30 Z" fill="#f2b91c"/><rect x="5" y="29" width="14" height="111" fill="url(#tchpb)"/><path d="M9.7 31 V140 M14.3 31 V140" stroke="#c88a04" stroke-width=".7" opacity=".7"/><rect x="4.6" y="139" width="14.8" height="13" rx="1.5" fill="url(#tchpf)"/><path d="M4.6 143 H19.4 M4.6 147 H19.4" stroke="#6c7278" stroke-width=".8"/><rect x="5" y="151.5" width="14" height="17" rx="4" fill="#f08a9a"/><rect x="5" y="151.5" width="4" height="17" rx="2" fill="#fbb3be" opacity=".7"/></svg>`;
+// Pennorna i pennfodralet. Den man har valt ligger på bänken (och skriver i sin färg); dess plats i fodralet är tom.
+const TCH_PENS = [
+  { id: "hb", name: "Blyertspenna", body: "#f2b91c", lead: "#3a3a40", ink: "#45454b", hb: true },
+  { id: "yellow", name: "Gul", body: "#f5c518", lead: "#f2c200", ink: "#b08400" },
+  { id: "orange", name: "Orange", body: "#f76707", lead: "#f76707", ink: "#d9480f" },
+  { id: "red", name: "Röd", body: "#e03131", lead: "#e03131", ink: "#c92a2a" },
+  { id: "pink", name: "Rosa", body: "#e64980", lead: "#e64980", ink: "#c2255c" },
+  { id: "purple", name: "Lila", body: "#7048e8", lead: "#7048e8", ink: "#5f3dc4" },
+  { id: "brown", name: "Brun", body: "#8b5a2b", lead: "#7a4a1e", ink: "#6f4518" },
+  { id: "blue", name: "Blå", body: "#1c7ed6", lead: "#1c7ed6", ink: "#1864ab" },
+  { id: "navy", name: "Mörkblå", body: "#2f3b8f", lead: "#2f3b8f", ink: "#283593" },
+  { id: "green", name: "Grön", body: "#2f9e44", lead: "#2f9e44", ink: "#2b8a3e" },
+  { id: "black", name: "Svart", body: "#2b2c31", lead: "#1a1b1e", ink: "#1f2023" }
+];
+function tchPenCur() { const id = load("app.tchPen", "hb"); return TCH_PENS.find(p => p.id === id) || TCH_PENS[0]; }
+function tchMix(hex, k) {   // k < 0: mörkare, k > 0: ljusare
+  const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k));
+  return "#" + c.map(v => v.toString(16).padStart(2, "0")).join("");
+}
+let tchPU = 0;
+// En penna (spetsen uppåt i 0,0 → 24×170). Blyertspennan har metallhylsa och suddgummi, färgpennorna en målad ände.
+function tchPencilSvg(p) {
+  const u = "tp" + (++tchPU), d = tchMix(p.body, -.28), l = tchMix(p.body, .3);
+  const tail = p.hb
+    ? `<rect x="4.6" y="139" width="14.8" height="13" rx="1.5" fill="url(#f${u})"/><path d="M4.6 143 H19.4 M4.6 147 H19.4" stroke="#6c7278" stroke-width=".8"/><rect x="5" y="151.5" width="14" height="17" rx="4" fill="#f08a9a"/><rect x="5" y="151.5" width="4" height="17" rx="2" fill="#fbb3be" opacity=".7"/>`
+    : `<rect x="5" y="160" width="14" height="9" rx="1.5" fill="${d}"/><rect x="5" y="160" width="14" height="2.4" fill="#f1f3f5" opacity=".75"/>`;
+  return `<svg viewBox="0 0 24 170" aria-hidden="true"><defs><linearGradient id="b${u}" x1="0" x2="1"><stop offset="0" stop-color="${d}"/><stop offset=".35" stop-color="${l}"/><stop offset=".7" stop-color="${p.body}"/><stop offset="1" stop-color="${d}"/></linearGradient><linearGradient id="w${u}" x1="0" x2="1"><stop offset="0" stop-color="#c9935a"/><stop offset=".5" stop-color="#efc893"/><stop offset="1" stop-color="#c08a52"/></linearGradient><linearGradient id="f${u}" x1="0" x2="1"><stop offset="0" stop-color="#8d939a"/><stop offset=".45" stop-color="#e3e6ea"/><stop offset="1" stop-color="#7d838a"/></linearGradient></defs><path d="M12 0 L9.2 8 L14.8 8 Z" fill="${p.lead}"/><path d="M9.2 8 L14.8 8 L19 30 L5 30 Z" fill="url(#w${u})"/><path d="M5 30 C7 27 9 31 12 28 C15 31 17 27 19 30 Z" fill="${p.body}"/><rect x="5" y="29" width="14" height="${p.hb ? 111 : 132}" fill="url(#b${u})"/><path d="M9.7 31 V${p.hb ? 140 : 160} M14.3 31 V${p.hb ? 140 : 160}" stroke="${d}" stroke-width=".7" opacity=".6"/>${tail}</svg>`;
+}
 function tchPenEl(S) {
   if (S.pen?.isConnected) return S.pen;
   S.pen = el("div", "tch-pen rest");
-  S.pen.innerHTML = `<div class="tch-pen-in">${TCH_PENCIL}</div>`;
+  S.pen.innerHTML = `<div class="tch-pen-in">${tchPencilSvg(tchPenCur())}</div>`;
   S.stack.append(S.pen);
   tchPenRest(S, true);
   return S.pen;
@@ -952,6 +992,150 @@ function tchUpDelay(s) {
   if (!isLanguage() && sentences > 1) return null;
   return 4000;
 }
+// =====================================================================
+//  Pennfodralet: ligger på bänken. Hovra → dragkedjan dras upp en bit och pennorna kikar fram.
+//  Klicka → kameran zoomar in på fodralet (resten blir suddigt), det öppnas och vecklas ut.
+//  Hovra på en penna → den lyfts mot kameran med vit kant. Klicka → den väljs, allt går baklänges
+//  och pennan på bänken byts ut (den gamla läggs tillbaka i sin plats i fodralet).
+// =====================================================================
+function tchCaseSvg() {
+  const u = "cs" + (++tchPU);
+  const tips = ["#e03131", "#f5c518", "#1c7ed6", "#2f9e44", "#e64980", "#f76707", "#7048e8"]
+    .map((c, i) => `<g transform="translate(${130 + (i % 2) * 6} ${44 + i * 20}) rotate(-28)"><rect x="-2.6" y="0" width="5.2" height="18" fill="${c}"/><path d="M-2.6 0 L0 -6 L2.6 0 Z" fill="#efc893"/><path d="M-1 -3.6 L0 -6 L1 -3.6 Z" fill="${c}"/></g>`).join("");
+  const lens = "M140 24 C154 80 154 160 140 214 C126 160 126 80 140 24 Z";
+  return `<svg viewBox="0 0 150 300" aria-hidden="true"><defs><linearGradient id="f${u}" x1="0" x2="1"><stop offset="0" stop-color="#121a30"/><stop offset=".45" stop-color="#27345e"/><stop offset="1" stop-color="#0f1526"/></linearGradient><pattern id="p${u}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 2.5 H5" stroke="rgba(255,255,255,.05)" stroke-width="1.3"/></pattern><clipPath id="c${u}"><path d="${lens}"/></clipPath><linearGradient id="g${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(255,255,255,.12)"/><stop offset=".5" stop-color="rgba(255,255,255,0)"/><stop offset="1" stop-color="rgba(0,0,0,.18)"/></linearGradient></defs>
+<rect x="3" y="3" width="144" height="294" rx="28" fill="url(#f${u})"/><rect x="3" y="3" width="144" height="294" rx="28" fill="url(#p${u})"/><rect x="3" y="3" width="144" height="294" rx="28" fill="url(#g${u})"/>
+<g class="cs-gap"><path d="${lens}" fill="#0a0c13"/><g clip-path="url(#c${u})">${tips}</g><path d="M140 24 C154 80 154 160 140 214 M140 24 C126 80 126 160 140 214" fill="none" stroke="#b8925a" stroke-width="2.6" stroke-dasharray="1.3 1.5"/></g>
+<rect x="9" y="9" width="132" height="282" rx="22" fill="none" stroke="#0b1020" stroke-width="5"/><rect class="cs-teeth" x="9" y="9" width="132" height="282" rx="22" fill="none" stroke="#b8925a" stroke-width="3" stroke-dasharray="1.3 1.6"/>
+<g class="cs-slider"><rect x="134" y="20" width="12" height="14" rx="3" fill="#cfa86e" stroke="#7d5f32" stroke-width="1"/><rect x="136.5" y="32" width="7" height="20" rx="3.5" fill="#b8925a" stroke="#7d5f32" stroke-width="1"/><circle cx="140" cy="46" r="1.6" fill="#7d5f32"/></g>
+<rect x="3" y="3" width="144" height="294" rx="28" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="2"/></svg>`;
+}
+// Var fodralet ligger: till vänster om pappret (dator), till höger ovanför knapparna (mobilen på tvären)
+// eller snett nere till vänster över pappret (mobil på höjden)
+function tchCasePlace(S, W, H, hudB, side, center, pw, trayH) {
+  const k = S.df.querySelector(".tch-case");
+  if (!k) return;
+  let h, x, y, rot;
+  if (side && center) {
+    const room = (W - pw) / 2;
+    h = Math.min(330, (H - hudB) * .58, room * 1.6); x = room / 2; y = hudB + (H - hudB) * .46; rot = -7;
+  } else if (side) {
+    const left = 4 + pw + 12, room = W - left - 12, bottom = H - (S.tray.offsetHeight + 24);
+    h = Math.min(room * .78, 240); x = left + room / 2; y = hudB + Math.max(h * .2, (bottom - hudB) * .3); rot = -83;
+  } else {
+    h = Math.min(200, W * .46); x = h * .36; y = H - trayH - h * .22 - 4; rot = -78;
+  }
+  const w = h * .5;
+  Object.assign(k.style, { width: w + "px", height: h + "px", left: (x - w / 2) + "px", top: (y - h / 2) + "px" });
+  k.style.setProperty("--rot", rot + "deg");
+  S.caseRot = rot;
+}
+// Öppna fodralet
+function tchCaseOpen(S) {
+  if (S.caseV || !S.down) return;
+  const kase = S.df.querySelector(".tch-case"), cur = tchPenCur();
+  const W = S.df.clientWidth, H = S.df.clientHeight;
+  const bh = Math.round(Math.min(H * .7, 440, (W - 24) / 1.5)), bw = Math.round(bh * .5);
+  const v = el("div", "tch-casev");
+  const c = el("div", "cv-case");
+  c.style.setProperty("--bw", bw + "px"); c.style.setProperty("--bh", bh + "px");
+  const panel = (cls, ids) => {
+    const p = el("div", "cv-panel " + cls);
+    ids.forEach((id, i) => {
+      const pen = TCH_PENS.find(x => x.id === id);
+      const slot = el("i", "cv-slot"); slot.style.setProperty("--i", i); slot.style.setProperty("--n", ids.length);
+      const b = el("button", "cv-pen" + (id === cur.id ? " out" : ""));
+      b.type = "button"; b.dataset.id = id; b.title = pen.name; b.setAttribute("aria-label", "Välj " + pen.name.toLowerCase());
+      b.style.setProperty("--i", i); b.style.setProperty("--n", ids.length);
+      b.innerHTML = tchPencilSvg(pen);
+      b.onclick = ev => { ev.stopPropagation(); tchCasePick(S, id); };
+      p.append(slot, b);
+    });
+    p.append(el("i", "cv-strap"));
+    return p;
+  };
+  const base = panel("cv-base", ["yellow", "orange", "red", "pink", "purple"]);
+  const mk = (side, inner) => {
+    const f = el("div", "cv-flap " + side), out = el("div", "cv-out");
+    out.innerHTML = `<i class="cv-zipline"></i>${side === "r" ? '<i class="cv-pull"></i>' : ""}`;
+    f.append(inner, out);
+    return f;
+  };
+  const rIn = panel("cv-in", ["brown", "blue", "navy", "green", "black"]);
+  // Vänster flik: blyertspennans plats och pynt som man inte kan ta (vässare, suddgummi, linjal, kulspetspenna, nätficka)
+  const lIn = panel("cv-in cv-deco", ["hb"]);
+  lIn.querySelectorAll(".cv-pen, .cv-slot").forEach(x => { x.style.setProperty("--i", "2.15"); x.style.setProperty("--n", "3"); });
+  lIn.insertAdjacentHTML("afterbegin", `<i class="cv-sharp"><b></b></i><i class="cv-eraser"></i><i class="cv-ruler"></i><i class="cv-ball"></i><i class="cv-pocket"></i>`);
+  c.append(base, mk("l", lIn), mk("r", rIn));
+  v.append(c);
+  v.onclick = ev => { if (!ev.target.closest(".cv-pen")) tchCaseClose(S); };
+  S.df.append(v);
+  S.caseV = v; S.caseC = c;
+  // Startläge: där fodralet ligger på bänken (samma storlek och vinkel)
+  const kr = kase.getBoundingClientRect(), dr = S.df.getBoundingClientRect();
+  const kw = kase.offsetWidth, kh = kase.offsetHeight;
+  const from = `translate(${(kr.left + kr.width / 2) - (dr.left + W / 2)}px, ${(kr.top + kr.height / 2) - (dr.top + H / 2)}px) rotate(${S.caseRot || 0}deg) scale(${kw / bw}, ${kh / bh})`;
+  S.caseFrom = from;
+  c.style.transform = from;
+  kase.classList.add("away");
+  S.df.style.setProperty("--fx", (kr.left - dr.left + kr.width / 2) + "px");
+  S.df.style.setProperty("--fy", (kr.top - dr.top + kr.height / 2) + "px");
+  S.df.classList.add("casefocus");
+  sfx("tap");
+  const anim = animOn();
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    v.classList.add("show");
+    c.style.transform = "none";
+    setTimeout(() => { c.classList.add("unzip"); }, anim ? 520 : 0);
+    setTimeout(() => { c.classList.add("open-r"); sfx("paper"); }, anim ? 820 : 0);
+    setTimeout(() => { c.classList.add("open-l"); }, anim ? 1050 : 0);
+  }));
+  S.caseKey = ev => { if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); tchCaseClose(S); } };
+  document.addEventListener("keydown", S.caseKey, true);
+}
+// Välj en penna: den tas ur fodralet, den gamla läggs tillbaka, sedan stängs allt baklänges
+function tchCasePick(S, id) {
+  const c = S.caseC;
+  if (!c || S.caseBusy) return;
+  const old = tchPenCur();
+  if (id === old.id) return tchCaseClose(S);
+  const b = c.querySelector(`.cv-pen[data-id="${id}"]`), back = c.querySelector(`.cv-pen[data-id="${old.id}"]`);
+  b?.classList.add("taken");
+  back?.classList.remove("out");
+  back?.classList.add("back");
+  save("app.tchPen", id);
+  sfx("select");
+  setTimeout(() => tchCaseClose(S, true), animOn() ? 380 : 0);
+}
+function tchCaseClose(S, picked = false) {
+  const c = S.caseC, v = S.caseV;
+  if (!c || S.caseBusy) return;
+  S.caseBusy = true;
+  document.removeEventListener("keydown", S.caseKey, true);
+  const anim = animOn();
+  c.classList.remove("open-l");
+  setTimeout(() => c.classList.remove("open-r"), anim ? 230 : 0);
+  setTimeout(() => c.classList.remove("unzip"), anim ? 620 : 0);
+  setTimeout(() => {
+    c.style.transform = S.caseFrom;
+    v.classList.remove("show");
+    S.df.classList.remove("casefocus");
+  }, anim ? 820 : 0);
+  setTimeout(() => {
+    v.remove();
+    S.df.querySelector(".tch-case")?.classList.remove("away");
+    S.caseV = S.caseC = null; S.caseBusy = false;
+    if (picked) {
+      // Den nya pennan ligger på bänken och skriver i sin färg
+      S.df.style.setProperty("--ink", tchPenCur().ink);
+      const inn = S.pen?.querySelector(".tch-pen-in");
+      if (inn) { inn.innerHTML = tchPencilSvg(tchPenCur()); playClass(S.pen, "tch-pen-new"); }
+    }
+    const e = tchL?.q?.e;
+    if (e && !e.done) tchPaperFocus(e);
+  }, anim ? 1400 : 0);
+}
+
 // Knapparna medan en fråga är öppen (på tavlan och nere på bänken)
 function tchQCtl(e) {
   const L = tchL, S = L.S, s = e.s;
