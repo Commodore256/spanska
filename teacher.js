@@ -304,6 +304,7 @@ function tchScene({ hud = false, lobby = false, owlLeft = false } = {}) {
       const r = bf.getBoundingClientRect();
       if (ev.clientY < r.top + r.height * .55) return;
       if (tchL?.S === S && tchL.q && !tchL.q.e.done) { ev.tchHandled = true; tchToPaper(tchL.q.e); }
+      else if (tchL?.S === S && tchL.gr?.paper) { ev.tchHandled = true; grPaper(); }
     });
     // Tryck var som helst i klassrummet (inte på något som redan gör något) → läraren skriver klart, annars vidare
     sc.addEventListener("click", ev => {
@@ -330,6 +331,7 @@ function tchScene({ hud = false, lobby = false, owlLeft = false } = {}) {
     if (e.target.closest("button")) return;
     if (S.writeDone) { e.tchHandled = true; tchSkipWrite(S); return; }
     if (S.rig && tchL?.S === S && tchL.q && !tchL.q.e.done) { e.tchHandled = true; tchToPaper(tchL.q.e); }
+    else if (S.rig && tchL?.S === S && tchL.gr?.paper) { e.tchHandled = true; grPaper(); }
   });
   document.fonts?.load?.('24px "Patrick Hand"').then(() => tchFit(S), () => {});
   if (S.rig) document.fonts?.load?.('24px "Caveat"').then(() => { S.pw = 0; tchPaperLayout(S); }, () => {});
@@ -1661,7 +1663,7 @@ function tchLobbyDraw(active = tchPageActive(), force = false) {
   const next = tchNextLesson(ctx);
   const needPlan = !!(ex && grade && (!ctx.plan || (ctx.plan.grade && ctx.plan.grade !== grade)));
   const hwP = tchHwPending();
-  const sig = JSON.stringify([ai, activeId, ex?.id, ex?.date, grade, ctx.plan?.at, ctx.plan?.lessons.map(l => l.id + (l.done ? 1 : 0)), ctx.hist.length, !!resumable, exams.length, todayKey(), hwP.map(h => h.id + ":" + (tchHwDue(h) ? 1 : 0))]);
+  const sig = JSON.stringify([ai, activeId, ex?.id, ex?.date, grade, ctx.plan?.at, ctx.plan?.lessons.map(l => l.id + (l.done ? 1 : 0)), ctx.hist.length, !!resumable, exams.length, todayKey(), hwP.map(h => h.id + ":" + (tchHwDue(h) ? 1 : 0)), typeof grCur === "function" ? !!grCur() : 0]);
   if (needPlan && active && ai) { L.sig = ""; tchLobbyPlan(ex, ctx.plan ? `Du siktar nu på ${grade} – jag gör om planen så att den passar.` : ""); return; }
   if (sig === L.sig && !force) return;
   L.sig = sig;
@@ -1687,7 +1689,7 @@ function tchLobbyDraw(active = tchPageActive(), force = false) {
   if (!ex && !ctx.plan) {
     tchBoard(S, ["# Klassrummet", `Inga prov i ${cfg().name} i kalendern.`, "Lägg in ett prov – då gör jag en plan", "som ser till att du klarar det.", { text: "Eller så pluggar vi ändå!", cls: "yel" }]);
     tchSay(S, "Hej! Inget prov i sikte – men vi kan alltid lära oss något. Vill du att jag gör en plan för det du har i dina kortlekar?", "wave");
-    parts.push(tchHwPin(), tchRow(tchBtn("▶ Gör en plan", () => tchLobbyPlan(null), "go"), tchBtn("📅 Lägg in ett prov", () => showCalendar())), tchWishForm(ex));
+    parts.push(tchHwPin(), typeof grLobbyRow === "function" ? grLobbyRow() : null, tchRow(tchBtn("▶ Gör en plan", () => tchLobbyPlan(null), "go"), tchBtn("📅 Lägg in ett prov", () => showCalendar())), tchWishForm(ex));
     tchDesk(S, parts);
     return;
   }
@@ -1736,6 +1738,7 @@ function tchLobbyDraw(active = tchPageActive(), force = false) {
   else if (next) main.push(tchBtn(`▶ ${tchCut(next.title, 34)}`, () => tchStartLesson(ex, next.id), "go"));
   else main.push(tchBtn("🔁 Slutrepetition", () => tchStartLesson(ex, tchAddLesson(ex, "review").id), "go"), tchBtn("🚀 Utmaning", () => tchStartLesson(ex, tchAddLesson(ex, "challenge").id)));
   parts.push(tchRow(...main));
+  if (typeof grLobbyRow === "function") parts.push(grLobbyRow());
   parts.push(tchWishForm(ex));
   const small = tchRow(tchBtn("↻ Gör om planen", () => tchLobbyPlan(ex, "Okej! Jag gör en ny plan utifrån hur det har gått hittills."), "small"),
     tchBtn("📅 Kalendern", () => showCalendar(ex?.date), "small"));

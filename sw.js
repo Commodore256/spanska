@@ -37,6 +37,8 @@ const FILES = [
   "./fabdrag.js",
   "./daily.js",
   "./teacher.js",
+  "./genrep.js",
+  "./widgets.js",
   "./larare/klassrum.jpg",
   "./larare/klassrum-suddig.jpg",
   "./larare/bord.jpg",

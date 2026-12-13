@@ -399,3 +399,23 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
   (svaren) och `--tick` (kryssen). Vänster flik är pynt + blyertspennans plats.
 - Efter rätt svar tittar man upp automatiskt (`tchUpDelay`: flerval 1,5 s, ett ord 2 s, längre 4 s; ämnen med mer än en mening: ingen).
 - Tavlan: kritbiten `.tch-chalkpc` (`tchChalkMove`/`tchChalkRest`) följer texten; raden skrivs fram över bara texten (`--r0` i `tch-write`).
+
+## Dagens repetition, widget-startsidan och Generalrepetition (2026-12-13)
+- **🧠 Dagens repetition** (adventure.js, sist): `srsInfo(units)` räknar nivåerna (Ny/Lär mig/Kan/Mästrat via box och
+  `stats.studied/mastered`), vad som ska repeteras idag (`stats.due` ≤ slutet av idag) och prognosen 7 dagar. `srsDock()` = den
+  lila knappen (sticky längst ner i `.adv`, `--srs-pb` räknar bort sidans luft; på mobilen ovanför sidprickarna), `srsOpen()` =
+  panelen, `srsStart(list)` → `runAdvLesson({ type: "review", id: "srs:<dag>", words })` (en övning per ord i `advPlan`).
+  `advFinish` ger bonus och `srsLogAdd` (lsKey("srsLog"), streak), `srsDoneNav` = "FLER KORT". Rätt efter fel i repetitionen
+  → `stats.due` = imorgon.
+- **📱 Widgets** (widgets.js, ny fil): mallen för startsidan väljs under Tema (`wgTplPicker` före knapparnas teman).
+  "app.homeTpl" = "classic" | "widgets", "app.homeWg" = { order, hidden }. `wgRender()` körs via klViewChange("home"), lägger
+  `.wg-wrap` före `.stats-panel` (som göms med `.home.wg-on`). Korten byggs i `WG_BUILD` (rings, streak, exam, cont, hw, word,
+  level, cards; returnerar vad ett tryck gör, eller null = visa inte). Redigera: `wgEditing`, `wgDrag` (pekare + FLIP, håll in
+  550 ms för att börja). Rutnätet: container-query (2 kolumner, 4 när det är minst 600 px brett). skin.js hoppar över `.wg-wrap`.
+- **📝 Generalrepetition** (genrep.js, ny fil): Provläget i klassrummet. `grSetup(pre)` (val på tavlan/bänken, eller direkt med
+  `{ go: true }` från Provläget via wrappern på `showExamSetup`), `grGenerate` (examGen + `examNormalize`), `grBegin` (klockan
+  `grClock` i HUD och på tavlan, sidor `grSheet` per del, svarsrutor `grInput` – svaren sparas som i Provläget), `grGoPage`,
+  `grTray`, `grSubmit` (examAutoGrade + examGrade + `examFinish` → sparas i Provlägets historik), `grReview`/`grMarkPage`
+  (rödpenna sida för sida), `grFinal` (betyget + `grNextText` = vad som krävs för nästa betyg). Pågående prov: "app.grCur"
+  (bara enheten), `grResume`. Klassrummet: `grLobbyRow()` i lobbyn, `tchL.gr` i stället för `tchL.cur`, `.tch-dface.gr-on`
+  gömmer pennfodralet och glosboken.

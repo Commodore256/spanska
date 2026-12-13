@@ -330,6 +330,7 @@ function showAdventure(opts = {}) {
     path.append(sec);
   }
   path.append(advAddPlatformCard(units));
+  path.after(srsDock(units));
   view.onclick = e => { if (!e.target.closest(".adv-pop")) closeNodePops(); };
 
   // Scrolla till där du är, och animera det du nyss klarade
@@ -742,6 +743,8 @@ function advPlan(node, unit = null) {
     for (let i = 1; i < ex.length; i++) if (ex[i].w && ex[i].w === ex[i - 1].w && i + 1 < ex.length) [ex[i], ex[i + 1]] = [ex[i + 1], ex[i]];
     return ex;
   }
+  // Dagens repetition: en övning per ord. Ord man kan får man ta fram själv, de svaga ibland känna igen först.
+  if (node.type === "review") return shuffle(node.words || []).map(w => ({ t: srsLevel(w) >= 2 || Math.random() < .5 ? prod(w) : recog(w), w }));
   // Kontrollpunkt och hoppa-hit-test: 10 ord, ett produktionsprov per ord
   let words = node.words || [];
   if (node.type === "jump") {
@@ -1338,6 +1341,8 @@ function runAdvLesson(node, unit, opts = {}) {
     }
     let res = null;
     if (!ex.match) res = sess.answer(w, r.ok, ex.el, "adv", !!cur.retry);
+    // Dagens repetition: ett ord man glömde men sen fick rätt på igen kommer tillbaka imorgon (som i Anki)
+    if (node.type === "review" && cur.retry && r.ok && w?.key) { stats.due = stats.due || {}; stats.due[w.key] = srsEndOfDay() + 1; save(lsKey("stats"), stats); }
     if (res) { xpEarned += res.gained; coinsWon += res.coins || 0; }
     sheet.className = "adv-sheet show " + (r.ok ? "ok" : "bad");
     sheet.innerHTML = "";
@@ -1416,7 +1421,10 @@ function runAdvLesson(node, unit, opts = {}) {
     const acc = Math.round(100 * (total - Math.min(firstWrong, total)) / total);
     let bonus = 0;
     const st = advState();
-    if (node.type === "jump") {
+    if (node.type === "review") {
+      bonus = 8 + (firstWrong === 0 ? 4 : 0);
+      srsLogAdd((node.words || []).length);
+    } else if (node.type === "jump") {
       // Godkänt test: allt i delarna innan blir klart
       for (const u of node.units.slice(0, node.unit.idx)) for (const n of u.nodes) {
         if (n.type === "lesson" || n.type === "check") st[n.id] = { done: true, ts: Date.now(), jumped: true };
@@ -1444,9 +1452,11 @@ function runAdvLesson(node, unit, opts = {}) {
     goBack = () => showAdventure(); reopen = goBack;
     sfx("complete", acc / 100);
     const big = $("#advDoneFig");
-    big.textContent = node.type === "check" || node.type === "jump" ? "🏆" : (unit?.mascot || "🦎");
-    $("#advDoneTitle").textContent = node.type === "check" ? "Kontrollpunkt klar!" : node.type === "jump" ? "Du hoppade fram!" : firstWrong === 0 ? "Felfri lektion!" : "Lektion klar!";
-    $("#advDoneSub").textContent = node.type === "jump" ? "Allt du hoppade över är nu markerat som klart." : `${unit ? unit.title + " · " : ""}${node.title || ""}`;
+    big.textContent = node.type === "check" || node.type === "jump" ? "🏆" : node.type === "review" ? "🧠" : (unit?.mascot || "🦎");
+    $("#advDoneTitle").textContent = node.type === "check" ? "Kontrollpunkt klar!" : node.type === "jump" ? "Du hoppade fram!" : node.type === "review" ? (firstWrong === 0 ? "Felfri repetition!" : "Repetition klar!") : firstWrong === 0 ? "Felfri lektion!" : "Lektion klar!";
+    $("#advDoneSub").textContent = node.type === "jump" ? "Allt du hoppade över är nu markerat som klart."
+      : node.type === "review" ? `${(node.words || []).length} kort repeterade · ${srsNextText()}` + (srsStreak() > 1 ? ` · 🔥 ${srsStreak()} dagar i rad` : "")
+      : `${unit ? unit.title + " · " : ""}${node.title || ""}`;
     playClass(big, "bounce-in");
     setTimeout(() => burst(big, ["🎉", "⭐", "✨", "🎊", "💛"], 22), 250);
     const tiles = [["TOTAL XP", xpEarned, "⚡", "xp"], ["TRÄFFSÄKERHET", acc + " %", "🎯", "acc"], ["TID", `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`, "⏱", "time"]];
@@ -1460,7 +1470,8 @@ function runAdvLesson(node, unit, opts = {}) {
       box.append(d);
       if (typeof val === "number") countUp(v, val); else v.textContent = val;
     });
-    advDoneNav(node.type === "jump" ? null : node.id, unit);
+    if (node.type === "review") srsDoneNav();
+    else advDoneNav(node.type === "jump" ? null : node.id, unit);
   }
 }
 
@@ -1566,4 +1577,182 @@ function runChapterReview(labelNode, unit) {
   runCards(make());
   document.body.classList.add("adv-bg");
   titleEl.textContent = `🔁 ${labelNode.text}`;
+}
+
+// =====================================================================
+//  🧠 Dagens repetition (finns bara i Äventyret): orden du har lärt dig kommer tillbaka precis innan du
+//  glömmer dem – som i Anki. Varje kort har en nivå (box 0–5) och ett datum då det ska repeteras igen
+//  (stats.due, SR_DAYS i app.js: rätt → 1, 3, 7, 14, 30 dagar; fel → börjar om).
+//  Nivåerna som visas: Ny = aldrig övat · Lär mig = box 0–1 · Kan = box 2–4 · Mästrat = box 5.
+//  En repetition är högst SRS_MAX kort. Dagar med repetition sparas i lsKey("srsLog") för streaken.
+// =====================================================================
+const SRS_MAX = 20, SRS_SEC = 12, SRS_LEVELS = ["Ny", "Lär mig", "Kan", "Mästrat"];
+function srsEndOfDay(off = 0) { const d = new Date(); d.setHours(23, 59, 59, 999); d.setDate(d.getDate() + off); return d.getTime(); }
+// Alla ord i äventyret (samma kort på flera plattformar räknas en gång)
+function srsWords(units = advUnits()) {
+  const seen = new Set(), out = [];
+  for (const u of units) for (const w of u.words) {
+    if (!w || !w.sv || !w.es) continue;
+    const k = w.key || "w:" + w.es;
+    if (seen.has(k)) continue;
+    seen.add(k); out.push(w);
+  }
+  return out;
+}
+function srsStudied(w) { return !!(stats.studied?.[w.key] || (w.box && w.box() > 0)); }
+function srsLevel(w) {
+  if (!srsStudied(w)) return 0;
+  const b = w.box ? w.box() : 0;
+  return b >= MAX_BOX || stats.mastered?.[w.key] ? 3 : b >= 2 ? 2 : 1;
+}
+function srsDue(w) { return w.due ? w.due() || 0 : 0; }
+// Läget just nu: nivåer, vilka som ska repeteras idag och prognosen för veckan
+function srsInfo(units) {
+  const words = srsWords(units), end = srsEndOfDay();
+  const lv = [0, 0, 0, 0], fore = new Array(7).fill(0), due = [], soon = [];
+  let later = 0;
+  for (const w of words) {
+    const l = srsLevel(w); lv[l]++;
+    if (!l) continue;
+    const d = srsDue(w);
+    if (d <= end) { due.push(w); fore[0]++; continue; }
+    const day = Math.floor((d - end) / 864e5) + 1;   // 1 = imorgon
+    if (day < 7) { fore[day]++; soon.push(w); } else later++;
+  }
+  // Det som har väntat längst först, och bland dem de svagaste
+  const byDue = (a, b) => srsDue(a) - srsDue(b) || (a.box?.() || 0) - (b.box?.() || 0);
+  due.sort(byDue); soon.sort(byDue);
+  return { words, lv, fore, later, due, soon };
+}
+function srsLog() { const l = load(lsKey("srsLog"), {}); return l && typeof l === "object" && !Array.isArray(l) ? l : {}; }
+function srsLogAdd(n) {
+  const l = srsLog(), k = todayKey();
+  l[k] = (l[k] || 0) + n;
+  const keep = Object.keys(l).sort().slice(-90);
+  save(lsKey("srsLog"), Object.fromEntries(keep.map(x => [x, l[x]])));
+}
+function srsStreak() {
+  const l = srsLog(), d = new Date();
+  if (!l[todayKey(d)]) d.setDate(d.getDate() - 1);
+  let n = 0;
+  while (l[todayKey(d)]) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function srsMins(n) { return Math.max(1, Math.round(n * SRS_SEC / 60)); }
+function srsDayName(i) {
+  if (i === 0) return "Idag";
+  if (i === 1) return "Imorn";
+  const d = new Date(); d.setDate(d.getDate() + i);
+  return ["Sön", "Mån", "Tis", "Ons", "Tor", "Fre", "Lör"][d.getDay()];
+}
+// Ikonen: tre kort i en hög med en pil runt (repetition)
+const SRS_ICON = `<svg viewBox="0 0 48 48" aria-hidden="true"><g class="srs-ic-cards"><rect class="c3" x="13" y="9" width="22" height="29" rx="4"/><rect class="c2" x="11" y="11" width="22" height="29" rx="4"/><rect class="c1" x="9" y="13" width="22" height="29" rx="4"/><path class="ln" d="M14 22h12M14 27h9M14 32h11"/></g><path class="srs-ic-arrow" d="M35 19a12 12 0 0 1 3 13.5" /><path class="srs-ic-head" d="M40.5 30.2l-2.2 3.4-3.4-2.3"/></svg>`;
+
+// Knappen nere till vänster i äventyret (ligger kvar när man skrollar)
+function srsDock(units) {
+  const info = srsInfo(units), n = info.due.length;
+  const dock = el("div", "srs-dock");
+  const b = el("button", "srs-fab" + (n ? " due" : info.lv[1] + info.lv[2] + info.lv[3] ? " clear" : " empty"));
+  b.type = "button";
+  b.innerHTML = `<span class="srs-fab-ic">${SRS_ICON}</span><span class="srs-fab-tx"><b>Repetera</b><small>${n ? `${n} idag` : info.lv[1] + info.lv[2] + info.lv[3] ? "Klart idag ✓" : "Dagens repetition"}</small></span>` + (n ? `<i class="srs-fab-n">${n > 99 ? "99+" : n}</i>` : "");
+  b.title = n ? `Dagens repetition: ${n} kort (ca ${srsMins(Math.min(n, SRS_MAX))} min)` : "Dagens repetition";
+  b.setAttribute("aria-label", b.title);
+  b.onclick = e => { e.stopPropagation(); srsOpen(); };
+  dock.append(b);
+  // Knappen ska sitta nere i hörnet även om sidan har luft längst ner (sticky räknar bort den)
+  requestAnimationFrame(() => {
+    let p = dock.parentElement;
+    while (p && p !== document.body && !/(auto|scroll)/.test(getComputedStyle(p).overflowY)) p = p.parentElement;
+    if (p && p !== document.body) dock.style.setProperty("--srs-pb", getComputedStyle(p).paddingBottom);
+  });
+  return dock;
+}
+// Panelen: hur många kort, nivåerna, veckans prognos och starta
+function srsOpen() {
+  document.querySelector(".srs-bg")?.remove();
+  const info = srsInfo(), n = info.due.length, learned = info.lv[1] + info.lv[2] + info.lv[3];
+  const bg = el("div", "srs-bg"), sh = el("div", "srs-sheet");
+  sh.setAttribute("role", "dialog"); sh.setAttribute("aria-modal", "true"); sh.setAttribute("aria-label", "Dagens repetition");
+  const x = el("button", "srs-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Stäng");
+  const hero = el("div", "srs-hero"), art = el("div", "srs-art"), ht = el("div", "srs-hero-tx");
+  art.innerHTML = SRS_ICON;
+  const big = el("b", "srs-big", "0");
+  ht.append(el("small", "", "DAGENS REPETITION"), big,
+    el("span", "", n ? `kort att repetera · ca ${srsMins(Math.min(n, SRS_MAX))} min${n > SRS_MAX ? ` (${SRS_MAX} åt gången)` : ""}` : learned ? "kort kvar idag – allt är repeterat! 🎉" : "Klara en nivå på stigen först"));
+  hero.append(art, ht);
+  // Nivåerna som en färgad stapel
+  const lvBox = el("div", "srs-levels"), bar = el("div", "srs-lvbar"), leg = el("div", "srs-legend");
+  const total = Math.max(1, info.words.length);
+  info.lv.forEach((c, i) => {
+    const seg = el("i", "l" + i); seg.style.setProperty("--w", (100 * c / total) + "%"); seg.style.setProperty("--i", i);
+    bar.append(seg);
+    const it = el("span", "l" + i); it.append(el("i", ""), el("b", "", String(c)), document.createTextNode(" " + SRS_LEVELS[i]));
+    leg.append(it);
+  });
+  lvBox.append(el("div", "srs-h", "Dina ord"), bar, leg);
+  // Prognos: hur många kort som kommer tillbaka varje dag den här veckan
+  const fBox = el("div", "srs-fore"), cols = el("div", "srs-bars");
+  const mx = Math.max(1, ...info.fore);
+  info.fore.forEach((c, i) => {
+    const col = el("div", "srs-col" + (i === 0 ? " today" : "") + (c ? "" : " zero"));
+    const bi = el("i", ""); bi.style.setProperty("--h", Math.max(c ? 8 : 3, 100 * c / mx) + "%"); bi.style.setProperty("--i", i);
+    col.append(el("b", "", c ? String(c) : "–"), el("span", "srs-colbar", ""), el("small", "", srsDayName(i)));
+    col.querySelector(".srs-colbar").append(bi);
+    cols.append(col);
+  });
+  const fh = el("div", "srs-h");
+  fh.append(document.createTextNode("Kommande 7 dagar"), el("span", "", info.later ? `+ ${info.later} senare` : ""));
+  fBox.append(fh, cols);
+  sh.append(el("i", "srs-grab"), x, hero, lvBox, fBox);
+  const streak = srsStreak();
+  if (streak) sh.append(el("div", "srs-streak", `🔥 ${streak} ${streak === 1 ? "dag" : "dagar"} i rad med repetition`));
+  // Starta
+  const go = el("button", "adv-btn big srs-go");
+  go.type = "button";
+  const ahead = !n && info.soon.length;
+  const saved = advRunGet(ahead ? "srs:ahead:" + todayKey() : "srs:" + todayKey());
+  go.textContent = n ? (saved ? "FORTSÄTT ▶" : "STARTA ▶") : ahead ? `REPETERA I FÖRVÄG (${Math.min(10, info.soon.length)}) ▶` : "TILL STIGEN";
+  go.onclick = () => {
+    close();
+    if (n) srsStart(info.due, false);
+    else if (ahead) srsStart(info.soon.slice(0, 10), true);
+  };
+  sh.append(go, el("p", "srs-how", "Rätt svar → kortet kommer tillbaka om 1, 3, 7, 14 och sen 30 dagar. Fel → det börjar om och kommer snart igen."));
+  bg.append(sh);
+  document.body.append(bg);
+  const close = () => { bg.classList.remove("show"); document.removeEventListener("keydown", key); setTimeout(() => bg.remove(), 260); };
+  const key = e => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", key);
+  x.onclick = close;
+  bg.onclick = e => { if (e.target === bg) close(); };
+  requestAnimationFrame(() => { bg.classList.add("show"); countUp(big, n); });
+  sfx("tap");
+  go.focus({ preventScroll: true });
+}
+function srsStart(list, ahead = false) {
+  const words = list.slice(0, SRS_MAX);
+  if (!words.length) { toast("Inget att repetera just nu"); return; }
+  runAdvLesson({ type: "review", id: (ahead ? "srs:ahead:" : "srs:") + todayKey(), words, title: ahead ? "Repetition i förväg" : "Dagens repetition", ahead }, null);
+  if (currentView === "adv-lesson") titleEl.textContent = "🧠 Dagens repetition";
+}
+// Efter en repetition: fler kort om det finns, annars tillbaka till stigen
+function srsDoneNav() {
+  const btn = $("#advDoneBtn"), foot = btn.parentElement, info = srsInfo();
+  if (info.due.length) {
+    btn.textContent = `FLER KORT (${info.due.length}) ▶`;
+    btn.onclick = () => srsStart(info.due, false);
+    const back = el("button", "adv-btn ghost", "TILL STIGEN");
+    back.type = "button"; back.onclick = () => showAdventure();
+    foot.classList.add("two"); foot.append(back);
+  } else {
+    btn.textContent = "TILL STIGEN";
+    btn.onclick = () => showAdventure();
+  }
+}
+function srsNextText() {
+  const info = srsInfo();
+  if (info.due.length) return `${info.due.length} kort kvar idag`;
+  const i = info.fore.findIndex((c, j) => j > 0 && c > 0);
+  if (i > 0) return `Nästa repetition: ${srsDayName(i).toLowerCase()} (${info.fore[i]} kort)`;
+  return info.later ? `Nästa repetition om mer än en vecka` : "Allt är repeterat!";
 }
