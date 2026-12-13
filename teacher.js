@@ -617,6 +617,11 @@ function tchLook(S, down, { instant = false } = {}) {
   if (!down && S.df.contains(document.activeElement)) document.activeElement.blur();
   if (!down && S.stack) { S.penMouse = null; S.stack.classList.remove("penmode"); }
   if (!down && S.caseV) tchCaseClose(S);
+  // Klar fråga + upp till tavlan → läraren börjar skriva 0,5 s efter att blicken är uppe (ingen "Fortsätt" behövs)
+  clearTimeout(S.contT);
+  const ce = S.contFor;
+  if (!down && ce && tchL?.S === S && tchL.cur?.queue[tchL.cur.pos] === ce)
+    S.contT = setTimeout(() => { if (!S.down && S.contFor === ce && tchL?.S === S && tchL.cur?.queue[tchL.cur.pos] === ce) tchNext(); }, (anim ? 1100 : 0) + 500);
   if (down) { tchSkipWrite(S); if (!S.stack.querySelector(".tch-sheet:not(.away)")) tchNewSheet(S); }
   return new Promise(r => setTimeout(r, anim ? 1100 : 0));
 }
@@ -1166,6 +1171,7 @@ function tchDoneCtl() {
   const S = tchL.S, e = tchL.cur?.queue[tchL.cur.pos];
   if (e?.pq) e.pq.classList.add("tch-qdone");
   if (e) e.penLive = false;
+  S.contFor = e;   // frågan är klar: tittar man upp på tavlan går lektionen vidare av sig själv
   if (S.stack) { S.stack.classList.remove("penmode"); setTimeout(() => { if (!tchPenQ(S)) tchPenRest(S); }, 650); }
   tchDesk(S, [tchRow(tchBtn("Fortsätt →", tchNext, "go"))]);
   tchTray(S, [tchRow(tchBtn("Fortsätt →", tchNext, "go"))]);
@@ -1477,6 +1483,7 @@ function tchNext() {
   const L = tchL;
   if (!L?.cur || L.busy) return;
   if (L.pendingRemed) { L.pendingRemed = false; tchRemediate(); return; }
+  if (L.S) { L.S.contFor = null; clearTimeout(L.S.contT); }
   L.cur.pos++;
   tchStep();
 }
