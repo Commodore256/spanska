@@ -249,6 +249,9 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
 | `exam.js` | Provläget: provet, låsningen, rättningen och resultatet |
 | `chest.js` | Kistorna: XP-mätaren, raritet, kistprylarna och öppningsanimationen |
 | `cosmic.js` | 🌌 Kosmiska prylar (över Legendary, bara genom Byt upp 5 Legendary → 1), norrskenet för hela setet och avslöjandet |
+| `cardgame.js` | 🃏 Kortspelet mot ugglan vid spelbordet |
+| `league.js` | 🏆 Veckoligan mot påhittade ugglor (divisioner, belöningar, skyltar) |
+| `phone.js` | 📞 Telefonsamtal: kontakterna, samtalet och bedömningen |
 | `pager.js` | Startsidans fyra sidor (garderob ← hem → klassrummet → äventyr) och svepet |
 | `teacher.js` | 🎓 Klassrummet: läraren (ugglan vid tavlan), planen, lektionerna, pratbubblan på startsidan och läraren under provet i kalendern |
 | `larare/` | Klassrummets bild (`klassrum.jpg` + suddig kopia), bänken (`bord.jpg`) och reservtypsnittet för kritan (`tavla-reserv.woff`, Comic Relief, OFL) |
@@ -402,11 +405,12 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
 
 ## Dagens repetition, widget-startsidan och Generalrepetition (2026-12-13)
 - **🧠 Dagens repetition** (adventure.js, sist): `srsInfo(units)` räknar nivåerna (Ny/Lär mig/Kan/Mästrat via box och
-  `stats.studied/mastered`), vad som ska repeteras idag (`stats.due` ≤ slutet av idag) och prognosen 7 dagar. `srsDock()` = den
-  lila knappen (sticky längst ner i `.adv`, `--srs-pb` räknar bort sidans luft; på mobilen ovanför sidprickarna), `srsOpen()` =
-  panelen, `srsStart(list)` → `runAdvLesson({ type: "review", id: "srs:<dag>", words })` (en övning per ord i `advPlan`).
-  `advFinish` ger bonus och `srsLogAdd` (lsKey("srsLog"), streak), `srsDoneNav` = "FLER KORT". Rätt efter fel i repetitionen
-  → `stats.due` = imorgon.
+  `stats.studied/mastered`), vad som ska repeteras idag (`stats.due` ≤ slutet av idag) och prognosen 7 dagar. Knappen är första
+  läget i Öva-menyn (`MODES.unshift({ id: "srs", noDeck: true, … })`, beskrivningen räknas fram varje gång), `srsOpen(back)` =
+  panelen, `srsStart(list, ahead, back)` → `runAdvLesson({ type: "review", id: "srs:<dag>", words, back })` (en övning per ord i
+  `advPlan`; `node.back` gör att avbryt och KLAR går tillbaka till Öva). `advFinish` ger bonus och `srsLogAdd` (lsKey("srsLog"),
+  streak), `srsDoneNav` = "FLER KORT" + "KLAR". Rätt efter fel i repetitionen → `stats.due` = imorgon. (Stilarna `.srs-fab`/
+  `.srs-dock` från den gamla knappen i Äventyret används inte längre.)
 - **📱 Widgets** (widgets.js, ny fil): mallen för startsidan väljs under Tema (`wgTplPicker` före knapparnas teman).
   "app.homeTpl" = "classic" | "widgets", "app.homeWg" = { order, hidden }. `wgRender()` körs via klViewChange("home"), lägger
   `.wg-wrap` före `.stats-panel` (som göms med `.home.wg-on`). Korten byggs i `WG_BUILD` (rings, streak, exam, cont, hw, word,
@@ -419,3 +423,30 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
   (rödpenna sida för sida), `grFinal` (betyget + `grNextText` = vad som krävs för nästa betyg). Pågående prov: "app.grCur"
   (bara enheten), `grResume`. Klassrummet: `grLobbyRow()` i lobbyn, `tchL.gr` i stället för `tchL.cur`, `.tch-dface.gr-on`
   gömmer pennfodralet och glosboken.
+
+## Kortspel, Veckoligan och Telefonsamtal (2026-12-13)
+- **🃏 Kortspel** (cardgame.js, ny fil, `MODES.push({ id: "cardgame", min: 4 })`): `showCardGame(deck)` ritar rummet
+  (`.kg-room` lampa + ljuskägla, `.kg-table` filtbord, `.kg-decos` ljus/glas/tärningar/marker/fickur som SVG) och korten.
+  Leken: `kgBuildDeck(items)` = 4 färger × (1–7 + ⇄ swap, ⦸ skip, ×2 dbl) + 2 jokrar, varje kort har ett av dina kort (`item`).
+  Läget i `KG` (draw, disc, me, owl, color, side, turn, busy, pending). `kgLayout()` placerar alla kort med transform (handen i
+  en solfjäder, ugglans hand framför ugglan, högarna i mitten). `kgAsk` lyfter kortet och `kgQuiz` frågar (mcChoices, svaren
+  räknas med `practiceSession().answer`). `kgPlay` (+ specialkorten), `kgNext` (dubbel fråga), `kgOwlTurn` (rätt i ~78 %),
+  `kgEnd` (15 XP + 8 mynt vid vinst). Klassen `kg-on` på body döljer toppraden.
+- **🏆 Veckoligan** (league.js, ny fil): "app.league" (synkas) = { week (måndagens datum), div (0–8), base, seed, seen, best,
+  hist, pend, last }. `lgOwls(st)` skapar 15 ugglor ur fröet (namn, `total` = base × `LG_MUL[div]` × spridning, spelstil →
+  `lgPlan` = pass under veckan, `lgLook` = prylar ur `ITEMS` + fjäderfärg som CSS-filter). `lgOwlXP` = ugglans XP vid en viss
+  tid, `lgMyXP` = din XP ur `getDays()`. `lgTable` sorterar (lika: du först). `lgState()` byter vecka: `lgFinish` (placering,
+  upp/ner, `lgRewards` + `lgGive`: mynt, kista via `chState().xp += CHEST_COST`, kosmisk pryl till ettan i Kosmisk) och
+  sparar resultatet i `pend` som `lgShowResult()` visar. `lgTick()` jämför med `last` och köar skyltarna (`lgPop`, visas bara i
+  lugna vyer `LG_CALM`, "någon gick om dig" högst var 8:e minut). Startsidan: `lgHome()` efter `.stats-panel`, widgeten
+  `league` i `WG_ALL`/`WG_BUILD`, sidan `showLeague()` (`tpl-league`).
+- **📞 Telefonsamtal** (phone.js, ny fil, `MODES.push({ id: "phone", lang: true, ai: true, noDeck: true })`): `showPhone()` =
+  kontaktlistan (`PH_CONTACTS` med uppdrag, delmål och röst, nivå och "mikrofonen startar själv" i "app.phonePrefs", fliken
+  Senaste ur lsKey("phoneLog")), `phCustom` = eget samtal. `phCall(c)` öppnar `.ph-call` (helskärm, `ph-calling` på body), en
+  egen AudioContext (upplåst i trycket) spelar den spanska signalen (425 Hz) och rösten. `phTurn` → servern `phoneTurn`
+  (replik, svenska, rättelse, tips, delmål, done + mp3 i base64), `phReply`/`phSay` (rösten, annars `speak()`), `phListen`
+  (taligenkänning med text medan man pratar), `phUser`, `phHangUp` → `phGrade` (servern `phoneGrade`: poäng, rättelser,
+  fraser; XP). Servern: `systemPhoneTurn`/`systemPhoneGrade`, rösten `phoneTTS` = Workers AI `@cf/deepgram/aura-2-es`
+  (rösterna carina, diana, nestor, alvaro – spanska från Spanien) via en Workers AI-koppling som heter `AI`. Utan den
+  svarar `tts` 501 och phoneTurn `voice: false` → webbläsarens röst.
+

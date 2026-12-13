@@ -330,7 +330,6 @@ function showAdventure(opts = {}) {
     path.append(sec);
   }
   path.append(advAddPlatformCard(units));
-  path.after(srsDock(units));
   view.onclick = e => { if (!e.target.closest(".adv-pop")) closeNodePops(); };
 
   // Scrolla till där du är, och animera det du nyss klarade
@@ -781,11 +780,12 @@ function runAdvLesson(node, unit, opts = {}) {
   render("tpl-adv-lesson", "adv-lesson");
   document.body.classList.add("adv-lesson", "adv-bg");
   titleEl.textContent = "Äventyr";
+  const home = node.back || (() => showAdventure());   // Dagens repetition startas från Öva och går tillbaka dit
   const quit = () => {
-    if (answered >= ADV_RUN_MIN) { toast("💾 Sparat – du fortsätter där du var nästa gång"); return showAdventure(); }
-    if (!answered || confirm(`Vill du avsluta? Nivån sparas först när du har gjort ${ADV_RUN_MIN} övningar.`)) showAdventure();
+    if (answered >= ADV_RUN_MIN) { toast("💾 Sparat – du fortsätter där du var nästa gång"); return home(); }
+    if (!answered || confirm(`Vill du avsluta? Nivån sparas först när du har gjort ${ADV_RUN_MIN} övningar.`)) home();
   };
-  goBack = quit; reopen = () => showAdventure();
+  goBack = quit; reopen = home;
   unit && view.style.setProperty("--c", unit.color.c);
   unit && view.style.setProperty("--cd", unit.color.d);
 
@@ -1449,7 +1449,7 @@ function runAdvLesson(node, unit, opts = {}) {
 
     render("tpl-adv-done", "adv-done");
     document.body.classList.add("adv-lesson", "adv-bg");
-    goBack = () => showAdventure(); reopen = goBack;
+    goBack = node.back || (() => showAdventure()); reopen = goBack;
     sfx("complete", acc / 100);
     const big = $("#advDoneFig");
     big.textContent = node.type === "check" || node.type === "jump" ? "🏆" : node.type === "review" ? "🧠" : (unit?.mascot || "🦎");
@@ -1470,7 +1470,7 @@ function runAdvLesson(node, unit, opts = {}) {
       box.append(d);
       if (typeof val === "number") countUp(v, val); else v.textContent = val;
     });
-    if (node.type === "review") srsDoneNav();
+    if (node.type === "review") srsDoneNav(node.back);
     else advDoneNav(node.type === "jump" ? null : node.id, unit);
   }
 }
@@ -1648,27 +1648,8 @@ function srsDayName(i) {
 // Ikonen: tre kort i en hög med en pil runt (repetition)
 const SRS_ICON = `<svg viewBox="0 0 48 48" aria-hidden="true"><g class="srs-ic-cards"><rect class="c3" x="13" y="9" width="22" height="29" rx="4"/><rect class="c2" x="11" y="11" width="22" height="29" rx="4"/><rect class="c1" x="9" y="13" width="22" height="29" rx="4"/><path class="ln" d="M14 22h12M14 27h9M14 32h11"/></g><path class="srs-ic-arrow" d="M35 19a12 12 0 0 1 3 13.5" /><path class="srs-ic-head" d="M40.5 30.2l-2.2 3.4-3.4-2.3"/></svg>`;
 
-// Knappen nere till vänster i äventyret (ligger kvar när man skrollar)
-function srsDock(units) {
-  const info = srsInfo(units), n = info.due.length;
-  const dock = el("div", "srs-dock");
-  const b = el("button", "srs-fab" + (n ? " due" : info.lv[1] + info.lv[2] + info.lv[3] ? " clear" : " empty"));
-  b.type = "button";
-  b.innerHTML = `<span class="srs-fab-ic">${SRS_ICON}</span><span class="srs-fab-tx"><b>Repetera</b><small>${n ? `${n} idag` : info.lv[1] + info.lv[2] + info.lv[3] ? "Klart idag ✓" : "Dagens repetition"}</small></span>` + (n ? `<i class="srs-fab-n">${n > 99 ? "99+" : n}</i>` : "");
-  b.title = n ? `Dagens repetition: ${n} kort (ca ${srsMins(Math.min(n, SRS_MAX))} min)` : "Dagens repetition";
-  b.setAttribute("aria-label", b.title);
-  b.onclick = e => { e.stopPropagation(); srsOpen(); };
-  dock.append(b);
-  // Knappen ska sitta nere i hörnet även om sidan har luft längst ner (sticky räknar bort den)
-  requestAnimationFrame(() => {
-    let p = dock.parentElement;
-    while (p && p !== document.body && !/(auto|scroll)/.test(getComputedStyle(p).overflowY)) p = p.parentElement;
-    if (p && p !== document.body) dock.style.setProperty("--srs-pb", getComputedStyle(p).paddingBottom);
-  });
-  return dock;
-}
 // Panelen: hur många kort, nivåerna, veckans prognos och starta
-function srsOpen() {
+function srsOpen(back = null) {
   document.querySelector(".srs-bg")?.remove();
   const info = srsInfo(), n = info.due.length, learned = info.lv[1] + info.lv[2] + info.lv[3];
   const bg = el("div", "srs-bg"), sh = el("div", "srs-sheet");
@@ -1711,11 +1692,11 @@ function srsOpen() {
   go.type = "button";
   const ahead = !n && info.soon.length;
   const saved = advRunGet(ahead ? "srs:ahead:" + todayKey() : "srs:" + todayKey());
-  go.textContent = n ? (saved ? "FORTSÄTT ▶" : "STARTA ▶") : ahead ? `REPETERA I FÖRVÄG (${Math.min(10, info.soon.length)}) ▶` : "TILL STIGEN";
+  go.textContent = n ? (saved ? "FORTSÄTT ▶" : "STARTA ▶") : ahead ? `REPETERA I FÖRVÄG (${Math.min(10, info.soon.length)}) ▶` : "STÄNG";
   go.onclick = () => {
     close();
-    if (n) srsStart(info.due, false);
-    else if (ahead) srsStart(info.soon.slice(0, 10), true);
+    if (n) srsStart(info.due, false, back);
+    else if (ahead) srsStart(info.soon.slice(0, 10), true, back);
   };
   sh.append(go, el("p", "srs-how", "Rätt svar → kortet kommer tillbaka om 1, 3, 7, 14 och sen 30 dagar. Fel → det börjar om och kommer snart igen."));
   bg.append(sh);
@@ -1729,26 +1710,37 @@ function srsOpen() {
   sfx("tap");
   go.focus({ preventScroll: true });
 }
-function srsStart(list, ahead = false) {
+function srsStart(list, ahead = false, back = null) {
   const words = list.slice(0, SRS_MAX);
   if (!words.length) { toast("Inget att repetera just nu"); return; }
-  runAdvLesson({ type: "review", id: (ahead ? "srs:ahead:" : "srs:") + todayKey(), words, title: ahead ? "Repetition i förväg" : "Dagens repetition", ahead }, null);
+  runAdvLesson({ type: "review", id: (ahead ? "srs:ahead:" : "srs:") + todayKey(), words, title: ahead ? "Repetition i förväg" : "Dagens repetition", ahead, back }, null);
   if (currentView === "adv-lesson") titleEl.textContent = "🧠 Dagens repetition";
 }
 // Efter en repetition: fler kort om det finns, annars tillbaka till stigen
-function srsDoneNav() {
-  const btn = $("#advDoneBtn"), foot = btn.parentElement, info = srsInfo();
+function srsDoneNav(backFn = null) {
+  const btn = $("#advDoneBtn"), foot = btn.parentElement, info = srsInfo(), home = backFn || (() => showAdventure());
   if (info.due.length) {
     btn.textContent = `FLER KORT (${info.due.length}) ▶`;
-    btn.onclick = () => srsStart(info.due, false);
-    const back = el("button", "adv-btn ghost", "TILL STIGEN");
-    back.type = "button"; back.onclick = () => showAdventure();
+    btn.onclick = () => srsStart(info.due, false, backFn);
+    const back = el("button", "adv-btn ghost", "KLAR");
+    back.type = "button"; back.onclick = home;
     foot.classList.add("two"); foot.append(back);
   } else {
-    btn.textContent = "TILL STIGEN";
-    btn.onclick = () => showAdventure();
+    btn.textContent = "KLAR";
+    btn.onclick = home;
   }
 }
+// Knappen i Öva-menyn (först i listan): hur många kort som ska repeteras idag
+if (typeof MODES !== "undefined") MODES.unshift({
+  id: "srs", icon: "🧠", name: "Dagens repetition", noDeck: true,
+  get desc() {
+    try {
+      const i = srsInfo(), n = i.due.length;
+      return n ? `${n} ${n === 1 ? "kort" : "kort"} att repetera idag · ca ${srsMins(Math.min(n, SRS_MAX))} min` : i.lv[1] + i.lv[2] + i.lv[3] ? "Allt är repeterat idag ✓" : "Orden du lär dig kommer tillbaka precis innan du glömmer dem";
+    } catch { return "Orden du lär dig kommer tillbaka precis innan du glömmer dem"; }
+  },
+  run: sub => srsOpen(sub.back)
+});
 function srsNextText() {
   const info = srsInfo();
   if (info.due.length) return `${info.due.length} kort kvar idag`;
