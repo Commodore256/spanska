@@ -156,8 +156,8 @@ function lgOwlXP(o, key, t = Date.now()) {
   return Math.round(o.total * Math.min(1, f));
 }
 // Tabellen: alla 16, bäst först (lika XP: du före ugglan)
-function lgTable(st, t = Date.now()) {
-  const me = { id: "me", me: true, name: "Du", xp: lgMyXP(st.week, t) };
+function lgTable(st, t = Date.now(), myXp = null) {
+  const me = { id: "me", me: true, name: "Du", xp: myXp ?? lgMyXP(st.week, t) };
   const all = [...lgOwls(st).map(o => ({ ...o, xp: lgOwlXP(o, st.week, t) })), me]
     .sort((a, b) => b.xp - a.xp || (a.me ? -1 : b.me ? 1 : a.total - b.total));
   all.forEach((r, i) => { r.rank = i + 1; });
@@ -305,7 +305,16 @@ function showLeague(back) {
     <span class="lg-rwrow"><i class="up"></i>${next ? `Uppflyttning: en kista` : `Topp 3: en kista`}</span>`;
   const h = st.hist?.[st.hist.length - 1];
   root.querySelector(".lg-hist").textContent = h ? `Förra veckan: ${lgOrd(h.rank)} plats i ${LG_DIVS[h.div].league} med ${h.xp} XP${h.to > h.div ? " – uppflyttad!" : h.to < h.div ? " – nedflyttad" : ""}` : "Den här veckan är din första i ligan. Lycka till!";
-  lgDrawList(root, st, true);
+  // Sedan du var här senast: listan börjar som den såg ut då, sedan kommer din nya XP och du går om de du har passerat
+  const now = lgTable(st), snap = st.view && st.view.week === st.week ? st.view : null;
+  let old = null;
+  if (snap) {
+    const o = lgTable(st, snap.t, Math.min(snap.xp, now.me.xp));
+    if (now.me.xp > o.me.xp || o.all.map(r => r.id).join() !== now.all.map(r => r.id).join()) old = o;
+  }
+  lgDrawList(root, st, true, old || now);
+  lgSnap(st, now);
+  if (old) setTimeout(() => lgReplay(root, st, old, now), animOn() ? 1050 : 0);
   clearInterval(lgLive);
   lgLive = setInterval(() => {
     if (currentView !== "league" || !root.isConnected) { clearInterval(lgLive); return; }
@@ -313,13 +322,60 @@ function showLeague(back) {
     const s2 = lgState();
     if (s2.week !== st.week) { showLeague(back); return; }
     root.querySelector(".lg-lefttx").textContent = lgLeftText(s2.week);
-    lgDrawList(root, s2, false);
+    const tb2 = lgTable(s2);
+    lgDrawList(root, s2, false, tb2);
+    lgSnap(s2, tb2);
     lgTick();
   }, 8000);
 }
 const LG_ROW = 60, LG_GAP = 34;
-function lgDrawList(root, st, first) {
-  const list = root.querySelector(".lg-list"), tb = lgTable(st);
+// Sparar hur listan såg ut när du tittade (för animationen nästa gång)
+function lgSnap(st, tb) {
+  const s = lgLoad();
+  if (!s || s.week !== st.week) return;
+  s.view = { week: st.week, t: Date.now(), xp: tb.me.xp };
+  lgSave(s);
+}
+// Animationen: grön +XP på din rad, XP:n räknas upp och raderna byter plats när du går om någon
+function lgReplay(root, st, old, now) {
+  const list = root.querySelector(".lg-list");
+  if (!list?.isConnected || currentView !== "league") return;
+  const gained = now.me.xp - old.me.xp, rankOf = id => now.all.find(x => x.id === id)?.rank || 99;
+  const passed = old.all.filter(r => !r.me && r.rank < old.rank && rankOf(r.id) > now.rank);
+  const by = old.all.filter(r => !r.me && r.rank > old.rank && rankOf(r.id) < now.rank);
+  const meRow = () => list.querySelector(".lg-row.me");
+  meRow()?.scrollIntoView({ block: "center", behavior: animOn() ? "smooth" : "auto" });
+  // Raden högst upp: vad som hänt sedan sist
+  const since = el("p", "lg-since");
+  const names = a => a.length <= 2 ? a.map(r => r.name).join(" och ") : `${a[0].name}, ${a[1].name} och ${a.length - 2} till`;
+  since.textContent = [gained > 0 ? `+${gained} XP sedan sist` : "", passed.length ? `du gick om ${names(passed)}` : "", by.length ? `${names(by)} gick om dig` : ""].filter(Boolean).join(" · ").replace(/^./, c => c.toUpperCase());
+  if (since.textContent) root.querySelector(".lg-left")?.after(since);
+  setTimeout(() => {
+    if (!list.isConnected) return;
+    const me = meRow();
+    if (gained > 0 && me) {
+      const b = el("span", "lg-gain", `+${gained} XP`);
+      me.append(b);
+      playClass(me, "lg-glow");
+      sfx("xp");
+      setTimeout(() => b.remove(), 2400);
+    }
+    setTimeout(() => {
+      if (!list.isConnected) return;
+      list.classList.add("replay");
+      lgDrawList(root, st, false, now);
+      setTimeout(() => {
+        passed.forEach(r => playClass(list.querySelector(`.lg-row[data-id="${r.id}"]`), "lg-passed"));
+        by.forEach(r => playClass(list.querySelector(`.lg-row[data-id="${r.id}"]`), "lg-passedme"));
+        if (passed.length) { sfx("star"); if (typeof chParticles === "function" && meRow()) chParticles(document.body, meRow().querySelector(".lg-rk"), { n: 14, colors: ["#8ce99a", "#ffd43b", "#fff"] }); }
+        else if (by.length) sfx("popup");
+      }, 900);
+      setTimeout(() => { list.classList.remove("replay"); meRow()?.scrollIntoView({ block: "center", behavior: animOn() ? "smooth" : "auto" }); }, 1500);
+    }, gained > 0 ? 650 : 100);
+  }, 500);
+}
+function lgDrawList(root, st, first, tb = lgTable(st)) {
+  const list = root.querySelector(".lg-list");
   const ys = [];
   let y = 0;
   tb.all.forEach((r, i) => {
@@ -351,7 +407,8 @@ function lgDrawList(root, st, first) {
       if (first && animOn()) row.classList.add("enter");
     }
     const z = lgZone(r.rank, st.div);
-    row.className = "lg-row" + (r.me ? " me" : "") + (z ? " z-" + z : "") + (row.classList.contains("enter") ? " enter" : "");
+    const keep = [first ? "enter" : "", "lg-glow", "lg-passed", "lg-passedme", "lg-bump"].filter(c => c && row.classList.contains(c));
+    row.className = ["lg-row", r.me ? "me" : "", z ? "z-" + z : "", ...keep].filter(Boolean).join(" ");
     const rk = row.querySelector(".lg-rk");
     rk.textContent = r.rank;
     rk.className = "lg-rk" + (r.rank <= 3 ? " m" + r.rank : "");
@@ -361,7 +418,7 @@ function lgDrawList(root, st, first) {
     else xpEl.textContent = `${r.xp} XP`;
     row.style.transform = `translateY(${ys[i]}px)`;
   });
-  if (first) setTimeout(() => { const me = list.querySelector(".lg-row.me"); if (me && me.getBoundingClientRect().top > innerHeight - 120) me.scrollIntoView({ block: "center", behavior: "smooth" }); }, 400);
+  if (first && !list.dataset.noscroll) setTimeout(() => { const me = list.querySelector(".lg-row.me"); if (me && me.getBoundingClientRect().top > innerHeight - 120) me.scrollIntoView({ block: "center", behavior: "smooth" }); }, 400);
 }
 function lgCount(elem, from, to) {
   const t0 = performance.now(), dur = 900;
@@ -549,8 +606,8 @@ if (typeof WG_ALL !== "undefined" && typeof WG_BUILD !== "undefined") {
     setTimeout(() => {
       try {
         if (name === "home" && currentView === "home") { lgHome(); lgShowResult(); }
-        if (name === "league") lgShowResult();
-        lgTick();
+        if (name === "league") { lgShowResult(); lgTick(false); lgQueue = []; }   // sidan visar själv vem du gått om
+        else lgTick();
       } catch (e) { console.warn("Ligan:", e); }
     }, 80);
   };
