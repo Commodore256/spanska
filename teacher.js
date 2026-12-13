@@ -617,11 +617,11 @@ function tchLook(S, down, { instant = false } = {}) {
   if (!down && S.df.contains(document.activeElement)) document.activeElement.blur();
   if (!down && S.stack) { S.penMouse = null; S.stack.classList.remove("penmode"); }
   if (!down && S.caseV) tchCaseClose(S);
-  // Klar fråga + upp till tavlan → läraren börjar skriva 0,5 s efter att blicken är uppe (ingen "Fortsätt" behövs)
+  // Klar fråga + upp till tavlan → läraren börjar skriva 1,5 s efter att blicken är uppe (ingen "Fortsätt" behövs)
   clearTimeout(S.contT);
   const ce = S.contFor;
   if (!down && ce && tchL?.S === S && tchL.cur?.queue[tchL.cur.pos] === ce)
-    S.contT = setTimeout(() => { if (!S.down && S.contFor === ce && tchL?.S === S && tchL.cur?.queue[tchL.cur.pos] === ce) tchNext(); }, (anim ? 1100 : 0) + 500);
+    S.contT = setTimeout(() => { if (!S.down && S.contFor === ce && tchL?.S === S && tchL.cur?.queue[tchL.cur.pos] === ce) tchNext(); }, (anim ? 1100 : 0) + 1500);
   if (down) { tchSkipWrite(S); if (!S.stack.querySelector(".tch-sheet:not(.away)")) tchNewSheet(S); }
   return new Promise(r => setTimeout(r, anim ? 1100 : 0));
 }
@@ -1144,7 +1144,7 @@ function tchCaseClose(S, picked = false) {
 // Knapparna medan en fråga är öppen (på tavlan och nere på bänken)
 function tchQCtl(e) {
   const L = tchL, S = L.S, s = e.s;
-  tchDesk(S, [tchRow(el("span", "tch-note tch-downhint", "▼ Tryck här nere för att titta på pappret"), tchHintBtn(e))]);
+  tchDesk(S, [tchRow(tchBackBtn(), el("span", "tch-note tch-downhint", "▼ Tryck här nere för att titta på pappret"), tchHintBtn(e))]);
   const parts = [];
   if (s.type === "write") {
     const chars = isLanguage() ? (langInfo().accents || "").split(" ").filter(Boolean) : [];
@@ -1173,8 +1173,8 @@ function tchDoneCtl() {
   if (e) e.penLive = false;
   S.contFor = e;   // frågan är klar: tittar man upp på tavlan går lektionen vidare av sig själv
   if (S.stack) { S.stack.classList.remove("penmode"); setTimeout(() => { if (!tchPenQ(S)) tchPenRest(S); }, 650); }
-  tchDesk(S, [tchRow(tchBtn("Fortsätt →", tchNext, "go"))]);
-  tchTray(S, [tchRow(tchBtn("Fortsätt →", tchNext, "go"))]);
+  tchDesk(S, [tchRow(tchBackBtn(), tchBtn("Fortsätt →", tchNext, "go"))]);
+  tchTray(S, [tchRow(tchBackBtn(), tchBtn("Fortsätt →", tchNext, "go"))]);
 }
 
 // =====================================================================
@@ -1448,6 +1448,8 @@ function tchStep() {
   const L = tchL;
   if (!L?.cur) return;
   const cur = L.cur, S = L.S;
+  // Klara frågor hoppas över (man kan ha gått tillbaka till en genomgång)
+  while (cur.pos < cur.queue.length && tchIsQ(cur.queue[cur.pos]) && cur.queue[cur.pos].done) cur.pos++;
   if (cur.pos >= cur.queue.length) return tchFinish();
   const e = cur.queue[cur.pos];
   tchHudUpdate();
@@ -1467,17 +1469,43 @@ function tchStepShow(e) {
   if (e.k === "intro") {
     tchBoard(S, e.board?.length ? e.board : [`# ${cur.title}`]);
     tchSay(S, e.say || "Nu kör vi!", "happy");
-    tchDesk(S, [tchRow(tchBtn("Nu kör vi! →", tchNext, "go"))]);
+    tchDesk(S, [tchRow(tchBackBtn(), tchBtn("Nu kör vi! →", tchNext, "go"))]);
     return;
   }
   if (e.k === "outro") return tchFinish();
   if (e.s.type === "teach") {
     tchBoard(S, e.s.board.length ? e.s.board : [`# ${cur.title}`]);
     tchSay(S, e.s.say, "idle");
-    tchDesk(S, [tchRow(tchBtn("Fortsätt →", tchNext, "go"))]);
+    tchDesk(S, [tchRow(tchBackBtn(), tchBtn("Fortsätt →", tchNext, "go"))]);
     return;
   }
   tchAsk(e);
+}
+function tchIsQ(e) { return e?.k === "step" && e.s?.type !== "teach"; }
+// Gå tillbaka: till förra genomgången på tavlan (frågor man redan har svarat på hoppas över, även på vägen fram igen)
+function tchBackTarget() {
+  const cur = tchL?.cur;
+  if (!cur) return -1;
+  for (let j = Math.min(cur.pos, cur.queue.length) - 1; j >= 0; j--) {
+    const x = cur.queue[j];
+    if (x.k === "intro" || (x.k === "step" && x.s?.type === "teach")) return j;
+  }
+  return -1;
+}
+function tchBackBtn() {
+  if (tchBackTarget() < 0) return null;
+  return tchBtn("← Tillbaka", tchBack, "small tch-back");
+}
+function tchBack() {
+  const L = tchL;
+  if (!L?.cur || L.busy) return;
+  const j = tchBackTarget();
+  if (j < 0) return;
+  const S = L.S;
+  if (S) { S.contFor = null; clearTimeout(S.contT); if (S.pen) { S.penMouse = null; tchPenRest(S); } }
+  sfx("tap");
+  L.cur.pos = j;
+  tchStep();
 }
 function tchNext() {
   const L = tchL;

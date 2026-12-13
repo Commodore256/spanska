@@ -374,8 +374,10 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
   (en osynlig `.tch-mirror` mäter var den står) och ritar kryssen. Spetsen sitter i `--x/--y` och pennan lutar `--rot`.
   Texten skrivs fram från vänster till höger, en rad i taget (`tchPencil` mäter raderna). Grön bock = rätt, rött kryss = fel.
   Tryck längst ner i klassrummet (`.tch-bface`, nedre 45 %) när en fråga väntar → ner till pappret.
-- Auto-fortsätt: `tchDoneCtl` sätter `S.contFor = e`; `tchLook(S, false)` startar `S.contT` → `tchNext()` 0,5 s efter att blicken
+- Auto-fortsätt: `tchDoneCtl` sätter `S.contFor = e`; `tchLook(S, false)` startar `S.contT` → `tchNext()` 1,5 s efter att blicken
   är uppe (1,1 s animation). `tchNext` nollar `contFor`.
+- Tillbaka (`tchBack`, `tchBackTarget`, `tchBackBtn`): `pos` sätts till förra intro/genomgången; `tchStep` hoppar över klara
+  frågor (`tchIsQ(e) && e.done`) på vägen fram.
 - Pennfodralet (`tchCaseSvg`, `tchCasePlace`, `tchCaseOpen`, `tchCasePick`, `tchCaseClose`): `.tch-case` på bänken (plats och vinkel
   räknas i `tchPaperLayout`), hover = blixtlåset + pennspetsar (`.cs-slider`, `.cs-gap`). Klick → `.tch-casev` med `.cv-case` som flyger
   (FLIP) från bänken till mitten, `df.casefocus` gör resten suddigt, flikarna `.cv-flap.r/.l` vecklas ut (rotateY). Pennorna finns i
