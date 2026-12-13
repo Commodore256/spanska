@@ -345,7 +345,7 @@ function fxNearLines() {
       for (const [ic, txt] of near) {
         const line = el("div", "fx-near-line");
         const icon = el("span", "fx-near-ic");
-        icon.innerHTML = ic === "chest" && typeof chestSVG === "function" ? chestSVG(chTypeOf(chState().opened + 1)) : FX_ICON[ic];
+        icon.innerHTML = ic === "chest" && typeof chestSVG === "function" ? chestSVG(typeof chNextType === "function" ? chNextType() : chTypeOf(chState().opened + 1)) : FX_ICON[ic];
         line.append(icon, el("b", "", txt));
         box.append(line);
       }
@@ -424,7 +424,7 @@ function fxHome() {
       const near = fxNearLines(), foot = view.querySelector(".adv-footer");
       if (near.length && foot && !view.querySelector(".fx-near")) {
         const box = el("div", "fx-near");
-        for (const [ic, txt] of near) { const line = el("div", "fx-near-line"), icon = el("span", "fx-near-ic"); icon.innerHTML = ic === "chest" ? chestSVG(chTypeOf(chState().opened + 1)) : FX_ICON[ic]; line.append(icon, el("b", "", txt)); box.append(line); }
+        for (const [ic, txt] of near) { const line = el("div", "fx-near-line"), icon = el("span", "fx-near-ic"); icon.innerHTML = ic === "chest" ? chestSVG(typeof chNextType === "function" ? chNextType() : chTypeOf(chState().opened + 1)) : FX_ICON[ic]; line.append(icon, el("b", "", txt)); box.append(line); }
         foot.before(box);
       }
     }, 120);

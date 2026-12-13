@@ -197,16 +197,32 @@ function lgFinish(st) {
   let to = st.div;
   if (tb.rank <= LG_UP && st.div < LG_LAST) to++;
   else if (tb.rank > LG_N + 1 - LG_DOWN && st.div > 0) to--;
-  const rewards = lgRewards(tb.rank, st.div, to > st.div);
+  const rewards = lgRewards(tb.rank, st.div);
   lgGive(rewards);
   return { week: st.week, from: st.div, to, rank: tb.rank, xp: tb.me.xp, rewards,
     top: tb.all.slice(0, 3).map(r => ({ name: r.me ? "Du" : r.name, xp: r.xp, me: !!r.me, look: r.look || null })) };
 }
-function lgCoins(rank, div) { return rank === 1 ? 40 + 15 * div : rank === 2 ? 30 + 10 * div : rank === 3 ? 20 + 7 * div : rank <= 10 ? 6 + 2 * div : 0; }
-function lgRewards(rank, div, up) {
-  const out = [], coins = lgCoins(rank, div);
+// Mynten växer exponentiellt med divisionen (×1,45 per steg): 1:a i Brons 50, i Kosmisk ca 980
+function lgCoins(rank, div) {
+  const top = 50 * Math.pow(1.45, div), f = rank === 1 ? 1 : rank === 2 ? .65 : rank === 3 ? .45 : rank <= 10 ? .12 : 0;
+  return f ? Math.max(5, Math.round(top * f / 5) * 5) : 0;
+}
+// Kistor: bara 1:an – i Diamant också 2:an och i Kosmisk topp 3. 1:an får alltid mer än 2:an, 2:an mer än 3:an.
+const LG_CHESTS = [
+  [{ normal: 3 }], [{ normal: 4 }], [{ normal: 3, big: 1 }], [{ normal: 2, big: 2 }], [{ big: 4 }], [{ big: 3, mega: 1 }], [{ big: 2, mega: 2 }],
+  [{ big: 1, mega: 3 }, { big: 2, mega: 1 }],
+  [{ mega: 5 }, { mega: 3 }, { big: 2, mega: 1 }]
+];
+function lgChestsFor(rank, div) { return LG_CHESTS[div]?.[rank - 1] || null; }
+function lgChestList(c) { return ["mega", "big", "normal"].flatMap(t => Array(c?.[t] || 0).fill(t)); }
+function lgChestText(c) {
+  const n = { normal: ["kista", "kistor"], big: ["stor kista", "stora kistor"], mega: ["megakista", "megakistor"] };
+  return ["mega", "big", "normal"].filter(t => c?.[t]).map(t => `${c[t]} ${n[t][c[t] === 1 ? 0 : 1]}`).join(" + ");
+}
+function lgRewards(rank, div) {
+  const out = [], coins = lgCoins(rank, div), ch = lgChestsFor(rank, div);
   if (coins) out.push({ kind: "coins", n: coins });
-  if (up || (div === LG_LAST && rank <= LG_UP)) out.push({ kind: "chest" });
+  if (ch) out.push({ kind: "chests", c: ch });
   if (div === LG_LAST && rank === 1) {
     const pool = typeof cosmicPool === "function" ? cosmicPool() : [];
     out.push(pool.length ? { kind: "cosmic", id: pool[Math.floor(Math.random() * pool.length)].id } : { kind: "coins", n: 400, all: true });
@@ -216,7 +232,8 @@ function lgRewards(rank, div, up) {
 function lgGive(list) {
   for (const r of list) {
     if (r.kind === "coins" && typeof earnCoins === "function") earnCoins(r.n);
-    else if (r.kind === "chest" && typeof chState === "function") { const s = chState(); s.xp += CHEST_COST; chSave(s); }
+    else if (r.kind === "chests" && typeof chAddBonus === "function") chAddBonus(lgChestList(r.c));
+    else if (r.kind === "chest" && typeof chAddBonus === "function") chAddBonus(["normal"]);
     else if (r.kind === "cosmic" && typeof getWardrobe === "function") {
       const w = getWardrobe();
       if (!w.owned[r.id]) { w.owned[r.id] = { ts: Date.now(), paid: 0, src: "league" }; saveWardrobe(w); }
@@ -297,12 +314,11 @@ function showLeague(back) {
   setTimeout(() => lad.querySelector(".on")?.scrollIntoView({ inline: "center", block: "nearest" }), 30);
   // Belöningarna
   const rw = root.querySelector(".lg-rw");
-  rw.innerHTML = `<b>Belöningar när veckan är slut</b>
-    <span class="lg-rwrow"><i class="m1">1</i>${lgCoins(1, st.div)} mynt${st.div === LG_LAST ? " + en kosmisk pryl" : ""}</span>
-    <span class="lg-rwrow"><i class="m2">2</i>${lgCoins(2, st.div)} mynt</span>
-    <span class="lg-rwrow"><i class="m3">3</i>${lgCoins(3, st.div)} mynt</span>
-    <span class="lg-rwrow"><i>4–10</i>${lgCoins(4, st.div)} mynt</span>
-    <span class="lg-rwrow"><i class="up"></i>${next ? `Uppflyttning: en kista` : `Topp 3: en kista`}</span>`;
+  const rwRow = (rank, cls, label) => {
+    const ch = lgChestsFor(rank, st.div);
+    return `<span class="lg-rwrow"><i class="${cls}">${label}</i><span>${lgCoins(rank, st.div)} mynt${ch ? ` + ${lgChestText(ch)}` : ""}${rank === 1 && st.div === LG_LAST ? " + en kosmisk pryl" : ""}</span></span>`;
+  };
+  rw.innerHTML = `<b>Belöningar när veckan är slut</b>${rwRow(1, "m1", "1")}${rwRow(2, "m2", "2")}${rwRow(3, "m3", "3")}${rwRow(4, "", "4–10")}`;
   const h = st.hist?.[st.hist.length - 1];
   root.querySelector(".lg-hist").textContent = h ? `Förra veckan: ${lgOrd(h.rank)} plats i ${LG_DIVS[h.div].league} med ${h.xp} XP${h.to > h.div ? " – uppflyttad!" : h.to < h.div ? " – nedflyttad" : ""}` : "Den här veckan är din första i ligan. Lycka till!";
   // Sedan du var här senast: listan börjar som den såg ut då, sedan kommer din nya XP och du går om de du har passerat
@@ -558,6 +574,15 @@ function lgShowResult() {
     const c = el("span", "lg-rwc " + r.kind);
     if (r.kind === "coins") c.innerHTML = `<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="17" r="13" fill="#c77700"/><circle cx="16" cy="15.5" r="13" fill="#f59f00"/><circle cx="16" cy="15.5" r="10" fill="#ffd43b"/><path d="${typeof cosStar === "function" ? cosStar(16, 15.5, 6.5, .45, 5) : ""}" fill="#e8a200"/><path d="M9 11a9 9 0 0 1 6-4.5" stroke="#fff6cc" stroke-width="2" fill="none" stroke-linecap="round"/></svg><b>+${r.n}</b><small>mynt</small>`;
     else if (r.kind === "chest") c.innerHTML = (typeof chestSVG === "function" ? chestSVG(CHEST_TYPES.normal) : "") + `<b>+1</b><small>kista</small>`;
+    else if (r.kind === "chests") {
+      ["mega", "big", "normal"].filter(t => r.c[t]).forEach((t, k) => {
+        const cc = el("span", "lg-rwc chest t-" + t);
+        cc.innerHTML = (typeof chestSVG === "function" ? chestSVG(CHEST_TYPES[t]) : "") + `<b>+${r.c[t]}</b><small>${lgChestText({ [t]: r.c[t] }).replace(/^\d+ /, "")}</small>`;
+        cc.style.animationDelay = (1.75 + k * .12) + "s";
+        rw.append(cc);
+      });
+      continue;
+    }
     else if (r.kind === "cosmic") { const it = ITEM_BY_ID[r.id]; if (it) c.append(itemIcon(it)); c.append(el("b", "", it?.name || "Kosmisk pryl"), el("small", "", "kosmisk pryl")); }
     rw.append(c);
   }

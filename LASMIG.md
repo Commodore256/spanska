@@ -436,10 +436,13 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
   hist, pend, last }. `lgOwls(st)` skapar 15 ugglor ur fröet (namn, `total` = base × `LG_MUL[div]` × spridning, spelstil →
   `lgPlan` = pass under veckan, `lgLook` = prylar ur `ITEMS` + fjäderfärg som CSS-filter). `lgOwlXP` = ugglans XP vid en viss
   tid, `lgMyXP` = din XP ur `getDays()`. `lgTable` sorterar (lika: du först). `lgState()` byter vecka: `lgFinish` (placering,
-  upp/ner, `lgRewards` + `lgGive`: mynt, kista via `chState().xp += CHEST_COST`, kosmisk pryl till ettan i Kosmisk) och
+  upp/ner, `lgRewards` + `lgGive`: mynt `lgCoins` (×1,45 per division), kistor `LG_CHESTS[div][plats-1]` via `chAddBonus`,
+  kosmisk pryl till ettan i Kosmisk) och
   sparar resultatet i `pend` som `lgShowResult()` visar. `lgTick()` jämför med `last` och köar skyltarna (`lgPop`, visas bara i
   lugna vyer `LG_CALM`, "någon gick om dig" högst var 8:e minut). Startsidan: `lgHome()` efter `.stats-panel`, widgeten
-  `league` i `WG_ALL`/`WG_BUILD`, sidan `showLeague()` (`tpl-league`).
+  `league` i `WG_ALL`/`WG_BUILD`, sidan `showLeague()` (`tpl-league`). `st.view` = hur listan såg ut senast du tittade →
+  `lgReplay` (grön +XP, raderna byter plats). Kistor: `app.chests.bonus` = extra kistor med egen sort som öppnas först
+  (`chAddBonus`, `chNextType` i chest.js).
 - **📞 Telefonsamtal** (phone.js, ny fil, `MODES.push({ id: "phone", lang: true, ai: true, noDeck: true })`): `showPhone()` =
   kontaktlistan (`PH_CONTACTS` med uppdrag, delmål och röst, nivå och "mikrofonen startar själv" i "app.phonePrefs", fliken
   Senaste ur lsKey("phoneLog")), `phCustom` = eget samtal. `phCall(c)` öppnar `.ph-call` (helskärm, `ph-calling` på body), en

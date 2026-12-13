@@ -116,15 +116,18 @@ function chTypeOf(n) { return n % 20 === 0 ? CHEST_TYPES.mega : n % 5 === 0 ? CH
 // ---------- Sparat ----------
 function chState() {
   const s = load("app.chests", null);
-  if (s && typeof s === "object") return { xp: Number(s.xp) || 0, opened: Number(s.opened) || 0 };
+  if (s && typeof s === "object") return { xp: Number(s.xp) || 0, opened: Number(s.opened) || 0, bonus: (Array.isArray(s.bonus) ? s.bonus : []).filter(t => CHEST_TYPES[t]) };
   // Första gången: en välkomstkista direkt
-  const st = { xp: CHEST_COST, opened: 0 };
+  const st = { xp: CHEST_COST, opened: 0, bonus: [] };
   save("app.chests", st);
   return st;
 }
-function chSave(s) { save("app.chests", { xp: s.xp, opened: s.opened }); }
+function chSave(s) { save("app.chests", { xp: s.xp, opened: s.opened, bonus: s.bonus || [] }); }
+// Extra kistor (t.ex. från Veckoligan) öppnas först, med sin egen sort: bonus = ["mega", "big", "normal" …]
+function chAddBonus(types) { const s = chState(); s.bonus = [...(s.bonus || []), ...types.filter(t => CHEST_TYPES[t])]; chSave(s); chRefreshHome(); }
+function chNextType(s = chState()) { return s.bonus?.length ? CHEST_TYPES[s.bonus[0]] : chTypeOf(s.opened + 1); }
 function chEarned(s = chState()) { return Math.floor(s.xp / CHEST_COST); }
-function chPending(s = chState()) { return Math.max(0, chEarned(s) - s.opened); }
+function chPending(s = chState()) { return Math.max(0, chEarned(s) - s.opened) + (s.bonus?.length || 0); }
 function chProgress(s = chState()) { return s.xp - chEarned(s) * CHEST_COST; }
 
 // All XP du får fyller också kistmätaren (men inte XP som räknas fram när en ny konfig startas)
@@ -242,7 +245,7 @@ function chestSVG(type, cls = "") {
 // ---------- Startsidan: kistan med mätaren ----------
 function chestHomeEl() {
   const s = chState(), p = chPending(s), prog = chProgress(s);
-  const nextType = p ? chTypeOf(s.opened + 1) : chTypeOf(chEarned(s) + 1);
+  const nextType = p ? chNextType(s) : chTypeOf(chEarned(s) + 1);
   const b = el("button", "ch-home" + (p ? " ready" : "") + " cht-" + nextType.id);
   b.type = "button";
   b.title = p ? `Öppna ${nextType.name.toLowerCase()} (${p} att öppna)` : `${prog}/${CHEST_COST} XP till nästa ${nextType.name.toLowerCase()}`;
@@ -368,10 +371,12 @@ async function chRun() {
   try {
     while (!stop && chPending() > 0) {
       k++; skip = false;
-      const s = chState(), type = chTypeOf(s.opened + 1), loot = chRoll(type);
+      const s = chState(), type = chNextType(s), loot = chRoll(type);
       // Sparas direkt – stänger du appen mitt i animationen har du ändå fått allt
       chApply(loot);
-      s.opened++; chSave(s);
+      const s2 = chState();
+      if (s2.bonus.length) s2.bonus.shift(); else s2.opened++;
+      chSave(s2);
       chRefreshHome();
       title.textContent = type.name;
       sub.textContent = (total > 1 ? `${Math.min(k, total)} av ${total} · ` : "") + `${loot.length} ${loot.length === 1 ? "sak" : "saker"} inuti`;
@@ -635,7 +640,7 @@ function chClose(bg) {
       const p = chPending();
       const b = el("button", "ch-done-btn");
       b.type = "button";
-      const ic = el("span", "ch-home-ic"); ic.innerHTML = chestSVG(chTypeOf(chState().opened + 1)); ic.append(el("span", "ch-badge", String(p)));
+      const ic = el("span", "ch-home-ic"); ic.innerHTML = chestSVG(chNextType()); ic.append(el("span", "ch-badge", String(p)));
       b.append(ic, el("b", "", p === 1 ? "Öppna din kista!" : `Öppna kistor (${p})`));
       b.onclick = () => chestOpen();
       const spot = name === "done" ? view.querySelector(".done .row") : view.querySelector(".adv-footer");
@@ -666,8 +671,8 @@ function chFabBuild() {
 function chFabDraw(x) {
   const b = chFab;
   if (!b) return 0;
-  const s = chState(), earned = Math.floor(x / CHEST_COST), p = Math.max(0, earned - s.opened), prog = x - earned * CHEST_COST;
-  const type = p ? chTypeOf(s.opened + 1) : chTypeOf(earned + 1);
+  const s = chState(), earned = Math.floor(x / CHEST_COST), p = Math.max(0, earned - s.opened) + s.bonus.length, prog = x - earned * CHEST_COST;
+  const type = p ? chNextType(s) : chTypeOf(earned + 1);
   const ic = b.querySelector(".ch-fab-ic");
   if (ic.dataset.t !== type.id) { ic.dataset.t = type.id; ic.innerHTML = chestSVG(type); }
   b.className = b.className.replace(/\bcht-\w+/g, "").trim() + " cht-" + type.id;
