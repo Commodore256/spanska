@@ -374,3 +374,5 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
   (en osynlig `.tch-mirror` mäter var den står) och ritar kryssen. Spetsen sitter i `--x/--y` och pennan lutar `--rot`.
   Texten skrivs fram från vänster till höger, en rad i taget (`tchPencil` mäter raderna). Grön bock = rätt, rött kryss = fel.
   Tryck längst ner i klassrummet (`.tch-bface`, nedre 45 %) när en fråga väntar → ner till pappret.
+- Efter rätt svar tittar man upp automatiskt (`tchUpDelay`: flerval 1,5 s, ett ord 2 s, längre 4 s; ämnen med mer än en mening: ingen).
+- Tavlan: kritbiten `.tch-chalkpc` (`tchChalkMove`/`tchChalkRest`) följer texten; raden skrivs fram över bara texten (`--r0` i `tch-write`).

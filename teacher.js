@@ -443,21 +443,59 @@ function tchAdd(S, items, { instant = false } = {}) {
     if (instant || !animOn() || !els.length) { resolve(); return; }
     const total = els.reduce((n, e) => n + e.textContent.length, 0);
     const k = Math.min(1, 3.4 / Math.max(.5, total * 0.024));
+    const br = S.board.getBoundingClientRect();
     let t = 0;
     for (const e of els) {
       const d = Math.max(.16, Math.min(1.1, (.16 + e.textContent.length * .024) * k));
+      // Kritan sveper bara över texten (inte hela raden): från textens vänsterkant till högerkant
+      const er = e.getBoundingClientRect(), kids = [...e.children].filter(x => x.getClientRects().length);
+      let x0 = er.left, x1 = er.right, yb = er.bottom;
+      if (kids.length) {
+        const rr = kids.flatMap(x => [...x.getClientRects()]);
+        x0 = Math.min(...rr.map(q => q.left)); x1 = Math.max(...rr.map(q => q.right)); yb = Math.max(...rr.map(q => q.bottom));
+      }
+      e.style.setProperty("--r0", Math.max(0, er.right - x0).toFixed(1) + "px");
       e.style.setProperty("--d", d.toFixed(2) + "s"); e.style.setProperty("--dl", t.toFixed(2) + "s");
       e.classList.add("w");
-      const at = t;
-      setTimeout(() => { if (e.isConnected && e.classList.contains("w") && tchVisible(S)) sfx("chalk", d); }, at * 1000);
+      const at = t, row = { x0: x0 - br.left, x1: x1 - br.left, y: yb - br.top - (er.height > 0 ? Math.min(er.height, yb - er.top) * .2 : 0) };
+      setTimeout(() => {
+        if (!e.isConnected || !e.classList.contains("w") || !tchVisible(S)) return;
+        sfx("chalk", d);
+        tchChalkMove(S, row, d);
+      }, at * 1000);
       t += d * .92;
     }
-    const done = () => { clearTimeout(S.writeT); S.writeDone = null; resolve(); };
+    const done = () => { clearTimeout(S.writeT); S.writeDone = null; tchChalkRest(S); resolve(); };
     S.writeDone = done;
     S.writeT = setTimeout(done, t * 1000 + 150);
   });
 }
 // Tryck på tavlan: allt som skrivs just nu syns direkt
+// Kritbiten (eller pennan) i lärarens hand: spetsen följer texten när den skrivs på tavlan
+function tchChalkEl(S) {
+  if (S.chalkPc?.isConnected) return S.chalkPc;
+  S.chalkPc = el("i", "tch-chalkpc");
+  S.board.append(S.chalkPc);
+  return S.chalkPc;
+}
+function tchChalkMove(S, row, d) {
+  if (!animOn()) return;
+  const pc = tchChalkEl(S);
+  pc.style.fontSize = S.chalk.style.fontSize || "24px";
+  pc.style.transition = "none";
+  pc.style.setProperty("--x", row.x0.toFixed(1) + "px"); pc.style.setProperty("--y", row.y.toFixed(1) + "px");
+  pc.classList.add("on");
+  void pc.offsetWidth;
+  pc.style.transition = `transform ${d.toFixed(2)}s linear, opacity .2s`;
+  pc.style.setProperty("--x", row.x1.toFixed(1) + "px");
+}
+function tchChalkRest(S) {
+  const pc = S.chalkPc;
+  if (!pc?.isConnected) return;
+  pc.style.transition = "transform .45s ease-in, opacity .45s";
+  pc.style.setProperty("--y", (parseFloat(pc.style.getPropertyValue("--y")) + 26) + "px");
+  pc.classList.remove("on");
+}
 function tchSkipWrite(S) {
   if (!S.writeDone) return;
   S.chalk.querySelectorAll(".tch-l.w").forEach(e => e.classList.remove("w"));
@@ -904,6 +942,16 @@ function tchPenLift(e) {
   tchPenIdle(S);
 }
 
+// Hur länge man stannar vid pappret efter ett rätt svar innan blicken går upp till tavlan (null = tills man tittar upp själv):
+// flerval 1,5 s, skrivsvar på ett ord 2 s, längre skrivsvar 4 s – men i ämnen (inte språk) stannar man kvar när svaret är mer än en mening
+function tchUpDelay(s) {
+  if (s.type === "mc") return 1500;
+  const a = String(s.answer || "").trim();
+  if (wordCount(a) <= 1) return 2000;
+  const sentences = a.split(/[.!?]+/).filter(x => x.trim().length > 1).length;
+  if (!isLanguage() && sentences > 1) return null;
+  return 4000;
+}
 // Knapparna medan en fråga är öppen (på tavlan och nere på bänken)
 function tchQCtl(e) {
   const L = tchL, S = L.S, s = e.s;
@@ -1339,6 +1387,9 @@ function tchResult(e, ok, given, fromEl, extra = {}) {
     tchPen(e, pen);
     if (g) tchScoreMark(e, g.score);
     tchDoneCtl();
+    // Rätt svar: titta upp på tavlan efter en stund (längre tid när det finns mer att läsa på pappret)
+    const wait = tchUpDelay(s);
+    if (wait != null) setTimeout(() => { if (tchL === L && L.cur === cur && cur.queue[cur.pos] === e && S.down) tchLook(S, false); }, wait);
   } else if (first) {
     if (counts) { cur.asked++; tchArea(cur, topic, false); }
     L.sess.answer(item, false, fromEl, "teach", !counts, true);

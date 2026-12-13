@@ -5323,7 +5323,7 @@ body.tch-lesson .toast.show { transform: translate(-50%, 0); }
 .tch-sp2 { float: right; clear: right; width: var(--owl-w, 0px); height: var(--owl-h, 0px); }
 .tch-l { display: block; margin: 0 0 .16em; }
 .tch-l.w { animation: tch-write var(--d, .5s) linear var(--dl, 0s) both; }
-@keyframes tch-write { from { -webkit-clip-path: inset(0 100% 0 0); clip-path: inset(0 100% 0 0); } to { -webkit-clip-path: inset(0 0 0 0); clip-path: inset(0 0 0 0); } }
+@keyframes tch-write { from { -webkit-clip-path: inset(-10% var(--r0, 100%) -10% 0); clip-path: inset(-10% var(--r0, 100%) -10% 0); } to { -webkit-clip-path: inset(-10% -6px -10% 0); clip-path: inset(-10% -6px -10% 0); } }
 .tch-l.h { font-size: 1.24em; text-align: center; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .18em; text-decoration-color: rgba(255,255,255,.55); margin-bottom: .26em; }
 .tch-l.li .tch-tx::before { content: "• "; color: #a5d8ff; }
 .tch-l b { color: #ffe066; font-weight: inherit; }
@@ -5812,3 +5812,12 @@ body.tch-dots-side[data-pg-page="teach"] .pg-dots { left: var(--tch-dots-x, 50%)
 .tch-pa { position: relative; }
 .tch-pin { overflow-wrap: break-word; white-space: pre-wrap; }
 .tch-mirror { position: absolute; visibility: hidden; pointer-events: none; white-space: pre-wrap; overflow-wrap: break-word; font: inherit; line-height: var(--sp, 30px); padding: 0; margin: 0; }
+
+/* Lärarens krita: spetsen följer texten på tavlan medan den skrivs */
+.tch-chalkpc { position: absolute; left: 0; top: 0; z-index: 3; width: .34em; height: 1.55em; margin-left: -.17em; border-radius: .16em .16em .1em .1em; pointer-events: none;
+  background: linear-gradient(90deg, #d9d7cf, #fbfaf5 45%, #e4e2da); box-shadow: 0 .1em .25em rgba(0, 0, 0, .35), inset 0 -.1em 0 rgba(0, 0, 0, .06);
+  transform-origin: 50% 0; transform: translate(var(--x, 0px), var(--y, 0px)) rotate(-34deg); opacity: 0; }
+.tch-chalkpc::before { content: ""; position: absolute; left: 50%; top: -.05em; width: .4em; height: .4em; margin-left: -.2em; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, .55), transparent 70%); }
+.tch-chalkpc.on { opacity: 1; animation: tch-chalkwig .14s linear infinite; }
+@keyframes tch-chalkwig { 50% { margin-top: -.04em; } }
+[data-anim="off"] .tch-chalkpc { display: none; }
