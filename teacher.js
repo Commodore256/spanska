@@ -1340,7 +1340,7 @@ function tchBookOpen(S, note = null) {
   const cover = el("div", "bv-cover"), front = el("div", "bv-front"), back = el("div", "bv-back bv-page");
   front.innerHTML = `<i class="gb-spine"></i><span class="gb-label">Glosbok</span><i class="gb-band"></i>`;
   const n = el("p", "bv-n");
-  back.append(el("h3", "", "📒 Glosbok"), n, el("p", "bv-tip", "☆ vid en fråga skriver in den här. Allt i glosboken finns också i Mina kort."), el("p", "bv-tip", "✕ stryker ett begrepp – då tas det bort ur Mina kort igen."));
+  back.append(el("h3", "", "📒 Glosbok"), n, el("p", "bv-tip", "☆ vid en fråga skriver in den här. Allt i glosboken finns också i Mina kort."), el("p", "bv-tip", "✕ suddar bort ett begrepp – då tas det bort ur Mina kort igen."));
   cover.append(front, back);
   bk.append(page, cover);
   v.append(bk);
@@ -1350,17 +1350,35 @@ function tchBookOpen(S, note = null) {
     tchWords(t, `${en.sv} = ${en.es}`);
     t.querySelectorAll(".pw").forEach(w => w.classList.add("on", "now"));
     const x = el("button", "bv-x");
-    x.type = "button"; x.title = "Stryk"; x.setAttribute("aria-label", `Stryk ${en.sv}`);
+    x.type = "button"; x.title = "Sudda bort"; x.setAttribute("aria-label", `Sudda bort ${en.sv}`);
     x.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12 M18 6L6 18"/></svg>`;
     x.onclick = ev => {
       ev.stopPropagation();
       if (r.classList.contains("struck")) return;
       r.classList.add("struck");
-      sfx("pencil", .3);
       tchBookRemove(en.id);
       tchBookBadge(S); drawN();
       document.querySelectorAll(".tch-star").forEach(st => st.dispatchEvent(new Event("tchsync")));
-      setTimeout(() => { r.classList.add("gone"); setTimeout(() => { r.remove(); if (!list.querySelector(".bv-row")) list.append(el("p", "bv-empty", "Tomt än så länge.")); }, 260); }, 520);
+      // Ett suddgummi gnuggar bort raden från vänster till höger
+      const dur = animOn() ? Math.max(700, Math.min(1600, t.offsetWidth * 4)) : 0;
+      if (dur) {
+        const er = el("i", "bv-eraser");
+        er.style.setProperty("--w", t.offsetWidth + "px");
+        er.style.setProperty("--d", dur + "ms");
+        r.style.setProperty("--d", dur + "ms");
+        r.append(er);
+        sfx("pencil", Math.min(.9, dur / 1000));
+        // smulor efter suddgummit
+        for (let i = 0; i < 7; i++) setTimeout(() => {
+          if (!r.isConnected) return;
+          const c = el("i", "bv-crumb");
+          c.style.left = (t.offsetLeft + t.offsetWidth * (i + .5) / 7) + "px";
+          c.style.setProperty("--dx", (Math.random() * 16 - 8).toFixed(1) + "px");
+          r.append(c);
+          setTimeout(() => c.remove(), 700);
+        }, dur * (i + .5) / 7);
+      }
+      setTimeout(() => { r.classList.add("gone"); setTimeout(() => { r.remove(); if (!list.querySelector(".bv-row")) list.append(el("p", "bv-empty", "Tomt än så länge.")); }, 260); }, dur + 250);
     };
     r.append(t, x);
     return r;
