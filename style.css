@@ -5899,3 +5899,51 @@ body.tch-dots-side[data-pg-page="teach"] .pg-dots { left: var(--tch-dots-x, 50%)
 @keyframes tch-pennew { from { transform: scale(.6) translateY(-20%); opacity: 0; } to { transform: none; opacity: 1; } }
 .tch-pin { color: var(--ink, #45454b); }
 [data-anim="off"] .tch-case, [data-anim="off"] .cv-case, [data-anim="off"] .cv-flap, [data-anim="off"] .cv-pen, [data-anim="off"] .tch-casev { transition: none !important; animation: none !important; }
+
+/* ===== Lektionsmenyn längst ner till vänster (morph) ===== */
+.tch-nav { position: absolute; left: calc(14px + env(safe-area-inset-left)); bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 40; pointer-events: none; }
+.tch-nav.gone { display: none; }
+.tch-nav-box { position: relative; width: 58px; height: 58px; border-radius: 29px; pointer-events: auto; overflow: hidden;
+  background: linear-gradient(180deg, #fffdf6, #efe7d6); box-shadow: 0 4px 0 #c9bba0, 0 10px 22px rgba(0,0,0,.35);
+  transition: width .42s cubic-bezier(.5, 1.35, .45, 1), height .42s cubic-bezier(.5, 1.35, .45, 1), border-radius .42s ease, background .3s; }
+.tch-nav.open .tch-nav-box { width: 248px; height: calc(58px + 3 * 56px + 10px); border-radius: 24px; }
+.tch-nav-tog { position: absolute; left: 0; bottom: 0; width: 58px; height: 58px; border: 0; padding: 0; background: none; cursor: pointer; color: #3b3326;
+  display: grid; place-items: center; -webkit-tap-highlight-color: transparent; }
+.tch-nav-tog .bars { position: relative; width: 22px; height: 18px; display: block; transition: opacity .2s, transform .3s; }
+.tch-nav-tog .bars i { position: absolute; left: 0; width: 22px; height: 3px; border-radius: 2px; background: currentColor; transition: transform .35s cubic-bezier(.5, 1.4, .5, 1), opacity .2s, top .35s; }
+.tch-nav-tog .bars i:nth-child(1) { top: 0; } .tch-nav-tog .bars i:nth-child(2) { top: 7.5px; } .tch-nav-tog .bars i:nth-child(3) { top: 15px; }
+.tch-nav.open .tch-nav-tog .bars i:nth-child(1) { top: 7.5px; transform: rotate(45deg); }
+.tch-nav.open .tch-nav-tog .bars i:nth-child(2) { opacity: 0; transform: scaleX(0); }
+.tch-nav.open .tch-nav-tog .bars i:nth-child(3) { top: 7.5px; transform: rotate(-45deg); }
+.tch-nav-tog .nx { position: absolute; width: 26px; height: 26px; opacity: 0; transform: translateX(-8px) scale(.6); transition: opacity .25s, transform .35s cubic-bezier(.5, 1.4, .5, 1); }
+.tch-nav-tog .nx svg { width: 100%; height: 100%; display: block; }
+/* Finns det något att fortsätta till blir knappen grön med en pil */
+.tch-nav.can-next:not(.open) .tch-nav-box { background: linear-gradient(180deg, #69db7c, #2f9e44); box-shadow: 0 4px 0 #237032, 0 10px 22px rgba(0,0,0,.35); }
+.tch-nav.can-next:not(.open) .tch-nav-tog { color: #fff; }
+.tch-nav.can-next:not(.open) .bars { opacity: 0; transform: scale(.5); }
+.tch-nav.can-next:not(.open) .nx { opacity: 1; transform: none; }
+.tch-nav.hint:not(.open) .tch-nav-box { animation: tch-navpulse 1.8s ease-in-out infinite; }
+@keyframes tch-navpulse { 0%, 100% { box-shadow: 0 4px 0 #237032, 0 10px 22px rgba(0,0,0,.35), 0 0 0 0 rgba(81, 207, 102, .55); }
+  50% { box-shadow: 0 4px 0 #237032, 0 10px 22px rgba(0,0,0,.35), 0 0 0 12px rgba(81, 207, 102, 0); } }
+.tch-nav-list { position: absolute; left: 8px; right: 8px; bottom: 62px; display: flex; flex-direction: column; gap: 8px; }
+.tch-nav-it { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border: 0; border-radius: 14px; cursor: pointer;
+  font: 800 16px/1 inherit; font-family: inherit; text-align: left; white-space: nowrap;
+  opacity: 0; transform: translate(-18px, 14px) scale(.85); transform-origin: 0 100%; transition: opacity .18s, transform .25s, filter .15s; }
+.tch-nav.open .tch-nav-it { opacity: 1; transform: none; transition: opacity .25s, transform .4s cubic-bezier(.4, 1.5, .5, 1); }
+.tch-nav.open .tch-nav-it.next { transition-delay: .08s; }
+.tch-nav.open .tch-nav-it.back { transition-delay: .14s; }
+.tch-nav.open .tch-nav-it.hand { transition-delay: .2s; }
+.tch-nav-it .ic { width: 24px; height: 24px; flex: none; display: grid; place-items: center; }
+.tch-nav-it .ic svg { width: 100%; height: 100%; }
+.tch-nav-it.next { color: #fff; background: linear-gradient(180deg, #51cf66, #2f9e44); box-shadow: 0 4px 0 #237032; }
+.tch-nav-it.back { color: #364fc7; background: linear-gradient(180deg, #fff, #e7ecff); box-shadow: 0 4px 0 #a5b4fc; }
+.tch-nav-it.hand { color: #5c3b00; background: linear-gradient(180deg, #ffd43b, #f59f00); box-shadow: 0 4px 0 #c77c02; }
+.tch-nav-it:not(:disabled):hover { filter: brightness(1.06); }
+.tch-nav-it:not(:disabled):active { transform: translateY(3px); box-shadow: none; }
+.tch-nav-it:disabled { cursor: default; filter: grayscale(1) opacity(.45); }
+[data-anim="off"] .tch-nav-box, [data-anim="off"] .tch-nav-it, [data-anim="off"] .tch-nav-tog * { transition: none !important; animation: none !important; }
+.tch-nav-it { font-weight: 800; font-size: 16px; }
+/* Plats för menyn i hörnet */
+.tch-scene.has-nav:not(.tch-wide) .tch-desk { padding-left: 76px; }
+.tch-scene.has-nav.tch-wide .tch-desk { padding-bottom: 78px; }
+.tch-scene.has-nav .tch-dface:not(.side) .tch-dtray { padding-left: 80px; }

@@ -354,7 +354,8 @@ function tchLayout(S) {
     const bl = owlX + ow * 0.84, bw = Math.max(150, Math.min(540, W - bl - 8));
     Object.assign(S.bubble.style, { left: Math.min(bl, W - bw - 6) + "px", width: bw + "px", bottom: (H - deskTop + 8) + "px" });
   } else {
-    const br = owlX + ow * 0.16, bw = Math.max(150, Math.min(540, br - 8));
+    const minL = S.nav ? 80 : 6;   // menyn längst ner till vänster
+    const br = owlX + ow * 0.16, bw = Math.max(150, Math.min(540, br - minL - 2));
     Object.assign(S.bubble.style, { left: Math.max(6, br - bw) + "px", width: bw + "px", bottom: (H - deskTop + 8) + "px" });
   }
   bubIn.style.maxHeight = Math.max(40, Math.min(H * 0.46, deskTop - 8 - topLim) - 26) + "px";
@@ -852,6 +853,9 @@ function tchKey(ev) {
   if (t && (t.tagName === "TEXTAREA" || t.tagName === "INPUT" || t.isContentEditable)) return;
   if (document.querySelector(".cdlg-bg, .notes-panel.open")) return;
   const S = L.S, e = L.q?.e;
+  if (ev.key === "Escape" && S.nav?.classList.contains("open")) { ev.preventDefault(); tchNavToggle(S, false); return; }
+  if ((ev.key === "ArrowRight" || (ev.key === "Enter" && t?.tagName !== "BUTTON")) && S.navNext && !L.busy && !L.finished) { ev.preventDefault(); tchNavGo(S, "next"); return; }
+  if (ev.key === "ArrowLeft" && !L.busy && !L.finished && tchBackTarget() >= 0) { ev.preventDefault(); tchNavGo(S, "back"); return; }
   if (ev.key === "ArrowDown" && e && !e.done) { ev.preventDefault(); tchToPaper(e); return; }
   if (ev.key === "ArrowUp" && S.down) { ev.preventDefault(); tchLook(S, false); return; }
   if (S.down && e && !e.done && e.s.type === "mc" && e.pq) {
@@ -1028,7 +1032,7 @@ function tchCasePlace(S, W, H, hudB, side, center, pw, trayH) {
     const left = 4 + pw + 12, room = W - left - 12, bottom = H - (S.tray.offsetHeight + 24);
     h = Math.min(room * .78, 240); x = left + room / 2; y = hudB + Math.max(h * .2, (bottom - hudB) * .3); rot = -83;
   } else {
-    h = Math.min(200, W * .46); x = h * .36; y = H - trayH - h * .22 - 4; rot = -78;
+    h = Math.min(200, W * .46); x = h * .36; y = H - trayH - h * .22 - 26; rot = -78;
   }
   const w = h * .5;
   Object.assign(k.style, { width: w + "px", height: h + "px", left: (x - w / 2) + "px", top: (y - h / 2) + "px" });
@@ -1141,10 +1145,86 @@ function tchCaseClose(S, picked = false) {
   }, anim ? 1400 : 0);
 }
 
+// =====================================================================
+//  Menyn längst ner till vänster: en rund knapp som "morphar" upp till en meny i samma hörn
+//  med Fortsätt, Tillbaka och Räck upp handen.
+// =====================================================================
+const TCH_NAV_ICONS = {
+  next: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13 M13 6l6 6-6 6"/></svg>`,
+  back: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H6 M11 6l-6 6 6 6"/></svg>`,
+  hand: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11 M11 11V4a1.5 1.5 0 0 1 3 0v7 M14 11V5.5a1.5 1.5 0 0 1 3 0V13 M17 13v-2a1.5 1.5 0 0 1 3 0v4.5c0 4-2.7 6.5-6.5 6.5h-1c-2.3 0-3.6-.8-5-2.4L4.3 15.2a1.6 1.6 0 0 1 2.4-2.1L8 14.5"/></svg>`
+};
+function tchNavBuild(S) {
+  if (S.nav?.isConnected) return tchNavSync(S);
+  const nav = el("div", "tch-nav");
+  S.sc.classList.add("has-nav");
+  const box = el("div", "tch-nav-box");
+  const list = el("div", "tch-nav-list");
+  const mk = (key, cls) => {
+    const b = el("button", "tch-nav-it " + cls);
+    b.type = "button"; b.dataset.k = key;
+    b.innerHTML = `<span class="ic">${TCH_NAV_ICONS[key]}</span><span class="lb"></span>`;
+    b.onclick = ev => { ev.stopPropagation(); tchNavGo(S, key); };
+    return b;
+  };
+  list.append(mk("hand", "hand"), mk("back", "back"), mk("next", "next"));
+  const tog = el("button", "tch-nav-tog");
+  tog.type = "button"; tog.setAttribute("aria-label", "Meny: fortsätt, tillbaka, räck upp handen"); tog.setAttribute("aria-expanded", "false");
+  tog.innerHTML = `<span class="bars"><i></i><i></i><i></i></span><span class="nx">${TCH_NAV_ICONS.next}</span>`;
+  tog.onclick = ev => { ev.stopPropagation(); tchNavToggle(S); };
+  box.append(list, tog);
+  nav.append(box);
+  nav.addEventListener("click", ev => ev.stopPropagation());
+  S.sc.append(nav);
+  S.nav = nav;
+  // Tryck någon annanstans → menyn stängs
+  S.navOut = ev => { if (S.nav?.classList.contains("open") && !S.nav.contains(ev.target)) tchNavToggle(S, false); };
+  document.addEventListener("pointerdown", S.navOut, true);
+  tchNavSync(S);
+}
+// Vad "Fortsätt" gör just nu (null = inget att fortsätta till, t.ex. när en fråga väntar på svar)
+function tchNav(S, fn, label = "Fortsätt", hint = false) {
+  if (!S) return;
+  S.navNext = fn || null; S.navLabel = label; S.navHint = !!(fn && hint);
+  tchNavSync(S);
+}
+function tchNavSync(S) {
+  const nav = S?.nav, L = tchL;
+  if (!nav) return;
+  const busy = !L || L.busy || L.finished;
+  const set = (k, ok, label) => {
+    const b = nav.querySelector(`.tch-nav-it[data-k="${k}"]`);
+    b.disabled = !ok; b.querySelector(".lb").textContent = label;
+  };
+  set("next", !busy && !!S.navNext, S.navNext ? S.navLabel : "Fortsätt");
+  set("back", !busy && tchBackTarget() >= 0, "Tillbaka");
+  set("hand", !busy && !!L?.cur, "Räck upp handen");
+  nav.classList.toggle("can-next", !busy && !!S.navNext);
+  nav.classList.toggle("hint", !busy && !!S.navHint);
+}
+function tchNavToggle(S, open) {
+  const nav = S?.nav;
+  if (!nav) return;
+  open = open ?? !nav.classList.contains("open");
+  if (open) tchNavSync(S);
+  nav.classList.toggle("open", open);
+  nav.querySelector(".tch-nav-tog")?.setAttribute("aria-expanded", String(open));
+  sfx("tap");
+}
+function tchNavGo(S, key) {
+  const L = tchL;
+  if (!L || L.busy || L.finished) return;
+  tchNavToggle(S, false);
+  if (key === "next") { const f = S.navNext; if (f) { S.navNext = null; tchNavSync(S); f(); } }
+  else if (key === "back") tchBack();
+  else if (key === "hand") tchHand();
+}
+
 // Knapparna medan en fråga är öppen (på tavlan och nere på bänken)
 function tchQCtl(e) {
   const L = tchL, S = L.S, s = e.s;
-  tchDesk(S, [tchRow(tchBackBtn(), el("span", "tch-note tch-downhint", "▼ Tryck här nere för att titta på pappret"), tchHintBtn(e))]);
+  tchNav(S, null);
+  tchDesk(S, [tchRow(el("span", "tch-note tch-downhint", "▼ Tryck här nere för att titta på pappret"), tchHintBtn(e))]);
   const parts = [];
   if (s.type === "write") {
     const chars = isLanguage() ? (langInfo().accents || "").split(" ").filter(Boolean) : [];
@@ -1173,8 +1253,9 @@ function tchDoneCtl() {
   if (e) e.penLive = false;
   S.contFor = e;   // frågan är klar: tittar man upp på tavlan går lektionen vidare av sig själv
   if (S.stack) { S.stack.classList.remove("penmode"); setTimeout(() => { if (!tchPenQ(S)) tchPenRest(S); }, 650); }
-  tchDesk(S, [tchRow(tchBackBtn(), tchBtn("Fortsätt →", tchNext, "go"))]);
-  tchTray(S, [tchRow(tchBackBtn(), tchBtn("Fortsätt →", tchNext, "go"))]);
+  tchDesk(S, []);
+  tchTray(S, []);
+  tchNav(S, tchNext);
 }
 
 // =====================================================================
@@ -1392,17 +1473,14 @@ function tchHud() {
     row.append(xp);
   }
   mid.append(row, bar);
-  const hand = el("button", "tch-hud-btn tch-hand");
-  hand.type = "button"; hand.title = "Räck upp handen – fråga läraren"; hand.setAttribute("aria-label", "Räck upp handen");
-  hand.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11 M11 11V4a1.5 1.5 0 0 1 3 0v7 M14 11V5.5a1.5 1.5 0 0 1 3 0V13 M17 13v-2a1.5 1.5 0 0 1 3 0v4.5c0 4-2.7 6.5-6.5 6.5h-1c-2.3 0-3.6-.8-5-2.4L4.3 15.2a1.6 1.6 0 0 1 2.4-2.1L8 14.5"/></svg>`;
-  hand.onclick = tchHand;
   // Anteckningarna (i stället för den runda knappen, som annars hamnar över tavlan)
   const nb = el("button", "tch-hud-btn tch-notes");
   nb.type = "button"; nb.title = "Anteckningar"; nb.setAttribute("aria-label", "Öppna anteckningar");
   nb.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z M15 3v4h4 M9 11h7 M9 14.5h7 M9 18h4"/></svg>`;
   nb.onclick = () => document.querySelector(".notes-fab")?.click();
   nb.hidden = !document.querySelector(".notes-fab");
-  h.append(x, mid, nb, hand);
+  h.append(x, mid, nb);
+  tchNavBuild(L.S);
   tchHudUpdate();
 }
 function tchHudUpdate() {
@@ -1455,6 +1533,8 @@ function tchStep() {
   tchHudUpdate();
   tchCurSave(cur);
   L.q = null;
+  S.nav?.classList.remove("gone");
+  tchNav(S, null);
   // Genomgångar står på tavlan: titta upp först (frågor skrivs på pappret, där man redan tittar)
   const isQ = e.k === "step" && e.s.type !== "teach";
   if (!isQ && S.down) {
@@ -1469,14 +1549,16 @@ function tchStepShow(e) {
   if (e.k === "intro") {
     tchBoard(S, e.board?.length ? e.board : [`# ${cur.title}`]);
     tchSay(S, e.say || "Nu kör vi!", "happy");
-    tchDesk(S, [tchRow(tchBackBtn(), tchBtn("Nu kör vi! →", tchNext, "go"))]);
+    tchDesk(S, []);
+    tchNav(S, tchNext, "Nu kör vi!", true);
     return;
   }
   if (e.k === "outro") return tchFinish();
   if (e.s.type === "teach") {
     tchBoard(S, e.s.board.length ? e.s.board : [`# ${cur.title}`]);
     tchSay(S, e.s.say, "idle");
-    tchDesk(S, [tchRow(tchBackBtn(), tchBtn("Fortsätt →", tchNext, "go"))]);
+    tchDesk(S, []);
+    tchNav(S, tchNext, "Fortsätt", true);
     return;
   }
   tchAsk(e);
@@ -1491,10 +1573,6 @@ function tchBackTarget() {
     if (x.k === "intro" || (x.k === "step" && x.s?.type === "teach")) return j;
   }
   return -1;
-}
-function tchBackBtn() {
-  if (tchBackTarget() < 0) return null;
-  return tchBtn("← Tillbaka", tchBack, "small tch-back");
 }
 function tchBack() {
   const L = tchL;
@@ -1731,6 +1809,7 @@ function tchHand() {
     setTimeout(() => inp.focus({ preventScroll: true }), 200);
   };
   tchSay(S, "Ja? Vad undrar du?", "happy");
+  tchNav(S, back, "Tillbaka till lektionen");
   ask();
 }
 function tchFinish() {
@@ -1739,6 +1818,7 @@ function tchFinish() {
   L.q = null;
   if (S.down) { tchTray(S, []); tchLook(S, false).then(() => { if (tchL === L) tchFinish(); }); return; }
   L.finished = true;
+  tchNav(S, null); S.nav?.classList.add("gone");
   const n = cur.asked, score = n ? Math.round(100 * cur.right / n) : 100;
   const hard = Object.entries(cur.areas).filter(([, a]) => a.w > 0).sort((a, b) => b[1].w - a[1].w).slice(0, 3).map(([t]) => t);
   let nextL = null;
@@ -1780,6 +1860,7 @@ function tchFinish() {
 function tchLeave() {
   const L = tchL;
   if (L?.keyH) document.removeEventListener("keydown", L.keyH);
+  if (L?.S?.navOut) document.removeEventListener("pointerdown", L.S.navOut, true);
   if (L?.cur && !L.finished && L.cur.pos > 0) toast("Lektionen är sparad – du kan fortsätta senare");
   tchL = null;
   if (typeof pgStart !== "undefined") pgStart = "teach";
