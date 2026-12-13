@@ -641,6 +641,14 @@ if (typeof WG_ALL !== "undefined" && typeof WG_BUILD !== "undefined") {
     const real = addXP;
     addXP = function (amount) { const r = real(amount); setTimeout(() => lgTick(false), 40); return r; };
   }
+  // Startsidan ritas innan den här filen har laddats – rita ligaraden (och widgeten) direkt i stället för vid nästa sidbyte
+  try {
+    if (currentView === "home" && view.querySelector("section.home")) {
+      if (typeof homeTpl === "function" && homeTpl() === "widgets" && typeof wgRender === "function") wgRender();
+      lgHome();
+      setTimeout(() => { try { lgShowResult(); lgTick(); } catch (e) { console.warn("Ligan:", e); } }, 600);
+    }
+  } catch (e) { console.warn("Ligan:", e); }
   // Ugglorna pluggar också medan appen är öppen
   setInterval(() => { if (!document.hidden) lgTick(); }, 60e3);
 })();
