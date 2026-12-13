@@ -379,6 +379,8 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
 - Menyn nere till vänster (`tchNavBuild`, `tchNav(S, fn, label, hint)`, `tchNavSync`, `tchNavToggle`, `tchNavGo`): `.tch-nav` i scenen,
   rund knapp som morphar till en meny (Räck upp handen, Tillbaka, Fortsätt). `S.navNext` = vad Fortsätt gör (null = grå); `.can-next` gör knappen
   grön med pil, `.hint` pulserar (genomgångar). Tangenter: →/Enter, ←, Esc. `.has-nav` ger plats åt den i `.tch-desk`/`.tch-dtray`.
+- Tryck var som helst (`sc` click i `tchScene`): hoppar över knappar/inmatning/menyn/HUD/bänken; `S.writeDone` → skriv klart, annars
+  `S.navNext`. Tavlans och nedre delens egna klick sätter `ev.tchHandled` så att ett klick inte gör två saker.
 - Tillbaka (`tchBack`, `tchBackTarget`): `pos` sätts till förra intro/genomgången; `tchStep` hoppar över klara
   frågor (`tchIsQ(e) && e.done`) på vägen fram.
 - Pennfodralet (`tchCaseSvg`, `tchCasePlace`, `tchCaseOpen`, `tchCasePick`, `tchCaseClose`): `.tch-case` på bänken (plats och vinkel

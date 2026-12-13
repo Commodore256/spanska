@@ -5947,3 +5947,17 @@ body.tch-dots-side[data-pg-page="teach"] .pg-dots { left: var(--tch-dots-x, 50%)
 .tch-scene.has-nav:not(.tch-wide) .tch-desk { padding-left: 76px; }
 .tch-scene.has-nav.tch-wide .tch-desk { padding-bottom: 78px; }
 .tch-scene.has-nav .tch-dface:not(.side) .tch-dtray { padding-left: 80px; }
+/* Ugglan nere vid pappret och det den säger (tips, ledtrådar m.m.) – större */
+.tch-dbub { gap: 8px; max-width: min(720px, 100%); }
+.tch-dowl { width: 88px; height: 104px; }
+.tch-dtxt { padding: 11px 16px 12px; margin-bottom: 14px; border-radius: 20px; border-width: 3px; font-size: 1.16rem; line-height: 1.36; }
+.tch-dtxt::before { left: -12px; bottom: 16px; width: 17px; height: 17px; border-width: 3px; }
+.tch-dbtns { width: min(720px, 100%); gap: 8px; }
+.tch-dbtns .tch-note { font-size: 1.02rem; }
+.tch-scene .tch-dbtns .tch-btn.small { font-size: 1.02rem; padding: 9px 16px; }
+.tch-dface.side .tch-dtxt { max-height: 46vh; }
+@media (max-height: 520px) { .tch-dowl { width: 66px; height: 78px; } .tch-dtxt { font-size: 1rem; padding: 8px 13px 9px; margin-bottom: 10px; } }
+/* Pratbubblan vid tavlan också lite större */
+.tch-scene:not(.lobby) .tch-bubble { font-size: clamp(.98rem, 2.1vh + .35rem, 1.18rem); padding: 11px 16px 12px; }
+.tch-dtxt > .tch-bub-typed { inset: 11px 16px 12px; }
+@media (max-height: 520px) { .tch-dtxt > .tch-bub-typed { inset: 8px 13px 9px; } }

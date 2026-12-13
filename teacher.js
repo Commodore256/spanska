@@ -287,7 +287,16 @@ function tchScene({ hud = false, lobby = false, owlLeft = false } = {}) {
       if (ev.target.closest("button, a, input, textarea, .tch-board")) return;
       const r = bf.getBoundingClientRect();
       if (ev.clientY < r.top + r.height * .55) return;
-      if (tchL?.S === S && tchL.q && !tchL.q.e.done) tchToPaper(tchL.q.e);
+      if (tchL?.S === S && tchL.q && !tchL.q.e.done) { ev.tchHandled = true; tchToPaper(tchL.q.e); }
+    });
+    // Tryck var som helst i klassrummet (inte på något som redan gör något) → läraren skriver klart, annars vidare
+    sc.addEventListener("click", ev => {
+      const L = tchL;
+      if (ev.tchHandled || !L || L.S !== S || L.busy || L.finished || S.down || S.caseV) return;
+      if (ev.target.closest("button, a, input, textarea, select, label, [contenteditable], .tch-nav, .tch-hud, .tch-dface, .tch-form, .tch-paper form")) return;
+      if (S.nav?.classList.contains("open")) return;
+      if (S.writeDone) { tchSkipWrite(S); return; }
+      if (S.navNext) tchNavGo(S, "next");
     });
     // Pennan: följer musen över pappret (dator)
     stack.addEventListener("pointermove", ev => { if (ev.pointerType === "mouse") tchPenMouse(S, ev); });
@@ -303,8 +312,8 @@ function tchScene({ hud = false, lobby = false, owlLeft = false } = {}) {
   // Tryck på tavlan: skriv klart direkt – eller, när en fråga väntar, titta ner på pappret
   board.addEventListener("click", e => {
     if (e.target.closest("button")) return;
-    if (S.writeDone) { tchSkipWrite(S); return; }
-    if (S.rig && tchL?.S === S && tchL.q && !tchL.q.e.done) tchToPaper(tchL.q.e);
+    if (S.writeDone) { e.tchHandled = true; tchSkipWrite(S); return; }
+    if (S.rig && tchL?.S === S && tchL.q && !tchL.q.e.done) { e.tchHandled = true; tchToPaper(tchL.q.e); }
   });
   document.fonts?.load?.('24px "Patrick Hand"').then(() => tchFit(S), () => {});
   if (S.rig) document.fonts?.load?.('24px "Caveat"').then(() => { S.pw = 0; tchPaperLayout(S); }, () => {});
@@ -585,7 +594,7 @@ function tchPaperLayout(S) {
   const pwSide = size(H - hudB - 22), side = W >= 700 && W - pwSide - 48 >= 220, center = side && (W - pwSide) / 2 >= 270;
   if (S.df.classList.contains("side") !== side) S.df.classList.toggle("side", side);
   S.df.classList.toggle("pleft", side && !center);
-  if (side) S.df.style.setProperty("--trayw", Math.round(center ? Math.min(340, (W - pwSide) / 2 - 36) : Math.min(360, W - pwSide - 48)) + "px");
+  if (side) S.df.style.setProperty("--trayw", Math.round(center ? Math.min(400, (W - pwSide) / 2 - 28) : Math.min(420, W - pwSide - 40)) + "px");
   const trayH = side ? 0 : S.tray.offsetHeight;
   S.ds.style.top = hudB + "px"; S.ds.style.bottom = trayH + "px";
   const pw = side ? pwSide : size(H - hudB - trayH - 22);
