@@ -166,21 +166,52 @@ function fgRender() {
   if (old) { old.querySelectorAll(".fg-borrow").forEach(x => { x.classList.remove("fg-borrow"); home.append(x); }); old.remove(); }
   const on = fgOn() && !(typeof isMath === "function" && isMath());
   home.classList.toggle("fg-on", on);
-  if (!on) return;
+  if (!on) { home.querySelector(".fg-chest")?.remove(); fgChestHome(); return; }
   const wrap = el("div", "fg-wrap");
   if (fgPanel) fgDrawPanel(wrap, home); else { goBack = null; fgDrawMain(wrap); }
   const mascot = home.querySelector("#homeMascot");
   if (mascot) mascot.after(wrap); else home.prepend(wrap);
+  fgChestSlot(home);
 }
+// ---------- Kistan: ligger fast uppe till höger på startsidan i stället för att sväva ----------
+function fgChestSlot(home) {
+  if (typeof chFabBuild !== "function") return;
+  const fab = chFabBuild();
+  let slot = home.querySelector(".fg-chest");
+  if (!slot) { slot = el("div", "fg-chest"); home.prepend(slot); }
+  if (fab.parentElement !== slot) {
+    if (typeof fdClear === "function") fdClear(fab);
+    slot.append(fab);
+  }
+  if (typeof chFabSync === "function") chFabSync();
+}
+function fgChestHome() {
+  // Utanför startsidan (eller med ett annat tema) bor kistan i body som vanligt
+  if (typeof chFab !== "undefined" && chFab && !chFab.isConnected) document.body.append(chFab);
+  if (typeof chFab !== "undefined" && chFab && chFab.closest(".fg-chest") && !fgOn()) { document.body.append(chFab); if (typeof fdApplyAll === "function") fdApplyAll(); }
+}
+if (typeof fdSet === "function") {
+  const realSet = fdSet;
+  fdSet = function (elem, ...a) { if (elem?.closest?.(".fg-chest")) return; return realSet.call(this, elem, ...a); };
+}
+// Kistan på startsidan går inte att dra (ett tryck öppnar den som vanligt)
+window.addEventListener("pointerdown", e => { if (e.target.closest?.(".fg-chest")) e.stopPropagation(); }, true);
 function fgDrawMain(wrap) {
   // Små etiketter: nivå, dagsmål och dagar i rad
   const chips = el("div", "fg-chips");
   const lvl = levelFromXP(getXP()), goal = getGoal(), n = todayCount(), st = currentStreak();
   const chip = (cls, txt, fn, label) => { const b = el("button", "fg-chip " + cls, txt); b.type = "button"; b.title = label; b.onclick = fn; return b; };
+  // Streaken: en låga, och tryck öppnar dagliga belöningar (samma meny som streak-rutan på klassiska startsidan)
+  const fire = chip("fgc-fire" + (n ? "" : " cold"), "", () => (typeof dailyOpen === "function" ? dailyOpen() : showAch()), "Dagar i rad – tryck för dagliga belöningar");
+  fire.innerHTML = `<svg class="fg-flame" viewBox="0 0 24 30" aria-hidden="true"><defs><linearGradient id="fgFl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e8590c"/><stop offset=".55" stop-color="#fd7e14"/><stop offset="1" stop-color="#ffd43b"/></linearGradient></defs>`
+    + `<path class="fg-fl-out" d="M12 29C5.6 29 2 24.6 2 19.4c0-5.3 3.6-8.1 5.4-12.2.4 2.6 1.6 4.3 3.1 5.2C10.6 7.3 13 3.3 16.6 1c-.6 4.3.9 6.8 2.8 9.4C21 12.6 22 15.3 22 19c0 5.8-4 10-10 10z" fill="url(#fgFl)"/>`
+    + `<path class="fg-fl-in" d="M12 28c-3.3 0-5.6-2.3-5.6-5.4 0-3 2.1-4.6 3.3-7 .3 1.6 1 2.6 2 3.1.2-2.4 1.4-4.4 3.2-5.6-.3 2.4.5 3.8 1.6 5.3.9 1.3 1.4 2.6 1.4 4.3 0 3.2-2.4 5.3-5.9 5.3z" fill="#fff3bf"/></svg>`;
+  fire.append(el("span", "", `${st} ${st === 1 ? "dag" : "dagar"} i rad`));
+  if (typeof drCanClaim === "function" && drCanClaim()) { fire.classList.add("ready"); fire.append(el("span", "fg-dot")); }
   chips.append(
     chip("fgc-lvl", `Nivå ${lvl}`, () => showAch(), "Nivå och märken"),
     chip("fgc-goal" + (n >= goal ? " done" : ""), `${Math.min(n, goal)}/${goal} idag`, () => view.querySelector("#btnGoal")?.click(), "Dagsmål – tryck för att ändra"),
-    chip("fgc-fire" + (n ? "" : " cold"), `${st} ${st === 1 ? "dag" : "dagar"} i rad`, () => showAch(), "Dagar i rad som du har övat"));
+    fire);
   wrap.append(chips);
   // Den stora Öva-knappen
   const ova = el("button", "fg-ova"); ova.type = "button";
@@ -296,6 +327,7 @@ wgTplPicker = function () {
       b.onclick = () => {
         save("app.homeTpl", id);
         fgApplyRoot();
+        fgChestHome();
         playClass(b, "pop");
         toast(id === "widgets" ? "📱 Startsidan visar nu widgets" : id === "farg" ? "🌈 Startsidan är nu färgglad" : "🏠 Startsidan är klassisk igen");
         draw();
@@ -312,6 +344,7 @@ wgTplPicker = function () {
   const prev = typeof klViewChange === "function" ? klViewChange : null;
   window.klViewChange = function (name) {
     if (prev) prev(name);
+    fgChestHome();
     if (name === "home") setTimeout(fgRender, 0);
     if (name === "practice") { setTimeout(fgPmStars, 0); setTimeout(fgPmStars, 150); }
   };
