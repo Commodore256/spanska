@@ -166,7 +166,9 @@ function todaysChallenges(day = todayKey()) {
 // ---------- Sparat (synkas med kontot via app.*) ----------
 function getWardrobe() {
   const w = load("app.wardrobe", null) || {};
-  return { owned: w.owned || {}, equip: { head: "", face: "", body: "", hand: "", ...(w.equip || {}) }, name: w.name || MASCOT_DEFAULT_NAME, gone: Number(w.gone) || 0 };
+  const r = { owned: w.owned || {}, equip: { head: "", face: "", body: "", hand: "", ...(w.equip || {}) }, name: w.name || MASCOT_DEFAULT_NAME, gone: Number(w.gone) || 0 };
+  if (w.got && typeof w.got === "object") r.got = w.got;   // belöningar (märken/utmaningar) som redan delats ut
+  return r;
 }
 function saveWardrobe(w) { save("app.wardrobe", w); }
 function mascotName() { return getWardrobe().name; }
@@ -201,13 +203,25 @@ function mascotFirstRun() {
   return true;
 }
 // Ger prylar som låses upp av märken och utmaningar. Returnerar de nya.
+// Varje belöning delas ut EN gång (sparas i w.got) – byter du upp prylen eller blir av med den kommer den inte tillbaka.
 function grantUnlocks() {
   const w = getWardrobe(), un = unlockedAch(), nChal = challengesDone(), fresh = [];
-  for (const it of ITEMS) {
-    if (w.owned[it.id]) continue;
-    if ((it.ach && un[it.ach]) || (it.chal && nChal >= it.chal)) { w.owned[it.id] = { ts: Date.now(), paid: 0 }; fresh.push(it); }
+  const earned = it => (it.ach && un[it.ach]) || (it.chal && nChal >= it.chal);
+  let changed = false;
+  if (!w.got) {
+    // Första gången med den här koden: har du redan prylar räknas allt som redan är upplåst som utdelat
+    // (även det du har bytt bort). En helt ny garderob får sina prylar som vanligt nedan.
+    w.got = {};
+    if (Object.keys(w.owned).length) for (const it of ITEMS) if (earned(it)) w.got[it.id] = 1;
+    changed = true;
   }
-  if (fresh.length) saveWardrobe(w);
+  for (const it of ITEMS) {
+    if (w.got[it.id] || !earned(it)) continue;
+    w.got[it.id] = 1; changed = true;
+    if (w.owned[it.id]) continue;
+    w.owned[it.id] = { ts: Date.now(), paid: 0 }; fresh.push(it);
+  }
+  if (changed) saveWardrobe(w);
   return fresh;
 }
 
