@@ -417,6 +417,7 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
   streak), `srsDoneNav` = "FLER KORT" + "KLAR". Rätt efter fel i repetitionen → `stats.due` = imorgon. (Stilarna `.srs-fab`/
   `.srs-dock` från den gamla knappen i Äventyret används inte längre.)
 - **📱 Widgets** (widgets.js, ny fil): mallen för startsidan väljs under Tema (`wgTplPicker` före knapparnas teman).
+- **🌈 Färgglad startsida** (fargglad.js, ny fil): tredje mallen under Tema → Startsida (`app.homeTpl` = `farg`). Döljer den klassiska startsidan (allt utom ugglan) och ritar en egen med Öva, favoriter (`app.favs`) och fyra val som öppnar listor. Stjärnor läggs även på övningarna i Öva-menyn. `html[data-home="farg"]` ger lila topprad och ljuslila bakgrund.
   "app.homeTpl" = "classic" | "widgets", "app.homeWg" = { order, hidden }. `wgRender()` körs via klViewChange("home"), lägger
   `.wg-wrap` före `.stats-panel` (som göms med `.home.wg-on`). Korten byggs i `WG_BUILD` (rings, streak, exam, cont, hw, word,
   level, cards; returnerar vad ett tryck gör, eller null = visa inte). Redigera: `wgEditing`, `wgDrag` (pekare + FLIP, håll in

@@ -7433,3 +7433,73 @@ body.mtl-closed section.mp .mtl-dock.open { display: flex; }
 .ch-bh .ch-hex path:first-child { stroke: #5f3dc4; }
 .chi-bh { margin: 0; padding: 8px 11px; border-radius: 10px; font-weight: 700; color: #5f3dc4; background: #f3f0ff; }
 @media (prefers-reduced-motion: reduce) { .chest-svg .chs-bh-spin { animation: none; } }
+
+/* ===== 🌈 Färgglad startsida (fargglad.js) ===== */
+html[data-home="farg"] .topbar { background: #4c3fd1 !important; border-bottom-color: #ffd43b !important; }
+html[data-home="farg"]:not([data-theme="dark"]) { --bg: #f4f1ff; }
+html[data-home="farg"] .cfg-badge { color: #4c3fd1; }
+.home.fg-on > *:not(#homeMascot):not(.fg-wrap) { display: none !important; }
+.fg-wrap { display: flex; flex-direction: column; gap: 14px; margin-top: 4px; padding-bottom: 130px; }
+.fg-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.fg-chip { min-height: 36px; padding: 0 13px; white-space: nowrap; border: 0; border-radius: 999px; cursor: pointer; font: inherit; font-size: .86rem; font-weight: 900; transition: transform .15s; }
+.fg-chip:active { transform: scale(.95); }
+.fg-chip.fgc-lvl { background: #ffe066; color: #5c4400; }
+.fg-chip.fgc-goal { background: #b2f2bb; color: #1b5e20; }
+.fg-chip.fgc-goal.done { background: #2f9e44; color: #fff; }
+.fg-chip.fgc-fire { background: #ffc9c9; color: #8a1c1c; }
+.fg-chip.fgc-fire.cold { background: #e9e6f5; color: #55507a; }
+.fg-ova { display: flex; align-items: center; gap: 16px; width: 100%; border: 0; border-radius: 26px; padding: 22px 20px; cursor: pointer; font: inherit; text-align: left; color: #fff;
+  background: linear-gradient(120deg, #12b886 0%, #0ca678 40%, #1098ad 100%); box-shadow: 0 7px 0 #087f5b, 0 14px 24px rgba(12,166,120,.28); transition: transform .12s, box-shadow .12s; }
+.fg-ova:active { transform: translateY(5px); box-shadow: 0 2px 0 #087f5b; }
+.fg-ova-ic { width: 64px; height: 64px; flex: none; border-radius: 20px; background: #fff; color: #0ca678; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 0 rgba(0,0,0,.15); }
+.fg-ova-ic svg { width: 34px; height: 34px; }
+.fg-ova-tx { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.fg-ova-tx b { font-size: 2rem; font-weight: 900; line-height: 1; }
+.fg-ova-tx small { font-size: .95rem; font-weight: 800; }
+.fg-h { display: flex; align-items: center; gap: 6px; font-weight: 900; color: #4c3fd1; }
+html[data-theme="dark"] .fg-h { color: #b1a7ff; }
+.fg-h svg, .fg-tip svg { width: 18px; height: 18px; fill: #fab005; stroke: #e67700; stroke-width: 1.6; stroke-linejoin: round; vertical-align: -3px; }
+.fg-favrow { display: flex; gap: 10px; overflow-x: auto; padding: 6px 2px 10px; scrollbar-width: thin; }
+.fg-fav { flex: none; width: 104px; min-height: 96px; padding: 10px 6px; border: 0; border-radius: 18px; cursor: pointer; font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px;
+  color: #fff; background: var(--fc); box-shadow: 0 5px 0 color-mix(in srgb, var(--fc) 62%, #000); text-align: center; animation: popIn .3s both; animation-delay: calc(var(--i) * 40ms); transition: transform .12s; }
+.fg-fav:active { transform: translateY(4px); }
+.fg-fav-ic { width: 40px; height: 40px; border-radius: 12px; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.35rem; }
+.fg-fav-n { font-size: .82rem; font-weight: 900; line-height: 1.15; }
+.fg-tip { margin: 0; padding: 10px 14px; border-radius: 14px; background: color-mix(in srgb, #4c3fd1 9%, var(--card)); color: var(--text); font-size: .9rem; font-weight: 700; }
+.fg-choice-w, .fg-row-w { position: relative; }
+.fg-choice { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 82px; padding: 14px 64px 14px 16px; border: 0; border-radius: 22px; cursor: pointer; font: inherit; text-align: left; color: #fff;
+  background: var(--fc); box-shadow: 0 6px 0 var(--fs); animation: popIn .3s both; animation-delay: calc(var(--i) * 50ms); transition: transform .12s, box-shadow .12s; }
+.fg-choice:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--fs); }
+.fg-ic { width: 48px; height: 48px; flex: none; border-radius: 15px; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+.fg-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fg-tx b { font-size: 1.15rem; font-weight: 900; }
+.fg-tx small { font-size: .85rem; font-weight: 800; opacity: .95; }
+.fg-star { position: absolute; right: 8px; top: 50%; translate: 0 -50%; width: 48px; height: 48px; border: 0; padding: 0; border-radius: 14px; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.fg-star svg { width: 26px; height: 26px; fill: rgba(255,255,255,.25); stroke: #fff; stroke-width: 2; stroke-linejoin: round; transition: transform .15s; }
+.fg-star:hover svg { transform: scale(1.12); }
+.fg-star.on svg { fill: #ffd43b; stroke: #e67700; }
+.fg-row-w .fg-star svg { fill: none; stroke: #a59fc4; }
+.fg-row-w .fg-star.on svg { fill: #ffd43b; stroke: #e67700; }
+.fg-phead { display: flex; align-items: center; gap: 10px; }
+.fg-phead h2 { margin: 0; font-size: 1.4rem; }
+.fg-back { min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; cursor: pointer; font: inherit; font-weight: 900; color: #4c3fd1; background: color-mix(in srgb, #4c3fd1 12%, var(--card)); }
+html[data-theme="dark"] .fg-back { color: #c5bdff; }
+.fg-list { display: flex; flex-direction: column; gap: 10px; }
+.fg-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 74px; padding: 12px 62px 12px 14px; border: 0; border-radius: 20px; cursor: pointer; font: inherit; text-align: left; color: var(--text);
+  background: var(--card); box-shadow: 0 5px 0 var(--fc), inset 0 0 0 2.5px var(--fc); animation: popIn .3s both; animation-delay: calc(var(--i) * 40ms); transition: transform .12s, box-shadow .12s; }
+.fg-row:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--fc), inset 0 0 0 2.5px var(--fc); }
+.fg-row .fg-ic { background: var(--fc); width: 46px; height: 46px; border-radius: 14px; }
+.fg-row .fg-tx small { color: var(--muted); font-weight: 700; opacity: 1; }
+.fg-wrap #deckList, .fg-wrap #homeTime { display: block !important; }
+/* Stjärnor i Öva-menyn */
+.fg-has-star { position: relative; }
+.fg-has-star > .fg-star { top: 6px; right: 6px; translate: none; width: 40px; height: 40px; z-index: 2; }
+.fg-has-star > .fg-star svg { width: 24px; height: 24px; }
+.pm-mode.off > .fg-star { display: none; }
+/* Förhandsbilden under Tema → Startsida */
+.tpl-prev.farg { grid-template-columns: 1fr 1fr; grid-template-rows: 8px 22px 1fr 1fr; background: #f4f1ff; }
+.tpl-prev.farg .f-top { grid-column: span 2; background: #4c3fd1; box-shadow: 0 2px 0 #ffd43b; }
+.tpl-prev.farg .f-ova { grid-column: span 2; background: linear-gradient(120deg, #12b886, #1098ad); }
+.tpl-prev.farg .f-a { background: #e64980; } .tpl-prev.farg .f-b { background: #f76707; }
+.tpl-prev.farg .f-c { background: #7950f2; } .tpl-prev.farg .f-d { background: #1c7ed6; }
+@media (prefers-reduced-motion: reduce) { .fg-fav, .fg-choice, .fg-row { animation: none; } }
