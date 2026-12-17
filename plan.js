@@ -245,6 +245,7 @@ function showCalendar(selectKey) {
     $("#calMonth").textContent = `${MONTHS_FULL[calMonth.getMonth()]} ${calMonth.getFullYear()}`;
     const grid = $("#calGrid");
     grid.innerHTML = "";
+    grid.style.setProperty("--cal-cfg", cfgColor(cfg()));   // ämnets färg bakom dagarna som har varit
     ["Mån", "Tis", "Ons", "Tor", "Fre", "Lör", "Sön"].forEach(d => grid.append(el("span", "cal-wd", d)));
     const first = new Date(calMonth), start = (first.getDay() + 6) % 7;   // måndag först
     const day = new Date(first); day.setDate(1 - start);

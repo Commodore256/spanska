@@ -47,6 +47,8 @@ const FG_FN = {
   decks: { name: "Färdiga övningslekar", icon: "📚", c: "#15aabf", d: () => "Grundord, Spanska steg 3 …", show: () => typeof hasBuiltinDecks === "function" && hasBuiltinDecks(), run: () => fgOpen("decks") },
   kortlekar: { name: "Kortlekar", icon: "🗂️", c: "#fa5252", d: () => FG_TXT("#klHomeInfo") || "Dela upp korten i lekar", run: () => showKortlekar(showHome) },
   kalender: { name: "Kalender", icon: "📅", c: "#fd7e14", d: () => "Prov, uppgifter och provplanerare", run: () => showCalendar() },
+  plan: { name: "Provplanering", icon: "🗓️", c: "#e8590c", d: () => { const ex = fgNextExam(); return ex ? `${ex.title || "Provet"} · ${untilText(daysUntil(ex.date))} – vad du ska göra varje dag` : "Lägg in ett prov i kalendern så gör appen en plan"; },
+    show: () => typeof prpPanel === "function" && typeof upcomingExams === "function", run: () => fgOpenPlan() },
   exam: { name: "Provläge", icon: "📋", c: "#364fc7", d: () => "Testa dig som på ett riktigt prov", run: () => fgPractice("pm:exam") },
   adv: { name: "Äventyr", icon: "🗺️", c: "#7950f2", d: () => "Fortsätt där du var", run: () => showAdventure({ back: showHome }) },
   liga: { name: "Veckoligan", icon: "🏆", c: "#1e2a4a", d: () => FG_TXT(".lg-home small") || "Tävla varje vecka", show: () => typeof showLeague === "function", run: () => showLeague(showHome) },
@@ -64,11 +66,69 @@ const FG_FN = {
 };
 const FG_GROUPS = [
   { id: "words", name: "Lägga till ord", d: "Egna ord eller färdiga lekar", icon: "📝", c: "#e64980", sh: "#a61e4d", fns: ["mycards", "decks", "kortlekar"] },
-  { id: "exam", name: "Plugga till prov", d: "Kalender, provplan och provläge", icon: "📅", c: "#f76707", sh: "#b9470a", fns: ["kalender", "exam"] },
+  { id: "exam", name: "Plugga till prov", d: "Kalender, provplan och provläge", icon: "📅", c: "#f76707", sh: "#b9470a", fns: ["plan", "kalender", "exam"] },
   { id: "play", name: "Spela och tävla", d: "Äventyr, Veckoligan och spel", icon: "🏆", c: "#7950f2", sh: "#5235ab", fns: ["adv", "liga", "memory", "cardgame", "chest"] },
   { id: "other", name: "Andra funktioner", d: "Statistik, prylar, inställningar …", icon: "⚙️", c: "#1c7ed6", sh: "#1864ab", fns: ["ach", "time", "mascot", "cfg", "skin", "settings", "update"] }
 ];
+// Närmaste provet (helst i ämnet du är i) och dess dag i kalendern, där provplaneraren ligger
+function fgNextExam() {
+  if (typeof upcomingExams !== "function") return null;
+  const all = upcomingExams();
+  return all.find(e => !e.cfg || e.cfg === activeId) || all[0] || null;
+}
+function fgOpenPlan() {
+  const ex = fgNextExam();
+  if (!ex) { toast("📅 Inget prov inlagt – tryck på provdagen i kalendern och lägg in det"); showCalendar(); return; }
+  showCalendar(ex.date);
+  setTimeout(() => {
+    const p = view.querySelector(".prp");
+    if (p) { p.scrollIntoView({ block: "start", behavior: typeof animOn === "function" && animOn() ? "smooth" : "auto" }); playClass(p, "pop"); }
+  }, 120);
+}
 function fgFnOk(id) { const f = FG_FN[id]; return !!f && (!f.show || f.show()); }
+
+// ---------- Knapparnas egna färger ----------
+// Samma färg som knappen har på sin vanliga plats (Öva-menyn, klassiska startsidan). Mäts med osynliga kopior.
+const FG_PROBE = {
+  "pm:smart": `<button class="pm-smart"></button>`, "pm:adv": `<button class="pm-adventure"></button>`, "pm:exam": `<button class="pv-home pm-exam"></button>`,
+  "fn:mycards": `<button class="mc3"></button>`, "fn:kortlekar": `<button class="kl-quick home-kl"></button>`, "fn:kalender": `<div class="home-plan"><button class="kd-btn plan-btn"></button></div>`,
+  "fn:plan": `<div class="home-plan"><button class="kd-btn plan-btn"></button></div>`,
+  "fn:adv": `<button class="pm-adventure home"></button>`, "fn:liga": `<button class="lg-home"></button>`, "fn:exam": `<button class="pv-home pm-exam"></button>`,
+  "fn:memory": `<div class="pm-grid"><button class="pm-mode" data-mode="memory"></button></div>`,
+  "fn:cardgame": `<div class="pm-grid"><button class="pm-mode" data-mode="cardgame"></button></div>`,
+  "fn:ach": `<button class="sp-ach"></button>`
+};
+const fgColCache = new Map();
+function fgRgbs(css) { return [...String(css).matchAll(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/g)].filter(m => m[4] === undefined || Number(m[4]) > .5).map(m => [+m[1], +m[2], +m[3]]); }
+// → { bg, c, sh }: bakgrunden (ofta en gradient), en färg för kanter och skuggan under knappen
+function fgOrigColor(id) {
+  if (fgColCache.has(id)) return fgColCache.get(id);
+  let html = FG_PROBE[id];
+  if (!html && id.startsWith("pm:")) html = `<div class="pm-grid"><button class="pm-mode" data-mode="${id.slice(3).replace(/[^\w-]/g, "")}"></button></div>`;
+  if (!html) return null;
+  const box = el("section", "home fg-probe");
+  box.setAttribute("aria-hidden", "true");
+  box.innerHTML = html;
+  document.body.append(box);
+  const b = box.querySelector("button"), cs = getComputedStyle(b);
+  const bg = cs.backgroundImage && cs.backgroundImage !== "none" ? cs.backgroundImage : cs.backgroundColor;
+  const cols = fgRgbs(bg), shc = fgRgbs(cs.boxShadow);
+  box.remove();
+  let out = null;
+  if (cols.length && (cols[0][0] + cols[0][1] + cols[0][2] < 700)) {   // vit/genomskinlig knapp → behåll temats färg
+    const mid = cols[Math.floor(cols.length / 2)];
+    const dark = shc.length ? shc[0] : mid.map(v => Math.round(v * .62));
+    out = { bg, c: `rgb(${mid.join(",")})`, sh: `rgb(${dark.join(",")})` };
+  }
+  fgColCache.set(id, out);
+  return out;
+}
+function fgPaint(b, id, fallback) {
+  const o = fgOrigColor(id);
+  b.style.setProperty("--fbg", o ? o.bg : fallback);
+  b.style.setProperty("--fc", o ? o.c : fallback);
+  b.style.setProperty("--fsh", o ? o.sh : `color-mix(in srgb, ${fallback} 62%, #000)`);
+}
 
 // Öppna en övning i Öva-menyn (för favoriter): via startsidans Öva-knapp, sedan rätt kort i menyn
 const FG_PM_SEL = { "pm:smart": ".pm-smart", "pm:adv": "#pmAdventure", "pm:exam": "#pmExam" };
@@ -135,9 +195,9 @@ function fgDrawMain(wrap) {
     const h = el("div", "fg-h"); h.innerHTML = FG_STAR; h.append(" Dina favoriter");
     const row = el("div", "fg-favrow");
     favs.forEach((f, i) => {
-      const color = f.id.startsWith("fn:") ? FG_FN[f.id.slice(3)]?.c : f.id.startsWith("gr:") ? FG_GROUPS.find(g => g.id === f.id.slice(3))?.c : FG_PM_COLOR[f.id];
+      const color = f.id.startsWith("fn:") ? FG_FN[f.id.slice(3)]?.c : f.id.startsWith("gr:") ? FG_GROUPS.find(g => g.id === f.id.slice(3))?.c : null;
       const b = el("button", "fg-fav"); b.type = "button";
-      b.style.setProperty("--fc", color || "#4c3fd1"); b.style.setProperty("--i", i);
+      fgPaint(b, f.id, color || "#4c3fd1"); b.style.setProperty("--i", i);
       b.append(el("span", "fg-fav-ic", f.icon || "⭐"), el("span", "fg-fav-n", f.name));
       b.onclick = () => fgRunFav(f);
       row.append(b);
@@ -178,7 +238,7 @@ function fgDrawPanel(wrap, home) {
       const item = { id: "fn:" + id, name: f.name, icon: f.icon };
       const w = el("div", "fg-row-w");
       const b = el("button", "fg-row"); b.type = "button";
-      b.style.setProperty("--fc", f.c); b.style.setProperty("--i", i);
+      fgPaint(b, "fn:" + id, f.c); b.style.setProperty("--i", i);
       b.innerHTML = `<span class="fg-ic" aria-hidden="true"></span><span class="fg-tx"><b></b><small></small></span>`;
       b.querySelector(".fg-ic").textContent = f.icon;
       b.querySelector("b").textContent = f.name;
@@ -197,7 +257,6 @@ function fgDrawPanel(wrap, home) {
 }
 
 // ---------- Öva-menyn: stjärnor på varje övning ----------
-const FG_PM_COLOR = { "pm:smart": "#12b886", "pm:adv": "#7048e8", "pm:exam": "#364fc7" };
 function fgPmStars() {
   if (!fgOn() || currentView !== "practice") return;
   const add = (b, id, name, icon) => {
@@ -211,8 +270,6 @@ function fgPmStars() {
   view.querySelectorAll(".pm-mode[data-mode]").forEach(b => {
     const id = "pm:" + b.dataset.mode, name = b.querySelector("b")?.textContent || b.dataset.mode;
     add(b, id, name, (b.querySelector(".pm-icon")?.textContent || "⭐").trim());
-    const bg = getComputedStyle(b).backgroundImage, m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(bg);
-    if (m && !FG_PM_COLOR[id]) FG_PM_COLOR[id] = `rgb(${m[1]},${m[2]},${m[3]})`;
   });
 }
 

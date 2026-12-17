@@ -7461,7 +7461,7 @@ html[data-theme="dark"] .fg-h { color: #b1a7ff; }
 .fg-h svg, .fg-tip svg { width: 18px; height: 18px; fill: #fab005; stroke: #e67700; stroke-width: 1.6; stroke-linejoin: round; vertical-align: -3px; }
 .fg-favrow { display: flex; gap: 10px; overflow-x: auto; padding: 6px 2px 10px; scrollbar-width: thin; }
 .fg-fav { flex: none; width: 104px; min-height: 96px; padding: 10px 6px; border: 0; border-radius: 18px; cursor: pointer; font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px;
-  color: #fff; background: var(--fc); box-shadow: 0 5px 0 color-mix(in srgb, var(--fc) 62%, #000); text-align: center; animation: popIn .3s both; animation-delay: calc(var(--i) * 40ms); transition: transform .12s; }
+  color: #fff; background: var(--fbg, var(--fc)); box-shadow: 0 5px 0 var(--fsh, color-mix(in srgb, var(--fc) 62%, #000)); text-align: center; animation: popIn .3s both; animation-delay: calc(var(--i) * 40ms); transition: transform .12s; }
 .fg-fav:active { transform: translateY(4px); }
 .fg-fav-ic { width: 40px; height: 40px; border-radius: 12px; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.35rem; }
 .fg-fav-n { font-size: .82rem; font-weight: 900; line-height: 1.15; }
@@ -7478,18 +7478,16 @@ html[data-theme="dark"] .fg-h { color: #b1a7ff; }
 .fg-star svg { width: 26px; height: 26px; fill: rgba(255,255,255,.25); stroke: #fff; stroke-width: 2; stroke-linejoin: round; transition: transform .15s; }
 .fg-star:hover svg { transform: scale(1.12); }
 .fg-star.on svg { fill: #ffd43b; stroke: #e67700; }
-.fg-row-w .fg-star svg { fill: none; stroke: #a59fc4; }
-.fg-row-w .fg-star.on svg { fill: #ffd43b; stroke: #e67700; }
 .fg-phead { display: flex; align-items: center; gap: 10px; }
 .fg-phead h2 { margin: 0; font-size: 1.4rem; }
 .fg-back { min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; cursor: pointer; font: inherit; font-weight: 900; color: #4c3fd1; background: color-mix(in srgb, #4c3fd1 12%, var(--card)); }
 html[data-theme="dark"] .fg-back { color: #c5bdff; }
 .fg-list { display: flex; flex-direction: column; gap: 10px; }
-.fg-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 74px; padding: 12px 62px 12px 14px; border: 0; border-radius: 20px; cursor: pointer; font: inherit; text-align: left; color: var(--text);
-  background: var(--card); box-shadow: 0 5px 0 var(--fc), inset 0 0 0 2.5px var(--fc); animation: popIn .3s both; animation-delay: calc(var(--i) * 40ms); transition: transform .12s, box-shadow .12s; }
-.fg-row:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--fc), inset 0 0 0 2.5px var(--fc); }
-.fg-row .fg-ic { background: var(--fc); width: 46px; height: 46px; border-radius: 14px; }
-.fg-row .fg-tx small { color: var(--muted); font-weight: 700; opacity: 1; }
+.fg-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 74px; padding: 12px 62px 12px 14px; border: 0; border-radius: 20px; cursor: pointer; font: inherit; text-align: left; color: #fff;
+  background: var(--fbg, var(--fc)); box-shadow: 0 5px 0 var(--fsh, var(--fc)); animation: popIn .3s both; animation-delay: calc(var(--i) * 40ms); transition: transform .12s, box-shadow .12s; }
+.fg-row:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--fsh, var(--fc)); }
+.fg-row .fg-ic { width: 46px; height: 46px; border-radius: 14px; }
+.fg-row .fg-tx small { font-weight: 800; opacity: .95; }
 .fg-wrap #deckList, .fg-wrap #homeTime { display: block !important; }
 /* Stjärnor i Öva-menyn */
 .fg-has-star { position: relative; }
@@ -7503,3 +7501,10 @@ html[data-theme="dark"] .fg-back { color: #c5bdff; }
 .tpl-prev.farg .f-a { background: #e64980; } .tpl-prev.farg .f-b { background: #f76707; }
 .tpl-prev.farg .f-c { background: #7950f2; } .tpl-prev.farg .f-d { background: #1c7ed6; }
 @media (prefers-reduced-motion: reduce) { .fg-fav, .fg-choice, .fg-row { animation: none; } }
+
+.fg-probe { position: fixed !important; left: -9999px; top: 0; width: 360px; visibility: hidden; pointer-events: none; }
+/* Kalendern: ett rött kryss över dagar som har varit, med ämnets färg genomskinligt bakom */
+.cal-day.past { background: color-mix(in srgb, var(--cal-cfg, #868e96) 22%, var(--bg)); }
+.cal-day.past::after { content: ""; position: absolute; inset: 18%; pointer-events: none; opacity: .8;
+  background: linear-gradient(45deg, transparent calc(50% - 1.6px), #e03131 calc(50% - 1.6px), #e03131 calc(50% + 1.6px), transparent calc(50% + 1.6px)),
+    linear-gradient(-45deg, transparent calc(50% - 1.6px), #e03131 calc(50% - 1.6px), #e03131 calc(50% + 1.6px), transparent calc(50% + 1.6px)); }
