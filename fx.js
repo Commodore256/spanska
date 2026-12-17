@@ -300,7 +300,7 @@ function fxStarsSvg(on) {
 function fxNearLines() {
   const out = [];
   if (typeof chProgress === "function" && typeof CHEST_COST !== "undefined") {
-    const left = CHEST_COST - chProgress();
+    const left = typeof chCost === "function" ? chCost() - chReal(chProgress(), chState().frac) : CHEST_COST - chProgress();
     if (chPending() > 0) out.push(["chest", `Du har ${chPending()} ${chPending() === 1 ? "kista" : "kistor"} att öppna!`]);
     else if (left <= 40) out.push(["chest", `${left} XP kvar till nästa kista!`]);
   }

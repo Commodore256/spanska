@@ -7425,3 +7425,11 @@ body.mtl-closed section.mp .mtl-dock.open { display: flex; }
 .mq-hh { color: var(--muted); font-weight: 700; }
 .mq-hrow { text-align: left; padding: 7px 10px; border: 0; border-radius: 9px; cursor: pointer; color: var(--text); font: 600 .88rem ui-monospace, Menlo, Consolas, monospace; background: color-mix(in srgb, var(--text) 5%, transparent); }
 .mq-hrow:hover { background: color-mix(in srgb, var(--text) 10%, transparent); }
+
+/* ===== Svarta hålet: kistan får ett svart hål på locket ===== */
+.chest-svg .chs-bh-spin { transform-box: view-box; transform-origin: 60px 35px; animation: chs-bh-spin 3.2s linear infinite; }
+@keyframes chs-bh-spin { to { transform: rotate(-360deg); } }
+.ch-bh .ch-bar2 i, .ch-bar.ch-bh i { background: linear-gradient(90deg, #5f3dc4, #9775fa, #e599f7) !important; }
+.ch-bh .ch-hex path:first-child { stroke: #5f3dc4; }
+.chi-bh { margin: 0; padding: 8px 11px; border-radius: 10px; font-weight: 700; color: #5f3dc4; background: #f3f0ff; }
+@media (prefers-reduced-motion: reduce) { .chest-svg .chs-bh-spin { animation: none; } }

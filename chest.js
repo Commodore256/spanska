@@ -116,20 +116,33 @@ function chTypeOf(n) { return n % 20 === 0 ? CHEST_TYPES.mega : n % 5 === 0 ? CH
 // ---------- Sparat ----------
 function chState() {
   const s = load("app.chests", null);
-  if (s && typeof s === "object") return { xp: Number(s.xp) || 0, opened: Number(s.opened) || 0, bonus: (Array.isArray(s.bonus) ? s.bonus : []).filter(t => CHEST_TYPES[t]) };
+  if (s && typeof s === "object") return { xp: Number(s.xp) || 0, frac: Math.min(.999, Math.max(0, Number(s.frac) || 0)), opened: Number(s.opened) || 0, bonus: (Array.isArray(s.bonus) ? s.bonus : []).filter(t => CHEST_TYPES[t]) };
   // Första gången: en välkomstkista direkt
   const st = { xp: CHEST_COST, opened: 0, bonus: [] };
   save("app.chests", st);
   return st;
 }
-function chSave(s) { save("app.chests", { xp: s.xp, opened: s.opened, bonus: s.bonus || [] }); }
+function chSave(s) { save("app.chests", { xp: s.xp, frac: s.frac || 0, opened: s.opened, bonus: s.bonus || [] }); }
 // Extra kistor (t.ex. från Veckoligan) öppnas först, med sin egen sort: bonus = ["mega", "big", "normal" …]
 function chAddBonus(types) { const s = chState(); s.bonus = [...(s.bonus || []), ...types.filter(t => CHEST_TYPES[t])]; chSave(s); chRefreshHome(); }
 function chNextType(s = chState()) { return s.bonus?.length ? CHEST_TYPES[s.bonus[0]] : chTypeOf(s.opened + 1); }
 function chEarned(s = chState()) { return Math.floor(s.xp / CHEST_COST); }
 function chPending(s = chState()) { return Math.max(0, chEarned(s) - s.opened) + (s.bonus?.length || 0); }
 function chProgress(s = chState()) { return s.xp - chEarned(s) * CHEST_COST; }
+// Svarta hålet: en kista kostar 90 XP. Mätaren räknas internt i hundradelar av en kista,
+// men visas i riktiga XP (t.ex. 45/90) så att man ser att kraften fungerar.
+function chBH() { return typeof cosOn === "function" && cosOn("cos-blackhole"); }
+function chCost() { return chBH() ? 90 : CHEST_COST; }
+function chReal(prog, frac = 0) { return Math.min(chCost() - 1, Math.round((prog + frac) * chCost() / CHEST_COST)); }
+function chTxt(prog, frac = 0) { return `${chReal(prog, frac)}/${chCost()}`; }
 
+// Byter man prylar (t.ex. tar på Svarta hålet) ritas kistan och mätaren om
+(function chHookWardrobe() {
+  if (typeof saveWardrobe !== "function") return;
+  const real = saveWardrobe;
+  let t = 0;
+  saveWardrobe = function (w) { const r = real(w); clearTimeout(t); t = setTimeout(() => { try { chRefreshHome(); } catch { /* inget */ } }, 50); return r; };
+})();
 // All XP du får fyller också kistmätaren (men inte XP som räknas fram när en ny konfig startas)
 let chBackfill = false;
 (function chHookXP() {
@@ -144,8 +157,11 @@ let chBackfill = false;
 })();
 function chAdd(n) {
   const s = chState(), before = chEarned(s);
-  s.xp += Math.round(n * (1 + (typeof perkVal === "function" ? perkVal("chestxp") : 0) / 100)   // uppgraderingen Snabbare kistor
-    * (typeof cosOn === "function" && cosOn("cos-blackhole") ? CHEST_COST / 90 : 1));               // Svarta hålet: en kista kostar 90 XP
+  // Uppgraderingen Snabbare kistor och Svarta hålet (90 XP per kista). Resten sparas så att även 1 XP i taget räknas.
+  const units = n * (1 + (typeof perkVal === "function" ? perkVal("chestxp") : 0) / 100) * (CHEST_COST / chCost()) + (s.frac || 0);
+  const whole = Math.floor(units + 1e-9);
+  s.xp += whole;
+  s.frac = Math.max(0, units - whole);
   chSave(s);
   const got = chEarned(s) - before;
   // Syns kistbubblan räknas siffran upp där (med ljud) – annars, t.ex. i en övning, kommer en liten popup
@@ -216,10 +232,15 @@ function chestSVG(type, cls = "") {
   const u = "ch" + (++chUid), t = type;
   const gem = t.id === "normal" ? "" : `<path d="M60 58 L53 65 L60 74 L67 65 Z" fill="${t.id === "mega" ? "#66d9e8" : "#ff6b9d"}" stroke="#fff" stroke-width="1.6"/>`;
   const spikes = t.id === "mega" ? `<path d="M30 17 L36 4 L42 15 M54 13 L60 0 L66 13 M78 15 L84 4 L90 17" fill="${t.trim}" stroke="${t.ink}" stroke-width="2.4" stroke-linejoin="round"/>` : "";
-  return `<svg class="chest-svg ${cls}" viewBox="0 0 120 112" aria-hidden="true">
+  const bh = chBH() ? `<g class="chs-bh"><circle cx="60" cy="35" r="15" fill="url(#${u}h)"/>
+  <g class="chs-bh-spin"><path d="M60 22 Q73 24 72 36 M72 40 Q68 49 57 48 M50 45 Q45 36 51 27 M64 29 Q67 34 63 38 M56 41 Q52 37 55 32" stroke="#d0bfff" stroke-width="1.9" fill="none" stroke-linecap="round" opacity=".9"/></g>
+  <circle cx="60" cy="35" r="5.2" fill="#08000f"/><circle cx="60" cy="35" r="7.4" fill="none" stroke="#9775fa" stroke-width="1.2" opacity=".8"/>
+  <circle cx="45" cy="24" r="1.2" fill="#fff"/><circle cx="77" cy="44" r="1" fill="#e5dbff"/><circle cx="74" cy="22" r=".9" fill="#c5f6fa"/></g>` : "";
+  return `<svg class="chest-svg ${cls}${bh ? " bh" : ""}" viewBox="0 0 120 112" aria-hidden="true">
 <defs><linearGradient id="${u}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t.c1}"/><stop offset="1" stop-color="${t.c2}"/></linearGradient>
 <linearGradient id="${u}t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c4"/><stop offset=".45" stop-color="${t.trim}"/><stop offset="1" stop-color="#d98a00"/></linearGradient>
-<clipPath id="${u}c"><path d="M12 56 V38 Q12 16 60 16 Q108 16 108 38 V56 Z"/></clipPath></defs>
+<clipPath id="${u}c"><path d="M12 56 V38 Q12 16 60 16 Q108 16 108 38 V56 Z"/></clipPath>
+<radialGradient id="${u}h"><stop offset=".25" stop-color="#000"/><stop offset=".6" stop-color="#3b1a87"/><stop offset=".85" stop-color="#7048e8" stop-opacity=".85"/><stop offset="1" stop-color="#b197fc" stop-opacity="0"/></radialGradient></defs>
 <ellipse class="chs-shadow" cx="60" cy="106" rx="46" ry="5.5" fill="rgba(0,0,0,.28)"/>
 <g class="chs-light"><path d="M20 56 L-10 -30 H130 L100 56 Z" fill="url(#${u}t)" opacity=".55"/></g>
 <g class="chs-body">
@@ -238,6 +259,7 @@ function chestSVG(type, cls = "") {
   <path d="M24 16 V56 M34 16 V56 M86 16 V56 M96 16 V56" stroke="${t.ink}" stroke-width="2" opacity=".85"/>
   <path d="M20 37 Q24 24 60 23 Q96 24 100 37" stroke="rgba(255,255,255,.45)" stroke-width="4" fill="none" stroke-linecap="round"/>
   <rect x="9" y="49" width="102" height="9" rx="3.5" fill="url(#${u}t)" stroke="${t.ink}" stroke-width="2.4"/>
+  ${bh}
 </g>
 </svg>`;
 }
@@ -248,8 +270,9 @@ function chestHomeEl() {
   const nextType = p ? chNextType(s) : chTypeOf(chEarned(s) + 1);
   const b = el("button", "ch-home" + (p ? " ready" : "") + " cht-" + nextType.id);
   b.type = "button";
-  b.title = p ? `Öppna ${nextType.name.toLowerCase()} (${p} att öppna)` : `${prog}/${CHEST_COST} XP till nästa ${nextType.name.toLowerCase()}`;
+  b.title = p ? `Öppna ${nextType.name.toLowerCase()} (${p} att öppna)` : `${chTxt(prog, s.frac)} XP till nästa ${nextType.name.toLowerCase()}`;
   b.setAttribute("aria-label", b.title);
+  if (chBH()) b.classList.add("ch-bh");
   const plate = el("span", "ch-plate");
   const ic = el("span", "ch-home-ic");
   ic.innerHTML = chestSVG(nextType);
@@ -257,7 +280,7 @@ function chestHomeEl() {
   const fill = el("i"); fill.style.width = Math.round(100 * prog / CHEST_COST) + "%";
   const hex = el("span", "ch-hex");
   hex.innerHTML = `<svg viewBox="0 0 40 44" aria-hidden="true"><path d="M20 2 L37 11.5 V32.5 L20 42 L3 32.5 V11.5 Z" fill="#fff" stroke="#111" stroke-width="3" stroke-linejoin="round"/><path d="M20 8 L32 14.8 V29.2 L20 36 L8 29.2 V14.8 Z" fill="#3a3a3a"/><text x="20" y="26.5" text-anchor="middle" font-size="12" font-weight="900" fill="#fff" font-family="Arial,sans-serif">XP</text></svg>`;
-  bar.append(fill, hex, el("span", "ch-bar-tx", `${prog}/${CHEST_COST}`));
+  bar.append(fill, hex, el("span", "ch-bar-tx", chTxt(prog, s.frac)));
   b.append(plate, ic, bar);
   if (p) b.append(el("span", "ch-badge", p > 9999 ? "9999+" : String(p)));
   b.onclick = () => chPending() ? chestOpen() : chestInfo();
@@ -280,8 +303,9 @@ function chestInfo() {
   const bg = el("div", "cdlg-bg chi-bg"), box = el("div", "cdlg chi");
   const head = el("div", "chi-head"); head.innerHTML = chestSVG(chTypeOf(n + 1));
   box.append(head, el("h3", "", "Kistor 🎁"));
-  box.append(el("p", "", `Allt du pluggar fyller mätaren. När du har samlat ${CHEST_COST} XP får du en kista – plugga vidare och öppna alla kistor när det passar dig.`));
-  const bar = el("div", "ch-bar big"); const fill = el("i"); fill.style.width = Math.round(100 * prog / CHEST_COST) + "%"; bar.append(fill, el("span", "ch-bar-tx", `${prog}/${CHEST_COST} XP`));
+  box.append(el("p", "", `Allt du pluggar fyller mätaren. När du har samlat ${chCost()} XP får du en kista – plugga vidare och öppna alla kistor när det passar dig.`));
+  if (chBH()) box.append(el("p", "chi-bh", "Svarta hålet är på: en kista kostar 90 XP i stället för 100."));
+  const bar = el("div", "ch-bar big" + (chBH() ? " ch-bh" : "")); const fill = el("i"); fill.style.width = Math.round(100 * prog / CHEST_COST) + "%"; bar.append(fill, el("span", "ch-bar-tx", `${chTxt(prog, s.frac)} XP`));
   box.append(bar);
   const types = el("div", "chi-types");
   for (const t of Object.values(CHEST_TYPES)) {
@@ -674,18 +698,20 @@ function chFabDraw(x) {
   const s = chState(), earned = Math.floor(x / CHEST_COST), p = Math.max(0, earned - s.opened) + s.bonus.length, prog = x - earned * CHEST_COST;
   const type = p ? chNextType(s) : chTypeOf(earned + 1);
   const ic = b.querySelector(".ch-fab-ic");
-  if (ic.dataset.t !== type.id) { ic.dataset.t = type.id; ic.innerHTML = chestSVG(type); }
+  const tk = type.id + (chBH() ? ":bh" : "");
+  if (ic.dataset.t !== tk) { ic.dataset.t = tk; ic.innerHTML = chestSVG(type); }
+  b.classList.toggle("ch-bh", chBH());
   b.className = b.className.replace(/\bcht-\w+/g, "").trim() + " cht-" + type.id;
   const fill = b.querySelector(".ch-bar2 i");
   if (chShownProg != null && prog < chShownProg) { fill.style.transition = "none"; fill.style.width = "0%"; void fill.offsetWidth; fill.style.transition = ""; }
   chShownProg = prog;
   fill.style.width = Math.round(100 * prog / CHEST_COST) + "%";
-  b.querySelector(".ch-bar-tx").textContent = `${prog}/${CHEST_COST}`;
+  b.querySelector(".ch-bar-tx").textContent = chTxt(prog, x === s.xp ? s.frac : 0);
   const badge = b.querySelector(".ch-badge");
   badge.textContent = p > 9999 ? "9999+" : String(p);
   badge.classList.toggle("hidden", !p);
   b.classList.toggle("ready", p > 0);
-  b.title = p ? `Öppna ${type.name.toLowerCase()} (${p} att öppna)` : `${prog}/${CHEST_COST} XP till nästa ${type.name.toLowerCase()}`;
+  b.title = p ? `Öppna ${type.name.toLowerCase()} (${p} att öppna)` : `${chTxt(prog)} XP till nästa ${type.name.toLowerCase()}`;
   b.setAttribute("aria-label", b.title);
   return p;
 }
