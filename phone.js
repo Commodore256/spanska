@@ -6,10 +6,13 @@
 // Du pratar i mikrofonen (eller skriver), personen svarar med röst. Uppdraget och delmålen syns under samtalet
 // och bockas av när du klarar dem. Lägg på med den röda knappen – sedan bedöms samtalet:
 // flyt, ordförråd, grammatik och uppdrag, rättelser och fraser att lära sig (som kan läggas i Mina kort).
-// Rösten: en riktig mänsklig röst från servern (Deepgram Aura via Workers AI) – finns den inte används webbläsarens röst.
+// Varje språk har sin egen "dialekt": personen bor i ett land (Spanien, Tyskland, Frankrike, Italien, Portugal, England),
+// pratar som man gör där och har en röst därifrån. Rösten: en riktig mänsklig röst från servern (Deepgram Aura) om den
+// finns för språket – annars enhetens röst på rätt språk och land (finns ingen sådan säger appen till).
+// Mikrofonen väntar en stund efter att du slutat prata innan det skickas (Kort/Mellan/Lång paus).
 // Servern: phoneTurn (personens replik + röst), phoneGrade (bedömningen), tts (bara rösten).
 
-const PH_PREFS = "app.phonePrefs";   // { level, auto } – nivå och om mikrofonen startar själv
+const PH_PREFS = "app.phonePrefs";   // { level, auto, pause } – nivå, om mikrofonen startar själv och pausen innan det skickas
 const PH_SVG = {
   call: '<path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z" fill="currentColor"/>',
   mic: '<path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z" fill="currentColor"/>',
@@ -32,32 +35,50 @@ const PH_SVG = {
 };
 function phIcon(name, cls = "") { return `<svg class="ph-ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${PH_SVG[name] || ""}</svg>`; }
 
-// Kontakterna: vem du ringer, uppdraget och delmålen (rösterna är spanska från Spanien)
+// Kontakterna: vem du ringer, uppdraget och delmålen. Namnet byts efter språket (rösten: f1/f2 = kvinna, m1/m2 = man).
 const PH_CONTACTS = [
-  { id: "cafe", who: "Marta", sv: "Barista på ett kafé", role: "barista på Café Central, ett mysigt kafé i stan", icon: "cafe", c1: "#f59f00", c2: "#c2410c", voice: "carina",
+  { id: "cafe", who: "Marta", names: { de: "Anna", fr: "Camille", it: "Giulia", pt: "Inês", en: "Emma" }, sv: "Barista på ett kafé", role: "barista på ett mysigt kafé i centrum", icon: "cafe", c1: "#f59f00", c2: "#c2410c", voice: "f1",
     mission: "Beställ något att dricka och något att äta, och fråga vad det kostar.", goals: ["Beställ en dryck", "Beställ något att äta", "Fråga vad det kostar"] },
-  { id: "friend", who: "Diego", sv: "Din kompis", role: "elevens kompis som eleven lärde känna på en språkresa", icon: "friend", c1: "#40c057", c2: "#0b7a43", voice: "alvaro",
+  { id: "friend", who: "Diego", names: { de: "Lukas", fr: "Hugo", it: "Marco", pt: "Tiago", en: "Jack" }, sv: "Din kompis", role: "elevens kompis som eleven lärde känna på en språkresa", icon: "friend", c1: "#40c057", c2: "#0b7a43", voice: "m1",
     mission: "Bestäm vad ni ska göra på lördag: föreslå en aktivitet, en tid och var ni ska ses.", goals: ["Föreslå en aktivitet", "Bestäm en tid", "Bestäm var ni ses"] },
-  { id: "hotel", who: "Jorge", sv: "Receptionist på ett hotell", role: "receptionist på Hotel Sol", icon: "hotel", c1: "#4dabf7", c2: "#1c4fb8", voice: "nestor",
+  { id: "hotel", who: "Jorge", names: { de: "Herr Becker", fr: "Monsieur Martin", it: "Signor Rossi", pt: "Senhor Costa", en: "Mr Taylor" }, sv: "Receptionist på ett hotell", role: "receptionist på ett hotell i centrum", icon: "hotel", c1: "#4dabf7", c2: "#1c4fb8", voice: "m2",
     mission: "Boka ett dubbelrum för två nätter i helgen och fråga om frukosten ingår.", goals: ["Säg när och hur många nätter", "Säg vilket slags rum", "Fråga om frukosten"] },
-  { id: "family", who: "Señora García", sv: "Din värdfamilj", role: "mamman i elevens värdfamilj – ni har inte träffats än, eleven ska bo hos er på en språkresa", icon: "family", c1: "#f783ac", c2: "#c2255c", voice: "diana",
+  { id: "family", who: "Señora García", names: { de: "Frau Müller", fr: "Madame Dubois", it: "Signora Bianchi", pt: "Senhora Silva", en: "Mrs Wilson" }, sv: "Din värdfamilj", role: "mamman i elevens värdfamilj – ni har inte träffats än, eleven ska bo hos er på en språkresa", icon: "family", c1: "#f783ac", c2: "#c2255c", voice: "f2",
     mission: "Presentera dig: säg vad du heter, hur gammal du är, vad du gillar och när du landar.", goals: ["Säg namn och ålder", "Berätta vad du gillar", "Säg när du kommer"] },
-  { id: "shop", who: "Lucía", sv: "Butiksbiträde i en klädbutik", role: "butiksbiträde i en klädbutik", icon: "shop", c1: "#b197fc", c2: "#6741d9", voice: "carina",
+  { id: "shop", who: "Lucía", names: { de: "Lena", fr: "Chloé", it: "Chiara", pt: "Beatriz", en: "Sophie" }, sv: "Butiksbiträde i en klädbutik", role: "butiksbiträde i en klädbutik", icon: "shop", c1: "#b197fc", c2: "#6741d9", voice: "f1",
     mission: "Fråga om de har en tröja i din storlek och färg, och om du får byta den om den inte passar.", goals: ["Säg vad du letar efter", "Säg storlek och färg", "Fråga om du får byta"] },
-  { id: "taxi", who: "Paco", sv: "Taxichaufför", role: "taxichaufför som tar emot beställningar i telefon", icon: "taxi", c1: "#ffd43b", c2: "#e67700", voice: "nestor",
+  { id: "taxi", who: "Paco", names: { de: "Jürgen", fr: "Didier", it: "Beppe", pt: "Senhor Zé", en: "Dave" }, sv: "Taxichaufför", role: "taxichaufför som tar emot beställningar i telefon", icon: "taxi", c1: "#ffd43b", c2: "#e67700", voice: "m2",
     mission: "Beställ en taxi till flygplatsen: säg var du är, när du ska åka och fråga ungefär vad det kostar.", goals: ["Säg var du ska hämtas", "Säg när du ska åka", "Fråga om priset"] },
-  { id: "job", who: "Señora Ruiz", sv: "Chef på ett glasscafé", role: "chef på ett glasscafé som söker sommarpersonal – det här är en jobbintervju", icon: "job", c1: "#38d9a9", c2: "#087f5b", voice: "diana",
+  { id: "job", who: "Señora Ruiz", names: { de: "Frau Schneider", fr: "Madame Laurent", it: "Signora Romano", pt: "Senhora Santos", en: "Mrs Clarke" }, sv: "Chef på ett glasscafé", role: "chef på ett glasscafé som söker sommarpersonal – det här är en jobbintervju", icon: "job", c1: "#38d9a9", c2: "#087f5b", voice: "f2",
     mission: "Sommarjobbsintervju: berätta om dig själv, varför du vill jobba där och när du kan börja.", goals: ["Berätta om dig själv", "Säg varför du vill jobba där", "Säg när du kan börja"] },
-  { id: "doctor", who: "Doctor Vidal", sv: "Läkare på en vårdcentral", role: "läkare på en vårdcentral som tar emot tidsbokningar i telefon", icon: "doctor", c1: "#ff8787", c2: "#c92a2a", voice: "alvaro",
+  { id: "doctor", who: "Doctor Vidal", names: { de: "Doktor Weber", fr: "Docteur Moreau", it: "Dottor Ferrari", pt: "Doutor Ferreira", en: "Dr Patel" }, sv: "Läkare på en vårdcentral", role: "läkare på en vårdcentral som tar emot tidsbokningar i telefon", icon: "doctor", c1: "#ff8787", c2: "#c92a2a", voice: "m1",
     mission: "Boka en tid: säg vad du har för besvär, hur länge du har haft dem och när du kan komma.", goals: ["Beskriv besväret", "Säg hur länge du haft det", "Boka en tid"] }
 ];
+// Landet för varje språk: dialekten (texten i appen), tonen när det ringer och vilka röster servern har
+// ring: [frekvens Hz, ton s, tyst s] – England har en dubbelsignal
+const PH_LANDS = {
+  es: { land: "Spanien", how: "spanska från Spanien", ring: [425, 1.5, 3] },
+  en: { land: "England", how: "brittisk engelska", ring: "uk" },
+  de: { land: "Tyskland", how: "tyska från Tyskland", ring: [425, 1, 4] },
+  fr: { land: "Frankrike", how: "franska från Frankrike", ring: [440, 1.5, 3.5] },
+  it: { land: "Italien", how: "italienska från Italien", ring: [425, 1, 4] },
+  pt: { land: "Portugal", how: "portugisiska från Portugal", ring: [425, 1, 5] }
+};
+function phLang() { return PH_LANDS[cfg().lang] ? cfg().lang : "es"; }
+function phLand(l = phLang()) { return PH_LANDS[l] || PH_LANDS.es; }
+// Kontakterna med namn som passar språket
+function phContacts() { const l = phLang(); return PH_CONTACTS.map(c => ({ ...c, who: (c.names && c.names[l]) || c.who })); }
+// Pausen efter att du slutat prata innan det du sa skickas
+const PH_PAUSES = [{ id: "short", name: "Kort", ms: 1200 }, { id: "mid", name: "Mellan", ms: 2200 }, { id: "long", name: "Lång", ms: 3600 }];
+function phPauseMs() { return (PH_PAUSES.find(x => x.id === phPrefs().pause) || PH_PAUSES[1]).ms; }
 // Nivån: hur personen pratar (servern), hur fort rösten går och hur mycket hjälp man får
 const PH_LEVELS = [
   { id: "easy", name: "Lätt", rate: .8, play: .9, about: "Korta, enkla meningar och långsam röst. Svenskan visas direkt." },
   { id: "mid", name: "Mellan", rate: .9, play: 1, about: "Vardagsspråk i lugnt tempo. Tryck för svenska." },
   { id: "hard", name: "Svår", rate: 1, play: 1, about: "Som på riktigt: naturligt tempo, uttryck och överraskningar. Ingen översättning." }
 ];
-let PH = null, phVoiceOff = false;
+let PH = null;
+const phVoiceOff = {};   // språk där servern inte har någon röst (då används enhetens röst)
 
 if (typeof MODES !== "undefined") MODES.push({
   id: "phone", icon: "📞", name: "Telefonsamtal", lang: true, ai: true, noDeck: true,
@@ -65,7 +86,10 @@ if (typeof MODES !== "undefined") MODES.push({
   run: sub => showPhone(sub)
 });
 
-function phPrefs() { const p = load(PH_PREFS, null) || {}; return { level: PH_LEVELS.some(l => l.id === p.level) ? p.level : "easy", auto: p.auto !== false }; }
+function phPrefs() {
+  const p = load(PH_PREFS, null) || {};
+  return { level: PH_LEVELS.some(l => l.id === p.level) ? p.level : "easy", auto: p.auto !== false, pause: PH_PAUSES.some(x => x.id === p.pause) ? p.pause : "mid" };
+}
 function phSavePrefs(p) { save(PH_PREFS, p); }
 function phLog() { const l = load(lsKey("phoneLog"), []); return Array.isArray(l) ? l : []; }
 function phAi(body, timeout = 30000) {
@@ -77,6 +101,61 @@ function phAvatar(c, cls = "") {
   a.style.setProperty("--c1", c.c1); a.style.setProperty("--c2", c.c2);
   a.innerHTML = phIcon(c.icon);
   return a;
+}
+// Enhetens röst för samtalet: exakt rätt land (t.ex. de-DE) går före samma språk från ett annat land,
+// och naturliga röster går före robotiga. Kvinna/man efter kontakten om det syns på namnet.
+const PH_FEMALE = /\b(female|woman|frau|femme|donna|mulher|katja|hedda|amala|vicki|anna|petra|marlene|elvira|laura|lucia|helena|sabina|paulina|monica|denise|julie|hortense|elsa|isabella|cosima|alice|carla|federica|raquel|fernanda|ines|joana|libby|sonia|hazel|susan|kate|serena|zira|aria|jenny|amelie|vivienne|seraphina|ximena|irene|maisie|sonia|ada)\b/i;
+const PH_MALE = /\b(male|man|mann|homme|uomo|homem|conrad|stefan|killian|florian|markus|alvaro|pablo|jorge|dario|henri|paul|claude|remy|diego|cosimo|giuseppe|benigno|duarte|ryan|george|thomas|daniel|oliver|guy|david|mark|james|christopher|eric|brian|alfie|elliot|noah)\b/i;
+function phBrowserVoice(slot = "f1") {
+  if (!("speechSynthesis" in window)) return null;
+  const tts = langInfo().tts.toLowerCase(), two = tts.slice(0, 2);
+  const want = String(slot || "f")[0] === "m" ? "m" : "f";
+  const ranked = speechSynthesis.getVoices().map(v => {
+    const lang = String(v.lang || "").replace("_", "-").toLowerCase(), n = String(v.name || "").toLowerCase();
+    if (!lang.startsWith(two)) return null;
+    let sc = lang === tts ? 20 : 0;
+    if (/natural|neural|wavenet|online/.test(n)) sc += 12;
+    if (/premium|enhanced|förbättrad|siri/.test(n)) sc += 10;
+    if (/google/.test(n)) sc += 8;
+    if (/espeak|compact|robot|novelty/.test(n)) sc -= 10;
+    const g = PH_MALE.test(n) ? "m" : PH_FEMALE.test(n) ? "f" : "";
+    if (g === want) sc += 3;
+    return [v, sc];
+  }).filter(Boolean).sort((a, b) => b[1] - a[1]);
+  return ranked.length ? ranked[0][0] : null;
+}
+// Läser upp med enhetens röst – alltid på samtalets språk
+function phSpeakBrowser(text, rate, slot, onend) {
+  if (!("speechSynthesis" in window) || !text) return null;
+  try { speechSynthesis.cancel(); } catch { /* inget */ }
+  const u = new SpeechSynthesisUtterance(String(text).replace(/…/g, ""));
+  u.lang = langInfo().tts;
+  const v = phBrowserVoice(slot);
+  if (v) try { u.voice = v; } catch { /* rösten går inte att välja – språket räcker */ }
+  u.rate = rate;
+  if (onend) { let done = false; u.onend = u.onerror = () => { if (!done) { done = true; onend(); } }; }
+  speechSynthesis.speak(u);
+  return u;
+}
+// Texten om rösten under kontaktlistan
+function phVoiceNote() {
+  const l = phLang(), L = phLand(l), name = (langInfo().name || "språket").toLowerCase();
+  if (!phVoiceOff[l] && ["es", "en"].includes(l)) return `Personerna bor i ${L.land} och pratar ${L.how}. Rösterna är riktiga röster därifrån.`;
+  const v = phBrowserVoice();
+  if (!v && "speechSynthesis" in window && speechSynthesis.getVoices().length) return `Personerna bor i ${L.land} och pratar ${L.how}. ⚠ Din enhet har ingen röst på ${name} – installera ${name} under enhetens inställningar för talsyntes (text till tal), annars kan uttalet bli fel.`;
+  const exact = v && String(v.lang || "").replace("_", "-").toLowerCase() === langInfo().tts.toLowerCase();
+  return `Personerna bor i ${L.land} och pratar ${L.how}.` + (phVoiceOff[l] || !["es", "en"].includes(l)
+    ? (v ? ` Rösten är enhetens röst: ${v.name}${exact ? "" : " (från ett annat land – uttalet kan skilja lite)"}.` : " Rösten är enhetens röst.") : "");
+}
+// Två bitar av det du sa → en text. Mobilen kan skicka hela texten igen (då ersätts den i stället för att dubbleras).
+function phJoin(a, b) {
+  a = String(a || "").trim(); b = String(b || "").trim();
+  if (!a) return b;
+  if (!b) return a;
+  const la = a.toLowerCase(), lb = b.toLowerCase();
+  if (lb.startsWith(la)) return b;
+  if (la.endsWith(lb)) return a;
+  return a + " " + b;
 }
 function phTime(sec) { sec = Math.max(0, Math.round(sec)); return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`; }
 
@@ -93,6 +172,7 @@ function showPhone(deck, tab = "contacts") {
         <div class="ph-seg" role="radiogroup" aria-label="Nivå">${PH_LEVELS.map(l => `<button type="button" data-l="${l.id}" class="${l.id === p.level ? "on" : ""}">${l.name}</button>`).join("")}</div>
         <label class="ph-auto"><input type="checkbox" ${p.auto ? "checked" : ""}><span>Mikrofonen startar själv</span></label>
       </div>
+      <div class="ph-pause"><span>Paus innan det du säger skickas</span><div class="ph-seg sm" role="radiogroup" aria-label="Paus innan det skickas">${PH_PAUSES.map(x => `<button type="button" data-p="${x.id}" class="${x.id === p.pause ? "on" : ""}" title="${String(x.ms / 1000).replace(".", ",")} sekunder">${x.name}</button>`).join("")}</div></div>
       <p class="ph-lvlabout"></p>
       <div class="ph-tabs"><button type="button" data-t="contacts">Kontakter</button><button type="button" data-t="recent">Senaste</button></div>
       <div class="ph-list"></div>
@@ -106,6 +186,11 @@ function showPhone(deck, tab = "contacts") {
     about();
   });
   root.querySelector(".ph-auto input").onchange = e => { const q = phPrefs(); q.auto = e.target.checked; phSavePrefs(q); };
+  root.querySelectorAll(".ph-pause button").forEach(b => b.onclick = () => {
+    const q = phPrefs(); q.pause = b.dataset.p; phSavePrefs(q); sfx("select");
+    root.querySelectorAll(".ph-pause button").forEach(x => x.classList.toggle("on", x === b));
+    toast(`Det du säger skickas ${String(phPauseMs() / 1000).replace(".", ",")} sekunder efter att du har slutat prata`);
+  });
   const list = root.querySelector(".ph-list");
   const drawTab = t => {
     root.querySelectorAll(".ph-tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
@@ -114,7 +199,7 @@ function showPhone(deck, tab = "contacts") {
       const log = phLog().slice().reverse();
       if (!log.length) { list.append(el("p", "ph-empty", "Inga samtal än. Ring någon under Kontakter!")); return; }
       log.slice(0, 20).forEach((r, i) => {
-        const c = PH_CONTACTS.find(x => x.id === r.id) || { ...PH_CONTACTS[0], icon: "custom", c1: "#adb5bd", c2: "#495057", who: r.who, sv: r.sv || "Eget samtal" };
+        const c = phContacts().find(x => x.id === r.id) || { ...PH_CONTACTS[0], icon: "custom", c1: "#adb5bd", c2: "#495057", who: r.who, sv: r.sv || "Eget samtal" };
         const row = el("div", "ph-row");
         row.style.setProperty("--i", i);
         const d = new Date(r.at);
@@ -129,7 +214,7 @@ function showPhone(deck, tab = "contacts") {
       });
       return;
     }
-    PH_CONTACTS.forEach((c, i) => {
+    phContacts().forEach((c, i) => {
       const row = el("div", "ph-row");
       row.style.setProperty("--i", i);
       const tx = el("span", "ph-rtx"); tx.append(el("b", "", c.who), el("small", "", c.sv), el("span", "ph-miss", c.mission));
@@ -150,9 +235,10 @@ function showPhone(deck, tab = "contacts") {
   };
   root.querySelectorAll(".ph-tabs button").forEach(b => b.onclick = () => { sfx("tap"); drawTab(b.dataset.t); });
   drawTab(tab);
-  root.querySelector(".ph-note").textContent = cfg().lang === "es"
-    ? (phVoiceOff ? "Rösten: webbläsarens röst (den mänskliga rösten är inte påslagen på servern)." : "Rösterna är riktiga spanska röster från Spanien.")
-    : "Personen pratar med webbläsarens röst.";
+  const note = () => { const n = root.querySelector(".ph-note"); if (n) n.textContent = phVoiceNote(); };
+  note();
+  // Enhetens röster laddas ibland in en stund efter att sidan öppnats
+  if ("speechSynthesis" in window && !speechSynthesis.getVoices().length) speechSynthesis.addEventListener("voiceschanged", note, { once: true });
 }
 // Eget samtal: vem du ringer och vad du ska göra
 function phCustom(deck) {
@@ -177,7 +263,7 @@ function phCustom(deck) {
     save(lsKey("phoneCustom"), { who: w, mission: m });
     close();
     phCall({ id: "custom", custom: true, who: w.charAt(0).toUpperCase() + w.slice(1), sv: "Eget samtal", role: w, icon: "custom", c1: "#748ffc", c2: "#364fc7",
-      voice: Math.random() < .5 ? "carina" : "nestor", mission: m, goals: [] }, deck);
+      voice: Math.random() < .5 ? "f1" : "m1", mission: m, goals: [] }, deck);
   };
 }
 
@@ -190,7 +276,7 @@ function phCall(c, deck) {
   let ac = null;
   try { const AC = window.AudioContext || window.webkitAudioContext; if (AC) { ac = new AC(); ac.resume?.(); } } catch { ac = null; }
   PH = { c, deck, level: p.level, auto: p.auto && !!SR, sr: SR, ac, hist: [], goals: c.goals.map(() => false), hint: null, t0: 0, timer: 0,
-    state: "ring", rec: null, src: null, utter: false, lastAudio: null, lastText: "", ended: false, gen: 0, ring: null, typing: !SR };
+    state: "ring", rec: null, src: null, utter: false, lastAudio: null, lastText: "", ended: false, gen: 0, ring: null, typing: !SR, lang: phLang(), utt: null, draft: null };
   document.body.classList.add("ph-calling");
   const call = el("div", "ph-call");
   call.style.setProperty("--c1", c.c1); call.style.setProperty("--c2", c.c2);
@@ -238,7 +324,7 @@ function phCall(c, deck) {
   PH.el = call;
   const $c = s => call.querySelector(s);
   $c(".ph-hang").onclick = () => phHangUp("me");
-  $c(".ph-mic").onclick = () => { if (PH?.state === "listen") phStopListen(true); else phListen(true); };
+  $c(".ph-mic").onclick = () => { if (PH?.state === "listen" || PH?.utt) phStopListen(true); else phListen(true); };
   $c(".ph-kb").onclick = () => { PH.typing = !PH.typing; $c(".ph-type").classList.toggle("hidden", !PH.typing); $c(".ph-kb").classList.toggle("on", PH.typing); if (PH.typing) { phStopListen(false); $c(".ph-in").focus(); } };
   $c(".ph-tip").onclick = () => phShowHint();
   $c(".ph-again").onclick = () => { if (PH?.lastText) phSay(PH.lastText, PH.lastAudio, false); };
@@ -294,9 +380,9 @@ async function phTurn() {
   try {
     const r = await phAi({ mode: "phoneTurn", cfg: aiCfgPayload(), name: typeof mName === "function" ? mName() : "",
       scenario: { who: c.who, role: c.role, mission: c.mission, goals: c.goals, level: PH.level },
-      history: PH.hist.slice(-24), tts: cfg().lang === "es" && !phVoiceOff, voice: c.voice }, 30000);
+      history: PH.hist.slice(-24), tts: !phVoiceOff[PH.lang], voice: c.voice }, 30000);
     if (!PH || PH.gen !== gen) return null;
-    if (r.voice === false) phVoiceOff = true;
+    if (r.voice === false && !phVoiceOff[PH.lang]) { phVoiceOff[PH.lang] = true; phNoVoiceNote(); }
     if (r.ttsErr) console.warn("Rösten:", r.ttsErr);
     return r;
   } catch (e) {
@@ -385,7 +471,7 @@ async function phSay(text, audio, then) {
   }
   if ("speechSynthesis" in window) {
     PH.utter = true;
-    const u = speak(text, rate, { onend: () => { if (PH) PH.utter = false; done(); } });
+    const u = phSpeakBrowser(text, rate, PH.c.voice, () => { if (PH) PH.utter = false; done(); });
     if (!u) done();
     else setTimeout(() => { if (PH && PH.gen === gen && PH.utter && !speechSynthesis.speaking) { PH.utter = false; done(); } }, 1500 + text.length * 120);
   } else done();
@@ -396,7 +482,9 @@ function phStopVoice() {
   if (PH.utter) { try { speechSynthesis.cancel(); } catch { /* inget */ } PH.utter = false; }
   PH.el?.classList.remove("talking");
 }
-// Du pratar: taligenkänning (det du säger syns medan du pratar)
+// Du pratar: taligenkänning (det du säger syns medan du pratar). När du har slutat prata väntar appen
+// pausen (Kort/Mellan/Lång) innan det skickas – säger du något mer under tiden fortsätter den lyssna.
+// Slutar igenkänningen av sig själv (t.ex. på mobilen) startas den om tills pausen är slut.
 function phListen(byTap) {
   if (!PH || PH.ended || !PH.sr || PH.state === "wait" || PH.state === "ring" || PH.state === "fail") return;
   if (PH.state === "talk") { PH.gen++; phStopVoice(); }      // du kan avbryta personen
@@ -404,21 +492,35 @@ function phListen(byTap) {
   const rec = new PH.sr();
   rec.lang = langInfo().tts;
   rec.interimResults = true;
-  rec.continuous = false;
+  rec.continuous = true;
   rec.maxAlternatives = 1;
-  PH.rec = rec; PH.heard = ""; PH.state = "listen";
+  const fresh = !PH.utt;
+  if (fresh) PH.utt = { acc: "", tries: 0, byTap: !!byTap, last: 0 };
+  const utt = PH.utt, pauseMs = phPauseMs();
+  PH.rec = rec; PH.heard = utt.acc; PH.state = "listen"; PH.sendNow = false;
   const mic = PH.el.querySelector(".ph-mic");
   mic.classList.add("on");
-  mic.querySelector("span").textContent = "Lyssnar … tryck när du är klar";
-  let draft = null;
+  mic.style.setProperty("--pause", pauseMs + "ms");
+  const label = t => { const sp = mic.querySelector("span"); if (sp) sp.textContent = t; };
+  if (fresh) label("Lyssnar … tryck när du är klar");
+  let seg = "";
   rec.onresult = e => {
-    let t = "";
-    for (let i = 0; i < e.results.length; i++) t += e.results[i][0]?.transcript || "";
-    PH.heard = t.trim();
+    let fin = "", inter = "";
+    for (let i = 0; i < e.results.length; i++) {
+      const r = e.results[i], t = r[0]?.transcript || "";
+      if (r.isFinal) fin = phJoin(fin, t); else inter += t;
+    }
+    seg = phJoin(fin, inter);
+    PH.heard = phJoin(utt.acc, seg);
     if (!PH.heard) return;
-    if (!draft || !draft.isConnected) { draft = phLine("me", ""); draft.classList.add("draft"); }
-    draft.querySelector(".ph-tx").textContent = PH.heard;
+    utt.last = Date.now();
+    if (!PH.draft || !PH.draft.isConnected) { PH.draft = phLine("me", ""); PH.draft.classList.add("draft"); }
+    PH.draft.querySelector(".ph-tx").textContent = PH.heard;
     const talk = PH.el.querySelector(".ph-talk"); talk.scrollTop = talk.scrollHeight;
+    phArmPause(pauseMs);
+    label("Lyssnar … tryck när du är klar");
+    clearTimeout(PH.labT);
+    PH.labT = setTimeout(() => { if (PH?.state === "listen") label("Skickar snart – prata vidare eller tryck"); }, Math.min(700, pauseMs / 2));
   };
   rec.onerror = e => {
     if (e.error === "not-allowed" || e.error === "service-not-allowed") {
@@ -426,35 +528,77 @@ function phListen(byTap) {
       PH.auto = false; PH.typing = true;
       PH.el.querySelector(".ph-type").classList.remove("hidden");
       PH.el.querySelector(".ph-kb").classList.add("on");
+      utt.tries = 99;
     }
   };
   rec.onend = () => {
     if (!PH || PH.rec !== rec) return;
     PH.rec = null;
-    mic.classList.remove("on");
-    mic.querySelector("span").textContent = "Tryck och prata";
-    const t = PH.heard;
-    PH.state = "idle";
-    if (t && !PH.ended) phUser(t);
-    else { draft?.remove(); if (byTap) toast("Jag hörde inget – tryck och prata igen"); }
+    utt.acc = phJoin(utt.acc, seg);
+    const wait = pauseMs - (Date.now() - utt.last);
+    // Igenkänningen slutade innan pausen var slut: lyssna vidare
+    if (!PH.ended && utt.acc && !PH.sendNow && wait > 150 && utt.tries < 8) {
+      utt.tries++;
+      PH.state = "idle";
+      phListen(false);
+      return;
+    }
+    phFinishUtt();
   };
-  try { rec.start(); sfx("tap"); }
-  catch { PH.rec = null; PH.state = "idle"; mic.classList.remove("on"); }
+  try { rec.start(); if (fresh) sfx("tap"); }
+  catch { PH.rec = null; PH.state = "idle"; mic.classList.remove("on"); if (!utt.acc) PH.utt = null; }
+}
+// Pausen efter det senaste du sa: när den är slut skickas det
+function phArmPause(ms) {
+  if (!PH) return;
+  clearTimeout(PH.pauseT);
+  const mic = PH.el.querySelector(".ph-mic");
+  mic.classList.remove("pausing"); void mic.offsetWidth; mic.classList.add("pausing");
+  PH.pauseT = setTimeout(() => {
+    if (!PH || PH.ended) return;
+    PH.sendNow = true;
+    if (PH.rec) { try { PH.rec.stop(); } catch { phFinishUtt(); } }
+    else if (PH.utt) phFinishUtt();
+  }, ms);
+}
+// Det du sa är klart: skicka det (eller säg till att inget hördes)
+function phFinishUtt() {
+  if (!PH) return;
+  const utt = PH.utt;
+  clearTimeout(PH.pauseT); clearTimeout(PH.labT);
+  PH.utt = null; PH.sendNow = false;
+  if (PH.rec) { const r = PH.rec; PH.rec = null; try { r.onend = null; r.abort(); } catch { /* redan stoppad */ } }
+  const mic = PH.el?.querySelector(".ph-mic");
+  if (mic) { mic.classList.remove("on", "pausing"); const sp = mic.querySelector("span"); if (sp) sp.textContent = "Tryck och prata"; }
+  if (PH.state === "listen") PH.state = "idle";
+  const t = (utt?.acc || "").trim();
+  if (t && !PH.ended) phUser(t);
+  else { PH.draft?.remove(); PH.draft = null; if (utt?.byTap) toast("Jag hörde inget – tryck och prata igen"); }
 }
 function phStopListen(send) {
-  if (!PH?.rec) return;
+  if (!PH) return;
+  if (send) {
+    // Tryck på mikrofonen medan du pratar = skicka direkt
+    if (!PH.rec && !PH.utt) return;
+    PH.sendNow = true;
+    clearTimeout(PH.pauseT);
+    if (PH.rec) { try { PH.rec.stop(); } catch { phFinishUtt(); } } else phFinishUtt();
+    return;
+  }
+  clearTimeout(PH.pauseT); clearTimeout(PH.labT);
   const rec = PH.rec;
-  if (send) { try { rec.stop(); } catch { /* redan stoppad */ } return; }
-  PH.rec = null;
-  try { rec.onend = null; rec.abort(); } catch { /* redan stoppad */ }
+  PH.rec = null; PH.utt = null; PH.sendNow = false;
+  if (rec) { try { rec.onend = null; rec.abort(); } catch { /* redan stoppad */ } }
   PH.el?.querySelector(".ph-line.draft")?.remove();
+  PH.draft = null;
   const mic = PH.el?.querySelector(".ph-mic");
-  if (mic) { mic.classList.remove("on"); mic.querySelector("span").textContent = "Tryck och prata"; }
+  if (mic) { mic.classList.remove("on", "pausing"); mic.querySelector("span").textContent = "Tryck och prata"; }
   if (PH.state === "listen") PH.state = "idle";
 }
 // Du sa något → personen svarar
 async function phUser(text) {
   if (!PH || PH.ended) return;
+  PH.draft = null;
   phStopListen(false);
   PH.hist.push({ who: "me", text });
   phLine("me", text);
@@ -492,8 +636,8 @@ function phShowHint() {
   h.append(tx);
   h.onclick = () => {
     if (PH.typing) { const i = PH.el.querySelector(".ph-in"); i.value = PH.hint.es; i.focus(); }
-    else speak(PH.hint.es, .85);
-    h.remove();
+    else phSayPhrase(PH.hint.es, PH.c.voice, h);
+    setTimeout(() => h.remove(), 50);
   };
   const talk = PH.el.querySelector(".ph-talk");
   talk.append(h); talk.scrollTop = talk.scrollHeight;
@@ -628,7 +772,8 @@ async function phGrade(g) {
 }
 // Lyssna på en fras (samma röst om den finns)
 async function phSayPhrase(text, voice, btn) {
-  if (cfg().lang === "es" && !phVoiceOff) {
+  const l = phLang();
+  if (!phVoiceOff[l] && aiEnabled()) {
     btn.disabled = true;
     try {
       const r = await phAi({ mode: "tts", cfg: aiCfgPayload(), text, voice }, 15000);
@@ -636,10 +781,20 @@ async function phSayPhrase(text, voice, btn) {
       await audio.play();
       btn.disabled = false;
       return;
-    } catch (e) { if (e.status === 501) phVoiceOff = true; }
+    } catch (e) { if (e.status === 501) phVoiceOff[l] = true; }
     btn.disabled = false;
   }
-  speak(text, .85);
+  phSpeakBrowser(text, .85, voice);
+}
+// Servern har ingen röst för språket: säg till en gång om enheten inte heller har någon
+function phNoVoiceNote() {
+  if (!PH?.el || PH.noVoiceNoted) return;
+  PH.noVoiceNoted = true;
+  if (!("speechSynthesis" in window) || phBrowserVoice()) return;
+  const name = (langInfo().name || "språket").toLowerCase();
+  const p = el("div", "ph-sys warn");
+  p.append(el("span", "", `Din enhet har ingen röst på ${name}, så uttalet kan bli fel. Installera ${name} under enhetens inställningar för text till tal – eller läs vad personen säger.`));
+  const talk = PH.el.querySelector(".ph-talk"); talk.append(p); talk.scrollTop = talk.scrollHeight;
 }
 
 // ---------- Ljud: signalen, klicket när någon svarar och tonen när samtalet är slut ----------
@@ -654,11 +809,20 @@ function phTone(freq, start, dur, vol = .12) {
   o.start(t); o.stop(t + dur + .02);
   return o;
 }
-// Spansk signal: 425 Hz, 1,5 s ton och sedan tyst
+// Signalen när det ringer, som i landet (Spanien: 425 Hz 1,5 s, Tyskland 1 s … England: dubbelsignal)
 function phRingback() {
   if (!PH) return;
-  const tones = [];
-  const ring = k => { if (!PH || PH.state !== "ring") return; tones.push(phTone(425, 0, 1.5)); PH.ring = setTimeout(() => ring(k + 1), 3500); };
+  const tones = [], R = phLand(PH.lang).ring;
+  const ring = k => {
+    if (!PH || PH.state !== "ring") return;
+    if (R === "uk") {
+      for (const f of [400, 450]) { tones.push(phTone(f, 0, .4, .07)); tones.push(phTone(f, .6, .4, .07)); }
+      PH.ring = setTimeout(() => ring(k + 1), 3000);
+    } else {
+      tones.push(phTone(R[0], 0, R[1]));
+      PH.ring = setTimeout(() => ring(k + 1), (R[1] + R[2]) * 1000);
+    }
+  };
   PH.ringTones = tones;
   ring(0);
 }
@@ -682,7 +846,7 @@ function phEnd(close) {
   if (!PH) return;
   const p = PH;
   p.ended = true; p.gen++;
-  clearInterval(p.timer); clearTimeout(p.ring);
+  clearInterval(p.timer); clearTimeout(p.ring); clearTimeout(p.pauseT); clearTimeout(p.labT);
   try { p.rec?.abort(); } catch { /* inget */ }
   try { p.src?.stop(); } catch { /* inget */ }
   if (p.utter) try { speechSynthesis.cancel(); } catch { /* inget */ }

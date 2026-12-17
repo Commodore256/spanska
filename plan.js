@@ -300,6 +300,8 @@ function showCalendar(selectKey) {
       row.onclick = null;
       row.append(tools);
       box.append(row);
+      // Provplaneraren: vad du ska göra varje dag fram till provet (planner.js)
+      if (typeof prpPanel === "function" && daysUntil(ex.date) >= 0) { const pp = prpPanel(ex, () => drawDay()); if (pp) box.append(pp); }
       // Läraren: betyget du siktar på, lektionerna och det som är svårast (teacher.js)
       if (typeof tchExamPanel === "function" && daysUntil(ex.date) >= 0) { const tp = tchExamPanel(ex, () => drawDay()); if (tp) box.append(tp); }
     });

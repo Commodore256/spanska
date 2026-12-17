@@ -663,7 +663,8 @@ let voice = null;
 function voiceScore(v, tts) {
   const lang = String(v.lang || "").replace("_", "-").toLowerCase(), want = tts.toLowerCase(), n = String(v.name || "").toLowerCase();
   let s;
-  if (lang === want) s = 6; else if (lang.startsWith(want.slice(0, 2))) s = 2; else return -99;
+  // Rätt land går först (dialekten: es-ES, en-GB, pt-PT …), sedan de mest naturliga rösterna
+  if (lang === want) s = 20; else if (lang.startsWith(want.slice(0, 2))) s = 2; else return -99;
   if (/natural|neural|wavenet|online/.test(n)) s += 12;
   if (/premium|enhanced|förbättrad|mejorada|siri/.test(n)) s += 10;
   if (/google/.test(n)) s += 8;
@@ -683,6 +684,8 @@ function speak(text, rate = 0.85, { onend = null } = {}) {
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text.replace(/…/g, ""));
   u.lang = langInfo().tts;
+  // Rösten måste prata konfigens språk (annars t.ex. tyska med spansk röst)
+  if (!voice || !String(voice.lang || "").replace("_", "-").toLowerCase().startsWith(u.lang.slice(0, 2).toLowerCase())) pickVoice();
   if (voice) u.voice = voice;
   u.rate = rate;
   if (onend) { let done = false; u.onend = u.onerror = () => { if (!done) { done = true; onend(); } }; }
@@ -2943,6 +2946,7 @@ function showPracticeMenu(deck) {
     // Skrivförhör finns för ämnen bara med röstläget på (då rättas svaren i procent)
     if (m.lang && !isLanguage() && !(m.voice && typeof voiceOn === "function" && voiceOn())) return;
     if (m.es && !(isLanguage() && cfg().lang === "es")) return;
+    if (m.noMath && typeof isMath === "function" && isMath()) return;
     let why = "";
     if (!m.noDeck && n < (m.min || 1)) why = n ? `Behöver minst ${m.min} kort` : "Lägg till kort först";
     if (m.mic && !speechRecognitionClass()) why = "Stöds inte i den här webbläsaren – prova Chrome";

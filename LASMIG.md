@@ -251,7 +251,12 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
 | `cosmic.js` | 🌌 Kosmiska prylar (över Legendary, bara genom Byt upp 5 Legendary → 1), norrskenet för hela setet och avslöjandet |
 | `cardgame.js` | 🃏 Kortspelet mot ugglan vid spelbordet |
 | `league.js` | 🏆 Veckoligan mot påhittade ugglor (divisioner, belöningar, skyltar) |
-| `phone.js` | 📞 Telefonsamtal: kontakterna, samtalet och bedömningen |
+| `phone.js` | 📞 Telefonsamtal: kontakterna, samtalet och bedömningen (dialekt, röster och paus per språk) |
+| `planner.js` | 🗓 Provplaneraren under provet i kalendern |
+| `pron.js` | 🎤 Uttalsträning (ersätter den gamla Uttal-övningen i Öva) |
+| `essay.js` | 📝 Skrivuppgift med AI-bedömning (språk och ämnen) |
+| `mathtools.js` | 🧮 Kalkylatorn och 📈 koordinatsystemet bredvid matteuppgifterna (påslagna per kapitel) |
+| `mathsteps.js` | 📸 Steg för steg: fota/skriv ett mattetal och lös det med en ledtråd i taget |
 | `pager.js` | Startsidans fyra sidor (garderob ← hem → klassrummet → äventyr) och svepet |
 | `teacher.js` | 🎓 Klassrummet: läraren (ugglan vid tavlan), planen, lektionerna, pratbubblan på startsidan och läraren under provet i kalendern |
 | `larare/` | Klassrummets bild (`klassrum.jpg` + suddig kopia), bänken (`bord.jpg`) och reservtypsnittet för kritan (`tavla-reserv.woff`, Comic Relief, OFL) |
@@ -453,3 +458,52 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
   (rösterna carina, diana, nestor, alvaro – spanska från Spanien) via en Workers AI-koppling som heter `AI`. Utan den
   svarar `tts` 501 och phoneTurn `voice: false` → webbläsarens röst.
 
+
+
+## Provplanerare, Uttalsträning, Skrivuppgift, Steg för steg, matteverktyg och dialekter i Telefonsamtal (2026-12-17)
+- **🗓 Provplaneraren** (planner.js, ny fil): visas bara i kalendern, under ett kommande prov (`plan.js` → `drawDay` anropar
+  `prpPanel(ex, onChange)` före lärarpanelen). `prpBuild(ex)` räknar fram planen varje gång utifrån `examCards`/`examProgress`:
+  dagar från idag till provdagen, plugg-dagar efter veckodagarna (`ex.planner.wd`, mån först), faser (lära in ~60 %, repetera,
+  övningsprov på ~55 % och näst sista plugg-dagen, dagen före, vila, provdag), kortsvar per dag (steg kvar × 1,3 fördelat med
+  vikter) och nya kort per dag. Uppgifter: practice (bockas av själv när dagens svar i provets konfig – `getDays()[dag].c[cfg].n`
+  – når målet), test (`examHist` i provets konfig har ett prov idag), lesson (`tchGet(...).hist` idag), review, warm.
+  Bockar för hand i `ex.planner.done[dag]` (synkas med "app.exams"). ⚙ = veckodagar och minuter per dag (varning om det inte
+  hinns: `min × PRP_PER_MIN` svar). ▶ startar `practiceExam`, Provläget (`showExamSetup`) eller klassrummet (`tchGoClass`).
+- **🎤 Uttalsträning** (pron.js, ny fil): ersätter MODES-läget "speak" (samma id, så dagens utmaningar och märken räknas).
+  `showPron(deck)` = välj Ord (kortleken, `buildSession`, svaren räknas med `sess.answer(..., "speak")`), Meningar
+  (`advSentFor`/`advSentFetch` från Äventyret + kort som redan är meningar) eller Svåra ljud (`PR_DRILLS` per språk).
+  `prScore`: orden paras ihop med det som hördes (`prAlign`, dynamisk programmering), likhet per ord (kvadreras om den inte är
+  1), bästa av upp till 5 alternativ från taligenkänningen. Rätt = minst 80 och inget ord under 0,5. `prBadLetters` stryker
+  under bokstäverna som blev fel och `prSoundsIn` hittar tipsen i `PR_SOUNDS` (regex per språk). `prPlay` = serverns röst
+  (`tts`, cachas) eller `speak()`, långsamt = 0,7. 🦉 Varför? = serverläget `pronTip` (Haiku).
+- **📝 Skrivuppgift** (essay.js, ny fil, `MODES` med `noMath: true` – nytt filter i `showPracticeMenu`): `showEssay` (nivå i
+  "app.essayLevel", förslag från serverläget `essayTasks` sparas i lsKey("essayTasks"), egen uppgift, "Fortsätt skriva" ur
+  lsKey("essayDraft") – bara på enheten), `esWrite` (ordräknare, minst 30 % av målet för att lämna in, accenter, fraser),
+  `esGrade` → serverläget `essayGrade` (Sonnet: betyg F–A, poäng, fyra delar 1–5, bra/bättre, rättelser, rättad text, bättre
+  version, nästa betyg) → `esResult` (rättade texten med `sbDiff`). Bedömda texter i lsKey("essays") (12 senaste, synkas). XP
+  efter betyget (`addBonusXP`).
+- **🧮 Matteverktyg** (mathtools.js, ny fil): `ch.tools = { calc, graph }` på kapitlet. Slås på i kapitelformuläret
+  (`showMathChapter` lindas in: `mtlChapterTools`; nytt kapitel → lsKey("mathToolsDraft"), `mathAnalyze` lindas in så att
+  verktygen följer med och finns kvar när kapitlet analyseras om). `mathPlay` lindas in: `mtlMount` lägger `mtlPanel` i
+  uppgiftsvyn och knappar i `.adv-top`. Stor skärm (≥ 1080 px): panelen till höger (`body.mtl-on`, `main` flyttas åt vänster),
+  mobil: rutan ovanför foten och knappsatsen göms (`mtl-sheet-open`). `mtlCalc` räknar med mattemotorn (`mAst` + `mEval`,
+  DEG/RAD, ANS, historik i "app.calcHist", bråk med `mtlFrac`, "till svaret" → `mathLive.field.set`). `mtlGraph` = SVG med
+  rutnät, axlar, funktioner (`mtlParseFn`, samplas per pixel), punkter, linjer (k och m) och sträckor (längd), flytta/zooma/nyp,
+  ångra, helskärm (`mtlFull`); läget sparas per kapitel i lsKey("mathGraph") (bara på enheten). `mtlSheet` = verktygen som en ruta
+  (används i Steg för steg). CSS: lektionsvyns `.mp`-regler gäller nu `section.mp` (förut fick parenteser i matten, som också
+  har klassen `mp`, den stora utfyllnaden längst ner).
+- **📸 Steg för steg** (mathsteps.js, ny fil): knapp på mattens startsida (`mathHomeFill` lindas in). `showMathSteps` (foto via
+  `photoShrink` och/eller text) → serverläget `mathSteps` (Sonnet med bild: uppgiften, steg med rubrik/ledtråd/uträkning,
+  svar, kontroll, vanligt misstag; `similar` = en liknande uppgift) → `msShow` (ett steg i taget, 💡 ledtråd, Visa steget,
+  Visa hela lösningen, `msSame` jämför svaret: samma tal i valfri ordning, avrundat räcker med decimaler; 6 XP, 2 om lösningen
+  visades), fråga om lösningen (`aiChat`). Historik i lsKey("mathSteps") (15 senaste, utan bilder).
+- **📞 Telefonsamtal på alla språk**: `PH_CONTACTS` har namn per språk (`names`) och röst som f1/f2/m1/m2, `PH_LANDS` = land,
+  dialekt och ringsignal (England: dubbelsignal). `phVoiceOff` är per språk. Enhetens röst väljs med `phBrowserVoice` (rätt land
+  först, naturliga röster, kvinna/man efter namnet) och `phSpeakBrowser`; saknas röst på språket varnar appen. `speak()` byter
+  röst om den inte pratar konfigens språk, och `voiceScore` ger rätt land 20 poäng (dialekten går före). Mikrofonen: `continuous`,
+  pausen "app.phonePrefs".pause (Kort 1,2 s / Mellan 2,2 s / Lång 3,6 s), `phArmPause`, `phFinishUtt`, omstart om igenkänningen
+  slutar själv innan pausen är slut (`PH.utt` samlar texten, `phJoin` tar bort dubbletter från mobilen).
+  Servern: `TTS_LANGS` (es: carina/diana/nestor/alvaro från Spanien, en: pandora/draco från Storbritannien, de/fr/it:
+  Deepgram Aura-2-röster), `ttsCloudflare` (Workers AI), `ttsDeepgram` (Deepgrams API med hemligheten `DEEPGRAM_API_KEY`),
+  `ttsMissing` (Workers AI-modeller som inte finns provas en gång), `PHONE_PLACE` (landet och språkbruket i prompten).
+  Nya serverlägen: `essayTasks`, `essayGrade`, `mathSteps`, `pronTip`; `tts` fungerar för alla språk med röst.
