@@ -19,7 +19,11 @@ function csShoe(decks = 1) {
   for (let d = 0; d < decks; d++) for (let s = 0; s < 4; s++) for (let r = 2; r <= 14; r++) out.push({ r, s });
   return shuffle(out);
 }
-let CS = null;   // { deck (övningsleken), src (vald kortlek), sess, right, asked, xp }
+let CS = null;
+// Tempot i spelen: allt väntar lite längre så att man hinner se vad som händer
+const CS_PACE = 1.8;
+const csMs = ms => (typeof animOn === "function" && !animOn() ? Math.min(ms, 250) : ms);
+const csWait = ms => new Promise(r => setTimeout(r, csMs(ms * CS_PACE)));   // { deck (övningsleken), src (vald kortlek), sess, right, asked, xp }
 
 // ---------- Bilder ----------
 function csChipStackSvg(n) {
@@ -172,16 +176,65 @@ function csTable(name, d) {
     <div class="cs-top"><button class="cs-x" type="button" aria-label="Tillbaka till kasinot">‹</button>
       <div class="cs-sign small"><b></b></div>
       <div class="cs-bank"><span class="cs-stack"></span><span class="cs-bank-tx"><b></b><small>marker</small></span></div></div>
-    <div class="cs-felt"></div>
+    <div class="cs-scene"><div class="cs-felt"></div><i class="cs-rail"></i></div>
     <div class="cs-msg"></div>
     <div class="cs-actions"></div>
+    <div class="cs-hand hidden"><button class="cs-look" type="button"></button><div class="cs-hcards"></div><span class="cs-htip"></span></div>
     <div class="cs-quiz hidden"></div>`;
   root.querySelector(".cs-sign b").textContent = name;
   root.querySelector(".cs-x").onclick = () => showCasino();
   const pool = typeof mcPool === "function" ? mcPool(d) : d.items;
   const items = shuffle(d.items.filter(i => i.sv && i.es));
   let k = 0;
-  return { root, felt: root.querySelector(".cs-felt"), msg: root.querySelector(".cs-msg"), act: root.querySelector(".cs-actions"), pool, next: () => items[k++ % items.length] };
+  const T = { root, felt: root.querySelector(".cs-felt"), msg: root.querySelector(".cs-msg"), act: root.querySelector(".cs-actions"), pool, next: () => items[k++ % items.length] };
+  // Titta upp på bordet eller ner på korten i handen (som tavlan och pappret vid skolbänken)
+  const look = root.querySelector(".cs-look");
+  T.lookDown = down => {
+    root.classList.toggle("look-down", down);
+    look.textContent = down ? "▲ Titta upp på bordet" : "▼ Titta ner på dina kort";
+    look.setAttribute("aria-label", look.textContent);
+  };
+  T.lookDown(false);
+  look.onclick = () => { T.lookDown(!root.classList.contains("look-down")); sfx("tap"); };
+  let sy = null;
+  root.addEventListener("pointerdown", e => { if (!e.target.closest("button, .cs-quiz")) sy = e.clientY; });
+  root.addEventListener("pointerup", e => {
+    if (sy == null) return;
+    const dy = e.clientY - sy; sy = null;
+    if (Math.abs(dy) > 60 && !root.querySelector(".cs-hand").classList.contains("hidden")) T.lookDown(dy < 0);
+  });
+  const key = e => {
+    if (!root.isConnected) return document.removeEventListener("keydown", key);
+    if (root.querySelector(".cs-quiz:not(.hidden)") || root.querySelector(".cs-hand").classList.contains("hidden")) return;
+    if (e.key === "ArrowDown") { e.preventDefault(); T.lookDown(true); }
+    if (e.key === "ArrowUp") { e.preventDefault(); T.lookDown(false); }
+  };
+  document.addEventListener("keydown", key);
+  return T;
+}
+// Korten i handen: ligger med baksidan upp tills du vänder dem (tryck när du tittar ner)
+function csHand(T, cards, flipped, onFlip, tip) {
+  const hand = T.root.querySelector(".cs-hand"), box = hand.querySelector(".cs-hcards");
+  hand.classList.remove("hidden");
+  box.replaceChildren(...cards.map((c, i) => {
+    const w = el("button", "cs-hc" + (flipped[i] ? " up" : "")); w.type = "button";
+    const k = i - (cards.length - 1) / 2;
+    w.style.setProperty("--k", k); w.style.setProperty("--ka", Math.abs(k));
+    w.setAttribute("aria-label", flipped[i] ? `${csRankTxt(c.r)} ${CS_SUITS[c.s]}` : "Vänd kortet");
+    const inner = el("span", "cs-hc-in");
+    const front = csCardEl(c); front.classList.add("still", "cs-hc-f");
+    const back = csCardEl(null, true); back.classList.add("still", "cs-hc-b");
+    inner.append(back, front); w.append(inner);
+    w.onclick = () => {
+      if (!T.root.classList.contains("look-down")) return T.lookDown(true);
+      if (flipped[i]) return;
+      flipped[i] = true; w.classList.add("up"); sfx("flip");
+      w.setAttribute("aria-label", `${csRankTxt(c.r)} ${CS_SUITS[c.s]}`);
+      onFlip?.();
+    };
+    return w;
+  }));
+  hand.querySelector(".cs-htip").textContent = tip || (flipped.every(Boolean) ? "" : "Tryck på korten för att vända upp dem");
 }
 function csBank(T, n = csChips()) {
   const b = T.root.querySelector(".cs-bank");
@@ -305,9 +358,9 @@ function csBlackjack(d, opp) {
     T.act.dataset.busy = "1"; T.act.replaceChildren();
     sfx("flip");
     for (let r = 0; r < 2; r++) {
-      for (const n of G.npcs) { n.cards.push(draw()); paint(); await wait(130); }
-      G.you.push(draw()); paint(); sfx("flip"); await wait(150);
-      G.dealer.push(draw()); paint(); await wait(150);
+      for (const n of G.npcs) { n.cards.push(draw()); paint(); await csWait(130); }
+      G.you.push(draw()); paint(); sfx("flip"); await csWait(150);
+      G.dealer.push(draw()); paint(); await csWait(150);
     }
     delete T.act.dataset.busy;
     if (bjVal(G.you).t === 21) return finish(true);
@@ -328,7 +381,7 @@ function csBlackjack(d, opp) {
     const c = ok ? draw() : tough();
     G.you.push(c); paint(); sfx("flip");
     csSay(T, ok ? "Rätt! Du drog ett kort." : "Fel svar – du fick ett tufft kort.", ok ? "good" : "bad");
-    await wait(600);
+    await csWait(600);
     delete T.act.dataset.busy;
     return ok;
   }
@@ -341,11 +394,11 @@ function csBlackjack(d, opp) {
   async function finish(natural = false) {
     T.act.dataset.busy = "1"; T.act.replaceChildren();
     // Ugglorna spelar sina händer, sedan dealern
-    for (const n of G.npcs) { while (bjVal(n.cards).t < 16 || (bjVal(n.cards).t === 16 && Math.random() < .5)) { n.cards.push(draw()); paint(); await wait(220); } }
-    paint(true); await wait(350);
+    for (const n of G.npcs) { while (bjVal(n.cards).t < 16 || (bjVal(n.cards).t === 16 && Math.random() < .5)) { n.cards.push(draw()); paint(); await csWait(220); } }
+    paint(true); await csWait(350);
     const you = bjVal(G.you).t;
     if (you <= 21 || G.npcs.some(n => bjVal(n.cards).t <= 21)) {
-      while (bjVal(G.dealer).t < 17) { G.dealer.push(draw()); paint(true); sfx("flip"); await wait(320); }
+      while (bjVal(G.dealer).t < 17) { G.dealer.push(draw()); paint(true); sfx("flip"); await csWait(320); }
     }
     const dv = bjVal(G.dealer).t, dBJ = dv === 21 && G.dealer.length === 2;
     for (const n of G.npcs) { const v = bjVal(n.cards).t; n.res = v > 21 ? "lose" : dv > 21 || v > dv ? "win" : v === dv ? "push" : "lose"; }
@@ -413,7 +466,7 @@ function csHoldem(d, nOwls) {
   const SB = 5, BB = 10;
   const P = [{ me: true, name: "Du", chips: csChips() }, ...Array.from({ length: nOwls }, (_, i) => ({ name: CS_OWLS[i], chips: 300 }))];
   const G = { T, P, btn: Math.floor(Math.random() * P.length), board: [], pot: 0, street: 0, cur: 0, quizOk: false, hand: 0 };
-  T.felt.innerHTML = `<div class="pk-seats"></div><div class="pk-board"></div><div class="pk-pot"><span class="cs-stack"></span><b></b></div><div class="pk-me"><div class="pk-hole"></div><span class="pk-eq hidden"></span></div>`;
+  T.felt.innerHTML = `<div class="pk-seats"></div><div class="pk-board"></div><div class="pk-pot"><span class="cs-stack"></span><b></b></div><div class="pk-me"><span class="pk-eq hidden"></span></div>`;
   const me = P[0];
   const syncMe = () => { csSetChips(me.chips); csBank(T, me.chips); };
   function paint(show = false) {
@@ -431,9 +484,11 @@ function csHoldem(d, nOwls) {
     const total = G.pot + P.reduce((s, p) => s + (p.bet || 0), 0);
     pot.querySelector(".cs-stack").innerHTML = total ? csChipStackSvg(total) : "";
     pot.querySelector("b").textContent = total ? `Pott ${total}` : "";
-    const hole = T.felt.querySelector(".pk-hole");
-    hole.replaceChildren(...(me.cards || []).map(c => csCardEl(c)));
-    hole.classList.toggle("folded", !!me.folded);
+    if (me.cards && (G.handDrawn !== G.hand || show)) {
+      G.handDrawn = G.hand;
+      csHand(T, me.cards, G.flip, () => { if (G.flip.every(Boolean)) { T.root.querySelector(".cs-htip").textContent = ""; T.msg.textContent = T.msg.textContent.replace(" – titta ner och vänd upp dina kort", ""); } });
+    }
+    T.root.querySelector(".cs-hand").classList.toggle("folded", !!me.folded);
     T.felt.querySelector(".pk-me").dataset.bet = me.bet ? `Din insats ${me.bet}` : "";
     T.felt.querySelectorAll(".cs-card").forEach(e => e.classList.add("still"));
   }
@@ -443,7 +498,7 @@ function csHoldem(d, nOwls) {
     P.forEach(p => { if (!p.me && p.chips < BB) p.chips = 300; });   // en uggla utan marker köper in sig igen
     if (me.chips <= 0) { csSay(T, "Slut på marker! Gå tillbaka till kasinot och fyll på gratis.", "bad"); csButtons(T, [["Till kasinot", "gold", () => showCasino()]]); return; }
     const shoe = csShoe(1);
-    G.shoe = shoe; G.board = []; G.pot = 0; G.street = 0; G.over = false; G.quizOk = false; G.askedStreet = false;
+    G.shoe = shoe; G.board = []; G.pot = 0; G.street = 0; G.over = false; G.quizOk = false; G.askedStreet = false; G.flip = [false, false];
     P.forEach(p => { p.cards = [shoe.pop(), shoe.pop()]; p.folded = false; p.bet = 0; p.act = ""; p.win = false; p.acted = false; p.allin = false; });
     G.btn = (G.btn + 1) % P.length;
     const sb = P.length === 2 ? G.btn : (G.btn + 1) % P.length, bb = (sb + 1) % P.length;
@@ -453,7 +508,7 @@ function csHoldem(d, nOwls) {
     T.felt.querySelector(".pk-eq").classList.add("hidden");
     syncMe(); paint(); sfx("flip");
     csSay(T, `Hand ${G.hand} · mörkar ${SB}/${BB}`);
-    setTimeout(loop, 450);
+    setTimeout(loop, csMs(800));
   }
   function blind(p, n) { const a = Math.min(n, p.chips); p.chips -= a; p.bet = a; if (!p.chips) p.allin = true; }
   const raiseSize = () => G.street >= 2 ? BB * 2 : BB;
@@ -473,7 +528,7 @@ function csHoldem(d, nOwls) {
     if (p.me) return myTurn();
     T.act.replaceChildren();
     csSay(T, `${p.name} tänker …`);
-    await wait(520);
+    await csWait(520);
     if (!view.contains(T.root)) return;
     owlAct(p);
     G.cur = (G.cur + 1) % P.length;
@@ -507,7 +562,7 @@ function csHoldem(d, nOwls) {
       } else { eqEl.textContent = "Fel svar – ingen ledtråd och ingen höjning den här rundan"; eqEl.className = "pk-eq lo"; }
     }
     const call = Math.min(G.toCall - me.bet, me.chips);
-    csSay(T, call > 0 ? `${call} att syna` : "Din tur");
+    csSay(T, (call > 0 ? `${call} att syna` : "Din tur") + (G.flip.every(Boolean) ? "" : " – titta ner och vänd upp dina kort"));
     const list = [["Lägg dig", "bad", () => act("fold")], [call > 0 ? `Syna ${call}` : "Checka", "go", () => act("call")]];
     if (G.raises < 3 && me.chips > call) list.push([`Höj ${raiseSize()}`, "gold" + (G.quizOk ? "" : " locked"), () => G.quizOk ? act("raise") : toast("Höja kräver rätt svar på rundans glosa"), G.quizOk ? "" : "kräver rätt glosa"]);
     csButtons(T, list);
@@ -535,12 +590,12 @@ function csHoldem(d, nOwls) {
     T.felt.querySelector(".pk-eq").classList.add("hidden");
     G.cur = (G.btn + 1) % P.length;
     paint();
-    setTimeout(loop, 450);
+    setTimeout(loop, csMs(800));
   }
   async function showdown() {
     G.over = true;
     P.forEach(p => { G.pot += p.bet; p.bet = 0; });
-    while (G.board.length < 5 && live().length > 1) { G.board.push(G.shoe.pop()); paint(); await wait(250); }
+    while (G.board.length < 5 && live().length > 1) { G.board.push(G.shoe.pop()); paint(); await csWait(250); }
     const lv = live();
     let winners, txt;
     if (lv.length === 1) { winners = lv; txt = lv[0].me ? `Alla la sig – du vann potten på ${G.pot}!` : `${lv[0].name} vann potten på ${G.pot}.`; }
@@ -555,6 +610,7 @@ function csHoldem(d, nOwls) {
     winners.forEach(p => { p.chips += share; p.win = true; });
     syncMe();
     paint(true);
+    if (!me.folded && !G.flip.every(Boolean)) { G.flip = [true, true]; G.handDrawn = -1; paint(true); }
     const meWon = winners.includes(me);
     csSay(T, txt, meWon ? "good" + (winners.length === 1 ? " big" : "") : "bad");
     if (meWon) { sfx("coin", 6); if (typeof burst === "function") burst(T.felt.querySelector(".pk-pot"), "gold", 22); }
@@ -590,12 +646,12 @@ function csHilo(d) {
     const nx = G.shoe.pop();
     const slot = T.felt.querySelector(".hl-slot.nxt");
     slot.replaceChildren(csCardEl(nx)); sfx("flip");
-    await wait(450);
+    await csWait(450);
     const diff = Math.sign(nx.r - G.cur.r);
     if (diff === 0) { csSay(T, "Lika! Det räknas inte – fortsätt."); }
     else if (diff === dir) {
       csSay(T, "Rätt gissat! Svara rätt på glosan för dubbla poäng.", "good");
-      await wait(500);
+      await csWait(500);
       const ok = await csQuiz(T, T.next(), "Rätt svar = 2 poäng i stället för 1");
       if (!view.contains(T.root)) return;
       G.score += ok ? 2 : 1;
