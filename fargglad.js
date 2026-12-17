@@ -53,7 +53,7 @@ const FG_FN = {
   adv: { name: "Äventyr", icon: "🗺️", c: "#7950f2", d: () => "Fortsätt där du var", run: () => showAdventure({ back: showHome }) },
   liga: { name: "Veckoligan", icon: "🏆", c: "#1e2a4a", d: () => FG_TXT(".lg-home small") || "Tävla varje vecka", show: () => typeof showLeague === "function", run: () => showLeague(showHome) },
   memory: { name: "Memory", icon: "🧠", c: "#d6336c", d: () => "Vänd två kort och hitta paren", run: () => fgPractice("pm:memory") },
-  cardgame: { name: "Kortspel", icon: "🃏", c: "#1c7ed6", d: () => "Spela kort mot ugglan", show: () => typeof MODES !== "undefined" && MODES.some(m => m.id === "cardgame"), run: () => fgPractice("pm:cardgame") },
+  cardgame: { name: "Kasinot", icon: "🃏", c: "#1c7ed6", d: () => "Blackjack, Texas Hold'em, Högre eller lägre och kortspelet", show: () => typeof MODES !== "undefined" && MODES.some(m => m.id === "cardgame"), run: () => fgPractice("pm:cardgame") },
   ach: { name: "Märken och statistik", icon: "🏅", c: "#1c7ed6", d: () => "Nivå, XP, kort övade och dagar i rad", run: () => showAch() },
   time: { name: "Plugg-tid", icon: "⏱", c: "#0ca678", d: () => "Hur länge du har pluggat", run: () => fgOpen("time") },
   chest: { name: "Kistor", icon: "🎁", c: "#e8a400", d: () => { const n = typeof chPending === "function" ? chPending() : 0; return n ? `${n} ${n === 1 ? "kista" : "kistor"} att öppna` : "Samla XP för nästa kista"; },

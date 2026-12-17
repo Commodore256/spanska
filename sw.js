@@ -49,6 +49,8 @@ const FILES = [
   "./mathsteps.js",
   "./fargglad.js",
   "./fabsmart.js",
+  "./casino.js",
+  "./anim.js",
   "./larare/klassrum.jpg",
   "./larare/klassrum-suddig.jpg",
   "./larare/bord.jpg",
