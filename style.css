@@ -7813,3 +7813,33 @@ body.casino-on .ch-fab { display: none !important; }
 }
 @media (prefers-reduced-motion: reduce) { .cs-scene, .cs-scene .cs-felt, .cs-hand, .cs-hc-in { transition: none; } }
 .cs-play.look-down .cs-msg { visibility: hidden; }
+
+/* ===== 📚 De 1000 vanligaste orden (top1000.js) ===== */
+.top-box { margin: 4px 0 14px; display: flex; flex-direction: column; gap: 10px; }
+.top-open { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 14px; color: #fff; border-radius: 16px;
+  background: linear-gradient(120deg, #1c7ed6, #7048e8); box-shadow: 0 5px 0 #3b2a99; }
+.top-open > span:last-child { display: flex; flex-direction: column; gap: 2px; }
+.top-open b { font-size: 1.05rem; }
+.top-open small { font-size: .82rem; font-weight: 700; opacity: .92; }
+.top-ic { width: 42px; height: 42px; flex: none; border-radius: 12px; background: #fff; color: #5235ab; display: flex; align-items: center; justify-content: center; }
+.top-ic svg { width: 26px; height: 26px; }
+.top-panel { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; background: color-mix(in srgb, #7048e8 7%, var(--card)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, #7048e8 30%, transparent); }
+.top-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-weight: 800; }
+.top-n { white-space: nowrap; font-size: 1.6rem; font-weight: 900; color: #5235ab; font-variant-numeric: tabular-nums; }
+html[data-theme="dark"] .top-n { color: #b197fc; }
+.top-range { -webkit-appearance: none; appearance: none; width: 100%; height: 14px; border-radius: 999px; cursor: pointer;
+  background: linear-gradient(90deg, #7048e8 0 var(--p, 10%), color-mix(in srgb, var(--text) 14%, transparent) var(--p, 10%)); }
+.top-range::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; border-radius: 50%; background: #fff; border: 4px solid #7048e8; box-shadow: 0 3px 8px rgba(0,0,0,.25); }
+.top-range::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: #fff; border: 4px solid #7048e8; box-shadow: 0 3px 8px rgba(0,0,0,.25); }
+.top-ticks { display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.top-tick { min-height: 34px; }
+.top-prev { display: flex; flex-direction: column; gap: 4px; }
+.top-ex { display: flex; flex-wrap: wrap; gap: 6px; }
+.top-w { display: inline-flex; align-items: baseline; gap: 5px; padding: 4px 10px; border-radius: 10px; background: var(--card); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text) 12%, transparent); }
+.top-w i { font-style: normal; font-size: .72rem; font-weight: 800; color: var(--muted); }
+.top-w small { color: var(--muted); }
+.top-go { width: 100%; }
+.top-done { text-align: center; }
+.top-tag { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: .68rem; font-weight: 900; letter-spacing: .02em; vertical-align: middle;
+  color: #5235ab; background: color-mix(in srgb, #7048e8 14%, transparent); white-space: nowrap; }
+html[data-theme="dark"] .top-tag { color: #d0bfff; }

@@ -1,0 +1,1000 @@
+olá	hej
+tchau	hej då
+adeus	adjö
+sim	ja
+não	nej
+obrigado	tack
+por favor	snälla
+desculpa	förlåt
+eu	jag
+tu	du
+você	du
+ele	han
+ela	hon
+nós	vi
+vocês	ni
+eles	de
+ser	vara (egenskap)
+estar	vara (tillstånd, plats)
+ter	ha
+fazer	göra
+ir	gå, åka
+poder	kunna
+querer	vilja
+dizer	säga
+ver	se
+dar	ge
+saber	veta
+vir	komma
+falar	prata
+comer	äta
+beber	dricka
+morar	bo
+viver	leva
+chamar-se	heta
+e	och
+ou	eller
+mas	men
+porque	eftersom
+porquê	varför
+o que	vad
+quem	vem
+onde	var
+quando	när
+como	hur; som
+quanto	hur mycket
+qual	vilken
+de	av, från
+em	i, på
+a	till
+com	med
+sem	utan
+para	för, till
+por	genom, för
+muito	mycket
+mais	mer
+menos	mindre
+bem	bra
+mal	dåligt
+também	också
+aqui	här
+ali	där
+agora	nu
+hoje	idag
+amanhã	imorgon
+ontem	igår
+sempre	alltid
+nunca	aldrig
+às vezes	ibland
+já	redan
+ainda	fortfarande
+um	ett
+dois	två
+três	tre
+quatro	fyra
+cinco	fem
+seis	sex
+sete	sju
+oito	åtta
+nove	nio
+dez	tio
+onze	elva
+doze	tolv
+vinte	tjugo
+cem	hundra
+mil	tusen
+casa	hus, hem
+água	vatten
+comida	mat
+dia	dag
+noite	natt
+tempo	tid; väder
+ano	år
+mês	månad
+semana	vecka
+hora	timme
+minuto	minut
+homem	man
+mulher	kvinna
+criança	barn
+menino	pojke
+menina	flicka
+amigo	vän
+família	familj
+pai	pappa
+mãe	mamma
+irmão	bror
+irmã	syster
+filho	son
+filha	dotter
+nome	namn
+pessoa	person
+gente	folk
+grande	stor
+pequeno	liten
+novo	ny; ung
+velho	gammal
+jovem	ung
+bonito	fin, snygg
+feliz	glad, lycklig
+triste	ledsen
+cansado	trött
+pouco	lite
+tudo	allt
+nada	ingenting
+algo	något
+alguém	någon
+ninguém	ingen
+outro	annan
+mesmo	samma
+este	den här
+esse	den där
+meu	min
+teu	din
+seu	hans, hennes; din
+nosso	vår
+gostar	tycka om
+precisar	behöva
+trabalhar	arbeta
+estudar	studera
+aprender	lära sig
+entender	förstå
+escrever	skriva
+ler	läsa
+ouvir	höra, lyssna
+olhar	titta
+procurar	leta efter
+encontrar	hitta; träffa
+comprar	köpa
+pagar	betala
+abrir	öppna
+fechar	stänga
+começar	börja
+terminar	sluta, bli klar
+chegar	komma fram
+sair	gå ut
+entrar	gå in
+voltar	komma tillbaka
+esperar	vänta; hoppas
+ajudar	hjälpa
+pensar	tänka
+achar	tycka; hitta
+conhecer	känna (någon)
+levar	ta med; bära
+pôr	sätta, lägga
+dormir	sova
+jogar	spela
+brincar	leka
+correr	springa
+andar	gå
+viajar	resa
+cozinhar	laga mat
+ligar	ringa
+perguntar	fråga
+responder	svara
+usar	använda
+vender	sälja
+mudar	ändra; flytta
+perder	förlora, tappa
+ganhar	vinna; tjäna
+sentir	känna
+parecer	verka
+ficar	stanna; bli
+passar	passera; hända
+seguir	följa
+deixar	lämna; låta
+mostrar	visa
+lembrar	komma ihåg
+esquecer	glömma
+escola	skola
+aula	lektion
+turma	klass
+professor	lärare
+aluno	elev
+livro	bok
+caderno	skrivhäfte
+lápis	blyertspenna
+caneta	penna
+papel	papper
+mesa	bord
+cadeira	stol
+porta	dörr
+janela	fönster
+cama	säng
+cozinha	kök
+banheiro	badrum
+quarto	rum, sovrum
+sala	vardagsrum
+rua	gata
+cidade	stad
+aldeia	by
+país	land
+mundo	värld
+loja	affär
+mercado	marknad
+restaurante	restaurang
+café	kafé; kaffe
+hotel	hotell
+hospital	sjukhus
+banco	bank; bänk
+igreja	kyrka
+parque	park
+praia	strand
+mar	hav
+rio	flod
+montanha	berg
+campo	landsbygd; fält
+carro	bil
+ônibus	buss
+comboio	tåg (Portugal)
+trem	tåg (Brasilien)
+avião	flygplan
+bicicleta	cykel
+barco	båt
+estação	station; årstid
+aeroporto	flygplats
+bilhete	biljett
+dinheiro	pengar
+preço	pris
+trabalho	arbete
+escritório	kontor
+empresa	företag
+pão	bröd
+leite	mjölk
+chá	te
+sumo	juice
+vinho	vin
+cerveja	öl
+carne	kött
+frango	kyckling
+peixe	fisk
+ovo	ägg
+queijo	ost
+arroz	ris
+fruta	frukt
+maçã	äpple
+laranja	apelsin
+banana	banan
+legumes	grönsaker
+batata	potatis
+tomate	tomat
+salada	sallad
+sopa	soppa
+açúcar	socker
+sal	salt
+pequeno-almoço	frukost
+almoço	lunch
+jantar	middag
+vermelho	röd
+azul	blå
+verde	grön
+amarelo	gul
+preto	svart
+branco	vit
+cinzento	grå
+castanho	brun
+cor-de-rosa	rosa
+segunda-feira	måndag
+terça-feira	tisdag
+quarta-feira	onsdag
+quinta-feira	torsdag
+sexta-feira	fredag
+sábado	lördag
+domingo	söndag
+janeiro	januari
+fevereiro	februari
+março	mars
+abril	april
+maio	maj
+junho	juni
+julho	juli
+agosto	augusti
+setembro	september
+outubro	oktober
+novembro	november
+dezembro	december
+primavera	vår (årstid)
+verão	sommar
+outono	höst
+inverno	vinter
+cabeça	huvud
+cara	ansikte
+olho	öga
+nariz	näsa
+boca	mun
+orelha	öra
+cabelo	hår
+mão	hand
+braço	arm
+perna	ben
+pé	fot
+coração	hjärta
+corpo	kropp
+dente	tand
+costas	rygg
+barriga	mage
+roupa	kläder
+camisa	skjorta
+camiseta	t-shirt
+calças	byxor
+saia	kjol
+vestido	klänning
+sapatos	skor
+casaco	jacka
+chapéu	hatt
+cão	hund
+gato	katt
+cavalo	häst
+pássaro	fågel
+vaca	ko
+porco	gris
+animal	djur
+árvore	träd
+flor	blomma
+sol	sol
+lua	måne
+estrela	stjärna
+céu	himmel
+chuva	regn
+neve	snö
+vento	vind
+calor	värme
+frio	kall; kyla
+quente	varm, het
+está calor	det är varmt
+está frio	det är kallt
+está a chover	det regnar
+fácil	lätt
+difícil	svår
+rápido	snabb
+lento	långsam
+alto	lång, hög
+baixo	kort, låg
+comprido	lång
+curto	kort
+gordo	tjock
+magro	smal
+forte	stark
+fraco	svag
+rico	rik
+pobre	fattig
+caro	dyr
+barato	billig
+limpo	ren
+sujo	smutsig
+cheio	full
+vazio	tom
+aberto	öppen
+fechado	stängd
+importante	viktig
+interessante	intressant
+chato	tråkig
+divertido	rolig
+simpático	trevlig
+inteligente	smart
+feio	ful
+melhor	bättre
+pior	sämre
+primeiro	första
+segundo	andra; sekund
+último	sista
+perto	nära
+longe	långt bort
+dentro	inne
+fora	ute
+em cima	ovanpå, uppe
+embaixo	under, nere
+à frente	framför
+atrás	bakom
+ao lado	bredvid
+entre	mellan
+até	till, tills
+desde	sedan
+durante	under (tid)
+antes	före
+depois	efter
+logo	snart; sedan
+cedo	tidigt
+tarde	sent; eftermiddag
+manhã	morgon
+bom dia	god morgon
+boa tarde	god eftermiddag
+boa noite	god kväll, god natt
+tudo bem?	hur är läget?
+como está?	hur mår du?
+prazer	trevligt att träffas
+de nada	varsågod (svar på tack)
+não sei	jag vet inte
+não entendo	jag förstår inte
+quanto custa?	hur mycket kostar det?
+chamo-me	jag heter
+há	det finns
+claro	självklart
+está bem	okej
+talvez	kanske
+cada	varje
+só	bara; ensam
+quase	nästan
+bastante	ganska
+demais	för mycket
+tão	så
+se	om
+que	att; som
+coisa	sak
+problema	problem
+ideia	idé
+pergunta	fråga
+resposta	svar
+palavra	ord
+frase	mening
+língua	språk; tunga
+português	portugisiska
+sueco	svenska
+inglês	engelska
+história	historia
+música	musik
+canção	sång
+filme	film
+jogo	spel
+desporto	sport
+futebol	fotboll
+equipa	lag
+festa	fest
+aniversário	födelsedag
+presente	present; nutid
+férias	semester, lov
+viagem	resa
+foto	foto
+telefone	telefon
+telemóvel	mobil
+computador	dator
+mensagem	meddelande
+carta	brev
+notícia	nyhet
+jornal	tidning
+televisão	tv
+chave	nyckel
+bolsa	väska
+mochila	ryggsäck
+relógio	klocka
+óculos	glasögon
+guarda-chuva	paraply
+número	nummer
+cor	färg
+forma	form
+lado	sida
+parte	del
+lugar	plats
+momento	ögonblick
+vez	gång
+começo	början
+fim	slut
+fim de semana	helg
+meio	halv; mitten
+metade	hälft
+avô	morfar, farfar
+avó	mormor, farmor
+tio	farbror, morbror
+tia	faster, moster
+primo	kusin
+namorado	pojkvän
+namorada	flickvän
+marido	make
+esposa	fru
+bebé	bebis
+vizinho	granne
+chefe	chef
+médico	läkare
+enfermeiro	sjuksköterska
+polícia	polis
+empregado de mesa	servitör
+cozinheiro	kock
+advogado	advokat
+engenheiro	ingenjör
+exame	prov, examen
+nota	betyg
+trabalho de casa	läxa
+disciplina	skolämne
+matemática	matematik
+ciência	vetenskap
+arte	konst
+universidade	universitet
+biblioteca	bibliotek
+quadro	tavla
+exercício	övning
+exemplo	exempel
+erro	fel, misstag
+verdade	sanning
+mentira	lögn
+razão	anledning; rätt
+ter razão	ha rätt
+ter fome	vara hungrig
+ter sede	vara törstig
+ter medo	vara rädd
+ter frio	frysa
+ter pressa	ha bråttom
+ter de	måste
+fome	hunger
+sede	törst
+medo	rädsla
+sonho	dröm
+saúde	hälsa
+doente	sjuk
+dor	smärta
+doer	göra ont
+remédio	medicin
+farmácia	apotek
+cuidar	ta hand om
+lavar	tvätta
+limpar	städa
+tomar banho	duscha, bada
+levantar-se	gå upp
+deitar-se	gå och lägga sig
+acordar	vakna
+vestir-se	klä på sig
+sentar-se	sätta sig
+tirar	ta bort; ta av
+subir	gå upp
+descer	gå ner
+virar	svänga
+atravessar	korsa
+tomar	ta
+pegar	ta, plocka upp
+trazer	ta med
+enviar	skicka
+receber	få, ta emot
+explicar	förklara
+ensinar	undervisa
+contar	räkna; berätta
+repetir	upprepa
+praticar	öva
+tentar	försöka
+provar	prova, smaka
+decidir	bestämma
+escolher	välja
+preferir	föredra
+odiar	hata
+amar	älska
+beijar	kyssa
+abraçar	krama
+sorrir	le
+rir	skratta
+chorar	gråta
+gritar	skrika
+cantar	sjunga
+dançar	dansa
+nadar	simma
+conduzir	köra
+desenhar	rita
+pintar	måla
+tocar	röra; spela (instrument)
+gastar	spendera
+poupar	spara
+custar	kosta
+alugar	hyra
+visitar	besöka
+convidar	bjuda in
+celebrar	fira
+partilhar	dela
+oferecer	erbjuda; ge
+pedir	be om; beställa
+servir	servera
+reservar	boka
+faltar	saknas
+bastar	räcka
+incomodar	störa
+preocupar-se	oroa sig
+existir	finnas till
+acontecer	hända
+crescer	växa
+nascer	födas
+morrer	dö
+matar	döda
+partir	ha sönder; åka
+consertar	laga
+construir	bygga
+criar	skapa
+produzir	producera
+desenvolver	utveckla
+melhorar	förbättra
+aumentar	öka
+encher	fylla
+guardar	spara, förvara
+manter	behålla
+permitir	tillåta
+proibir	förbjuda
+concordar	hålla med
+de acordo	överens
+oportunidade	möjlighet
+chance	chans
+situação	situation
+sociedade	samhälle
+governo	regering
+política	politik
+economia	ekonomi
+negócio	affär
+cliente	kund
+produto	produkt
+serviço	tjänst
+qualidade	kvalitet
+quantidade	mängd
+informação	information
+sistema	system
+projeto	projekt
+plano	plan
+objetivo	mål
+resultado	resultat
+sucesso	framgång
+vantagem	fördel
+desvantagem	nackdel
+desenvolvimento	utveckling
+ambiente	miljö
+natureza	natur
+terra	jord
+ar	luft
+fogo	eld
+energia	energi
+lixo	sopor
+reciclar	återvinna
+poluição	föroreningar
+clima	klimat
+temperatura	temperatur
+grau	grad
+tempestade	storm
+nuvem	moln
+ilha	ö
+lago	sjö
+floresta	skog
+costa	kust
+norte	norr
+sul	söder
+leste	öster
+oeste	väster
+direita	höger
+esquerda	vänster
+em frente	rakt fram
+esquina	hörn
+praça	torg
+ponte	bro
+prédio	byggnad
+apartamento	lägenhet
+jardim	trädgård
+parede	vägg
+chão	golv
+telhado	tak
+escada	trappa
+elevador	hiss
+sofá	soffa
+armário	skåp, garderob
+prateleira	hylla
+candeeiro	lampa
+espelho	spegel
+frigorífico	kylskåp
+forno	ugn
+prato	tallrik; maträtt
+copo	glas
+chávena	kopp
+faca	kniv
+garfo	gaffel
+colher	sked
+garrafa	flaska
+caixa	låda; kassa
+conta	nota; konto
+gorjeta	dricks
+ementa	meny
+sobremesa	efterrätt
+sanduíche	smörgås
+fiambre	skinka
+manteiga	smör
+azeite	olivolja
+gelado	glass
+chocolate	choklad
+bolo	tårta, kaka
+bolacha	kex
+uva	vindruva
+limão	citron
+morango	jordgubbe
+cebola	lök
+alho	vitlök
+cenoura	morot
+pimenta	peppar
+gostoso	god (mat)
+doce	söt; efterrätt
+salgado	salt
+picante	stark (smak)
+fresco	färsk; sval
+casal	par
+amizade	vänskap
+amor	kärlek
+relação	relation
+casamento	bröllop; äktenskap
+vida	liv
+morte	död
+infância	barndom
+idade	ålder
+adulto	vuxen
+sentimento	känsla
+alegria	glädje
+zangado	arg
+satisfeito	nöjd
+nervoso	nervös
+calmo	lugn
+preocupado	orolig
+surpreendido	förvånad
+orgulhoso	stolt
+seguro	säker
+perigoso	farlig
+possível	möjlig
+impossível	omöjlig
+necessário	nödvändig
+normal	normal
+especial	speciell
+diferente	annorlunda
+parecido	liknande
+próprio	egen
+livre	fri, ledig
+ocupado	upptagen
+pronto	klar
+certo	rätt; säker
+errado	fel
+verdadeiro	sann
+falso	falsk
+público	offentlig
+privado	privat
+moderno	modern
+antigo	gammal, forntida
+famoso	berömd
+popular	populär
+confortável	bekväm
+principal	huvud-
+geral	allmän
+real	verklig; kunglig
+próximo	nästa
+passado	förflutet
+futuro	framtid
+século	århundrade
+data	datum
+encontro	möte, dejt
+reunião	möte
+horário	schema
+meio-dia	middag (kl. 12)
+meia-noite	midnatt
+de repente	plötsligt
+outra vez	igen
+juntos	tillsammans
+além disso	dessutom
+no entanto	dock
+por isso	därför
+por exemplo	till exempel
+embora	fast, även om
+enquanto	medan
+contra	mot
+à volta	runt
+muitas vezes	ofta
+normalmente	vanligtvis
+realmente	verkligen
+provavelmente	förmodligen
+exatamente	exakt
+especialmente	särskilt
+finalmente	till slut
+rapidamente	snabbt
+devagar	långsamt
+nenhum	ingen
+alguns	några
+vários	flera
+ambos	båda
+milhão	miljon
+trinta	trettio
+quarenta	fyrtio
+cinquenta	femtio
+sessenta	sextio
+setenta	sjuttio
+oitenta	åttio
+noventa	nittio
+treze	tretton
+catorze	fjorton
+quinze	femton
+dezasseis	sexton
+dezassete	sjutton
+dezoito	arton
+dezanove	nitton
+zero	noll
+terceiro	tredje
+quilo	kilo
+metro	meter
+litro	liter
+euro	euro
+coroa	krona
+moeda	mynt; valuta
+cartão	kort
+multibanco	bankomat
+imposto	skatt
+salário	lön
+contrato	kontrakt
+entrevista	intervju
+experiência	erfarenhet
+conhecimento	kunskap
+profissão	yrke
+opinião	åsikt
+acho que	jag tycker att
+argumento	argument
+conclusão	slutsats
+causa	orsak
+consequência	följd
+solução	lösning
+direito	rättighet
+lei	lag
+dever	plikt; måste
+liberdade	frihet
+igualdade	jämlikhet
+paz	fred
+guerra	krig
+cultura	kultur
+costume	sed
+tradição	tradition
+religião	religion
+estrangeiro	utländsk; utlänning
+turista	turist
+passaporte	pass
+mala	resväska
+fronteira	gräns
+alojamento	boende
+excursão	utflykt
+paisagem	landskap
+museu	museum
+teatro	teater
+cinema	bio
+concerto	konsert
+exposição	utställning
+entrada	ingång
+saída	utgång
+chegada	ankomst
+partida	avgång
+atraso	försening
+voo	flyg (resa)
+plataforma	perrong
+mapa	karta
+morada	adress
+direção	riktning
+caminho	väg
+estrada	landsväg
+trânsito	trafik
+acidente	olycka
+perigo	fara
+ajuda	hjälp
+socorro	hjälp! (nödrop)
+emergência	nödsituation
+bombeiros	brandkår
+cheiro	lukt
+sabor	smak
+barulho	oljud
+silêncio	tystnad
+voz	röst
+luz	ljus
+sombra	skugga
+pedra	sten
+madeira	trä
+metal	metall
+plástico	plast
+ouro	guld
+prata	silver
+couro	läder
+aceitar	acceptera
+acrescentar	lägga till
+divertir-se	ha roligt
+aborrecer-se	ha tråkigt
+parar	stanna, sluta
+atenção	uppmärksamhet; se upp!
+necessidade	behov
+ter vontade de	ha lust att
+vontade	lust, vilja
+mexer	röra
+corajoso	modig
+conselho	råd
+continuar	fortsätta
+de vez em quando	då och då
+descrever	beskriva
+descobrir	upptäcka
+defender	försvara
+depender	bero
+lamento	jag är ledsen
+adivinhar	gissa
+tornar-se	bli
+diferença	skillnad
+discutir	diskutera
+desaparecer	försvinna
+macio	mjuk
+durar	vara, hålla på
+hábito	vana
+habituar-se	vänja sig
+felizmente	lyckligtvis
+honesto	ärlig
+imaginar	föreställa sig
+cerca de	ungefär
+evitar	undvika
+facilmente	lätt
+lá	där borta
+pesado	tung
+leve	lätt (vikt)
+infelizmente	tyvärr
+mau	dålig
+merecer	förtjäna
+médio	medel-
+ousar	våga
+em todo o lado	överallt
+paciente	tålmodig; patient
+em vez de	i stället för
+empurrar	knuffa
+prático	praktisk
+prometer	lova
+proteger	skydda
+reconhecer	känna igen
+refletir	fundera
+recusar	vägra
+arrepender-se	ångra
+devolver	lämna tillbaka
+conseguir	lyckas; få
+sonhar	drömma
+exceto	utom
+segurança	säkerhet
+sério	seriös, allvarlig
+senão	annars
+cuidado	försiktighet; se upp!
+puxar	dra
+cair	falla, ramla
+traduzir	översätta
+útil	användbar
+escuro	mörk
+largo	bred
+estreito	smal, trång
+fundo	djup; botten
+molhado	blöt
+seco	torr
+felicidade	lycka
+esperança	hopp
+lembrança	minne
+humor	humor; humör
+tristeza	sorg
+silencioso	tyst
+vendedor	försäljare
+piada	skämt
+brincadeira	lek; skämt
+sorte	tur
+azar	otur
+regra	regel
+risco	risk
+escolha	val
+uso	användning
+saltar	hoppa
+sentar	sitta
+estar de pé	stå
+página	sida (i bok)
+folha	blad; ark
+grupo	grupp
+par	par
+pedaço	bit
+meia hora	halvtimme
+parabéns	grattis
+bom apetite	smaklig måltid
+até logo	vi ses
+bem-vindo	välkommen
+saudade	längtan, saknad
+obrigada	tack (sagt av kvinna)
+errar	göra fel
+deixar de	sluta med
+ir embora	gå därifrån
+fazer anos	fylla år
+fazer compras	handla
+pôr a mesa	duka
+lavar a loiça	diska
+arrumar	städa, plocka undan
+apanhar	ta, fånga
+contente	glad, nöjd
+aborrecido	tråkig; irriterad
+engraçado	rolig
+lindo	vacker
+simples	enkel
+comum	vanlig
+raro	sällsynt
+estranho	konstig
+necessitar	behöva

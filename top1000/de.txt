@@ -1,0 +1,1000 @@
+hallo	hej
+tschüss	hej då
+auf Wiedersehen	adjö
+ja	ja
+nein	nej
+danke	tack
+bitte	snälla; varsågod
+Entschuldigung	ursäkta, förlåt
+ich	jag
+du	du
+er	han
+sie	hon; de
+wir	vi
+ihr	ni
+Sie	ni (artigt)
+es	det
+sein	vara
+haben	ha
+werden	bli
+machen	göra
+tun	göra
+gehen	gå
+fahren	åka, köra
+können	kunna
+wollen	vilja
+müssen	måste
+sollen	borde, ska
+dürfen	få (lov)
+mögen	tycka om
+sagen	säga
+sehen	se
+geben	ge
+wissen	veta
+kommen	komma
+sprechen	tala
+essen	äta
+trinken	dricka
+wohnen	bo
+leben	leva
+heißen	heta
+und	och
+oder	eller
+aber	men
+weil	eftersom
+warum	varför
+was	vad
+wer	vem
+wo	var
+wann	när
+wie	hur
+wie viel	hur mycket
+welcher	vilken
+von	av, från
+in	i
+auf	på
+zu	till
+mit	med
+ohne	utan
+für	för
+aus	ur, från
+nach	efter; till
+bei	hos, vid
+sehr	mycket
+mehr	mer
+weniger	mindre
+gut	bra
+schlecht	dålig
+auch	också
+hier	här
+dort	där
+jetzt	nu
+heute	idag
+morgen	imorgon
+gestern	igår
+immer	alltid
+nie	aldrig
+manchmal	ibland
+schon	redan
+noch	fortfarande, ännu
+eins	ett
+zwei	två
+drei	tre
+vier	fyra
+fünf	fem
+sechs	sex
+sieben	sju
+acht	åtta
+neun	nio
+zehn	tio
+elf	elva
+zwölf	tolv
+zwanzig	tjugo
+hundert	hundra
+tausend	tusen
+Haus	hus
+Zuhause	hem
+Wasser	vatten
+Essen	mat
+Tag	dag
+Nacht	natt
+Zeit	tid
+Wetter	väder
+Jahr	år
+Monat	månad
+Woche	vecka
+Stunde	timme
+Minute	minut
+Mann	man
+Frau	kvinna; fru
+Kind	barn
+Junge	pojke
+Mädchen	flicka
+Freund	vän
+Familie	familj
+Vater	pappa
+Mutter	mamma
+Bruder	bror
+Schwester	syster
+Sohn	son
+Tochter	dotter
+Name	namn
+Person	person
+Leute	folk
+Mensch	människa
+groß	stor
+klein	liten
+neu	ny
+alt	gammal
+jung	ung
+schön	vacker, fin
+glücklich	lycklig
+froh	glad
+traurig	ledsen
+müde	trött
+viel	mycket
+viele	många
+wenig	lite
+alles	allt
+nichts	ingenting
+etwas	något
+jemand	någon
+niemand	ingen
+ander	annan
+gleich	samma; strax
+dieser	den här
+mein	min
+dein	din
+sein (Pronomen)	hans
+ihr (Pronomen)	hennes; deras
+unser	vår
+arbeiten	arbeta
+lernen	lära sig, plugga
+studieren	studera
+verstehen	förstå
+schreiben	skriva
+lesen	läsa
+hören	höra
+zuhören	lyssna
+schauen	titta
+suchen	leta, söka
+finden	hitta; tycka
+kaufen	köpa
+bezahlen	betala
+öffnen	öppna
+schließen	stänga
+anfangen	börja
+beginnen	börja
+aufhören	sluta
+ankommen	komma fram
+abfahren	åka iväg
+zurückkommen	komma tillbaka
+warten	vänta
+hoffen	hoppas
+helfen	hjälpa
+denken	tänka
+glauben	tro
+kennen	känna (någon)
+tragen	bära
+stellen	ställa
+legen	lägga
+schlafen	sova
+spielen	spela, leka
+laufen	springa, gå
+reisen	resa
+kochen	laga mat
+anrufen	ringa
+fragen	fråga
+antworten	svara
+benutzen	använda
+verkaufen	sälja
+ändern	ändra
+verlieren	förlora, tappa
+gewinnen	vinna
+fühlen	känna
+bleiben	stanna
+passieren	hända
+folgen	följa
+lassen	låta
+zeigen	visa
+sich erinnern	komma ihåg
+vergessen	glömma
+Schule	skola
+Unterricht	undervisning, lektion
+Klasse	klass
+Lehrer	lärare
+Schüler	elev
+Buch	bok
+Heft	skrivhäfte
+Bleistift	blyertspenna
+Kuli	kulspetspenna
+Papier	papper
+Tisch	bord
+Stuhl	stol
+Tür	dörr
+Fenster	fönster
+Bett	säng
+Küche	kök
+Badezimmer	badrum
+Zimmer	rum
+Schlafzimmer	sovrum
+Straße	gata
+Stadt	stad
+Dorf	by
+Land	land
+Welt	värld
+Geschäft	affär
+Markt	marknad
+Restaurant	restaurang
+Café	kafé
+Kaffee	kaffe
+Hotel	hotell
+Krankenhaus	sjukhus
+Bank	bank; bänk
+Kirche	kyrka
+Park	park
+Strand	strand
+Meer	hav
+Fluss	flod
+Berg	berg
+Auto	bil
+Bus	buss
+Zug	tåg
+Flugzeug	flygplan
+Fahrrad	cykel
+Schiff	båt, fartyg
+Bahnhof	järnvägsstation
+Flughafen	flygplats
+Fahrkarte	biljett
+Geld	pengar
+Preis	pris
+Arbeit	arbete
+Job	jobb
+Büro	kontor
+Firma	företag
+Brot	bröd
+Milch	mjölk
+Tee	te
+Saft	juice
+Wein	vin
+Bier	öl
+Fleisch	kött
+Hähnchen	kyckling
+Fisch	fisk
+Ei	ägg
+Käse	ost
+Reis	ris
+Obst	frukt
+Apfel	äpple
+Orange	apelsin
+Banane	banan
+Gemüse	grönsaker
+Kartoffel	potatis
+Tomate	tomat
+Salat	sallad
+Suppe	soppa
+Zucker	socker
+Salz	salt
+Frühstück	frukost
+Mittagessen	lunch
+Abendessen	middag
+rot	röd
+blau	blå
+grün	grön
+gelb	gul
+schwarz	svart
+weiß	vit
+grau	grå
+braun	brun
+rosa	rosa
+Montag	måndag
+Dienstag	tisdag
+Mittwoch	onsdag
+Donnerstag	torsdag
+Freitag	fredag
+Samstag	lördag
+Sonntag	söndag
+Januar	januari
+Februar	februari
+März	mars
+April	april
+Mai	maj
+Juni	juni
+Juli	juli
+August	augusti
+September	september
+Oktober	oktober
+November	november
+Dezember	december
+Frühling	vår (årstid)
+Sommer	sommar
+Herbst	höst
+Winter	vinter
+Kopf	huvud
+Gesicht	ansikte
+Auge	öga
+Nase	näsa
+Mund	mun
+Ohr	öra
+Haar	hår
+Hand	hand
+Arm	arm
+Bein	ben
+Fuß	fot
+Herz	hjärta
+Körper	kropp
+Zahn	tand
+Rücken	rygg
+Bauch	mage
+Kleidung	kläder
+Hemd	skjorta
+T-Shirt	t-shirt
+Hose	byxor
+Rock	kjol
+Kleid	klänning
+Schuhe	skor
+Jacke	jacka
+Mantel	kappa, rock
+Hut	hatt
+Hund	hund
+Katze	katt
+Pferd	häst
+Vogel	fågel
+Kuh	ko
+Schwein	gris
+Tier	djur
+Baum	träd
+Blume	blomma
+Sonne	sol
+Mond	måne
+Stern	stjärna
+Himmel	himmel
+Regen	regn
+Schnee	snö
+Wind	vind
+Hitze	hetta
+kalt	kall
+heiß	het, varm
+warm	varm
+leicht	lätt
+schwer	svår; tung
+schnell	snabb
+langsam	långsam
+lang	lång
+kurz	kort
+hoch	hög
+niedrig	låg
+dick	tjock
+dünn	smal
+stark	stark
+schwach	svag
+reich	rik
+arm (Adjektiv)	fattig
+teuer	dyr
+billig	billig
+sauber	ren
+schmutzig	smutsig
+voll	full
+leer	tom
+offen	öppen
+geschlossen	stängd
+wichtig	viktig
+interessant	intressant
+langweilig	tråkig
+lustig	rolig
+nett	trevlig
+freundlich	vänlig
+klug	klok, smart
+hässlich	ful
+besser	bättre
+am besten	bäst
+erste	första
+zweite	andra
+letzte	sista
+nah	nära
+weit	långt
+drinnen	inne
+draußen	ute
+oben	uppe
+unten	nere
+vor	framför; före
+hinter	bakom
+über	över; om
+unter	under
+neben	bredvid
+zwischen	mellan
+bis	till, tills
+seit	sedan
+während	under; medan
+vorher	innan
+nachher	efteråt
+dann	sedan, då
+bald	snart
+spät	sen
+früh	tidig
+Morgen	morgon
+Nachmittag	eftermiddag
+Abend	kväll
+guten Morgen	god morgon
+guten Tag	god dag
+gute Nacht	god natt
+wie geht's?	hur mår du?
+freut mich	trevligt att träffas
+gern geschehen	varsågod (svar på tack)
+ich weiß nicht	jag vet inte
+ich verstehe nicht	jag förstår inte
+was kostet das?	vad kostar det?
+ich heiße	jag heter
+es gibt	det finns
+natürlich	naturligtvis
+okay	okej
+vielleicht	kanske
+jeder	varje
+nur	bara
+allein	ensam
+fast	nästan
+ziemlich	ganska
+so	så
+wie (Vergleich)	som
+wenn	om; när
+dass	att
+Sache	sak
+Ding	sak, grej
+Problem	problem
+Idee	idé
+Frage	fråga
+Antwort	svar
+Wort	ord
+Satz	mening
+Sprache	språk
+Deutsch	tyska
+Schwedisch	svenska
+Englisch	engelska
+Geschichte	historia; berättelse
+Musik	musik
+Lied	sång
+Film	film
+Spiel	spel
+Sport	sport
+Fußball	fotboll
+Mannschaft	lag
+Party	fest
+Geburtstag	födelsedag
+Geschenk	present
+Ferien	lov
+Urlaub	semester
+Reise	resa
+Foto	foto
+Telefon	telefon
+Handy	mobil
+Computer	dator
+E-Mail	mejl
+Nachricht	meddelande; nyhet
+Brief	brev
+Zeitung	tidning
+Fernseher	tv
+Schlüssel	nyckel
+Tasche	väska
+Rucksack	ryggsäck
+Uhr	klocka
+Brille	glasögon
+Regenschirm	paraply
+Nummer	nummer
+Zahl	tal, siffra
+Farbe	färg
+Seite	sida
+Teil	del
+Ort	ort, plats
+Platz	plats; torg
+Moment	ögonblick
+Anfang	början
+Ende	slut
+Wochenende	helg
+halb	halv
+Hälfte	hälft
+Mitte	mitt
+Großvater	morfar, farfar
+Großmutter	mormor, farmor
+Opa	morfar, farfar (vardagligt)
+Oma	mormor, farmor (vardagligt)
+Onkel	farbror, morbror
+Tante	faster, moster
+Cousin	kusin
+Ehemann	make
+Ehefrau	fru
+Baby	bebis
+Nachbar	granne
+Chef	chef
+Arzt	läkare
+Krankenschwester	sjuksköterska
+Polizei	polis
+Kellner	servitör
+Koch	kock
+Anwalt	advokat
+Ingenieur	ingenjör
+Prüfung	prov, examen
+Note	betyg
+Hausaufgaben	läxor
+Fach	skolämne
+Mathe	matte
+Wissenschaft	vetenskap
+Kunst	konst
+Universität	universitet
+Bibliothek	bibliotek
+Tafel	tavla
+Übung	övning
+Beispiel	exempel
+Fehler	fel, misstag
+Wahrheit	sanning
+Lüge	lögn
+Grund	anledning
+recht haben	ha rätt
+Hunger	hunger
+Durst	törst
+Angst	rädsla
+Traum	dröm
+Gesundheit	hälsa
+krank	sjuk
+Schmerz	smärta
+wehtun	göra ont
+Medikament	medicin
+Apotheke	apotek
+sich kümmern um	ta hand om
+waschen	tvätta
+putzen	städa
+duschen	duscha
+aufstehen	gå upp
+ins Bett gehen	gå och lägga sig
+aufwachen	vakna
+sich anziehen	klä på sig
+sich setzen	sätta sig
+wegnehmen	ta bort
+einsteigen	stiga på
+aussteigen	stiga av
+abbiegen	svänga
+nehmen	ta
+bringen	ta med, ge
+mitbringen	ta med sig
+schicken	skicka
+bekommen	få
+erklären	förklara
+unterrichten	undervisa
+zählen	räkna
+erzählen	berätta
+wiederholen	upprepa
+üben	öva
+versuchen	försöka
+probieren	prova, smaka
+entscheiden	bestämma
+wählen	välja
+hassen	hata
+lieben	älska
+küssen	kyssa
+umarmen	krama
+lächeln	le
+lachen	skratta
+weinen	gråta
+schreien	skrika
+singen	sjunga
+tanzen	dansa
+schwimmen	simma
+reiten	rida
+malen	måla
+zeichnen	rita
+verdienen	tjäna
+ausgeben	spendera
+sparen	spara
+kosten	kosta
+mieten	hyra
+umziehen	flytta
+besuchen	besöka
+einladen	bjuda in
+feiern	fira
+teilen	dela
+anbieten	erbjuda
+bestellen	beställa
+reservieren	boka
+fehlen	saknas
+reichen	räcka
+gefallen	tycka om, falla i smaken
+stören	störa
+sich Sorgen machen	oroa sig
+wachsen	växa
+geboren werden	födas
+sterben	dö
+töten	döda
+kaputt machen	ha sönder
+reparieren	reparera
+bauen	bygga
+schaffen	klara; skapa
+produzieren	producera
+entwickeln	utveckla
+verbessern	förbättra
+steigen	stiga, öka
+füllen	fylla
+behalten	behålla
+erlauben	tillåta
+verbieten	förbjuda
+einverstanden	överens
+Gelegenheit	tillfälle
+Chance	chans
+Situation	situation
+Gesellschaft	samhälle; sällskap
+Regierung	regering
+Politik	politik
+Wirtschaft	ekonomi
+Unternehmen	företag
+Kunde	kund
+Produkt	produkt
+Dienstleistung	tjänst
+Qualität	kvalitet
+Menge	mängd
+Information	information
+System	system
+Projekt	projekt
+Plan	plan
+Ziel	mål
+Ergebnis	resultat
+Erfolg	framgång
+Vorteil	fördel
+Nachteil	nackdel
+Entwicklung	utveckling
+Umwelt	miljö
+Natur	natur
+Erde	jord
+Luft	luft
+Feuer	eld
+Energie	energi
+Müll	sopor
+recyceln	återvinna
+Klima	klimat
+Temperatur	temperatur
+Grad	grad
+Sturm	storm
+Wolke	moln
+Insel	ö
+See	sjö
+Wald	skog
+Küste	kust
+Norden	norr
+Süden	söder
+Osten	öster
+Westen	väster
+rechts	till höger
+links	till vänster
+geradeaus	rakt fram
+Ecke	hörn
+Brücke	bro
+Gebäude	byggnad
+Wohnung	lägenhet
+Garten	trädgård
+Wand	vägg
+Boden	golv
+Dach	tak
+Treppe	trappa
+Aufzug	hiss
+Sofa	soffa
+Schrank	skåp, garderob
+Regal	hylla
+Lampe	lampa
+Spiegel	spegel
+Kühlschrank	kylskåp
+Ofen	ugn
+Teller	tallrik
+Glas	glas
+Tasse	kopp
+Messer	kniv
+Gabel	gaffel
+Löffel	sked
+Flasche	flaska
+Kiste	låda
+Rechnung	nota, räkning
+Trinkgeld	dricks
+Speisekarte	meny
+Nachtisch	efterrätt
+Butterbrot	smörgås
+Butter	smör
+Öl	olja
+Eis	glass; is
+Schokolade	choklad
+Kuchen	kaka, tårta
+Keks	kex
+Traube	vindruva
+Zitrone	citron
+Erdbeere	jordgubbe
+Zwiebel	lök
+Knoblauch	vitlök
+Karotte	morot
+Pfeffer	peppar
+hungrig	hungrig
+lecker	god, smaskig
+süß	söt
+salzig	salt
+scharf	stark (smak); vass
+frisch	färsk
+Paar	par
+Freundschaft	vänskap
+Liebe	kärlek
+Beziehung	relation
+Hochzeit	bröllop
+Leben	liv
+Tod	död
+Kindheit	barndom
+Alter	ålder
+Erwachsene	vuxen
+Gefühl	känsla
+Freude	glädje
+wütend	arg
+zufrieden	nöjd
+nervös	nervös
+ruhig	lugn
+besorgt	orolig
+überrascht	förvånad
+stolz	stolt
+sicher	säker
+gefährlich	farlig
+möglich	möjlig
+unmöglich	omöjlig
+nötig	nödvändig
+normal	normal
+besonders	särskilt; speciell
+anders	annorlunda
+ähnlich	liknande
+eigen	egen
+frei	fri, ledig
+beschäftigt	upptagen
+fertig	klar
+richtig	rätt
+falsch	fel
+wahr	sann
+öffentlich	offentlig
+privat	privat
+modern	modern
+berühmt	berömd
+beliebt	populär
+bequem	bekväm
+Haupt-	huvud-
+allgemein	allmän
+echt	äkta, verklig
+nächste	nästa
+Vergangenheit	förflutet
+Zukunft	framtid
+Gegenwart	nutid
+Jahrhundert	århundrade
+Datum	datum
+Termin	tid, möte
+Treffen	möte
+Stundenplan	schema
+Mittag	middag (kl. 12)
+Mitternacht	midnatt
+plötzlich	plötsligt
+wieder	igen
+zusammen	tillsammans
+außerdem	dessutom
+trotzdem	ändå
+deshalb	därför
+zum Beispiel	till exempel
+obwohl	fast, även om
+laut	enligt; högljudd
+gegen	mot
+um	runt; klockan
+oft	ofta
+normalerweise	vanligtvis
+wirklich	verkligen
+wahrscheinlich	förmodligen
+genau	exakt
+endlich	äntligen
+keiner	ingen
+einige	några
+mehrere	flera
+beide	båda
+Million	miljon
+dreißig	trettio
+vierzig	fyrtio
+fünfzig	femtio
+sechzig	sextio
+siebzig	sjuttio
+achtzig	åttio
+neunzig	nittio
+dreizehn	tretton
+vierzehn	fjorton
+fünfzehn	femton
+sechzehn	sexton
+siebzehn	sjutton
+achtzehn	arton
+neunzehn	nitton
+null	noll
+dritte	tredje
+Viertel	kvart
+Kilo	kilo
+Meter	meter
+Liter	liter
+Euro	euro
+Krone	krona
+Münze	mynt
+Karte	kort; karta
+Bargeld	kontanter
+Kasse	kassa
+Steuer	skatt
+Gehalt	lön
+Vertrag	kontrakt
+Vorstellungsgespräch	anställningsintervju
+Erfahrung	erfarenhet
+Wissen	kunskap
+Beruf	yrke
+Meinung	åsikt
+ich finde	jag tycker
+Argument	argument
+Schluss	slut; slutsats
+Ursache	orsak
+Folge	följd
+Lösung	lösning
+Recht	rätt, rättighet
+Gesetz	lag
+Pflicht	plikt
+Freiheit	frihet
+Frieden	fred
+Krieg	krig
+Kultur	kultur
+Tradition	tradition
+Religion	religion
+Ausland	utlandet
+Ausländer	utlänning
+Tourist	turist
+Reisepass	pass
+Koffer	resväska
+Grenze	gräns
+Unterkunft	boende
+Ausflug	utflykt
+Landschaft	landskap
+Museum	museum
+Theater	teater
+Kino	bio
+Konzert	konsert
+Ausstellung	utställning
+Eingang	ingång
+Ausgang	utgång
+Ankunft	ankomst
+Abfahrt	avgång
+Verspätung	försening
+Flug	flyg (resa)
+Sitzplatz	sittplats
+Gleis	spår, perrong
+Stadtplan	stadskarta
+Adresse	adress
+Richtung	riktning
+Weg	väg
+Verkehr	trafik
+Unfall	olycka
+Gefahr	fara
+Hilfe	hjälp
+Notfall	nödfall
+Feuerwehr	brandkår
+Geruch	lukt
+Geschmack	smak
+Lärm	oljud
+Stille	tystnad
+Stimme	röst
+Licht	ljus
+Schatten	skugga
+Stein	sten
+Holz	trä
+Metall	metall
+Plastik	plast
+Gold	guld
+Silber	silver
+Leder	läder
+bekannt	känd
+dabei	samtidigt; med
+damit	så att
+deswegen	därför
+eigentlich	egentligen
+einfach	enkel; helt enkelt
+erst	först; inte förrän
+ganz	hel; helt
+gerade	just nu; rak
+genug	nog, tillräckligt
+irgendwo	någonstans
+lieber	hellre
+meistens	oftast
+sofort	genast
+überall	överallt
+ungefähr	ungefär
+zuerst	först
+ab und zu	då och då
+abholen	hämta
+achten auf	vara uppmärksam på
+allerdings	visserligen
+anmelden	anmäla
+anschauen	titta på
+ärgern	reta, irritera
+aufpassen	passa på, se upp
+Aufgabe	uppgift
+ausmachen	stänga av; komma överens
+aussehen	se ut
+bedeuten	betyda
+befreundet	bekant (vän med)
+bemerken	märka
+benötigen	behöva
+beschreiben	beskriva
+bestimmt	bestämd; säkert
+Bewegung	rörelse
+bezahlt	betald
+Bild	bild
+bisschen	lite grann
+Blick	blick
+brauchen	behöva
+dauern	ta (tid), vara
+Decke	filt; tak (inne)
+diskutieren	diskutera
+einkaufen	handla
+einschlafen	somna
+empfehlen	rekommendera
+entdecken	upptäcka
+Erklärung	förklaring
+erreichen	nå
+erwarten	förvänta sig
+Fahrer	förare
+Fall	fall
+Fest	fest
+Form	form
+fremd	främmande
+gemeinsam	gemensam
+Gespräch	samtal
+gewöhnlich	vanlig
+Glück	lycka; tur
+grüßen	hälsa
+hängen	hänga
+heiraten	gifta sig
+hinlegen	lägga ner
+Hoffnung	hopp
+holen	hämta
+klar	klar, tydlig
+kriegen	få
+leid tun	vara ledsen
+leider	tyvärr
+Lust haben	ha lust
+meinen	mena, tycka
+merken	märka
+Mühe	möda
+mutig	modig
+nachdenken	fundera
+nämlich	nämligen
+Nähe	närhet
+nennen	kalla, nämna
+nutzen	använda
+packen	packa
+Pause	paus, rast
+Rat	råd
+raten	gissa; råda
+Raum	rum, utrymme
+Regel	regel
+Reihe	rad
+riechen	lukta
+rufen	ropa
+schließlich	till slut
+schmecken	smaka
+schützen	skydda
+sinken	sjunka
+sorgen	se till; oroa sig
+Spaß	kul, nöje
+Spaß machen	vara kul
+springen	hoppa
+stehen	stå
+sitzen	sitta
+liegen	ligga
+stimmen	stämma
+Stück	bit, stycke
+teilnehmen	delta
+treffen	träffa
+überlegen	fundera
+übersetzen	översätta
+Umgebung	omgivning
+unterschreiben	skriva under
+Unterschied	skillnad
+vergleichen	jämföra
+verlassen	lämna
+vermissen	sakna
+verschieden	olika
+vorbereiten	förbereda
+vorschlagen	föreslå

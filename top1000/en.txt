@@ -1,0 +1,1000 @@
+hello	hej
+goodbye	hej då
+yes	ja
+no	nej
+thank you	tack
+please	snälla
+sorry	förlåt
+I	jag
+you	du
+he	han
+she	hon
+we	vi
+they	de
+it	den, det
+be	vara
+have	ha
+do	göra
+go	gå, åka
+can	kunna
+want	vilja
+say	säga
+see	se
+give	ge
+know	veta; känna
+come	komma
+speak	prata, tala
+eat	äta
+drink	dricka
+live	bo, leva
+get	få; skaffa
+make	göra, tillverka
+take	ta
+think	tänka, tro
+need	behöva
+like	tycka om
+and	och
+or	eller
+but	men
+because	eftersom
+why	varför
+what	vad
+who	vem
+where	var
+when	när
+how	hur
+how much	hur mycket
+which	vilken
+of	av
+in	i
+on	på
+to	till
+with	med
+without	utan
+for	för
+from	från
+very	mycket
+more	mer
+less	mindre
+good	bra
+bad	dålig
+well	bra (adverb)
+also	också
+here	här
+there	där
+now	nu
+today	idag
+tomorrow	imorgon
+yesterday	igår
+always	alltid
+never	aldrig
+sometimes	ibland
+already	redan
+still	fortfarande
+one	ett
+two	två
+three	tre
+four	fyra
+five	fem
+six	sex
+seven	sju
+eight	åtta
+nine	nio
+ten	tio
+eleven	elva
+twelve	tolv
+twenty	tjugo
+hundred	hundra
+thousand	tusen
+house	hus
+home	hem
+water	vatten
+food	mat
+day	dag
+night	natt
+time	tid
+weather	väder
+year	år
+month	månad
+week	vecka
+hour	timme
+minute	minut
+man	man
+woman	kvinna
+child	barn
+boy	pojke
+girl	flicka
+friend	vän
+family	familj
+father	pappa
+mother	mamma
+brother	bror
+sister	syster
+son	son
+daughter	dotter
+name	namn
+person	person
+people	folk, människor
+big	stor
+small	liten
+new	ny
+old	gammal
+young	ung
+nice	trevlig, fin
+happy	glad
+sad	ledsen
+tired	trött
+much	mycket
+many	många
+little	lite
+all	alla, allt
+nothing	ingenting
+something	något
+someone	någon
+nobody	ingen
+other	annan
+same	samma
+this	den här
+that	den där
+my	min
+your	din
+his	hans
+her	hennes
+our	vår
+their	deras
+work	arbeta; arbete
+study	studera, plugga
+learn	lära sig
+understand	förstå
+write	skriva
+read	läsa
+listen	lyssna
+look	titta
+look for	leta efter
+find	hitta
+buy	köpa
+pay	betala
+open	öppna
+close	stänga
+start	börja
+finish	sluta, bli klar
+arrive	komma fram
+leave	lämna, åka
+enter	gå in
+return	komma tillbaka
+wait	vänta
+hope	hoppas
+help	hjälpa
+believe	tro
+meet	träffa
+carry	bära
+put	sätta, lägga
+sleep	sova
+play	spela, leka
+run	springa
+walk	gå, promenera
+travel	resa
+cook	laga mat
+call	ringa, kalla
+ask	fråga
+answer	svara
+use	använda
+sell	sälja
+change	ändra, byta
+lose	förlora, tappa
+win	vinna
+feel	känna (sig)
+seem	verka
+stay	stanna
+happen	hända
+follow	följa
+let	låta
+show	visa
+remember	komma ihåg
+forget	glömma
+school	skola
+lesson	lektion
+class	klass
+teacher	lärare
+student	elev, student
+book	bok
+notebook	anteckningsbok
+pencil	blyertspenna
+pen	penna
+paper	papper
+table	bord
+chair	stol
+door	dörr
+window	fönster
+bed	säng
+kitchen	kök
+bathroom	badrum
+room	rum
+bedroom	sovrum
+street	gata
+city	stad
+town	småstad
+village	by
+country	land
+world	värld
+shop	affär
+market	marknad
+restaurant	restaurang
+café	kafé
+coffee	kaffe
+hotel	hotell
+hospital	sjukhus
+bank	bank
+church	kyrka
+park	park
+beach	strand
+sea	hav
+river	flod
+mountain	berg
+countryside	landsbygd
+car	bil
+bus	buss
+train	tåg
+plane	flygplan
+bike	cykel
+boat	båt
+station	station
+airport	flygplats
+ticket	biljett
+money	pengar
+price	pris
+job	jobb
+office	kontor
+company	företag
+bread	bröd
+milk	mjölk
+tea	te
+juice	juice
+wine	vin
+beer	öl
+meat	kött
+chicken	kyckling
+fish	fisk
+egg	ägg
+cheese	ost
+rice	ris
+fruit	frukt
+apple	äpple
+orange	apelsin; orange
+banana	banan
+vegetable	grönsak
+potato	potatis
+tomato	tomat
+salad	sallad
+soup	soppa
+sugar	socker
+salt	salt
+breakfast	frukost
+lunch	lunch
+dinner	middag
+red	röd
+blue	blå
+green	grön
+yellow	gul
+black	svart
+white	vit
+grey	grå
+brown	brun
+pink	rosa
+Monday	måndag
+Tuesday	tisdag
+Wednesday	onsdag
+Thursday	torsdag
+Friday	fredag
+Saturday	lördag
+Sunday	söndag
+January	januari
+February	februari
+March	mars
+April	april
+May	maj
+June	juni
+July	juli
+August	augusti
+September	september
+October	oktober
+November	november
+December	december
+spring	vår (årstid)
+summer	sommar
+autumn	höst
+winter	vinter
+head	huvud
+face	ansikte
+eye	öga
+nose	näsa
+mouth	mun
+ear	öra
+hair	hår
+hand	hand
+arm	arm
+leg	ben
+foot	fot
+heart	hjärta
+body	kropp
+tooth	tand
+back	rygg
+stomach	mage
+clothes	kläder
+shirt	skjorta
+T-shirt	t-shirt
+trousers	byxor
+skirt	kjol
+dress	klänning
+shoes	skor
+jacket	jacka
+coat	kappa, rock
+hat	hatt
+dog	hund
+cat	katt
+horse	häst
+bird	fågel
+cow	ko
+pig	gris
+animal	djur
+tree	träd
+flower	blomma
+sun	sol
+moon	måne
+star	stjärna
+sky	himmel
+rain	regn
+snow	snö
+wind	vind
+heat	värme
+cold	kall; förkylning
+hot	varm, het
+warm	varm
+easy	lätt
+difficult	svår
+fast	snabb
+slow	långsam
+tall	lång (person)
+short	kort
+long	lång
+high	hög
+low	låg
+fat	tjock
+thin	smal
+strong	stark
+weak	svag
+rich	rik
+poor	fattig
+expensive	dyr
+cheap	billig
+clean	ren
+dirty	smutsig
+full	full
+empty	tom
+closed	stängd
+important	viktig
+interesting	intressant
+boring	tråkig
+fun	rolig
+kind	snäll
+friendly	vänlig
+clever	smart
+beautiful	vacker
+ugly	ful
+better	bättre
+worse	sämre
+best	bäst
+first	första
+second	andra; sekund
+last	sista
+near	nära
+far	långt bort
+inside	inne
+outside	ute
+up	upp
+down	ner
+in front of	framför
+behind	bakom
+above	ovanför
+under	under
+next to	bredvid
+between	mellan
+until	tills
+since	sedan
+during	under (tid)
+before	före, innan
+after	efter
+then	sedan, då
+soon	snart
+late	sen
+early	tidig
+morning	morgon
+afternoon	eftermiddag
+evening	kväll
+good morning	god morgon
+good night	god natt
+how are you?	hur mår du?
+nice to meet you	trevligt att träffas
+you're welcome	varsågod
+I don't know	jag vet inte
+I don't understand	jag förstår inte
+how much is it?	vad kostar det?
+my name is	jag heter
+there is	det finns
+of course	självklart
+okay	okej
+maybe	kanske
+every	varje
+only	bara
+alone	ensam
+almost	nästan
+quite	ganska
+too	för (mycket); också
+so	så
+as	som
+if	om
+that (conj.)	att
+thing	sak
+problem	problem
+idea	idé
+question	fråga
+answer (noun)	svar
+word	ord
+sentence	mening
+language	språk
+English	engelska
+Swedish	svenska
+history	historia
+story	berättelse
+music	musik
+song	sång
+film	film
+game	spel
+sport	sport
+football	fotboll
+team	lag
+match	match
+party	fest; parti
+birthday	födelsedag
+present	present; nutid
+holiday	semester, lov
+trip	resa
+photo	foto
+phone	telefon
+mobile phone	mobil
+computer	dator
+email	mejl
+message	meddelande
+letter	brev; bokstav
+news	nyheter
+newspaper	tidning
+television	tv
+key	nyckel
+bag	väska
+backpack	ryggsäck
+watch	armbandsur; titta på
+glasses	glasögon
+umbrella	paraply
+number	nummer, siffra
+colour	färg
+shape	form
+side	sida
+part	del
+place	plats
+moment	ögonblick
+beginning	början
+end	slut
+weekend	helg
+half	halv, hälft
+middle	mitten
+grandfather	morfar, farfar
+grandmother	mormor, farmor
+uncle	farbror, morbror
+aunt	faster, moster
+cousin	kusin
+boyfriend	pojkvän
+girlfriend	flickvän
+husband	make
+wife	fru
+baby	bebis
+guy	kille
+neighbour	granne
+classmate	klasskamrat
+boss	chef
+doctor	läkare
+nurse	sjuksköterska
+police	polis
+waiter	servitör
+cook (noun)	kock
+lawyer	advokat
+engineer	ingenjör
+exam	prov, examen
+grade	betyg
+homework	läxa
+subject	ämne
+maths	matte
+science	naturvetenskap
+art	konst
+university	universitet
+library	bibliotek
+board	tavla
+exercise	övning; motion
+example	exempel
+mistake	misstag
+truth	sanning
+lie	lögn; ljuga
+reason	anledning
+be right	ha rätt
+be hungry	vara hungrig
+be thirsty	vara törstig
+be afraid	vara rädd
+be in a hurry	ha bråttom
+have to	måste
+must	måste
+should	borde
+hunger	hunger
+fear	rädsla
+dream	dröm; drömma
+health	hälsa
+ill	sjuk
+sick	sjuk
+pain	smärta
+hurt	göra ont; skada
+medicine	medicin
+pharmacy	apotek
+take care of	ta hand om
+wash	tvätta
+get up	gå upp
+go to bed	gå och lägga sig
+wake up	vakna
+get dressed	klä på sig
+sit down	sätta sig
+stand up	ställa sig upp
+remove	ta bort
+turn	svänga, vända
+cross	korsa
+catch	fånga
+bring	ta med
+send	skicka
+receive	ta emot
+explain	förklara
+teach	lära ut
+count	räkna
+tell	berätta
+repeat	upprepa
+practise	öva
+try	försöka, prova
+decide	bestämma
+choose	välja
+prefer	föredra
+hate	hata
+love	älska; kärlek
+kiss	kyssa
+hug	krama
+smile	le
+laugh	skratta
+cry	gråta
+shout	skrika
+sing	sjunga
+dance	dansa
+swim	simma
+ride	rida, åka
+drive	köra
+draw	rita
+paint	måla
+touch	röra
+earn	tjäna
+spend	spendera
+save	spara; rädda
+cost	kosta
+rent	hyra
+move	flytta
+visit	besöka
+invite	bjuda in
+celebrate	fira
+share	dela
+offer	erbjuda
+order	beställa
+serve	servera
+book (verb)	boka
+miss	sakna; missa
+enough	tillräckligt
+matter	spela roll
+worry	oroa sig
+exist	finnas till
+grow	växa
+be born	födas
+die	dö
+kill	döda
+break	ha sönder
+fix	laga
+build	bygga
+create	skapa
+produce	producera
+develop	utveckla
+improve	förbättra
+increase	öka
+decrease	minska
+fill	fylla
+keep	behålla
+allow	tillåta
+forbid	förbjuda
+used to	brukade
+agree	hålla med
+disagree	inte hålla med
+opportunity	möjlighet
+chance	chans
+situation	situation
+society	samhälle
+government	regering
+politics	politik
+economy	ekonomi
+business	företag, affärer
+customer	kund
+product	produkt
+service	tjänst, service
+quality	kvalitet
+amount	mängd
+information	information
+system	system
+project	projekt
+plan	plan
+goal	mål
+result	resultat
+success	framgång
+failure	misslyckande
+advantage	fördel
+disadvantage	nackdel
+development	utveckling
+growth	tillväxt
+environment	miljö
+nature	natur
+earth	jord
+air	luft
+fire	eld
+energy	energi
+rubbish	skräp, sopor
+recycle	återvinna
+pollution	föroreningar
+climate	klimat
+temperature	temperatur
+storm	storm
+cloud	moln
+island	ö
+lake	sjö
+forest	skog
+coast	kust
+north	norr
+south	söder
+east	öster
+west	väster
+right	höger; rätt
+left	vänster
+straight on	rakt fram
+corner	hörn
+square	torg; kvadrat
+bridge	bro
+building	byggnad
+flat	lägenhet; platt
+garden	trädgård
+wall	vägg
+floor	golv; våning
+roof	tak
+stairs	trappa
+lift	hiss
+sofa	soffa
+wardrobe	garderob
+shelf	hylla
+lamp	lampa
+mirror	spegel
+fridge	kylskåp
+oven	ugn
+plate	tallrik
+glass	glas
+cup	kopp
+knife	kniv
+fork	gaffel
+spoon	sked
+bottle	flaska
+box	låda
+bill	nota, räkning
+tip	dricks; tips
+menu	meny
+dessert	efterrätt
+sandwich	smörgås
+butter	smör
+oil	olja
+ice cream	glass
+chocolate	choklad
+cake	tårta, kaka
+biscuit	kex
+grape	vindruva
+lemon	citron
+strawberry	jordgubbe
+onion	lök
+garlic	vitlök
+carrot	morot
+pepper	peppar; paprika
+hungry	hungrig
+tasty	god (mat)
+sweet	söt
+salty	salt (smak)
+spicy	stark (smak)
+fresh	färsk
+couple	par
+friendship	vänskap
+relationship	relation
+wedding	bröllop
+life	liv
+death	död
+childhood	barndom
+age	ålder
+adult	vuxen
+feeling	känsla
+joy	glädje
+angry	arg
+pleased	nöjd
+nervous	nervös
+calm	lugn
+worried	orolig
+surprised	förvånad
+proud	stolt
+sure	säker
+safe	säker, trygg
+dangerous	farlig
+possible	möjlig
+impossible	omöjlig
+necessary	nödvändig
+normal	normal
+special	speciell
+different	annorlunda
+similar	liknande
+own	egen
+free	fri; gratis
+busy	upptagen
+ready	klar, redo
+correct	rätt, korrekt
+wrong	fel
+true	sann
+false	falsk
+public	offentlig
+private	privat
+modern	modern
+ancient	forntida
+famous	berömd
+popular	populär
+comfortable	bekväm
+traditional	traditionell
+main	huvud-
+general	allmän
+real	verklig
+next	nästa
+past	förflutet; förbi
+future	framtid
+century	århundrade
+date	datum; dejt
+appointment	möte, tid (bokad)
+meeting	möte
+timetable	schema
+midday	mitt på dagen
+midnight	midnatt
+suddenly	plötsligt
+again	igen
+together	tillsammans
+besides	dessutom
+however	dock
+therefore	därför
+for example	till exempel
+although	även om
+while	medan
+according to	enligt
+against	mot
+towards	mot (riktning)
+about	om; ungefär
+around	runt
+often	ofta
+usually	vanligtvis
+really	verkligen
+probably	förmodligen
+exactly	exakt
+especially	särskilt
+finally	till slut
+quickly	snabbt
+slowly	långsamt
+none	ingen
+any	någon, några
+several	flera
+both	båda
+million	miljon
+thirty	trettio
+forty	fyrtio
+fifty	femtio
+sixty	sextio
+seventy	sjuttio
+eighty	åttio
+ninety	nittio
+thirteen	tretton
+fourteen	fjorton
+fifteen	femton
+sixteen	sexton
+seventeen	sjutton
+eighteen	arton
+nineteen	nitton
+zero	noll
+third	tredje
+fourth	fjärde
+quarter	kvart
+kilo	kilo
+metre	meter
+litre	liter
+coin	mynt
+card	kort
+cash	kontanter
+cashier	kassör
+receipt	kvitto
+tax	skatt
+salary	lön
+contract	kontrakt
+interview	intervju
+experience	erfarenhet
+knowledge	kunskap
+skill	färdighet
+career	karriär
+opinion	åsikt
+I think that	jag tycker att
+argument	argument; gräl
+conclusion	slutsats
+cause	orsak
+consequence	följd
+solution	lösning
+law	lag
+right (noun)	rättighet
+duty	plikt
+freedom	frihet
+equality	jämlikhet
+peace	fred
+war	krig
+culture	kultur
+custom	sed
+tradition	tradition
+religion	religion
+foreign	utländsk
+foreigner	utlänning
+tourist	turist
+passport	pass
+suitcase	resväska
+border	gräns
+accommodation	boende
+landscape	landskap
+museum	museum
+theatre	teater
+cinema	bio
+concert	konsert
+exhibition	utställning
+entrance	ingång
+exit	utgång
+arrival	ankomst
+departure	avgång
+delay	försening
+flight	flyg (resa)
+seat	säte, plats
+platform	perrong
+map	karta
+address	adress
+direction	riktning
+way	väg; sätt
+road	väg
+traffic	trafik
+accident	olycka
+danger	fara
+emergency	nödsituation
+smell	lukt; lukta
+taste	smak; smaka
+noise	oljud
+silence	tystnad
+voice	röst
+light	ljus; lätt
+shadow	skugga
+stone	sten
+wood	trä
+metal	metall
+plastic	plast
+cotton	bomull
+gold	guld
+silver	silver
+leather	läder
+across	tvärs över
+actually	faktiskt
+add	lägga till
+area	område
+attention	uppmärksamhet
+available	tillgänglig
+avoid	undvika
+aware	medveten
+become	bli
+behaviour	beteende
+belong	tillhöra
+benefit	nytta, förmån
+borrow	låna (av någon)
+lend	låna ut
+brave	modig
+careful	försiktig
+certain	viss; säker
+cheerful	glad, munter
+community	gemenskap
+compare	jämföra
+complain	klaga
+condition	tillstånd; villkor
+continue	fortsätta
+control	kontrollera; kontroll
+conversation	samtal
+crowded	trångt, full av folk
+damage	skada
+deal with	hantera
+depend	bero
+describe	beskriva
+difference	skillnad
+discover	upptäcka
+discuss	diskutera
+effect	effekt
+effort	ansträngning
+else	annars
+encourage	uppmuntra
+enjoy	njuta av, gilla
+event	händelse, evenemang
+everyone	alla
+everything	allt
+everywhere	överallt
+expect	förvänta sig
+fail	misslyckas
+fair	rättvis
+fit	passa
+focus	fokusera
+gain	vinna, få
+guess	gissa
+hard	hård; svår
+honest	ärlig
+imagine	föreställa sig
+include	inkludera
+instead	i stället
+join	gå med i
+journey	resa
+lack	brist
+likely	trolig
+manage	klara av; leda
+mean	betyda; elak
+measure	mäta
+mention	nämna
+mind	sinne; ha något emot
+notice	märka
+obvious	uppenbar
+own (verb)	äga
+patient	tålmodig; patient
+perhaps	kanske
+prepare	förbereda
+pretend	låtsas
+prevent	förhindra
+promise	lova; löfte
+protect	skydda
+provide	tillhandahålla
+quiet	tyst
+realise	inse
+recommend	rekommendera
+reduce	minska
+refuse	vägra
+relax	slappna av
+rely on	lita på
+replace	ersätta
+require	kräva
+research	forskning
+rest	vila
+rule	regel
+search	söka
+shy	blyg
+solve	lösa
+suggest	föreslå
+support	stödja; stöd
+suppose	anta
+surprise	överraskning
+wonder	undra
+worth	värd
