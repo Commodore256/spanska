@@ -7388,3 +7388,40 @@ body.mtl-closed section.mp .mtl-dock.open { display: flex; }
   body.mtl-sheet-open .mp-keys { display: none; }
   section.mp .mtl-dock.open .mc-k { min-height: 36px; }
 }
+
+/* ===== Koordinatsystem: redigerbara funktioner, mattetangenter, exempelgrafer ===== */
+.mg-fntop { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mg-demo { max-width: 62%; padding: 6px 8px; border-radius: 10px; border: 2px solid var(--border); background: var(--card); color: var(--text); font: 700 .84rem system-ui, sans-serif; cursor: pointer; }
+.mg-fedit { flex: 1; min-width: 0; padding: 5px 8px; border: 2px solid transparent; border-radius: 8px; background: transparent; color: var(--text); font: 600 .92rem ui-monospace, Menlo, Consolas, monospace; }
+.mg-fedit:hover { border-color: var(--border); }
+.mg-fedit:focus { outline: none; border-color: #4dabf7; background: var(--card); }
+.mg-fedit.bad { border-color: #fa5252; }
+.mg-sym { display: flex; gap: 5px; overflow-x: auto; padding: 2px 1px 6px; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+.mg-symk { flex: none; min-width: 38px; height: 34px; padding: 0 9px; border: 0; border-radius: 9px; cursor: pointer; font: 700 .92rem "Cambria Math", "STIX Two Math", Cambria, "Times New Roman", serif; color: #343a40; background: linear-gradient(180deg, #fff, #f1f3f5); box-shadow: 0 2px 0 #adb5bd, inset 0 0 0 1.5px #dee2e6; touch-action: manipulation; }
+.mg-symk:active { transform: translateY(2px); box-shadow: 0 0 0 #adb5bd, inset 0 0 0 1.5px #dee2e6; }
+.mg-symk.del { color: #c92a2a; font-family: system-ui, sans-serif; }
+.mtl-tabs.three .mtl-tab { font-size: .78rem; gap: 4px; padding: 7px 4px; }
+.mtl-tabs.three .mtl-tab svg { width: 16px; height: 16px; }
+
+/* ===== Ekvationslösaren ===== */
+.mq-solve { display: flex; flex-direction: column; gap: 8px; }
+.mq-form { display: flex; gap: 6px; }
+.mq-in { flex: 1; min-width: 0; padding: 10px 11px; border-radius: 10px; border: 2px solid var(--border); background: var(--card); color: var(--text); font: 600 1rem ui-monospace, Menlo, Consolas, monospace; }
+.mq-in:focus { outline: none; border-color: #4dabf7; }
+.mq-deg { display: flex; align-items: flex-start; gap: 8px; }
+.mq-ex { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.mq-ex small { color: var(--muted); font-weight: 700; }
+.mq-chip { padding: 4px 9px; border: 0; border-radius: 99px; cursor: pointer; font: 600 .8rem ui-monospace, Menlo, Consolas, monospace; color: #1864ab; background: #e7f5ff; box-shadow: inset 0 0 0 1.5px #a5d8ff; }
+.mq-out:empty { display: none; }
+.mq-out { display: flex; flex-direction: column; gap: 8px; }
+.mq-res { display: flex; flex-direction: column; gap: 5px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, #40c057 10%, var(--card)); box-shadow: inset 0 0 0 2px color-mix(in srgb, #40c057 45%, transparent); }
+.mq-line { font-size: 1.08rem; line-height: 1.5; }
+.mq-line.no { font-size: .95rem; }
+.mq-note { color: var(--muted); line-height: 1.35; }
+.mq-err { margin: 0; padding: 9px 11px; border-radius: 10px; color: #c92a2a; background: color-mix(in srgb, #fa5252 10%, var(--card)); font-weight: 600; }
+.mq-draw { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.mq-draw svg { width: 20px; height: 20px; }
+.mq-hist { display: flex; flex-direction: column; gap: 4px; }
+.mq-hh { color: var(--muted); font-weight: 700; }
+.mq-hrow { text-align: left; padding: 7px 10px; border: 0; border-radius: 9px; cursor: pointer; color: var(--text); font: 600 .88rem ui-monospace, Menlo, Consolas, monospace; background: color-mix(in srgb, var(--text) 5%, transparent); }
+.mq-hrow:hover { background: color-mix(in srgb, var(--text) 10%, transparent); }

@@ -255,7 +255,7 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
 | `planner.js` | 🗓 Provplaneraren under provet i kalendern |
 | `pron.js` | 🎤 Uttalsträning (ersätter den gamla Uttal-övningen i Öva) |
 | `essay.js` | 📝 Skrivuppgift med AI-bedömning (språk och ämnen) |
-| `mathtools.js` | 🧮 Kalkylatorn och 📈 koordinatsystemet bredvid matteuppgifterna (påslagna per kapitel) |
+| `mathtools.js` | 🧮 Kalkylatorn, 📈 koordinatsystemet (redigerbara funktioner, mattetangenter, exempelgrafer, obegränsad zoom) och 🟰 ekvationslösaren bredvid matteuppgifterna (påslagna per kapitel) |
 | `mathsteps.js` | 📸 Steg för steg: fota/skriv ett mattetal och lös det med en ledtråd i taget |
 | `pager.js` | Startsidans fyra sidor (garderob ← hem → klassrummet → äventyr) och svepet |
 | `teacher.js` | 🎓 Klassrummet: läraren (ugglan vid tavlan), planen, lektionerna, pratbubblan på startsidan och läraren under provet i kalendern |

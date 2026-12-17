@@ -108,10 +108,10 @@ function showMathSteps(prefill = "", images = []) {
     });
   }
 }
-// Kalkylatorn och koordinatsystemet (alltid i Steg för steg)
+// Kalkylatorn, koordinatsystemet och ekvationslösaren (alltid i Steg för steg)
 function msToolBtns(host) {
   if (typeof mtlSheet !== "function") return;
-  for (const [k, name] of [["calc", "Kalkylator"], ["graph", "Koordinatsystem"]]) {
+  for (const [k, name] of [["calc", "Kalkylator"], ["graph", "Koordinatsystem"], ["solve", "Ekvationer"]]) {
     const b = el("button", "ms-tool"); b.type = "button";
     b.innerHTML = MTL_IC[k] + `<span>${name}</span>`;
     b.onclick = () => mtlSheet(k, { graphKey: "steps" });
