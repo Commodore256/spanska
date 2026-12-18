@@ -191,6 +191,7 @@
         <p id="addHelp" class="muted small">Skriv i en ruta eller båda. Tom ruta fylls i automatiskt. Stavfel markeras gult så du kan rätta dem sen.</p>
       </form>
       <button id="btnPhoto" class="kd-btn photo-btn" type="button"><span class="kd-btn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z M12 10.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7z"/></svg></span><span class="kd-btn-text"><b>Från bild eller PDF</b><small>Fota boken eller välj en PDF – gör kort, sammanfatta eller få svar</small></span><span class="kd-btn-go" data-ic="arrow"></span></button>
+      <button id="btnBook" class="kd-btn book-btn" type="button"><span class="kd-btn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5z M20 5.5c0-.8-.7-1.5-1.5-1.5H13v15h5.5c.8 0 1.5.7 1.5 1.5z"/></svg></span><span class="kd-btn-text"><b>Från läroboken</b><small>Skriv bok och kapitel – AI:n föreslår kapitlets glosor</small></span><span class="kd-btn-go" data-ic="arrow"></span></button>
       <button id="btnImport" class="btn import-btn">Importera flashcards från text 📋</button>
 
       <div class="search-row">
@@ -242,6 +243,7 @@
       <p id="importCat" class="muted small"></p>
       <textarea id="importText" rows="12" placeholder="Klistra in texten här…" spellcheck="false"></textarea>
       <p id="importCount" class="muted small"></p>
+      <label id="importAllRow" class="import-all hidden"><input id="importAll" type="checkbox"> <span><b>📋 Det här är en ordlista – ta med alla ord</b><small>Annars plockar AI:n bara ut de viktigaste begreppen ur texten</small></span></label>
       <div class="row">
         <button id="btnClearText" class="btn ghost">🧹 Rensa</button>
         <button id="btnSubmitText" class="btn good">Skicka ✓</button>
@@ -1121,6 +1123,11 @@
     </section>
   </template>
 
+  <!-- Från läroboken (textbook.js) -->
+  <template id="tpl-book">
+    <section class="bk"></section>
+  </template>
+
   <!-- Tema -->
   <template id="tpl-skin">
     <section class="skin-page">
@@ -1461,5 +1468,6 @@
   <script src="anim.js"></script>
   <script src="top1000.js"></script>
   <script src="onboard.js"></script>
+  <script src="textbook.js"></script>
 </body>
 </html>

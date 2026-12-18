@@ -1937,10 +1937,18 @@ function showImport() {
   const updateCount = () => {
     const n = ta.value.length;
     const list = n ? parseCardList(ta.value) : null;
-    count.textContent = list ? `📋 Färdig kortlista: ${list.length} kort` : n ? `${n} tecken` + (n > MAX_IMPORT_CHARS ? ` – bara de första ${MAX_IMPORT_CHARS} analyseras` : "") : "";
+    count.textContent = list ? `📋 Färdig kortlista: ${list.length} kort` + (list.rest?.length ? ` (${list.rest.length} rader går inte att dela upp)` : "") : n ? `${n} tecken` + (n > MAX_IMPORT_CHARS ? ` – bara de första ${MAX_IMPORT_CHARS} analyseras` : "") : "";
+    // Ordlista som inte gick att dela upp: föreslå "ta med allt" i stället för AI:ns urval
+    const box = $("#importAllRow");
+    if (box) {
+      const show = !list && n > 0 && aiEnabled();
+      box.classList.toggle("hidden", !show);
+      if (show && !box.dataset.touched) $("#importAll").checked = looksLikeWordList(ta.value);
+    }
   };
   updateCount();
   ta.oninput = () => { save(lsKey("importDraft"), ta.value); updateCount(); };
+  if ($("#importAll")) $("#importAll").onchange = () => { $("#importAllRow").dataset.touched = "1"; };
   $("#btnClearText").onclick = () => { ta.value = ""; save(lsKey("importDraft"), ""); updateCount(); status.textContent = ""; ta.focus(); };
   submit.onclick = async () => {
     const full = ta.value.trim();
@@ -1955,14 +1963,16 @@ function showImport() {
         return !have.some(c => sameText(c.es, t.es) && sameText(c.sv, t.sv));
       });
       if (!fresh.length) { status.textContent = "Alla kort i listan finns redan."; return; }
+      const rest = list.rest || [], restTx = rest.length ? ` ${rest.length} ${rest.length === 1 ? "rad" : "rader"} gick inte att dela upp – de ligger kvar i textrutan så att du kan rätta dem.` : "";
       const all = await confirmDialog({ title: `En färdig kortlista med ${fresh.length} kort`, icon: "📋",
-        text: (list.length > fresh.length ? `${list.length - fresh.length} fanns redan och hoppas över. ` : "") + "Vill du lägga till alla direkt, eller svepa igenom dem och välja själv?",
+        text: (list.length > fresh.length ? `${list.length - fresh.length} fanns redan och hoppas över. ` : "") + "Vill du lägga till alla direkt, eller svepa igenom dem och välja själv?" + restTx,
         ok: "Lägg till alla", cancel: "Välj själv" });
+      save(lsKey("importDraft"), rest.join("\n"));
       if (!all) return runSwipe(fresh, false, "");
       const n = addCardList(fresh, kd);
-      save(lsKey("importDraft"), "");
       toast(`📋 ${n} kort lades till` + (kd ? ` i ${kd.name}` : ""));
       sfx("add");
+      if (rest.length && alive(ta)) { ta.value = rest.join("\n"); updateCount(); status.textContent = `✅ ${n} kort lades till. Raderna här under gick inte att dela upp – skriv dem som "ord = översättning" och tryck igen.`; return; }
       return kd ? showKlImport(kd.id) : showMyCards();
     }
     const text = full.slice(0, MAX_IMPORT_CHARS);
@@ -1970,7 +1980,12 @@ function showImport() {
     submit.disabled = true;
     let terms = [], usedAi = false, notice = "";
     try {
-      if (aiEnabled() && navigator.onLine) {
+      const listAll = !!$("#importAll")?.checked;
+      if (aiEnabled() && navigator.onLine && listAll) {
+        status.textContent = "📋 AI:n gör kort av varje rad i listan…";
+        try { terms = await aiListAll(text, (d, n) => { if (n > 1) status.textContent = `📋 AI:n gör kort av varje rad i listan… ${d} / ${n}`; }); usedAi = true; }
+        catch (e) { console.warn("Ordlistan misslyckades:", e); notice = "AI:n svarade inte, så ett enklare urval användes. "; terms = localExtract(text); }
+      } else if (aiEnabled() && navigator.onLine) {
         status.textContent = "🤖 AI:n analyserar texten… det kan ta en halv minut.";
         try { terms = await aiExtract(text); usedAi = true; }
         catch (e) {
@@ -1986,12 +2001,16 @@ function showImport() {
 
     // Ta bort dubbletter och ord som redan finns i Mina kort (eller i kortleken man importerar till)
     const seen = new Set(), have = kd ? klDeckCards(kd.id, false) : cards;
+    let had = 0;
     terms = terms.filter(t => {
       const k = (t.es || t.sv || "").trim().toLowerCase();
       if (!k || seen.has(k)) return false;
       seen.add(k);
-      return !have.some(c => (t.es && sameText(c.es, t.es)) || (t.sv && sameText(c.sv, t.sv)));
+      const dup = have.some(c => (t.es && sameText(c.es, t.es)) || (t.sv && sameText(c.sv, t.sv)));
+      if (dup) had++;
+      return !dup;
     });
+    if (had) notice += `${had} ${had === 1 ? "ord" : "ord"} fanns redan och visas inte. `;
     if (!terms.length) { status.textContent = notice + "Hittade inga nya begrepp i texten."; return; }
     if (!usedAi && isLanguage() && terms.some(t => !t.sv || !t.es)) {
       submit.disabled = true;
@@ -2004,17 +2023,91 @@ function showImport() {
   };
 }
 
-// Färdiga kortlistor ("spanska = svenska" på varje rad, eller tabb emellan) läses in direkt – utan AI och utan gräns.
-// Rader som börjar med # är rubriker/kommentarer. Ger null om texten inte ser ut som en sådan lista.
-function parseCardList(text) {
+// Färdiga kortlistor läses in direkt – utan AI och utan gräns. Avgränsare: " = ", tabb, " – ", " - ", " → ", ": ".
+// Punkt- och nummerlistor, rubriker ("Kapitel 4", "Glosor:") och rader som fortsätter en lång förklaring hanteras.
+// Vilken sida som är vilken avgörs för hela listan: för språk där svenskan står, för ämnen är begreppet den kortare sidan.
+// Ger en lista (med .rest = rader som inte gick att dela upp) eller null om texten inte ser ut som en lista.
+const LIST_SEPS = [/^(.+?)\s+=\s+(.+)$/, /^([^\t]+)\t+(.+)$/, /^(.+?)\s+[–—]\s+(.+)$/, /^(.+?)\s+-{1,2}>?\s+(.+)$/, /^(.+?)\s*[→⇒]\s*(.+)$/, /^([^:]{1,60}?):\s+(.+)$/];
+const LIST_HEAD = /^(kapitel|kap\.?|avsnitt|lektion|glosor|glosa|ordlista|ord|begrepp|vocabulario|vocabulary|vokabeln|vocabulaire|unidad|cap[ií]tulo|unit|chapter|lecci[oó]n|tema|sida|s\.)\b[^:–—=]{0,30}:?$/i;
+const LIST_CHAP = /^(kapitel|kap\.?|avsnitt|lektion|unidad|cap[ií]tulo|unit|chapter|lecci[oó]n|kapitel|lektion|einheit|unit[àa]|unidade|chapitre|le[cç]on)\s*\d+[a-z]?\b/i;
+function listSwedishScore(t) {
+  t = " " + t.toLowerCase() + " ";
+  return (t.match(/[åäö]/g) || []).length * 2 + (t.match(/ (att|en|ett|och|är|det|som|för|på|med|av|till|inte|jag|du|vi|de|min|din|man|om) /g) || []).length;
+}
+function listTargetScore(t, lang) {
+  t = " " + t.toLowerCase() + " ";
+  const R = {
+    es: [/[ñáéíóú¿¡]/g, / (el|la|los|las|un|una|unos|unas|de|del|que|y|es|por|para|con) /g],
+    de: [/[ßü]/g, / (der|die|das|ein|eine|und|ist|nicht|zu|mit|sich) /g],
+    fr: [/[éèêàçùœ]/g, / (le|la|les|un|une|des|et|est|du|pour|avec|ne|pas) /g],
+    it: [/[àèìòù]/g, / (il|lo|la|gli|le|un|una|e|di|che|per|con|non) /g],
+    pt: [/[ãõçâêô]/g, / (o|os|as|um|uma|de|do|da|e|que|com|não|para) /g],
+    en: [/(?!)/g, / (the|a|an|to|is|and|of|with|not|it) /g]
+  }[lang] || [/(?!)/g, /(?!)/g];
+  return (t.match(R[0]) || []).length * 2 + (t.match(R[1]) || []).length;
+}
+function parseCardList(text, c = cfg()) {
   const lines = String(text || "").split(/\r?\n/).map(l => l.trim()).filter(l => l && !/^(#|\/\/)/.test(l));
   if (lines.length < 3) return null;
-  const terms = [];
-  for (const l of lines) {
-    const m = l.match(/^(.+?)\s+=\s+(.+)$/) || l.match(/^([^\t]+)\t+(.+)$/);
-    if (m) terms.push({ es: m[1].trim(), sv: m[2].trim(), note: null });
+  const pairs = [], rest = [];
+  for (let l of lines) {
+    l = l.replace(/^(?:[-•*·▪◦]\s+|\(?\d{1,3}[.)]\s+)/, "").trim();
+    if (!l || LIST_HEAD.test(l) || LIST_CHAP.test(l) || /^\[.*\]$/.test(l)) continue;
+    let m = null;
+    for (const re of LIST_SEPS) { m = l.match(re); if (m) break; }
+    if (m && m[1].trim() && m[2].trim()) { pairs.push([m[1].trim(), m[2].trim()]); continue; }
+    // En lång förklaring som fortsätter på nästa rad (börjar med liten bokstav)
+    const last = pairs[pairs.length - 1];
+    if (last && /^[\p{Ll}(,]/u.test(l) && !rest.length && last[1].length > 25) { last[1] += " " + l; continue; }
+    rest.push(l);
   }
-  return terms.length >= 3 && terms.length >= lines.length * .8 ? terms : null;
+  if (pairs.length < 3 || pairs.length < (pairs.length + rest.length) * 0.6) return null;
+  let swap = false;
+  if (isLanguage(c)) {
+    let a = 0, b = 0;
+    for (const [x, y] of pairs) { a += listSwedishScore(x) - listTargetScore(x, c.lang); b += listSwedishScore(y) - listTargetScore(y, c.lang); }
+    swap = a > b;                       // vänster sida ser mer svensk ut → svenska står först
+  } else {
+    const avg = i => pairs.reduce((n, p) => n + p[i].length, 0) / pairs.length;
+    swap = avg(0) <= avg(1);            // ämne: begreppet (sv) är oftast den kortare sidan
+  }
+  const terms = pairs.map(([x, y]) => swap ? { es: y, sv: x, note: null } : { es: x, sv: y, note: null });
+  terms.rest = rest;
+  return terms;
+}
+// Ser texten ut som en ordlista (många korta rader), fast den inte gick att dela upp?
+function looksLikeWordList(text) {
+  const lines = String(text || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  if (lines.length < 8) return false;
+  const short = lines.filter(l => l.length <= 70).length;
+  return short >= lines.length * 0.75;
+}
+// AI:n gör kort av VARJE rad i en ordlista (inget urval). Texten delas i bitar så att svaren får plats.
+async function aiListAll(text, onProgress) {
+  const c = cfg(), lang = isLanguage(c), ai = aiConfig();
+  const lines = String(text).split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const per = lang ? 30 : 14, chunks = [];
+  for (let i = 0; i < lines.length; i += per) chunks.push(lines.slice(i, i + per).join("\n"));
+  const L = lang ? langInfo(c).name : "";
+  const fmt = lang
+    ? `{"terms":[{"es":"ordet på ${L.toLowerCase()} i ordboksform","sv":"svensk översättning"}]}`
+    : `{"terms":[{"sv":"begreppet","es":"kort förklaring på svenska, max 25 ord, utan begreppet självt"}]}`;
+  const ask = chunk => `Det här är en avskriven ordlista${lang ? ` (${L} och svenska)` : ` i ämnet ${c.name}`}. Gör ett kort av VARJE ord eller begrepp i listan – hoppa inte över något, även om det är lätt eller vanligt, och hitta inte på nya. Behåll ordningen. ${lang ? "Saknas översättningen, skriv den." : "Står förklaringen i listan, använd den (förkorta om den är lång). Saknas den, skriv en."} Svara BARA med JSON, ingen annan text:\n${fmt}\n\nListan:\n${chunk}`;
+  const out = new Array(chunks.length);
+  let next = 0, done = 0;
+  await Promise.all(Array.from({ length: Math.min(3, chunks.length) }, async () => {
+    while (next < chunks.length) {
+      const k = next++;
+      const r = await fetchJson(ai.url.replace(/\/+$/, ""), { method: "POST", headers: aiHeaders(ai),
+        body: JSON.stringify({ mode: "chat", messages: [{ role: "user", content: ask(chunks[k]) }], cfg: aiCfgPayload(), name: mascotName(), web: false }) }, 90000);
+      const m = String(r?.text || "").match(/\{[\s\S]*\}/);
+      let terms = [];
+      try { terms = m ? JSON.parse(m[0]).terms || [] : []; } catch { terms = []; }
+      out[k] = terms.filter(t => t && (t.es || t.sv)).map(t => ({ es: String(t.es || "").trim(), sv: String(t.sv || "").trim(), note: null }));
+      onProgress?.(++done, chunks.length);
+    }
+  }));
+  return out.flat();
 }
 function addCardList(terms, kd) {
   let n = 0;

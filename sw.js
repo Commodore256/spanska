@@ -53,6 +53,7 @@ const FILES = [
   "./anim.js",
   "./top1000.js",
   "./onboard.js",
+  "./textbook.js",
   "./top1000/es.txt",
   "./top1000/en.txt",
   "./top1000/de.txt",
