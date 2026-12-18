@@ -137,7 +137,7 @@ function ibStage(items) {
       const r = rows[i]; if (!r) return;
       r.className = state; r.querySelector(".ib-det-s").textContent = msg || "";
       const o = icons[i];
-      if (o && (state === "done" || state === "warn")) { o.classList.add(state === "done" ? "in" : "in warn"); playClass(portal, "ib-flash"); }
+      if (o && (state === "done" || state === "warn")) { o.classList.add("in"); o.classList.toggle("warn", state === "warn"); playClass(portal, "ib-flash"); }
       if (o && state === "busy") o.classList.add("busy");
     },
     setCount(n) { target = n; if (!raf) raf = requestAnimationFrame(tick); },
@@ -165,7 +165,28 @@ function ibListLines(text) {
   return String(text).split(/\r?\n/).map(l => l.trim()).filter(l => l && !LIST_HEAD.test(l) && !LIST_CHAP.test(l));
 }
 // En text: appen väljer själv hur den ska läsas (1)
+// Ett begripligt felmeddelande av ett tekniskt fel
+function ibErrText(e) {
+  const m = String(e?.message || e || "").trim();
+  if (e?.status === 401 || /inte inloggad|fel lösenord/i.test(m)) return "du är utloggad från AI:n – logga in igen under ⚙";
+  if (e?.status === 429 || /för många/i.test(m)) return "för många försök – vänta en stund";
+  if (/failed to fetch|networkerror|load failed/i.test(m)) return "ingen kontakt med AI:n – kolla internet";
+  return m.slice(0, 80);
+}
 async function ibFromText(text, onFound) {
+  try { return await ibFromTextAi(text, onFound); }
+  catch (e) {
+    // AI:n svarade inte – läs texten utan AI i stället för att ge upp
+    console.warn("AI-läsningen misslyckades, läser utan AI", e);
+    const why = ibErrText(e);
+    const lines = ibListLines(text).filter(l => l.length < 60);
+    const t = looksLikeWordList(text) && lines.length ? lines.map(l => isLanguage() ? { es: l, sv: "" } : { sv: l, es: "" }) : localExtract(text);
+    if (!t.length) throw e;
+    onFound(t.length);
+    return { terms: t, expected: t.length, found: t.length, how: "local", miss: `AI:n svarade inte (${why}) – lästes utan AI` };
+  }
+}
+async function ibFromTextAi(text, onFound) {
   const list = parseCardList(text);
   if (list) {
     const terms = list.map(t => ({ es: t.es, sv: t.sv }));
@@ -192,12 +213,14 @@ async function ibFromText(text, onFound) {
   }
   // Löptext: delas i bitar, AI:n plockar ut orden i varje bit
   const parts = splitForExtract(text), out = new Array(parts.length);
-  let failed = 0;
+  let failed = 0, why = "";
   await ibPool(parts.map((p, k) => async () => {
-    try { out[k] = await aiExtract(p); onFound(out[k].length); } catch (e) { console.warn(e); out[k] = []; failed++; }
+    try { out[k] = await aiExtract(p); }
+    catch (e) { console.warn(e); why = why || ibErrText(e); out[k] = localExtract(p); failed++; }   // AI:n svarade inte: plocka orden utan AI
+    onFound(out[k].length);
   }), 3);
-  const terms = out.flat(), ok = parts.length - failed, avg = ok ? terms.length / ok : 15;
-  return { terms, expected: terms.length + Math.round(failed * avg), found: terms.length, miss: failed ? `${failed} av ${parts.length} delar av texten kunde inte läsas` : null, how: "prose" };
+  const terms = out.flat();
+  return { terms, expected: terms.length, found: terms.length, miss: failed ? `AI:n svarade inte${why ? ` (${why})` : ""} – ${failed === parts.length ? "texten" : `${failed} av ${parts.length} delar`} lästes utan AI` : null, how: "prose" };
 }
 // Foto eller PDF: läs av, räkna, leta upp det som saknas – och läs sedan texten
 async function ibFromScan(it, onFound, onStep) {
@@ -400,10 +423,26 @@ async function ibAskNear(S, near, lang) {
 // =====================================================================
 //  Huvudflödet
 // =====================================================================
+// Om något oväntat går fel visas felet – i stället för att allt bara stängs
 async function ibRun() {
+  let S = null;
+  try { await ibRunInner(st => { S = st; }); }
+  catch (e) {
+    console.error("Smart import", e);
+    if (S && !S.cancelled) {
+      S.clear(); S.mode("done"); S.finished = true;
+      const d = el("div", "ib-done");
+      d.append(el("div", "ib-fail-ic", "🤔"), el("h2", "", "Något gick fel"), el("p", "muted", "Inget lades till. Det du lagt i korgen finns kvar, så du kan försöka igen."), el("p", "ib-err-msg", ibErrText(e) || "Okänt fel"));
+      const back = el("button", "ib-btn primary", "Tillbaka till korgen"); back.type = "button";
+      back.onclick = () => S.close();
+      d.append(back); S.body.append(d);
+    } else toast("⚠ Smart import: " + (ibErrText(e) || "okänt fel"));
+  }
+}
+async function ibRunInner(onStage) {
   const items = IB.items.slice(), c = cfg(), lang = isLanguage(c);
   if (!items.length) return;
-  const S = ibStage(items);
+  const S = ibStage(items); onStage(S);
   const stats = { fixed: 0, articles: 0, tips: 0, warn: 0, filled: 0, dupe: 0, merged: 0, had: 0 };
   const reads = new Array(items.length);
   let foundTotal = 0;
@@ -425,8 +464,9 @@ async function ibRun() {
       S.item(i, r.miss ? "warn" : "done", `${r.terms.length} ${r.terms.length === 1 ? "kort" : "kort"}${r.miss ? " · " + r.miss : ""}`);
     } catch (e) {
       console.warn("Läsningen", it, e);
-      reads[i] = { terms: [], expected: ibEst(it), found: 0, miss: "kunde inte läsas" + (e?.message ? ` (${String(e.message).slice(0, 60)})` : "") };
-      S.item(i, "warn", "kunde inte läsas");
+      const why = ibErrText(e);
+      reads[i] = { terms: [], expected: ibEst(it), found: 0, miss: "kunde inte läsas" + (why ? ` – ${why}` : "") };
+      S.item(i, "warn", "kunde inte läsas" + (why ? ` – ${why}` : ""));
     }
     done++;
     S.pct(5 + 50 * done / items.length);

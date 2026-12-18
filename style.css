@@ -8744,3 +8744,5 @@ body.ib-running .cdlg-bg, body.ib-sheet-open .cdlg-bg { z-index: 4300; }
 .ib-near-mini .new b { color: #7048e8; }
 [data-theme="dark"] .ib-near-mini .new b { color: #b197fc; }
 .ib-near-more { opacity: .6; font-weight: 800; padding-left: 4px; }
+.ib-err-msg { font-size: .85rem; font-weight: 700; padding: 8px 12px; border-radius: 10px; background: rgba(250,82,82,.1); color: #c92a2a; }
+[data-theme="dark"] .ib-err-msg { color: #ffa8a8; }
