@@ -1114,7 +1114,8 @@ function filteredCards() {
     never: c => c.seen === 0,
     hard: c => c.wrong > c.right,
     unchecked: isUnchecked,
-    noai: c => !c.check?.byAi
+    noai: c => !c.check?.byAi,
+    top: c => !!c.top
   }[listFilter] || (() => true);
   const coll = (a, b, k, loc) => (a[k] || "").localeCompare(b[k] || "", loc);
   const s = {
@@ -1123,10 +1124,12 @@ function filteredCards() {
     practiced: (a, b) => b.seen - a.seen,
     wrong: (a, b) => b.wrong - a.wrong || a.right - b.right,
     sv: (a, b) => coll(a, b, "sv", "sv"),
-    es: (a, b) => coll(a, b, "es", "es")
-  }[listSort] || (() => 0);
+    es: (a, b) => coll(a, b, "es", "es"),
+    top: (a, b) => (a.top || 1e9) - (b.top || 1e9) || b.created - a.created
+  }[listFilter === "top" && listSort === "new" ? "top" : listSort] || (() => 0);
   const q = searchNorm(listSearch);
-  const hit = c => !q || searchNorm(c.sv).includes(q) || searchNorm(c.es).includes(q);
+  const rank = /^(?:#|topp\s*)(\d{1,4})$/.exec(q);
+  const hit = c => !q || (rank ? c.top === Number(rank[1]) : searchNorm(c.sv).includes(q) || searchNorm(c.es).includes(q));
   return cards.filter(c => inCat(c, listCat) && f(c) && hit(c)).sort(s);
 }
 // Sökningen bryr sig inte om stora/små bokstäver eller accenter
@@ -1201,6 +1204,14 @@ function showMyCards() {
     processQueue();
   };
 
+  // Topp 1000-knappen syns bara när konfigen har sådana ord
+  const topChip = view.querySelector('#filters [data-filter="top"]');
+  if (topChip) {
+    const nTop = cards.filter(c => c.top).length;
+    topChip.classList.toggle("hidden", !nTop);
+    topChip.querySelector("b").textContent = nTop;
+    if (!nTop && listFilter === "top") listFilter = "all";
+  }
   view.querySelectorAll("#filters .chip").forEach(chip => {
     chip.classList.toggle("active", chip.dataset.filter === listFilter);
     chip.onclick = () => {

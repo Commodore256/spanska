@@ -8314,3 +8314,10 @@ body.bg-space #view > section > p, body.bg-space #view > section > .lead, body.b
 @media (max-width: 480px) { .bk-more-l { display: none; } .bk-more-s { display: inline; } }
 [data-anim="off"] .bk *, [data-anim="off"] .bk { animation: none !important; transition: none !important; }
 [data-anim="off"] .bk-ok circle, [data-anim="off"] .bk-ok path { stroke-dashoffset: 0; }
+/* Mina kort: filtret Topp 1000 (samma lila som märkningen på korten) */
+.chip.top-chip { border-color: #9775fa; color: #5f3dc4; }
+.chip.top-chip b { margin-left: 4px; padding: 1px 7px; border-radius: 999px; background: rgba(151,117,250,.18); font-size: .8em; }
+#filters .chip.top-chip.active { background: linear-gradient(135deg, #9775fa, #7048e8); color: #fff; border-color: transparent; }
+#filters .chip.top-chip.active b { background: rgba(255,255,255,.25); }
+.chip.hidden { display: none; }
+[data-theme="dark"] .chip.top-chip:not(.active) { color: #d0bfff; }
