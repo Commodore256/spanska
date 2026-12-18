@@ -1,0 +1,678 @@
+"use strict";
+// =====================================================================
+//  📥 Smart import (experimentell)
+//  Lägg allt material i en korg – foton, PDF:er, text, filer (Word, Excel,
+//  CSV, Quizlet, Anki), läroboken, topp 1000, anteckningar, färdiga lekar
+//  eller egna ord – och tryck på en knapp. Appen väljer själv hur varje del
+//  ska läsas (1), kontrollerar korten tyst (2), slår ihop dubbletter (3),
+//  frågar på slutet var korten ska ligga (4) och fyller i artiklar och
+//  tips om oregelbundna verb (5). Den frågar bara det den måste, en fråga
+//  i taget, och säger till sist ungefär hur stor del av begreppen som kom med.
+//  Delen som läser, frågar och lägger till finns i inbox-run.js.
+// =====================================================================
+// Maxtak: så mycket som går att läsa på ett säkert sätt i en omgång
+const IB_MAX = { img: 20, pdf: 5, pdfMB: 18, text: 60000, textTotal: 150000, cards: 1000, book: 5, quality: 800 };
+let IB = { items: [] };   // korgen – bara i minnet (bilder och PDF:er är för stora för att sparas)
+let ibUid = 0;
+
+function ibOn() { return load("app.expInbox", true) !== false; }
+function ibAiOk() { return aiEnabled() && navigator.onLine; }
+
+// ---------- Källorna (ett sätt att importera = en knapp) ----------
+const IB_SRC = [
+  { id: "foto", icon: "📷", name: "Foto", desc: "Fota boken, glosor eller tavlan", ai: true, a: "#ff8787", b: "#e64980", sh: "#a61e4d" },
+  { id: "pdf", icon: "📄", name: "PDF", desc: "Glosblad, arbetsblad, kapitel", ai: true, a: "#ffa94d", b: "#f76707", sh: "#b9470a" },
+  { id: "text", icon: "📋", name: "Klistra in", desc: "Ordlista eller vanlig text", a: "#ffd43b", b: "#f59f00", sh: "#b77700" },
+  { id: "fil", icon: "📁", name: "Fil", desc: "Word, Excel, CSV, Quizlet, Anki", a: "#69db7c", b: "#2f9e44", sh: "#237a33" },
+  { id: "bok", icon: "📘", name: "Läroboken", desc: "Bok och kapitel – AI:n föreslår", ai: true, a: "#4dabf7", b: "#1c7ed6", sh: "#1864ab" },
+  { id: "topp", icon: "📚", name: "Topp 1000", desc: "De vanligaste orden", a: "#9775fa", b: "#7048e8", sh: "#4c2fb0",
+    show: () => isLanguage() && typeof TOP_LANGS !== "undefined" && TOP_LANGS.includes(cfg().lang) },
+  { id: "notes", icon: "🗒️", name: "Anteckningar", desc: "Det du skrivit i Notes", a: "#3bc9db", b: "#1098ad", sh: "#0b7285",
+    show: () => typeof notesAll === "function" && ibNoteTabs().length > 0 },
+  { id: "lekar", icon: "🃏", name: "Färdiga lekar", desc: "Appens egna glosor", a: "#f783ac", b: "#d6336c", sh: "#a61e4d",
+    show: () => typeof hasBuiltinDecks === "function" && hasBuiltinDecks() },
+  { id: "skriv", icon: "✍️", name: "Skriv själv", desc: "Ord för ord – tom ruta fylls i", a: "#748ffc", b: "#4c6ef5", sh: "#364fc7" }
+];
+const ibSrc = id => IB_SRC.find(s => s.id === id);
+
+// ---------- Uppskattningar och maxtak ----------
+function ibTextKind(text) {
+  const list = parseCardList(text);
+  if (list) return { kind: "list", n: list.length + (list.rest?.length || 0), list };
+  if (looksLikeWordList(text)) return { kind: "lines", n: String(text).split(/\r?\n/).filter(l => l.trim()).length };
+  return { kind: "prose", n: Math.max(5, Math.round(splitForExtract(text).length * 20)) };
+}
+function ibEst(it) {
+  switch (it.kind) {
+    case "img": return 30;
+    case "pdf": return Math.min(300, Math.round(20 + (it.data.it.size || 1e6) / 1048576 * 40));
+    case "text": return ibTextKind(it.data.text).n;
+    case "book": return it.data.n;
+    case "top": return it.data.n;
+    case "deck": return it.data.words.length;
+    case "pairs": return it.data.pairs.length;
+  }
+  return 10;
+}
+function ibTotals(items = IB.items) {
+  const t = { img: 0, pdf: 0, text: 0, book: 0, est: 0 };
+  for (const it of items) {
+    if (it.kind === "img") t.img++;
+    if (it.kind === "pdf") t.pdf++;
+    if (it.kind === "text") t.text += it.data.text.length;
+    if (it.kind === "book") t.book++;
+    t.est += ibEst(it);
+  }
+  return t;
+}
+// Lägger till det som får plats och säger till om resten
+function ibFits(newItems) {
+  const ok = [], why = new Set();
+  for (const it of newItems) {
+    const t = ibTotals([...IB.items, ...ok, it]);
+    if (t.img > IB_MAX.img) { why.add(`högst ${IB_MAX.img} bilder`); continue; }
+    if (t.pdf > IB_MAX.pdf) { why.add(`högst ${IB_MAX.pdf} PDF:er`); continue; }
+    if (t.text > IB_MAX.textTotal) { why.add(`högst ${IB_MAX.textTotal.toLocaleString("sv-SE")} tecken text`); continue; }
+    if (t.book > IB_MAX.book) { why.add(`högst ${IB_MAX.book} kapitel från läroboken`); continue; }
+    if (t.est > IB_MAX.cards) { why.add(`ungefär ${IB_MAX.cards} kort åt gången`); continue; }
+    ok.push(it);
+  }
+  if (why.size) toast(`🧺 Korgen tar ${[...why].join(" och ")}. ${ok.length ? "Resten fick inte plats" : "Det fick inte plats"} – gör kort av det du har först.`);
+  return ok;
+}
+function ibAdd(newItems, fromEl) {
+  const ok = ibFits(newItems.map(it => ({ id: ++ibUid, ...it })));
+  if (!ok.length) return false;
+  IB.items.push(...ok);
+  sfx("add");
+  if (fromEl && animOn()) ibFly(fromEl, ok[0].icon, ok.length);
+  setTimeout(ibDrawTray, fromEl && animOn() ? 420 : 0);
+  ibDrawGrid();
+  return true;
+}
+
+// ---------- Hjälpare för text ----------
+function ibHtmlText(html) {
+  const s = String(html || "").replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|div|li|h\d|blockquote|tr)>/gi, "\n").replace(/<li[^>]*>/gi, "- ").replace(/<[^>]+>/g, "");
+  const ta = document.createElement("textarea"); ta.innerHTML = s;
+  return ta.value.replace(/\n{3,}/g, "\n\n").trim();
+}
+function ibNoteTabs() {
+  if (typeof notesAll !== "function") return [];
+  const all = notesAll(), out = [];
+  const deckName = id => (typeof klDeck === "function" && klDeck(id)?.name) || "Kortlek";
+  for (const scope of Object.keys(all)) {
+    const doc = notesDoc(scope, all);
+    for (const t of doc.tabs) {
+      const text = ibHtmlText(t.html);
+      if (text.length >= 3) out.push({ key: scope + "|" + t.id, name: t.name || "Anteckningar", where: scope === "cfg" ? cfg().name : deckName(scope), text });
+    }
+  }
+  return out;
+}
+function ibFmtSize(b) { return b >= 1048576 ? (b / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(b / 1024)) + " kB"; }
+
+// ---------- Filer: Word (.docx), Excel (.xlsx), CSV/TSV, Quizlet, Anki, text ----------
+// .docx och .xlsx är zip-filer: läs innehållsförteckningen och packa upp med webbläsarens DecompressionStream
+async function ibUnzip(buf, want) {
+  const dv = new DataView(buf), u8 = new Uint8Array(buf), out = {};
+  let eocd = -1;
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 70000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error("Filen gick inte att öppna");
+  let p = dv.getUint32(eocd + 16, true);
+  const n = dv.getUint16(eocd + 10, true), dec = new TextDecoder();
+  for (let k = 0; k < n; k++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) break;
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+    const nlen = dv.getUint16(p + 28, true), xlen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+    const name = dec.decode(u8.subarray(p + 46, p + 46 + nlen));
+    p += 46 + nlen + xlen + clen;
+    if (!want(name)) continue;
+    const start = off + 30 + dv.getUint16(off + 26, true) + dv.getUint16(off + 28, true);
+    const raw = u8.subarray(start, start + csize);
+    if (method === 0) out[name] = dec.decode(raw);
+    else if (method === 8) {
+      if (typeof DecompressionStream === "undefined") throw new Error("Den här webbläsaren kan inte öppna Word- och Excel-filer");
+      const s = new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      out[name] = await new Response(s).text();
+    }
+  }
+  return out;
+}
+function ibXml(s) { return new DOMParser().parseFromString(s, "application/xml"); }
+async function ibDocx(buf) {
+  const f = await ibUnzip(buf, n => n === "word/document.xml");
+  const doc = ibXml(f["word/document.xml"] || "");
+  const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+  const txt = node => [...node.getElementsByTagNameNS(W, "*")].map(e => e.localName === "t" ? e.textContent : e.localName === "tab" ? "\t" : "").join("");
+  const lines = [], body = doc.getElementsByTagNameNS(W, "body")[0];
+  if (!body) return "";
+  for (const el2 of body.children) {
+    if (el2.localName === "p") lines.push(txt(el2));
+    else if (el2.localName === "tbl") {
+      // Tabeller (vanligt för glosor): varje rad blir "kolumn1 <tabb> kolumn2"
+      for (const tr of el2.getElementsByTagNameNS(W, "tr")) {
+        const cells = [...tr.getElementsByTagNameNS(W, "tc")].map(tc => [...tc.getElementsByTagNameNS(W, "p")].map(txt).join(" ").trim()).filter(Boolean);
+        if (cells.length) lines.push(cells.slice(0, 2).join("\t"));
+      }
+    }
+  }
+  return lines.join("\n");
+}
+async function ibXlsx(buf) {
+  const f = await ibUnzip(buf, n => n === "xl/sharedStrings.xml" || /^xl\/worksheets\/sheet1\.xml$/.test(n));
+  const S = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+  const shared = f["xl/sharedStrings.xml"] ? [...ibXml(f["xl/sharedStrings.xml"]).getElementsByTagNameNS(S, "si")].map(si => [...si.getElementsByTagNameNS(S, "t")].map(t => t.textContent).join("")) : [];
+  const sheet = ibXml(f["xl/worksheets/sheet1.xml"] || "<x/>");
+  const lines = [];
+  for (const row of sheet.getElementsByTagNameNS(S, "row")) {
+    const vals = [...row.getElementsByTagNameNS(S, "c")].map(c => {
+      const t = c.getAttribute("t"), v = c.getElementsByTagNameNS(S, "v")[0]?.textContent ?? "";
+      if (t === "s") return shared[Number(v)] || "";
+      if (t === "inlineStr") return [...c.getElementsByTagNameNS(S, "t")].map(x => x.textContent).join("");
+      return v;
+    }).map(x => String(x).trim()).filter(Boolean);
+    if (vals.length >= 2) lines.push(vals[0] + "\t" + vals[1]); else if (vals.length === 1) lines.push(vals[0]);
+  }
+  return ibDropHeader(lines).join("\n");
+}
+// CSV: gissa avgränsaren och ta de två första kolumnerna
+// Rubrikrad i en tabell ("term; översättning", "Spanska | Svenska") – ska inte bli ett kort
+const IB_HEADER = /^(term|terms|ord|ordet|glosa|glosor|word|words|begrepp|svenska|spanska|engelska|tyska|franska|italienska|portugisiska|översättning|translation|definition|förklaring|front|back|fråga|svar|question|answer|español|english|deutsch|français|italiano|português)$/i;
+function ibDropHeader(lines) {
+  const first = lines[0];
+  if (first) { const cells = first.split("\t").map(x => x.trim()); if (cells.length >= 2 && cells.slice(0, 2).every(x => IB_HEADER.test(x))) return lines.slice(1); }
+  return lines;
+}
+function ibCsv(text) {
+  const rows = String(text).split(/\r?\n/).filter(l => l.trim());
+  const cnt = ch => rows.slice(0, 20).reduce((n, r) => n + (r.split(ch).length - 1), 0);
+  const sep = ["\t", ";", ","].sort((a, b) => cnt(b) - cnt(a))[0];
+  const cells = r => {
+    const out = []; let cur = "", q = false;
+    for (let i = 0; i < r.length; i++) {
+      const ch = r[i];
+      if (ch === '"') { if (q && r[i + 1] === '"') { cur += '"'; i++; } else q = !q; }
+      else if (ch === sep && !q) { out.push(cur); cur = ""; }
+      else cur += ch;
+    }
+    out.push(cur);
+    return out.map(x => x.trim()).filter(Boolean);
+  };
+  return ibDropHeader(rows.map(r => { const c = cells(r); return c.length >= 2 ? c[0] + "\t" + c[1] : c[0] || ""; }).filter(Boolean)).join("\n");
+}
+async function ibReadFile(f) {
+  const name = f.name || "Fil", ext = (name.match(/\.([a-z0-9]+)$/i)?.[1] || "").toLowerCase();
+  if (/^image\//.test(f.type) || ["png", "jpg", "jpeg", "webp", "gif", "heic"].includes(ext)) {
+    const it = await photoItem(f);
+    return { kind: "img", src: "foto", icon: "📷", label: name, sub: "Bild", data: { it } };
+  }
+  if (isPdf(f)) {
+    const it = await photoItem(f);
+    return { kind: "pdf", src: "pdf", icon: "📄", label: name, sub: ibFmtSize(f.size || 0), data: { it } };
+  }
+  if (f.size > 8 * 1048576) throw new Error("Filen är för stor (max 8 MB)");
+  let text = "";
+  if (ext === "docx") text = await ibDocx(await f.arrayBuffer());
+  else if (ext === "xlsx") text = await ibXlsx(await f.arrayBuffer());
+  else if (["csv", "tsv"].includes(ext)) text = ibCsv(await f.text());
+  else if (["txt", "md", "text", "tab", ""].includes(ext) || /^text\//.test(f.type)) {
+    text = await f.text();
+    if (/<[a-z][^>]*>/i.test(text)) text = ibHtmlText(text);   // Anki-export kan ha HTML
+    // Quizlet: "term<tab>definition" per rad – eller allt på en rad med ; mellan korten
+    if (!/\n/.test(text.trim()) && text.includes(";") && text.includes("\t")) text = text.split(";").join("\n");
+  } else if (["doc", "xls", "ppt", "pptx", "odt", "pages", "numbers"].includes(ext)) {
+    throw new Error(`.${ext} går inte att läsa – spara som .docx, .xlsx, .csv eller PDF`);
+  } else text = await f.text();
+  text = text.replace(/\u0000/g, "").trim();
+  if (!text) throw new Error("Hittade ingen text i filen");
+  if (text.length > IB_MAX.text) text = text.slice(0, IB_MAX.text);
+  return { kind: "text", src: "fil", icon: { docx: "📝", xlsx: "📊", csv: "📊", tsv: "📊" }[ext] || "📁", label: name, sub: ibTextKindLabel(text), data: { text, name } };
+}
+function ibTextKindLabel(text) {
+  const k = ibTextKind(text);
+  return k.kind === "list" ? `Ordlista · ${k.n} rader` : k.kind === "lines" ? `Ordlista · ${k.n} rader` : `Text · ${text.length.toLocaleString("sv-SE")} tecken`;
+}
+
+// =====================================================================
+//  Vyn
+// =====================================================================
+function showInbox() {
+  if (!ibOn()) return showHome();
+  titleEl.textContent = "Smart import";
+  goBack = showHome; reopen = showInbox;
+  render("tpl-inbox", "inbox");
+  const sec = view.querySelector(".ib");
+  // Toppen: en liten portal som snurrar, rubrik och en rad om vad det är
+  const hero = el("div", "ib-hero");
+  hero.append(ibPortalEl("ib-portal sm"));
+  const ht = el("div", "ib-hero-tx");
+  const h = el("h2", "", "Smart import");
+  h.append(el("span", "ib-beta", "🧪 Experimentell"));
+  ht.append(h, el("p", "muted", "Lägg allt du har i korgen. Appen läser, sorterar och kontrollerar – och frågar bara det den måste."));
+  hero.append(ht);
+  const grid = el("div", "ib-grid"), tray = el("div", "ib-tray"), bar = el("div", "ib-send");
+  sec.append(hero, el("p", "ib-lead", "1. Välj hur du vill lägga in material"), grid, el("p", "ib-lead", "2. Korgen"), tray, bar);
+  // Dra och släpp filer var som helst på sidan
+  sec.addEventListener("dragover", e => { e.preventDefault(); sec.classList.add("drop"); });
+  sec.addEventListener("dragleave", e => { if (!sec.contains(e.relatedTarget)) sec.classList.remove("drop"); });
+  sec.addEventListener("drop", async e => {
+    e.preventDefault(); sec.classList.remove("drop");
+    const files = [...(e.dataTransfer?.files || [])];
+    if (!files.length) return;
+    const items = [];
+    for (const f of files) { try { items.push(await ibReadFile(f)); } catch (er) { toast(`⚠ ${f.name}: ${er.message || er}`); } }
+    if (items.length) ibAdd(items, tray);
+  });
+  ibDrawGrid(); ibDrawTray();
+}
+function ibDrawGrid() {
+  const grid = view.querySelector(".ib-grid");
+  if (!grid) return;
+  grid.replaceChildren();
+  IB_SRC.filter(s => !s.show || s.show()).forEach((s, i) => {
+    const b = el("button", "ib-src"); b.type = "button";
+    b.style.setProperty("--a", s.a); b.style.setProperty("--b", s.b); b.style.setProperty("--sh", s.sh); b.style.setProperty("--i", i);
+    const n = IB.items.filter(it => it.src === s.id).length;
+    b.append(el("span", "ib-src-ic", s.icon), el("b", "", s.name), el("small", "", s.desc));
+    if (n) b.append(el("span", "ib-src-n", String(n)));
+    const locked = s.ai && !ibAiOk();
+    if (locked) { b.classList.add("locked"); b.append(el("span", "ib-src-lock", "🔒 Kräver AI")); }
+    b.onclick = () => { if (locked) { toast("Den här delen behöver AI:n – logga in eller koppla AI under ⚙"); return; } playClass(b, "pop"); IB_SHEET[s.id](s, b); };
+    grid.append(b);
+  });
+}
+function ibDrawTray() {
+  const tray = view.querySelector(".ib-tray"), bar = view.querySelector(".ib-send");
+  if (!tray || !bar) return;
+  tray.replaceChildren();
+  const t = ibTotals();
+  if (!IB.items.length) {
+    const e = el("div", "ib-empty");
+    e.append(el("span", "ib-empty-ic", "🧺"), el("b", "", "Korgen är tom"), el("small", "", "Välj ett sätt ovan – du kan blanda hur många du vill, t.ex. tre foton, en PDF och ett kapitel från läroboken."));
+    tray.append(e);
+  } else {
+    const meter = el("div", "ib-meter");
+    const pct = Math.min(100, Math.round(100 * t.est / IB_MAX.cards));
+    meter.innerHTML = `<span>≈ <b>${t.est}</b> kort</span><i><em style="width:${pct}%"></em></i><small>max ${IB_MAX.cards}</small>`;
+    tray.append(meter);
+    const list = el("div", "ib-chips");
+    IB.items.forEach((it, i) => {
+      const c = el("div", "ib-chip");
+      c.style.setProperty("--i", i);
+      if (it.kind === "img") { const th = el("span", "ib-chip-th"); th.style.backgroundImage = `url("${it.data.it.data}")`; c.append(th); }
+      else c.append(el("span", "ib-chip-ic", it.icon));
+      const tx = el("span", "ib-chip-tx"); tx.append(el("b", "", it.label), el("small", "", it.sub || ""));
+      const x = el("button", "ib-chip-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Ta bort");
+      x.onclick = () => { c.classList.add("out"); setTimeout(() => { IB.items = IB.items.filter(y => y.id !== it.id); ibDrawTray(); ibDrawGrid(); }, animOn() ? 220 : 0); };
+      c.append(tx, x);
+      list.append(c);
+    });
+    tray.append(list);
+    const clear = el("button", "ib-clear", "Töm korgen"); clear.type = "button";
+    clear.onclick = () => { IB.items = []; ibDrawTray(); ibDrawGrid(); };
+    tray.append(clear);
+  }
+  bar.replaceChildren();
+  const go = el("button", "ib-go"); go.type = "button";
+  go.disabled = !IB.items.length;
+  go.innerHTML = `<span class="ib-go-ic"><svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z"/></svg></span>`;
+  const gt = el("span", "ib-go-tx");
+  gt.append(el("b", "", "Gör kort av allt"), el("small", "", IB.items.length ? `${IB.items.length} ${IB.items.length === 1 ? "del" : "delar"} · ≈ ${t.est} kort` : "Lägg något i korgen först"));
+  go.append(gt);
+  go.classList.toggle("ready", !!IB.items.length);
+  bar.classList.toggle("sticky", !!IB.items.length);
+  go.onclick = () => { if (IB.items.length) ibRun(); };
+  bar.append(go);
+}
+// Ett material flyger från knappen ner i korgen
+function ibFly(fromEl, icon, n = 1) {
+  const tray = view.querySelector(".ib-tray");
+  if (!tray || !fromEl?.getBoundingClientRect) return;
+  const a = fromEl.getBoundingClientRect(), b = tray.getBoundingClientRect();
+  const f = el("div", "ib-fly", icon || "✨");
+  if (n > 1) f.append(el("small", "", "×" + n));
+  document.body.append(f);
+  const x0 = a.left + a.width / 2 - 24, y0 = a.top + a.height / 2 - 24, x1 = b.left + b.width / 2 - 24, y1 = Math.min(innerHeight - 60, b.top + 30);
+  f.animate([
+    { transform: `translate(${x0}px, ${y0}px) scale(.6)`, opacity: 0 },
+    { transform: `translate(${(x0 + x1) / 2}px, ${Math.min(y0, y1) - 80}px) scale(1.25) rotate(-12deg)`, opacity: 1, offset: .45 },
+    { transform: `translate(${x1}px, ${y1}px) scale(.5) rotate(8deg)`, opacity: .2 }
+  ], { duration: 650, easing: "cubic-bezier(.4,.1,.3,1)" }).onfinish = () => { f.remove(); playClass(tray, "ib-gulp"); };
+}
+
+// ---------- Panelen för varje sätt (glider upp, frostat bakom) ----------
+function ibSheet(s, { body, okLabel, ready, onOk, note }) {
+  document.querySelectorAll(".ib-sheet-bg").forEach(x => x.remove());
+  const bg = el("div", "ib-sheet-bg"), sh = el("div", "ib-sheet");
+  sh.style.setProperty("--a", s.a); sh.style.setProperty("--b", s.b);
+  sh.setAttribute("role", "dialog"); sh.setAttribute("aria-label", s.name);
+  const head = el("div", "ib-sheet-h"), back = el("button", "ib-sheet-back", "‹ Alla sätt"); back.type = "button";
+  const ttl = el("div", "ib-sheet-t"); ttl.append(el("span", "ib-sheet-ic", s.icon), el("b", "", s.name));
+  head.append(back, ttl);
+  const foot = el("div", "ib-sheet-f"), ok = el("button", "ib-sheet-ok"); ok.type = "button";
+  foot.append(ok);
+  if (note) foot.prepend(el("small", "ib-sheet-note", note));
+  const bodyWrap = el("div", "ib-sheet-b"); bodyWrap.append(body);
+  sh.append(head, bodyWrap, foot);
+  bg.append(sh);
+  document.body.append(bg);
+  document.body.classList.add("ib-sheet-open");
+  requestAnimationFrame(() => bg.classList.add("show"));
+  const close = () => {
+    bg.classList.remove("show"); bg.classList.add("hide");
+    document.body.classList.remove("ib-sheet-open");
+    document.removeEventListener("keydown", key);
+    setTimeout(() => bg.remove(), animOn() ? 320 : 0);
+  };
+  const refresh = () => { const r = ready(); ok.disabled = !r; ok.classList.toggle("ready", !!r); ok.textContent = okLabel(); };
+  const key = e => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", key);
+  back.onclick = close;
+  bg.onclick = e => { if (e.target === bg) close(); };
+  ok.onclick = async () => {
+    if (ok.disabled) return;
+    ok.disabled = true; ok.classList.add("busy");
+    try { const items = await onOk(); if (items && items.length) { close(); setTimeout(() => ibAdd(items, ok.isConnected ? ok : view.querySelector(".ib-tray")), 10); return; } }
+    catch (e) { toast("⚠ " + (e.message || e)); }
+    ok.classList.remove("busy"); refresh();
+  };
+  refresh();
+  return { refresh, close, sh };
+}
+function ibField(label, input, hint) {
+  const f = el("label", "ib-field");
+  f.append(el("span", "ib-lab", label), input);
+  if (hint) f.append(el("small", "muted", hint));
+  return f;
+}
+function ibCheckRow(title, sub, on, onChange) {
+  const r = el("label", "ib-row" + (on ? " on" : ""));
+  const cb = el("input"); cb.type = "checkbox"; cb.checked = on;
+  const ck = el("span", "ib-ck"); ck.innerHTML = `<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+  const tx = el("span", "ib-row-tx"); tx.append(el("b", "", title)); if (sub) tx.append(el("small", "", sub));
+  cb.onchange = () => { r.classList.toggle("on", cb.checked); if (cb.checked) playClass(r, "ob-pop"); onChange(cb.checked); };
+  r.append(cb, ck, tx);
+  return r;
+}
+
+const IB_SHEET = {
+  foto(s, from) {
+    const shots = [], body = el("div", "ib-foto");
+    const left = () => IB_MAX.img - ibTotals().img - shots.length;
+    const btns = el("div", "ib-two");
+    const cam = el("button", "ib-big", "📷 Ta en bild"), pick = el("button", "ib-big", "🖼️ Välj bilder");
+    cam.type = pick.type = "button";
+    const inCam = el("input"); inCam.type = "file"; inCam.accept = "image/*"; inCam.setAttribute("capture", "environment"); inCam.hidden = true;
+    const inPick = el("input"); inPick.type = "file"; inPick.accept = "image/*"; inPick.multiple = true; inPick.hidden = true;
+    btns.append(cam, pick);
+    const thumbs = el("div", "ib-thumbs"), info = el("small", "muted ib-info");
+    body.append(btns, inCam, inPick, thumbs, info);
+    const draw = () => {
+      thumbs.replaceChildren();
+      shots.forEach((it, i) => {
+        const t = el("div", "ib-thumb"); t.style.backgroundImage = `url("${it.data}")`; t.style.setProperty("--i", i);
+        const x = el("button", "ib-thumb-x", "✕"); x.type = "button"; x.onclick = () => { shots.splice(i, 1); draw(); };
+        t.append(x, el("span", "", String(i + 1)));
+        thumbs.append(t);
+      });
+      info.textContent = `Du kan lägga till ${Math.max(0, left())} bilder till. Varje bild läses för sig, räknas och kontrolleras.`;
+      sheet.refresh();
+    };
+    const add = async files => {
+      for (const f of [...files]) {
+        if (left() <= 0) { toast(`Högst ${IB_MAX.img} bilder åt gången`); break; }
+        try { shots.push(await photoItem(f)); } catch (e) { toast("⚠ " + e.message); }
+      }
+      draw();
+    };
+    cam.onclick = () => inCam.click(); pick.onclick = () => inPick.click();
+    inCam.onchange = e => { add(e.target.files); e.target.value = ""; };
+    inPick.onchange = e => { add(e.target.files); e.target.value = ""; };
+    const sheet = ibSheet(s, { body, ready: () => shots.length > 0, okLabel: () => shots.length ? `Lägg i korgen (${shots.length} ${shots.length === 1 ? "bild" : "bilder"})` : "Välj eller ta en bild",
+      onOk: () => shots.map((it, i) => ({ kind: "img", src: "foto", icon: "📷", label: `Bild ${ibTotals().img + i + 1}`, sub: "Foto", data: { it } })) });
+    draw();
+  },
+  pdf(s) {
+    const pdfs = [], body = el("div");
+    const pick = el("button", "ib-big wide", "📄 Välj PDF:er"); pick.type = "button";
+    const inp = el("input"); inp.type = "file"; inp.accept = "application/pdf,.pdf"; inp.multiple = true; inp.hidden = true;
+    const list = el("div", "ib-list"), info = el("small", "muted ib-info");
+    body.append(pick, inp, list, info);
+    const left = () => IB_MAX.pdf - ibTotals().pdf - pdfs.length;
+    const draw = () => {
+      list.replaceChildren();
+      pdfs.forEach((it, i) => {
+        const r = el("div", "ib-file"); r.style.setProperty("--i", i);
+        r.append(el("span", "ib-file-ic pdf", "PDF"), el("b", "", it.name || "PDF"), el("small", "", ibFmtSize(it.size || 0)));
+        const x = el("button", "ib-chip-x", "✕"); x.type = "button"; x.onclick = () => { pdfs.splice(i, 1); draw(); };
+        r.append(x); list.append(r);
+      });
+      info.textContent = `Högst ${IB_MAX.pdfMB} MB per PDF och ${IB_MAX.pdf} PDF:er åt gången (${Math.max(0, left())} kvar). Långa PDF:er tar någon minut.`;
+      sheet.refresh();
+    };
+    pick.onclick = () => inp.click();
+    inp.onchange = async e => {
+      for (const f of [...e.target.files]) {
+        if (left() <= 0) { toast(`Högst ${IB_MAX.pdf} PDF:er åt gången`); break; }
+        try { pdfs.push(await photoItem(f)); } catch (er) { toast("⚠ " + er.message); }
+      }
+      e.target.value = ""; draw();
+    };
+    const sheet = ibSheet(s, { body, ready: () => pdfs.length > 0, okLabel: () => pdfs.length ? `Lägg i korgen (${pdfs.length} PDF)` : "Välj en PDF",
+      onOk: () => pdfs.map(it => ({ kind: "pdf", src: "pdf", icon: "📄", label: it.name || "PDF", sub: ibFmtSize(it.size || 0), data: { it } })) });
+    draw();
+  },
+  text(s) {
+    const body = el("div");
+    const ta = el("textarea", "ib-ta"); ta.rows = 10; ta.maxLength = IB_MAX.text;
+    ta.placeholder = isLanguage() ? "Klistra in en ordlista (t.ex. ”la casa – huset”, en per rad) eller en text – appen ser själv vilket det är." : "Klistra in begrepp med förklaringar, eller en text – appen ser själv vilket det är.";
+    const row = el("div", "ib-ta-row"), hint = el("span", "ib-hint"), cnt = el("small", "muted");
+    const paste = el("button", "ib-mini", "📋 Klistra in"); paste.type = "button";
+    row.append(hint, cnt, paste);
+    body.append(ta, row);
+    let tm = 0;
+    const upd = () => {
+      cnt.textContent = `${ta.value.length.toLocaleString("sv-SE")} / ${IB_MAX.text.toLocaleString("sv-SE")}`;
+      clearTimeout(tm);
+      tm = setTimeout(() => {
+        const t = ta.value.trim();
+        hint.className = "ib-hint";
+        if (!t) { hint.textContent = ""; return; }
+        const k = ibTextKind(t);
+        // (1) Appen väljer själv hur texten ska läsas – och visar det diskret
+        hint.textContent = k.kind === "list" ? `📋 Ordlista – ${k.n} rader läses in rad för rad` : k.kind === "lines" ? `📋 Ordlista utan avgränsare – AI:n tar med varje rad` : `📝 Löptext – AI:n plockar ut orden som är värda att kunna`;
+        hint.classList.add("in", k.kind);
+        sheet.refresh();
+      }, 250);
+      sheet.refresh();
+    };
+    ta.oninput = upd;
+    paste.onclick = async () => { try { const t = await navigator.clipboard.readText(); if (t) { ta.value = (ta.value ? ta.value + "\n" : "") + t; upd(); } } catch { toast("Tryck och håll i rutan och välj Klistra in"); } };
+    const sheet = ibSheet(s, { body, ready: () => ta.value.trim().length >= 2, okLabel: () => ta.value.trim() ? "Lägg i korgen" : "Klistra in något först",
+      onOk: () => { const text = ta.value.trim().slice(0, IB_MAX.text); return [{ kind: "text", src: "text", icon: "📋", label: `Text ${IB.items.filter(x => x.src === "text").length + 1}`, sub: ibTextKindLabel(text), data: { text } }]; } });
+    setTimeout(() => { if (matchMedia("(pointer:fine)").matches) ta.focus(); }, 300);
+    upd();
+  },
+  fil(s) {
+    const got = [], body = el("div");
+    const drop = el("label", "ib-drop");
+    const inp = el("input"); inp.type = "file"; inp.multiple = true; inp.hidden = true;
+    inp.accept = ".txt,.csv,.tsv,.md,.docx,.xlsx,text/plain,text/csv,application/pdf,.pdf,image/*";
+    drop.append(inp, el("span", "ib-drop-ic", "📁"), el("b", "", "Välj filer eller dra hit dem"), el("small", "", "Word (.docx) · Excel (.xlsx) · CSV · Quizlet- och Anki-export (.txt) · PDF · bilder"));
+    const list = el("div", "ib-list");
+    body.append(drop, list);
+    const draw = () => {
+      list.replaceChildren();
+      got.forEach((g, i) => {
+        const r = el("div", "ib-file" + (g.err ? " err" : g.item ? "" : " busy")); r.style.setProperty("--i", i);
+        r.append(el("span", "ib-file-ic", g.item?.icon || (g.err ? "⚠" : "⏳")), el("b", "", g.name), el("small", "", g.err ? g.err : g.item ? g.item.sub : "Läser…"));
+        const x = el("button", "ib-chip-x", "✕"); x.type = "button"; x.onclick = () => { got.splice(i, 1); draw(); };
+        r.append(x); list.append(r);
+      });
+      sheet.refresh();
+    };
+    const add = async files => {
+      for (const f of [...files]) {
+        const g = { name: f.name || "Fil" };
+        got.push(g); draw();
+        try { g.item = await ibReadFile(f); } catch (e) { g.err = e.message || String(e); }
+        draw();
+      }
+    };
+    inp.onchange = e => { add(e.target.files); e.target.value = ""; };
+    drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+    drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+    drop.addEventListener("drop", e => { e.preventDefault(); e.stopPropagation(); drop.classList.remove("over"); add(e.dataTransfer.files); });
+    const ok = () => got.filter(g => g.item);
+    const sheet = ibSheet(s, { body, ready: () => ok().length > 0, okLabel: () => ok().length ? `Lägg i korgen (${ok().length} ${ok().length === 1 ? "fil" : "filer"})` : "Välj en fil",
+      onOk: () => ok().map(g => g.item) });
+    draw();
+  },
+  bok(s) {
+    const lang = isLanguage(), maxN = lang ? 100 : 50, body = el("div", "ib-form");
+    const st = load(lsKey("bookForm"), null) || {};
+    const dl = el("datalist"); dl.id = "ibBooks";
+    (typeof bkBooks === "function" ? bkBooks() : []).forEach(b => { const o = document.createElement("option"); o.value = b; dl.append(o); });
+    const inBook = el("input", "ib-in"); inBook.placeholder = "Bokens namn"; inBook.setAttribute("list", "ibBooks"); inBook.value = st.book || "";
+    const inChap = el("input", "ib-in"); inChap.placeholder = "t.ex. 4  eller  Kapitel 4: En el restaurante";
+    const inTheme = el("input", "ib-in"); inTheme.placeholder = lang ? "t.ex. mat och restaurang (valfritt)" : "t.ex. marknadsföring (valfritt)";
+    const rng = el("input", "ib-rng"); rng.type = "range"; rng.min = 10; rng.max = maxN; rng.step = 5; rng.value = lang ? 30 : 15;
+    const nv = el("b", "ib-nv");
+    const upd = () => { nv.textContent = rng.value; rng.style.setProperty("--p", (100 * (rng.value - 10) / (maxN - 10)) + "%"); sheet.refresh(); };
+    const nRow = el("div", "ib-n"); nRow.append(el("span", "ib-lab", lang ? "Antal glosor" : "Antal begrepp"), nv, rng);
+    body.append(dl, ibField("📘 Bok", inBook), ibField("🔖 Kapitel", inChap), ibField("💡 Vad handlar kapitlet om?", inTheme, "Hjälper mycket om AI:n inte känner till boken"), nRow);
+    [inBook, inChap, inTheme].forEach(x => x.addEventListener("input", () => sheet.refresh()));
+    rng.oninput = upd;
+    const filled = () => !!(inBook.value.trim() || inChap.value.trim() || inTheme.value.trim());
+    const sheet = ibSheet(s, { body, ready: filled, okLabel: () => filled() ? `Lägg i korgen (${rng.value} ${lang ? "glosor" : "begrepp"})` : "Skriv bok och kapitel",
+      note: "AI:n kan inte se boken – den säger om den känner igen den, annars bygger listan på kapitlets tema.",
+      onOk: () => {
+        const d = { book: inBook.value.trim(), chap: inChap.value.trim(), theme: inTheme.value.trim(), n: Number(rng.value) };
+        save(lsKey("bookForm"), { ...st, book: d.book, n: d.n });
+        const name = [d.book, typeof bkChapLabel === "function" ? bkChapLabel(d.chap) : d.chap].filter(Boolean).join(" – ") || d.theme;
+        return [{ kind: "book", src: "bok", icon: "📘", label: name, sub: `≈ ${d.n} ${lang ? "glosor" : "begrepp"}`, data: d }];
+      } });
+    upd();
+  },
+  topp(s) {
+    const body = el("div", "ib-form");
+    const have = cards.filter(c => c.top).length, left = 1000 - have;
+    const rng = el("input", "ib-rng"); rng.type = "range"; rng.min = 10; rng.max = Math.max(10, left); rng.step = 10; rng.value = Math.min(100, Math.max(10, left));
+    const nv = el("b", "ib-nv"), prev = el("div", "ib-wprev");
+    const nRow = el("div", "ib-n"); nRow.append(el("span", "ib-lab", "Antal ord"), nv, rng);
+    body.append(el("p", "muted", have ? `Du har redan ${have} av de 1000 vanligaste orden. De som saknas läggs till i ordning – bara ordet, utan artikel.` : "De vanligaste orden först – det du har mest nytta av som ny. Bara ordet, utan artikel."), nRow, prev);
+    let list = null;
+    const upd = () => {
+      nv.textContent = rng.value; rng.style.setProperty("--p", (100 * (rng.value - 10) / Math.max(1, rng.max - 10)) + "%");
+      if (list) {
+        prev.replaceChildren();
+        ibTopPick(list, Number(rng.value)).slice(0, 8).forEach((w, i) => { const c = el("span", "ib-wchip"); c.style.setProperty("--i", i); c.append(el("b", "", w.w), document.createTextNode(" " + w.sv)); prev.append(c); });
+      }
+      sheet.refresh();
+    };
+    rng.oninput = upd;
+    topLoad(cfg().lang).then(l => { list = l; upd(); }).catch(() => { prev.textContent = "Ordlistan gick inte att hämta just nu."; });
+    const sheet = ibSheet(s, { body, ready: () => left > 0, okLabel: () => left > 0 ? `Lägg i korgen (${rng.value} ord)` : "Du har redan alla 1000",
+      onOk: () => [{ kind: "top", src: "topp", icon: "📚", label: `Topp 1000`, sub: `${rng.value} ord`, data: { n: Number(rng.value) } }] });
+    upd();
+  },
+  notes(s) {
+    const tabs = ibNoteTabs(), picked = new Set(), body = el("div", "ib-list");
+    tabs.forEach((t, i) => {
+      const r = ibCheckRow(`${t.name} · ${t.where}`, t.text.slice(0, 90).replace(/\s+/g, " ") + (t.text.length > 90 ? "…" : ""), false, on => { if (on) picked.add(t.key); else picked.delete(t.key); sheet.refresh(); });
+      r.style.setProperty("--i", i);
+      body.append(r);
+    });
+    const sheet = ibSheet(s, { body, ready: () => picked.size > 0, okLabel: () => picked.size ? `Lägg i korgen (${picked.size} ${picked.size === 1 ? "flik" : "flikar"})` : "Välj anteckningar",
+      onOk: () => tabs.filter(t => picked.has(t.key)).map(t => ({ kind: "text", src: "notes", icon: "🗒️", label: t.name, sub: ibTextKindLabel(t.text), data: { text: t.text.slice(0, IB_MAX.text) } })) });
+  },
+  lekar(s) {
+    const picked = new Set(), body = el("div", "ib-list");
+    BUILTIN_DECKS.forEach((d, i) => {
+      const n = visibleWords(d).length;
+      const r = ibCheckRow(d.name, `${n} glosor`, false, on => { if (on) picked.add(d.id); else picked.delete(d.id); sheet.refresh(); });
+      r.style.setProperty("--i", i); body.append(r);
+    });
+    const sheet = ibSheet(s, { body, ready: () => picked.size > 0, okLabel: () => picked.size ? `Lägg i korgen (${picked.size} ${picked.size === 1 ? "lek" : "lekar"})` : "Välj lekar",
+      onOk: () => BUILTIN_DECKS.filter(d => picked.has(d.id)).map(d => ({ kind: "deck", src: "lekar", icon: "🃏", label: d.name, sub: `${visibleWords(d).length} glosor`, data: { name: d.name, words: visibleWords(d) } })) });
+  },
+  skriv(s) {
+    const L = sideLabels(), lang = isLanguage(), body = el("div", "ib-write");
+    const head = el("div", "ib-wr-h"); head.append(el("small", "", lang ? L.es : L.sv), el("small", "", lang ? L.sv : L.es));
+    const rows = el("div", "ib-wr-rows");
+    body.append(el("p", "muted", "Skriv ett ord per rad. Lämnar du ena rutan tom fyller appen i den. Du kan också klistra in flera rader på en gång."), head, rows);
+    const val = () => [...rows.children].map(r => { const [a, b] = r.querySelectorAll("input"); return lang ? { es: a.value.trim(), sv: b.value.trim() } : { sv: a.value.trim(), es: b.value.trim() }; }).filter(p => p.es || p.sv);
+    const addRow = (a = "", b = "") => {
+      const r = el("div", "ib-wr-row"); r.style.setProperty("--i", rows.children.length % 8);
+      const i1 = el("input", "ib-in"), i2 = el("input", "ib-in");
+      i1.value = a; i2.value = b; i1.placeholder = lang ? L.es : L.sv; i2.placeholder = lang ? L.sv : L.es;
+      const onIn = () => { if (r === rows.lastElementChild && (i1.value || i2.value)) addRow(); sheet?.refresh(); };
+      i1.oninput = i2.oninput = onIn;
+      i1.addEventListener("paste", e => {
+        const t = e.clipboardData?.getData("text") || "";
+        if (!/\n/.test(t.trim())) return;
+        e.preventDefault();
+        const list = parseCardList(t);
+        const pairs = list ? list.map(p => lang ? [p.es, p.sv] : [p.sv, p.es]) : t.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => [l, ""]);
+        r.remove();
+        pairs.forEach(([x, y]) => addRow(x, y));
+        addRow(); sheet?.refresh();
+      });
+      r.append(i1, i2); rows.append(r);
+      return r;
+    };
+    addRow(); addRow(); addRow();
+    const sheet = ibSheet(s, { body, ready: () => val().length > 0, okLabel: () => val().length ? `Lägg i korgen (${val().length} ord)` : "Skriv minst ett ord",
+      onOk: () => [{ kind: "pairs", src: "skriv", icon: "✍️", label: "Egna ord", sub: `${val().length} ord`, data: { pairs: val() } }] });
+  }
+};
+// Topp 1000: de första orden som du inte redan har
+function ibTopPick(list, n) {
+  return list.filter(w => !cards.some(c => c.top === w.n || sameText(c.es, w.w))).slice(0, n);
+}
+
+// ---------- Startsidan: en ikon längst ner (experimentell) ----------
+function ibHomeIcon() {
+  const home = view.querySelector("section.home");
+  if (!home) return;
+  home.querySelector("#ibHome")?.remove();
+  if (!ibOn()) return;
+  const b = el("button", "ib-home"); b.id = "ibHome"; b.type = "button";
+  b.append(ibPortalEl("ib-portal xs"));
+  const tx = el("span", "ib-home-tx"); tx.append(el("b", "", "Smart import"), el("small", "", "Lägg in allt – appen gör resten"));
+  b.append(tx, el("span", "ib-beta", "Beta"));
+  b.onclick = () => { playClass(b, "pop"); showInbox(); };
+  home.append(b);
+}
+// Portalen: en ring som snurrar och en kärna som pulserar (används i toppen, på startsidan och när den laddar)
+function ibPortalEl(cls) {
+  const p = el("div", cls);
+  p.innerHTML = `<i class="ib-ring"></i><i class="ib-ring2"></i><i class="ib-core"><svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z"/></svg></i>`;
+  return p;
+}
+
+(function ibHooks() {
+  const prev = typeof klViewChange === "function" ? klViewChange : null;
+  window.klViewChange = function (name) {
+    if (prev) prev(name);
+    if (name === "home") setTimeout(ibHomeIcon, 0);
+    if (name === "settings") setTimeout(() => {
+      const t = document.getElementById("ibToggle");
+      if (!t || t._ib) return;
+      t._ib = true; t.checked = ibOn();
+      t.onchange = () => { save("app.expInbox", t.checked); toast(t.checked ? "🧪 Smart import finns längst ner på startsidan" : "Smart import är avstängd"); };
+    }, 0);
+  };
+  // Appen kan visa startsidan innan den här filen har laddats
+  setTimeout(() => { if (currentView === "home") ibHomeIcon(); }, 0);
+  // Tips (t.ex. oregelbundna verb) syns som en liten rad på kortet i Mina kort
+  if (typeof cardRow === "function") {
+    const prevRow = cardRow;
+    cardRow = function (c) {
+      const li = prevRow.apply(this, arguments);
+      if (c && c.tip && li?.querySelector) { const st = li.querySelector(".stats"); if (st && !st.querySelector(".ib-tip")) st.append(el("span", "ib-tip", "💡 " + c.tip)); }
+      return li;
+    };
+  }
+})();

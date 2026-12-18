@@ -54,6 +54,8 @@ const FILES = [
   "./top1000.js",
   "./onboard.js",
   "./textbook.js",
+  "./inbox.js",
+  "./inbox-run.js",
   "./top1000/es.txt",
   "./top1000/en.txt",
   "./top1000/de.txt",

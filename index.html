@@ -714,6 +714,12 @@
         <label class="switch"><input id="fabSmartToggle" type="checkbox" role="switch" aria-label="Smarta platser för AI och anteckningar"><span class="slider"></span></label>
       </div>
 
+      <h2>🧪 Experimentellt</h2>
+      <div class="setting-row">
+        <span class="setting-text"><b>📥 Smart import</b><small class="muted">Lägg in foton, PDF:er, text, filer och mer på en gång – appen sorterar, kontrollerar och frågar bara det den måste. Finns längst ner på startsidan. Testversion – kan ändras.</small></span>
+        <label class="switch"><input id="ibToggle" type="checkbox" role="switch" aria-label="Smart import"><span class="slider"></span></label>
+      </div>
+
       <h2>Övning</h2>
       <div class="setting-row">
         <span class="setting-text"><b>🎯 Rekommenderat för dig</b><small class="muted">Svara på frågorna om hur du pluggar igen, så markeras andra övningar i Öva. Eller visa hela välkomstguiden</small></span>
@@ -1124,6 +1130,11 @@
     </section>
   </template>
 
+  <!-- Smart import (inbox.js) -->
+  <template id="tpl-inbox">
+    <section class="ib"></section>
+  </template>
+
   <!-- Från läroboken (textbook.js) -->
   <template id="tpl-book">
     <section class="bk"></section>
@@ -1470,5 +1481,7 @@
   <script src="top1000.js"></script>
   <script src="onboard.js"></script>
   <script src="textbook.js"></script>
+  <script src="inbox.js"></script>
+  <script src="inbox-run.js"></script>
 </body>
 </html>

@@ -1,0 +1,675 @@
+"use strict";
+// =====================================================================
+//  📥 Smart import – körningen: läsa allt, sortera, kontrollera tyst,
+//  fråga det som behövs (en fråga i taget) och lägga till korten.
+//  Allt visas i ett frostat lager med en portal som "sväljer" materialet.
+// =====================================================================
+const IB_ART_EX = { es: ["el/la", "”libro – bok” → ”el libro – boken”"], de: ["der/die/das", "”Buch – bok” → ”das Buch – boken”"],
+  fr: ["le/la/l'", "”livre – bok” → ”le livre – boken”"], it: ["il/la/lo/l'", "”libro – bok” → ”il libro – boken”"], pt: ["o/a", "”livro – bok” → ”o livro – boken”"] };
+const IB_ARTS = /^(el|la|los|las|lo|un|una|unos|unas|der|die|das|den|dem|des|ein|eine|einen|einem|einer|le|les|une|du|il|gli|i|o|a|os|as|um|uma|the|an|att|en|ett)\s+/i;
+// Jämförelse utan stora bokstäver, accenter, skiljetecken och artiklar
+function ibNorm(s) {
+  let t = stripAccents(String(s || "").toLowerCase()).replace(/[¿?¡!.,;:"«»()\[\]…]/g, " ").replace(/\s+/g, " ").trim();
+  t = t.replace(/^l'\s*/, "");
+  for (let k = 0; k < 2; k++) t = t.replace(IB_ARTS, "");
+  return t;
+}
+function ibLev(a, b) {
+  if (a === b) return 0;
+  if (Math.abs(a.length - b.length) > 3) return 9;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+// Två översättningar som i praktiken är samma (bok/boken, stavfel)
+function ibSame(a, b) {
+  a = ibNorm(a); b = ibNorm(b);
+  if (!a || !b || a === b) return true;
+  const [s, l] = a.length <= b.length ? [a, b] : [b, a];
+  if (l.startsWith(s) && l.length - s.length <= 4) return true;
+  return ibLev(a, b) <= (s.length > 6 ? 2 : 1);
+}
+const ibWait = ms => new Promise(r => setTimeout(r, animOn() ? ms : 0));
+async function ibPool(tasks, n = 3) {
+  let i = 0;
+  await Promise.all(Array.from({ length: Math.min(n, tasks.length) }, async () => { while (i < tasks.length) { const k = i++; await tasks[k](); } }));
+}
+async function ibChatJson(prompt, timeout = 90000) {
+  const ai = aiConfig();
+  const r = await fetchJson(ai.url.replace(/\/+$/, ""), { method: "POST", headers: aiHeaders(ai),
+    body: JSON.stringify({ mode: "chat", messages: [{ role: "user", content: prompt }], cfg: aiCfgPayload(), name: mascotName(), web: false }) }, timeout);
+  const m = String(r?.text || "").match(/\{[\s\S]*\}/);
+  if (!m) throw new Error("AI:n svarade inte med JSON");
+  return JSON.parse(m[0]);
+}
+
+// =====================================================================
+//  Lagret som visas medan det arbetar
+// =====================================================================
+function ibStage(items) {
+  const bg = el("div", "ib-run"), blobs = el("div", "ob-blobs"); blobs.innerHTML = "<i></i><i></i><i></i><i></i>";
+  const card = el("div", "ib-run-card");
+  card.setAttribute("role", "dialog"); card.setAttribute("aria-modal", "true"); card.setAttribute("aria-label", "Smart import");
+  const top = el("div", "ib-run-top"), ttl = el("b", "", "Smart import"), x = el("button", "ib-run-x", "Avbryt"); x.type = "button";
+  top.append(ttl, x);
+  const stage = el("div", "ib-stage"), portal = ibPortalEl("ib-portal lg"), orbit = el("div", "ib-orbit"), burst = el("div", "ib-burst");
+  // Materialet cirklar runt portalen och sugs in när det är läst
+  const icons = items.slice(0, 10).map((it, i, arr) => {
+    const o = el("span", "ib-orb");
+    o.style.setProperty("--a", (360 / arr.length * i) + "deg");
+    o.append(el("i", "", it.icon));
+    orbit.append(o);
+    return o;
+  });
+  stage.append(orbit, portal, burst);
+  const count = el("div", "ib-count"), num = el("b", "", "0"); count.append(num, el("span", "", " kort hittills"));
+  const status = el("div", "ib-status"), barW = el("div", "ib-bar"), barI = el("i"); barW.append(barI);
+  const phases = el("div", "ib-phases");
+  const PH = ["Läser", "Sorterar", "Kontrollerar", "Klart"];
+  PH.forEach(p => phases.append(el("span", "", p)));
+  const detBtn = el("button", "ib-det-btn", "Visa detaljer"); detBtn.type = "button";
+  const det = el("ul", "ib-det hidden");
+  const rows = items.map(it => { const li = el("li"); li.append(el("span", "ib-det-ic", it.icon), el("span", "ib-det-l", it.label), el("span", "ib-det-s", "väntar")); det.append(li); return li; });
+  detBtn.onclick = () => { det.classList.toggle("hidden"); detBtn.textContent = det.classList.contains("hidden") ? "Visa detaljer" : "Dölj detaljer"; };
+  const body = el("div", "ib-run-body");
+  body.append(stage, count, status, barW, phases, detBtn, det);
+  card.append(top, body);
+  bg.append(blobs, card);
+  document.body.append(bg);
+  document.body.classList.add("ib-running");
+  requestAnimationFrame(() => bg.classList.add("show"));
+
+  let shown = 0, target = 0, raf = 0, lastSpawn = 0, spawned = 0, pct = 0;
+  const tick = () => {
+    shown += (target - shown) * .15;
+    if (Math.abs(target - shown) < .5) shown = target;
+    num.textContent = Math.round(shown);
+    if (shown !== target) raf = requestAnimationFrame(tick); else raf = 0;
+  };
+  const S = {
+    bg, card, body, x, cancelled: false,
+    text(t) {
+      if (status.dataset.t === t) return;
+      status.dataset.t = t;
+      const old = status.querySelector("span:not(.out)");
+      if (old) { old.classList.add("out"); setTimeout(() => old.remove(), 350); }
+      const s = el("span", "", t); status.append(s);
+    },
+    pct(p) { pct = Math.max(pct, Math.min(100, p)); barI.style.width = pct + "%"; },
+    phase(k) { [...phases.children].forEach((c, j) => { c.classList.toggle("on", j < k); c.classList.toggle("cur", j === k); }); },
+    // Nya kort: räknaren tickar och små kort flyger ut ur portalen
+    found(n) {
+      target += n;
+      if (!raf) raf = requestAnimationFrame(tick);
+      const now = performance.now();
+      if (!animOn() || spawned > 60) return;
+      for (let k = 0; k < Math.min(n, 4); k++) {
+        if (now - lastSpawn < 90 && k) break;
+        lastSpawn = now; spawned++;
+        const c = el("i", "ib-pcard");
+        const ang = (Math.random() * 140 + 20) * Math.PI / 180;
+        c.style.setProperty("--x", Math.round(Math.cos(ang) * (110 + Math.random() * 40)) + "px");
+        c.style.setProperty("--y", Math.round(Math.sin(ang) * 70 + 60) + "px");
+        c.style.setProperty("--r", Math.round(Math.random() * 60 - 30) + "deg");
+        c.style.animationDelay = (k * 70) + "ms";
+        burst.append(c);
+        setTimeout(() => c.remove(), 1300 + k * 70);
+      }
+    },
+    item(i, state, msg) {
+      const r = rows[i]; if (!r) return;
+      r.className = state; r.querySelector(".ib-det-s").textContent = msg || "";
+      const o = icons[i];
+      if (o && (state === "done" || state === "warn")) { o.classList.add(state === "done" ? "in" : "in warn"); playClass(portal, "ib-flash"); }
+      if (o && state === "busy") o.classList.add("busy");
+    },
+    setCount(n) { target = n; if (!raf) raf = requestAnimationFrame(tick); },
+    // Frågeläge och slutläge: portalen krymper och flyttar upp
+    mode(m) { card.classList.toggle("q", m === "q"); card.classList.toggle("done", m === "done"); },
+    clear() { body.replaceChildren(); },
+    close() {
+      bg.classList.remove("show"); bg.classList.add("hide");
+      document.body.classList.remove("ib-running");
+      setTimeout(() => bg.remove(), animOn() ? 420 : 0);
+    }
+  };
+  x.onclick = async () => {
+    if (S.finished) return S.close();
+    const ok = await confirmDialog({ title: "Avbryta importen?", text: "Inget läggs till. Det du har i korgen finns kvar.", ok: "Avbryt importen", cancel: "Fortsätt", icon: "📥" });
+    if (ok) { S.cancelled = true; S.close(); }
+  };
+  return S;
+}
+
+// =====================================================================
+//  Läsa varje del. Ger { terms, expected, found, miss, guess }
+// =====================================================================
+function ibListLines(text) {
+  return String(text).split(/\r?\n/).map(l => l.trim()).filter(l => l && !LIST_HEAD.test(l) && !LIST_CHAP.test(l));
+}
+// En text: appen väljer själv hur den ska läsas (1)
+async function ibFromText(text, onFound) {
+  const list = parseCardList(text);
+  if (list) {
+    const terms = list.map(t => ({ es: t.es, sv: t.sv }));
+    onFound(terms.length);
+    const rest = (list.rest || []).filter(l => l.length > 1);
+    let resolved = 0;
+    if (rest.length && ibAiOk()) {
+      try { const t = await aiListAll(rest.join("\n")); terms.push(...t); resolved = Math.min(t.length, rest.length); onFound(t.length); } catch (e) { console.warn(e); }
+    }
+    const lost = rest.length - resolved;
+    return { terms, expected: list.length + rest.length, found: list.length + resolved, miss: lost > 0 ? `${lost} ${lost === 1 ? "rad" : "rader"} gick inte att tolka` : null, how: "list" };
+  }
+  if (!ibAiOk()) {
+    const t = localExtract(text);
+    onFound(t.length);
+    return { terms: t, expected: t.length, found: t.length, how: "local" };
+  }
+  if (looksLikeWordList(text)) {
+    const lines = ibListLines(text).length;
+    const t = await aiListAll(text);
+    onFound(t.length);
+    const lost = Math.max(0, lines - t.length);
+    return { terms: t, expected: lines, found: Math.min(lines, t.length), miss: lost > 1 ? `ungefär ${lost} rader kom inte med` : null, how: "lines" };
+  }
+  // Löptext: delas i bitar, AI:n plockar ut orden i varje bit
+  const parts = splitForExtract(text), out = new Array(parts.length);
+  let failed = 0;
+  await ibPool(parts.map((p, k) => async () => {
+    try { out[k] = await aiExtract(p); onFound(out[k].length); } catch (e) { console.warn(e); out[k] = []; failed++; }
+  }), 3);
+  const terms = out.flat(), ok = parts.length - failed, avg = ok ? terms.length / ok : 15;
+  return { terms, expected: terms.length + Math.round(failed * avg), found: terms.length, miss: failed ? `${failed} av ${parts.length} delar av texten kunde inte läsas` : null, how: "prose" };
+}
+// Foto eller PDF: läs av, räkna, leta upp det som saknas – och läs sedan texten
+async function ibFromScan(it, onFound, onStep) {
+  const ai = aiConfig(), x = it.data.it;
+  const r = await fetchJson(ai.url.replace(/\/+$/, ""), { method: "POST", headers: aiHeaders(ai),
+    body: JSON.stringify({ mode: "ocr", images: x.kind === "img" ? [x.data] : [], pdfs: x.kind === "pdf" ? [x.data] : [], cfg: aiCfgPayload() }) }, x.kind === "pdf" ? 420000 : 150000);
+  let text = String(r.text || "").trim();
+  const count = Number.isFinite(r.count) && r.count > 0 ? r.count : null;
+  if (!text) return { terms: [], expected: count || 10, found: 0, miss: "ingen text hittades" };
+  if (count && phPairs(text) < count) {
+    onStep?.("Letar efter ord som saknas…");
+    try { const add = await phMissing({ it: x, text, count }); if (add.length) text += "\n" + add.join("\n"); } catch (e) { console.warn(e); }
+  }
+  const res = await ibFromText(text, onFound);
+  res.text = text;
+  if (count) {
+    res.expected = count;
+    res.found = Math.min(res.terms.length, count);
+    const lost = count - res.found;
+    res.miss = lost > 0 ? `${lost} av ${count} ${lost === 1 ? "begrepp" : "begrepp"} hittades inte` : null;
+  }
+  if (r.cut) res.miss = (res.miss ? res.miss + ", " : "") + "klipptes av på slutet (för lång)";
+  return res;
+}
+async function ibFromBook(d, onFound) {
+  const lang = isLanguage(), batch = lang ? 40 : 20, words = [];
+  let known = null, theme = "";
+  for (let round = 0; round < Math.ceil(d.n / batch) && words.length < d.n; round++) {
+    const got = await bkAsk({ ...d, n: Math.min(batch, d.n - words.length), exclude: [...words.map(w => lang ? w.es : w.sv), ...cards.slice(0, 60).map(c => lang ? c.es : c.sv)].filter(Boolean) });
+    if (known === null) { known = got.known; theme = got.theme; }
+    const add = got.words.filter(w => !words.some(x => sameText(x.es, w.es) || sameText(x.sv, w.sv)));
+    words.push(...add); onFound(add.length);
+    if (!add.length) break;
+  }
+  if (d.book) bkRemember(d.book);
+  return { terms: words, expected: d.n, found: Math.min(words.length, d.n), miss: words.length < d.n ? `AI:n hittade ${words.length} av ${d.n}` : null, known, theme, guess: true };
+}
+async function ibReadItem(it, onFound, onStep) {
+  switch (it.kind) {
+    case "img": case "pdf": return ibFromScan(it, onFound, onStep);
+    case "text": { const r = await ibFromText(it.data.text, onFound); r.text = it.data.text; return r; }
+    case "book": return ibFromBook(it.data, onFound);
+    case "top": {
+      const l = await topLoad(cfg().lang), pick = ibTopPick(l, it.data.n);
+      onFound(pick.length);
+      return { terms: pick.map(w => ({ es: w.w, sv: w.sv, top: w.n, noArt: true })), expected: pick.length, found: pick.length };
+    }
+    case "deck": onFound(it.data.words.length); return { terms: it.data.words.map(([es, sv]) => ({ es, sv })), expected: it.data.words.length, found: it.data.words.length };
+    case "pairs": onFound(it.data.pairs.length); return { terms: it.data.pairs.map(p => ({ ...p })), expected: it.data.pairs.length, found: it.data.pairs.length };
+  }
+  return { terms: [], expected: 0, found: 0 };
+}
+
+// =====================================================================
+//  Tyst kontroll (2) + artiklar och verbtips (5) – flera kort per anrop
+// =====================================================================
+async function ibQualityBatch(rows, c) {
+  const lang = isLanguage(c), L = lang ? langInfo(c).name.toLowerCase() : "";
+  const art = lang && IB_ART_EX[c.lang];
+  if (lang) {
+    const input = rows.map((t, i) => ({ i, es: t.es || "", sv: t.sv || "", ...(t.noArt ? { art: false } : {}) }));
+    const prompt = `Du kontrollerar nya glosor (${L} ↔ svenska) åt en svensk gymnasieelev. Varje rad har "i", "es" (${L}) och "sv" (svenska). Ett fält kan vara tomt.
+Gör så här, noggrant:
+1. Fyll i ett tomt fält med den vanligaste betydelsen.
+2. Rätta tydliga stavfel och saknade accenter eller specialtecken i båda fälten.
+${art ? `3. Substantiv på ${L} utan artikel: lägg till bestämd artikel (${art[0]}) och skriv svenskan i bestämd form så att paret motsvarar varandra, t.ex. ${art[1]}. Hoppa över rader med "art": false, ord som redan har artikel, verb, adjektiv och fraser.` : "3. (Inga artiklar behövs.)"}
+4. Ändra INTE betydelsen. Verkar en översättning fel eller missvisande: ge förslag i "esFix" eller "svFix" och förklara kort i "note" (max 12 ord) – ändra den inte själv i "set".
+5. Oregelbundna verb: skriv ett kort tips i "tip" (max 8 ord, t.ex. "oregelbundet: tengo, tienes").
+Svara BARA med JSON, ingen annan text. Ta bara med rader som ska ändras eller behöver något:
+{"set":[{"i":0,"es":"...","sv":"..."}],"warn":[{"i":0,"esFix":null,"svFix":null,"note":"..."}],"tip":[{"i":0,"tip":"..."}]}
+Raderna:
+${JSON.stringify(input)}`;
+    return ibChatJson(prompt);
+  }
+  const input = rows.map((t, i) => ({ i, begrepp: t.sv || "", forklaring: t.es || "" }));
+  const prompt = `Du kontrollerar nya begreppskort i ämnet ${c.name} åt en svensk gymnasieelev. Varje rad har "i", "begrepp" och "forklaring". Ett fält kan vara tomt.
+1. Saknas förklaring: skriv en kort, korrekt förklaring på svenska (max 25 ord) som inte innehåller begreppet självt.
+2. Saknas begrepp: skriv begreppet som förklaringen beskriver.
+3. Rätta tydliga stavfel i begreppet.
+4. Är en förklaring fel eller missvisande: ge en bättre i "forklaringFix" och säg kort vad som var fel i "note" (max 12 ord) – ändra den inte själv.
+Svara BARA med JSON, ingen annan text. Ta bara med rader som ska ändras eller behöver något:
+{"set":[{"i":0,"begrepp":"...","forklaring":"..."}],"warn":[{"i":0,"forklaringFix":"...","note":"..."}]}
+Raderna:
+${JSON.stringify(input)}`;
+  const r = await ibChatJson(prompt);
+  return {
+    set: (r.set || []).map(x => ({ i: x.i, sv: x.begrepp, es: x.forklaring })),
+    warn: (r.warn || []).map(x => ({ i: x.i, esFix: x.forklaringFix || null, svFix: null, note: x.note })),
+    tip: []
+  };
+}
+async function ibQuality(terms, S, stats, from, span) {
+  const c = cfg(), lang = isLanguage(c);
+  if (!ibAiOk()) {
+    // Utan AI: fyll bara i sidor som saknas (gratisöversättning för språk)
+    if (lang && terms.some(t => !t.sv || !t.es)) { S.text("Översätter ord som saknar översättning…"); await translateTerms(terms); }
+    terms.forEach(t => { t.check = (!t.sv || !t.es) ? { status: "warn", note: "Översättning saknas – skriv in den själv." } : { status: "unchecked" }; });
+    return;
+  }
+  const todo = terms.slice(0, IB_MAX.quality), size = lang ? 25 : 12, batches = [];
+  for (let i = 0; i < todo.length; i += size) batches.push(todo.slice(i, i + size));
+  let done = 0;
+  const clip = v => String(v || "").trim().slice(0, 300);
+  await ibPool(batches.map(rows => async () => {
+    if (S.cancelled) return;
+    let r = null;
+    try { r = await ibQualityBatch(rows, c); } catch (e) { console.warn("Kontrollen", e); }
+    if (r) {
+      for (const s of (Array.isArray(r.set) ? r.set : [])) {
+        const t = rows[s.i]; if (!t) continue;
+        const es = clip(s.es), sv = clip(s.sv);
+        const oldEs = t.es, oldSv = t.sv;
+        if (es) t.es = es; if (sv) t.sv = sv;
+        if (es && oldEs && es !== oldEs) { if (ibNorm(es) === ibNorm(oldEs) && es.length > oldEs.length) stats.articles++; else stats.fixed++; }
+        else if (sv && oldSv && sv !== oldSv && !(es && es !== oldEs)) stats.fixed++;
+        if ((!oldEs && es) || (!oldSv && sv)) stats.filled++;
+      }
+      for (const w of (Array.isArray(r.warn) ? r.warn : [])) {
+        const t = rows[w.i]; if (!t) continue;
+        const esFix = w.esFix && !sameText(w.esFix, t.es) ? clip(w.esFix) : null, svFix = w.svFix && !sameText(w.svFix, t.sv) ? clip(w.svFix) : null;
+        if (esFix || svFix || w.note) { t.check = { status: "warn", byAi: true, esFix, svFix, note: w.note ? clip(w.note).slice(0, 140) : null }; stats.warn++; }
+      }
+      for (const p of (Array.isArray(r.tip) ? r.tip : [])) { const t = rows[p.i]; if (t && p.tip) { t.tip = clip(p.tip).slice(0, 60); stats.tips++; } }
+      rows.forEach(t => { if (!t.check) t.check = (t.sv && t.es) ? { status: "ok", byAi: true } : { status: "warn", byAi: true, note: "Kunde inte fylla i den andra sidan – skriv in den själv." }; });
+    } else rows.forEach(t => { if (!t.check) t.check = { status: "unchecked" }; });
+    done++;
+    S.pct(from + span * done / batches.length);
+    S.text(`Kontrollerar korten… ${Math.min(todo.length, done * size)} av ${todo.length}`);
+  }), 3);
+  terms.slice(IB_MAX.quality).forEach(t => { if (!t.check) t.check = { status: "unchecked" }; });
+}
+
+// =====================================================================
+//  Frågorna – en i taget
+// =====================================================================
+function ibAsk(S, { say, title, sub, options, extra, mood = "think", same }) {
+  return new Promise(resolve => {
+    S.clear(); S.mode("q");
+    const q = el("div", "ib-q");
+    if (typeof obSay === "function") q.append(obSay(say, mood));
+    q.append(el("h2", "ib-q-h", title));
+    if (sub) q.append(sub);
+    const opts = el("div", "ib-q-opts");
+    let sameCb = null;
+    options.forEach((o, i) => {
+      const b = el("button", "ob-opt ib-q-opt"); b.type = "button"; b.style.setProperty("--i", i);
+      const m = String(o.label).match(/^(\S+)\s(.*)$/);
+      b.append(el("span", "ob-opt-ic", m ? m[1] : "•"));
+      const tx = el("span", "ob-opt-tx"); tx.append(document.createTextNode(m ? m[2] : o.label));
+      if (o.sub) tx.append(el("small", "ib-q-sub", o.sub));
+      b.append(tx);
+      b.onclick = () => {
+        b.classList.add("on"); sfx("select");
+        opts.querySelectorAll("button").forEach(x => x.disabled = true);
+        setTimeout(() => resolve({ value: o.value, same: !!sameCb?.checked }), animOn() ? 380 : 0);
+      };
+      opts.append(b);
+    });
+    q.append(opts);
+    if (extra) q.append(extra);
+    if (same) {
+      const lab = el("label", "ib-same"); sameCb = el("input"); sameCb.type = "checkbox";
+      lab.append(sameCb, el("span", "", same));
+      q.append(lab);
+    }
+    S.body.append(q);
+  });
+}
+
+// =====================================================================
+//  Huvudflödet
+// =====================================================================
+async function ibRun() {
+  const items = IB.items.slice(), c = cfg(), lang = isLanguage(c);
+  if (!items.length) return;
+  const S = ibStage(items);
+  const stats = { fixed: 0, articles: 0, tips: 0, warn: 0, filled: 0, dupe: 0, merged: 0, had: 0 };
+  const reads = new Array(items.length);
+  let foundTotal = 0;
+  S.phase(0); S.pct(2);
+  S.text(items.length === 1 ? `Läser ${items[0].label.toLowerCase()}…` : `Läser ${items.length} delar…`);
+
+  // ---------- 1. Läsa allt (tre åt gången) ----------
+  let done = 0;
+  await ibPool(items.map((it, i) => async () => {
+    if (S.cancelled) return;
+    S.item(i, "busy", "läser…");
+    const onFound = n => { foundTotal += n; S.found(n); };
+    const onStep = t => { S.text(`${it.label}: ${t.toLowerCase()}`); S.item(i, "busy", t.toLowerCase()); };
+    if (it.kind === "img" || it.kind === "pdf") S.text(`Läser av ${it.kind === "pdf" ? "PDF:en" : it.label.toLowerCase()} och räknar begreppen…`);
+    else if (it.kind === "book") S.text(`Bläddrar i ${it.label}…`);
+    try {
+      reads[i] = await ibReadItem(it, onFound, onStep);
+      const r = reads[i];
+      S.item(i, r.miss ? "warn" : "done", `${r.terms.length} ${r.terms.length === 1 ? "kort" : "kort"}${r.miss ? " · " + r.miss : ""}`);
+    } catch (e) {
+      console.warn("Läsningen", it, e);
+      reads[i] = { terms: [], expected: ibEst(it), found: 0, miss: "kunde inte läsas" + (e?.message ? ` (${String(e.message).slice(0, 60)})` : "") };
+      S.item(i, "warn", "kunde inte läsas");
+    }
+    done++;
+    S.pct(5 + 50 * done / items.length);
+    if (done < items.length) S.text(`Läst ${done} av ${items.length} delar…`);
+  }), 3);
+  if (S.cancelled) return;
+
+  // ---------- 2. Sortera: rensa, ta bort dubbletter (3) ----------
+  S.phase(1); S.text("Sorterar och letar dubbletter…"); S.pct(57);
+  await ibWait(400);
+  let terms = [];
+  reads.forEach((r, i) => (r?.terms || []).forEach(t => {
+    const es = String(t.es || "").trim().slice(0, 300), sv = String(t.sv || "").trim().slice(0, 300);
+    if (es || sv) terms.push({ es, sv, top: t.top || null, noArt: !!t.noArt, from: i });
+  }));
+  if (!terms.length) return ibFail(S, reads, items);
+  // Språk jämförs på ordet (och betydelsen), ämnen på begreppet
+  const key = lang ? "es" : "sv";
+  const dedupe = (list, countAs) => {
+    const out = [];
+    for (const t of list) {
+      const kf = ibNorm(t[key]) || ibNorm(lang ? t.sv : t.es);
+      const hit = out.find(o => (ibNorm(o[key]) || ibNorm(lang ? o.sv : o.es)) === kf && (!lang || ibSame(o.sv, t.sv)));
+      if (hit) {
+        stats[countAs]++;
+        if (!hit.top && t.top) hit.top = t.top;
+        if (!hit.es && t.es) hit.es = t.es; if (!hit.sv && t.sv) hit.sv = t.sv;
+        continue;
+      }
+      out.push(t);
+    }
+    return out;
+  };
+  terms = dedupe(terms, "dupe");
+  // Kort som redan finns (samma ord och samma betydelse) hoppas över tyst
+  const existing = t => {
+    const kf = ibNorm(t[key]);
+    if (kf) return cards.find(cd => ibNorm(cd[key]) === kf && (!lang || ibSame(cd.sv, t.sv)));
+    const other = ibNorm(lang ? t.sv : t.es);
+    return other ? cards.find(cd => ibNorm(lang ? cd.sv : cd.es) === other) : null;
+  };
+  const preHad = [];
+  terms = terms.filter(t => { const ex = existing(t); if (ex) { preHad.push({ t, ex }); return false; } return true; });
+  S.pct(62);
+
+  // ---------- 3. Kontrollera tyst (2) och fyll i artiklar/tips (5) ----------
+  S.phase(2);
+  if (terms.length) {
+    S.text(ibAiOk() ? `Kontrollerar ${terms.length} kort…` : "Gör i ordning korten…");
+    await ibQuality(terms, S, stats, 62, 28);
+    if (S.cancelled) return;
+  }
+  // Efter rättningen kan fler bli lika – kör dubblettkollen igen
+  terms = dedupe(terms, "merged");
+  const had = [...preHad];
+  terms = terms.filter(t => { const ex = existing(t); if (ex) { had.push({ t, ex }); return false; } return true; });
+  stats.had = had.length;
+  // Nästan samma som ett kort du har: samma ord men annan betydelse, eller ett stavfel
+  const near = [];
+  for (const t of lang ? terms : []) {
+    const ne = ibNorm(t.es), ns = ibNorm(t.sv);
+    let ex = null, kind = null;
+    if (ne && (ex = cards.find(cd => ibNorm(cd.es) === ne))) kind = "meaning";
+    else if (lang && ns && ne.length > 3 && (ex = cards.find(cd => ibNorm(cd.sv) === ns && ibLev(ibNorm(cd.es), ne) <= 2))) kind = "spelling";
+    if (ex && kind) near.push({ t, ex, kind });
+  }
+  S.pct(92);
+
+  // ---------- 4. Frågorna, en i taget ----------
+  let sameAns = {};
+  for (let k = 0; k < near.length; k++) {
+    if (S.cancelled) return;
+    const n = near[k];
+    if (sameAns[n.kind]) { n.choice = sameAns[n.kind]; continue; }
+    const L = sideLabels(c);
+    const pair = (a, b) => { const p = el("span", "ib-pair"); p.append(el("b", "", a || "–"), el("span", "", " – "), el("span", "", b || "–")); return p; };
+    const sub = el("div", "ib-cmp");
+    const oldB = el("div", "ib-cmp-c old"), newB = el("div", "ib-cmp-c new");
+    oldB.append(el("small", "", "Du har redan"), pair(lang ? n.ex.es : n.ex.sv, lang ? n.ex.sv : n.ex.es));
+    newB.append(el("small", "", "Nytt från materialet"), pair(lang ? n.t.es : n.t.sv, lang ? n.t.sv : n.t.es));
+    sub.append(oldB, newB);
+    const left = near.length - k - 1, sameLeft = near.slice(k + 1).filter(x => x.kind === n.kind).length;
+    const ans = n.kind === "meaning"
+      ? await ibAsk(S, { say: left ? `En snabb fråga till (${k + 1} av ${near.length})` : "En snabb fråga innan jag lägger till korten", title: `”${lang ? n.t.es : n.t.sv}” finns redan med en annan ${lang ? "översättning" : "förklaring"}`, sub,
+        options: [{ label: "✨ Behåll båda", value: "both", sub: "Ordet har två betydelser" }, { label: "🔄 Byt till den nya", value: "replace", sub: "Uppdatera kortet du har" }, { label: "↩️ Behåll min gamla", value: "skip", sub: "Hoppa över det nya" }],
+        same: sameLeft ? `Gör samma för de ${sameLeft} andra liknande` : null })
+      : await ibAsk(S, { say: "Två stavningar – vilken är rätt?", title: `Nästan samma ord: vilken stavning stämmer?`, sub,
+        options: [{ label: `✔️ ${lang ? n.ex.es : n.ex.sv}`, value: "skip", sub: "Den du redan har" }, { label: `✔️ ${lang ? n.t.es : n.t.sv}`, value: "replace", sub: "Den nya – rätta kortet du har" }, { label: "✨ Behåll båda", value: "both" }],
+        same: sameLeft ? `Gör samma för de ${sameLeft} andra` : null });
+    n.choice = ans.value;
+    if (ans.same) sameAns[n.kind] = ans.value;
+  }
+  // Var korten ska ligga (4): frågas alltid sist
+  const nearSkip = new Set(near.filter(n => n.choice === "skip").map(n => n.t));
+  const nearRepl = near.filter(n => n.choice === "replace");
+  const fresh = terms.filter(t => !nearSkip.has(t) && !nearRepl.some(n => n.t === t));
+  const guessName = ibGuessName(items, reads);
+  const nameIn = el("input", "ib-in ib-deckname"); nameIn.value = guessName; nameIn.maxLength = 60;
+  const nameF = el("label", "ib-deckname-f"); nameF.append(el("span", "", "🗂️ Kortlekens namn"), nameIn);
+  const hasDecks = typeof klDecks === "function";
+  let dest = "mine";
+  const total = fresh.length + nearRepl.length + had.length + near.filter(n => n.choice === "skip").length;
+  if (hasDecks) {
+    const ans = await ibAsk(S, { mood: "happy", say: `Allt klart! ${fresh.length} nya kort${had.length ? ` (och ${had.length} som du redan hade)` : ""}.`,
+      title: "Var vill du ha korten?",
+      options: [{ label: "📝 I Mina kort", value: "mine", sub: "Där du övar på allt" }, { label: "🗂️ I en egen kortlek", value: "deck", sub: "Bara i kortleken – bra för ett kapitel" }, { label: "✨ Båda", value: "both", sub: "I Mina kort och i en kortlek" }],
+      extra: nameF });
+    dest = ans.value;
+  }
+  if (S.cancelled) return;
+
+  // ---------- 5. Lägg till ----------
+  S.clear(); S.mode("");
+  const apply = el("div", "ib-apply"); apply.append(ibPortalEl("ib-portal lg"), el("p", "ib-status-s", "Lägger till korten…"));
+  S.body.append(apply);
+  S.phase(3);
+  await ibWait(450);
+  const res = ibApply({ fresh, nearRepl, near, had, dest, deckName: nameIn.value.trim() || guessName, c, items });
+  sfx("complete");
+  ibDone(S, { res, reads, items, stats, total });
+  IB.items = [];
+}
+
+// Namnförslag till kortleken: läroboken, en rubrik i materialet eller dagens datum
+function ibGuessName(items, reads) {
+  const book = items.find(it => it.kind === "book");
+  if (book) return book.label;
+  for (const r of reads) {
+    const m = String(r?.text || "").match(/(kapitel|kap\.?|lektion|unidad|cap[ií]tulo|chapter|unit|lecci[oó]n)\s*\d+[a-z]?[^\n]{0,30}/i);
+    if (m) return m[0].trim().replace(/[:–-]\s*$/, "").replace(/^./, x => x.toUpperCase());
+  }
+  const deck = items.find(it => it.kind === "deck");
+  if (deck && items.length === 1) return deck.label;
+  const d = new Date();
+  return `Import ${d.getDate()} ${["jan", "feb", "mar", "apr", "maj", "jun", "jul", "aug", "sep", "okt", "nov", "dec"][d.getMonth()]}`;
+}
+
+function ibApply({ fresh, nearRepl, near, had, dest, deckName, c, items }) {
+  const toMine = dest !== "deck", toDeck = dest !== "mine";
+  const undo = { newIds: [], repl: [], deckId: null, klIds: [] };
+  const t0 = Date.now(), made = [];
+  const mkCard = (t, k) => {
+    const cd = newCard(t.sv, t.es);
+    cd.created = t0 - k;   // samma ordning som i materialet
+    cd.cat = typeof catForNew === "function" ? catForNew() : null;
+    cd.check = t.check || { status: "unchecked" };
+    cd.filledBy = "inbox";
+    if (t.top) cd.top = t.top;
+    if (t.tip) cd.tip = t.tip;
+    return cd;
+  };
+  // Mina kort
+  const linked = [];   // [kort i Mina kort] för kortleken
+  if (toMine) {
+    fresh.forEach((t, k) => { const cd = mkCard(t, k); cards.push(cd); undo.newIds.push(cd.id); made.push(cd); linked.push(cd); });
+    for (const n of nearRepl) {
+      undo.repl.push({ id: n.ex.id, sv: n.ex.sv, es: n.ex.es, check: n.ex.check });
+      n.ex.sv = n.t.sv || n.ex.sv; n.ex.es = n.t.es || n.ex.es; n.ex.check = n.t.check || n.ex.check;
+      linked.push(n.ex);
+    }
+    near.filter(n => n.choice === "skip").forEach(n => linked.push(n.ex));
+    had.forEach(h => linked.push(h.ex));
+    saveCards();
+  }
+  // Kortleken
+  let deck = null, deckNew = false, deckCount = 0;
+  if (toDeck && typeof klDecks === "function") {
+    deck = klDecks().find(d => sameText(d.name, deckName)) || null;
+    if (!deck) {
+      deck = { id: klNewId(), name: deckName, kind: "terms", color: (typeof BK_COLORS !== "undefined" ? BK_COLORS : ["#7048e8"])[klDecks().length % 7] || "#7048e8", icon: "book", parent: null };
+      saveKlDecks([...klDecks(), deck]); deckNew = true; undo.deckId = deck.id;
+    }
+    const kl = klCards();
+    const push = (src, sv, es) => {
+      if (kl.some(x => x.deck === deck.id && ((src && x.src === src) || (sameText(x.es, es) && sameText(x.sv, sv))))) return;
+      const id = klNewId(); undo.klIds.push(id); deckCount++;
+      kl.push({ id, src, deck: deck.id, sv, es, added: Date.now(), box: 0, seen: 0, right: 0, wrong: 0, lastSeen: 0 });
+    };
+    if (toMine) linked.forEach(cd => push(cd.id, cd.sv, cd.es));
+    else {
+      // Bara i kortleken: nya kort bara där, och kort du redan har kopplas till kortleken
+      fresh.forEach(t => push(null, t.sv, t.es));
+      nearRepl.forEach(n => push(null, n.t.sv, n.t.es));
+      near.filter(n => n.choice === "skip").forEach(n => push(n.ex.id, n.ex.sv, n.ex.es));
+      had.forEach(h => push(h.ex.id, h.ex.sv, h.ex.es));
+    }
+    saveKlCards(kl);
+  }
+  if (typeof refreshCardViews === "function") try { refreshCardViews(); } catch { /* vyn finns inte */ }
+  return { made, deck, deckNew, deckCount, toMine, toDeck, undo, added: toMine ? made.length : fresh.length + nearRepl.length, repl: toMine ? nearRepl.length : 0 };
+}
+function ibUndo(u) {
+  const ids = new Set(u.newIds);
+  for (let i = cards.length - 1; i >= 0; i--) if (ids.has(cards[i].id)) cards.splice(i, 1);
+  for (const r of u.repl) { const cd = cards.find(x => x.id === r.id); if (cd) { cd.sv = r.sv; cd.es = r.es; cd.check = r.check; } }
+  saveCards();
+  if (typeof klCards === "function") {
+    const kids = new Set(u.klIds);
+    saveKlCards(klCards().filter(x => !kids.has(x.id)));
+    if (u.deckId) saveKlDecks(klDecks().filter(d => d.id !== u.deckId));
+  }
+}
+
+// Ingenting gick att läsa
+function ibFail(S, reads, items) {
+  S.clear(); S.mode("done"); S.finished = true;
+  const d = el("div", "ib-done");
+  d.append(el("div", "ib-fail-ic", "🤔"), el("h2", "", "Hittade inga ord"));
+  const ul = el("ul", "ib-miss");
+  reads.forEach((r, i) => ul.append(el("li", "", `${items[i].icon} ${items[i].label}: ${r?.miss || "inga ord hittades"}`)));
+  const back = el("button", "ib-btn primary", "Tillbaka till korgen"); back.type = "button";
+  back.onclick = () => S.close();
+  d.append(ul, el("p", "muted", "Kolla att bilden är skarp, att texten innehåller ord – eller prova ett annat sätt."), back);
+  S.body.append(d);
+}
+
+// =====================================================================
+//  Klart: hur stor del kom med, vad missades, och vad gjorde appen själv
+// =====================================================================
+function ibDone(S, { res, reads, items, stats, total }) {
+  S.clear(); S.mode("done"); S.finished = true;
+  S.x.textContent = "Stäng";
+  const exp = reads.reduce((n, r) => n + (r?.expected || 0), 0), got = reads.reduce((n, r) => n + Math.min(r?.found || 0, r?.expected || 0), 0);
+  const pct = exp ? Math.max(0, Math.min(100, Math.round(100 * got / exp))) : 100;
+  const d = el("div", "ib-done");
+  if (typeof obConfetti === "function" && pct >= 80) d.append(obConfetti());
+  // Ringen fylls till procenten, kort flyger ner i en hög
+  const ring = el("div", "ib-pring");
+  ring.innerHTML = `<svg viewBox="0 0 120 120"><defs><linearGradient id="ibG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#20c997"/><stop offset=".55" stop-color="#4dabf7"/><stop offset="1" stop-color="#9775fa"/></linearGradient></defs><circle class="bg" cx="60" cy="60" r="50"/><circle class="fg" cx="60" cy="60" r="50"/></svg>`;
+  const pv = el("div", "ib-pring-v"), pn = el("b", "", "0"); pv.append(pn, el("span", "", "%"), el("small", "", "kom med"));
+  ring.append(pv);
+  const stack = el("div", "ib-dstack");
+  for (let i = 0; i < 5; i++) { const c = el("i"); c.style.setProperty("--i", i); stack.append(c); }
+  d.append(ring, stack);
+  const what = res.toMine && res.toDeck ? `i Mina kort och i ”${res.deck.name}”` : res.toDeck ? `i kortleken ”${res.deck.name}”` : "i Mina kort";
+  d.append(el("h2", "", res.added ? `${res.added} ${res.added === 1 ? "nytt kort" : "nya kort"} ${what}` : `Inga nya kort – du hade redan allt`));
+  d.append(el("p", "ib-pct-tx", pct >= 99 ? "Alla begrepp i materialet kom med." : `Ungefär ${pct} % av begreppen i materialet kom med.`));
+  // Missat – väldigt sammanfattat
+  const miss = reads.map((r, i) => r?.miss ? `${items[i].icon} ${items[i].label}: ${r.miss}` : null).filter(Boolean);
+  if (miss.length) {
+    const box = el("div", "ib-missbox"); box.append(el("b", "", "Det här missades"));
+    const ul = el("ul", "ib-miss"); miss.slice(0, 5).forEach(m => ul.append(el("li", "", m)));
+    if (miss.length > 5) ul.append(el("li", "", `+ ${miss.length - 5} till`));
+    box.append(ul);
+    d.append(box);
+  }
+  // Det appen gjorde själv
+  const chips = el("div", "ib-did");
+  const add = (n, t) => { if (n) chips.append(el("span", "", t.replace("#", n))); };
+  add(stats.had, "♻️ # fanns redan");
+  add(stats.dupe + stats.merged, "🔗 # dubbletter ihopslagna");
+  add(stats.fixed, "✏️ # stavfel rättade");
+  add(stats.articles, "🏷️ # fick artikel");
+  add(stats.filled, "🧩 # ifyllda");
+  add(stats.tips, "💡 # verbtips");
+  add(stats.warn, "🟡 # att kolla");
+  add(res.repl, "🔄 # uppdaterade");
+  if (chips.childNodes.length) d.append(chips);
+  const btns = el("div", "ib-dbtns");
+  const prac = el("button", "ib-btn primary", "▶ Öva nu"); prac.type = "button";
+  const show = el("button", "ib-btn", res.toDeck ? "🗂️ Visa kortleken" : "📝 Visa korten"); show.type = "button";
+  const undo = el("button", "ib-btn ghost", "↶ Ångra"); undo.type = "button";
+  prac.onclick = () => {
+    S.close();
+    if (res.deck && typeof klPracticeDeck === "function") showPracticeMenu(klPracticeDeck(res.deck.id));
+    else showPracticeMenu(myCardsDeck(res.made.length ? res.made.filter(cd => cards.includes(cd)) : cards));
+  };
+  show.onclick = () => { S.close(); if (res.toDeck && res.deck && typeof showKortlek === "function") showKortlek(res.deck.id); else showMyCards(); };
+  undo.onclick = async () => {
+    const ok = await confirmDialog({ title: "Ångra importen?", text: "Korten som lades till tas bort igen.", ok: "Ångra", cancel: "Behåll", icon: "↶" });
+    if (!ok) return;
+    ibUndo(res.undo); toast("↶ Importen är ångrad"); S.close(); showInbox();
+  };
+  if (!res.added && !res.repl) prac.classList.add("hidden");
+  btns.append(prac, show, undo);
+  d.append(btns);
+  S.body.append(d);
+  // Fyll ringen och räkna upp
+  const fg = ring.querySelector(".fg"), C = 2 * Math.PI * 50;
+  fg.style.strokeDasharray = C; fg.style.strokeDashoffset = C;
+  const t0 = performance.now(), D = animOn() ? 1400 : 0;
+  const step = now => {
+    const k = D ? Math.min(1, (now - t0) / D) : 1, e = 1 - Math.pow(1 - k, 3);
+    pn.textContent = Math.round(pct * e);
+    fg.style.strokeDashoffset = C * (1 - pct / 100 * e);
+    if (k < 1) requestAnimationFrame(step); else ring.classList.add("full");
+  };
+  requestAnimationFrame(step);
+}
