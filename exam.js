@@ -426,6 +426,39 @@ function showExamSetup(scope = { kind: "cfg" }, back = null) {
     c.onclick = () => { wish.value = wish.value.trim() ? wish.value.trim() + ". " + t : t; wish.oninput(); wish.focus(); };
     $("#exWishChips").append(c);
   }
+  // Bedömningskriterier (sparas per kortlek/konfig) – klistra in, från fil eller fota
+  const crit = $("#exCrit"), critN = $("#exCritN");
+  crit.value = prefs.critBy?.[sk] || "";
+  const critUpd = () => {
+    const n = crit.value.trim().length;
+    critN.textContent = n ? `✓ ${n.toLocaleString("sv-SE")} tecken – används när provet skrivs och rättas` : "";
+    critN.classList.toggle("on", !!n);
+    $("#exCritClear").classList.toggle("hidden", !n);
+  };
+  crit.oninput = () => { prefs.critBy = { ...(prefs.critBy || {}), [sk]: crit.value.slice(0, 8000) }; savePrefs(); critUpd(); };
+  const critSet = t => { crit.value = (crit.value.trim() ? crit.value.trim() + "\n\n" : "") + String(t || "").trim(); crit.oninput(); playClass(crit, "pop"); };
+  $("#exCritPaste").onclick = async () => { try { const t = await navigator.clipboard.readText(); if (t) critSet(t); else toast("Urklippet är tomt"); } catch { crit.focus(); toast("Tryck och håll i rutan och välj Klistra in"); } };
+  const critRead = async f => {
+    if (!f) return;
+    critN.textContent = "Läser " + (f.name || "bilden") + "…";
+    try {
+      let t = "";
+      const ext = (f.name || "").toLowerCase().split(".").pop();
+      if (/^image\//.test(f.type) || f.type === "application/pdf" || ext === "pdf") {
+        if (!aiEnabled()) throw new Error("Att läsa bilder och PDF:er behöver AI:n");
+        t = await photoOcr([f]);
+      } else if (ext === "docx" && typeof ibDocx === "function") t = await ibDocx(await f.arrayBuffer());
+      else t = await f.text();
+      if (!t.trim()) throw new Error("Hittade ingen text");
+      critSet(t.slice(0, 8000));
+    } catch (e) { toast("⚠ " + (e.message || e)); critUpd(); }
+  };
+  $("#exCritFile").onclick = () => $("#exCritIn").click();
+  $("#exCritPhoto").onclick = () => $("#exCritCam").click();
+  $("#exCritIn").onchange = e => { critRead(e.target.files[0]); e.target.value = ""; };
+  $("#exCritCam").onchange = e => { critRead(e.target.files[0]); e.target.value = ""; };
+  $("#exCritClear").onclick = () => { crit.value = ""; crit.oninput(); };
+  critUpd();
   const timed = $("#exTimed");
   timed.checked = prefs.timed !== false;
   timed.onchange = () => { prefs.timed = timed.checked; savePrefs(); };
@@ -435,7 +468,7 @@ function showExamSetup(scope = { kind: "cfg" }, back = null) {
     const material = [...info.cards, ...(deckOnly.checked ? info.deckOnly : [])];
     if (material.length < 3) { toast("Lägg till minst 3 kort först"); return; }
     if (!aiEnabled()) { toast("Provläget behöver AI:n – logga in eller fyll i AI-koppling under ⚙"); return; }
-    examGenerate({ scope, info, material, len: prefs.len, focus: prefs.focus, timed: timed.checked, back, wish: wish.value.trim().slice(0, 600) });
+    examGenerate({ scope, info, material, len: prefs.len, focus: prefs.focus, timed: timed.checked, back, wish: wish.value.trim().slice(0, 600), criteria: crit.value.trim().slice(0, 8000) });
   };
   // Tidigare prov
   const hist = examHist().filter(h => scope.kind === "deck" ? h.scope?.kind === "deck" && h.scope.id === scope.id : true).slice(0, 12);
@@ -477,7 +510,7 @@ async function examGenerate(o) {
   $("#exgWait").textContent = { short: "Det brukar ta under en minut.", medium: "Det brukar ta ungefär en minut.", long: "Ett långt prov tar ett par minuter att skriva." }[o.len] || "";
   const steps = [
     [0, `Läser igenom ${sample.length} kort`], [0.06, "Väljer ut det viktigaste"], [0.15, "Skriver frågor och svarsalternativ"],
-    [0.38, o.wish ? "Anpassar provet efter din önskan" : isLanguage() ? "Skriver texter och lucktexter" : "Hittar på case och resonemangsfrågor"], [0.62, "Sätter poäng (E/C/A) och betygsgränser"], [0.85, "Läser igenom provet en gång till"]
+    [0.38, o.wish ? "Anpassar provet efter din önskan" : isLanguage() ? "Skriver texter och lucktexter" : "Hittar på case och resonemangsfrågor"], [0.62, o.criteria ? "Sätter poäng efter dina bedömningskriterier" : "Sätter poäng (E/C/A) och betygsgränser"], [0.85, "Läser igenom provet en gång till"]
   ].map(([f, t]) => [Math.round(f * T), t]);
   const list = $("#exgSteps");
   const rows = steps.map(([, t]) => { const r = el("li", "", t); list.append(r); return r; });
@@ -490,12 +523,13 @@ async function examGenerate(o) {
   const t0 = Date.now(), clock = setInterval(() => { if (!alive(list)) return clearInterval(clock); $("#exgTime").textContent = `${Math.round((Date.now() - t0) / 1000)} s`; }, 1000);
   try {
     const r = await examAi({
-      mode: "examGen", cfg: aiCfgPayload(), length: o.len, focus: o.focus, kind: o.info.kind, title: o.info.name, wish: o.wish || "",
+      mode: "examGen", cfg: aiCfgPayload(), length: o.len, focus: o.focus, kind: o.info.kind, title: o.info.name, wish: o.wish || "", criteria: o.criteria || "",
       cards: sample.map((c, i) => ({ i, f: c.sv, b: c.es }))
     }, 240000);
     clearInterval(clock); timers.forEach(clearTimeout);
     if (cancelled) return;
     const ex = examNormalize(r.exam, { ...o, material: sample });
+    if (o.criteria) ex.criteria = o.criteria;
     if (ex.qs.length < 2) throw new Error("AI:n skrev ett prov som inte gick att läsa – försök igen");
     // Ett prov som redan pågår skrivs aldrig över
     if (examCur()?.status === "running") return;
@@ -918,10 +952,11 @@ async function showExamGrading(ex) {
     if (r.auto) { autoPts += examPtsSum(r.pts); autoMax += examPtsSum(q.pts); }
   }
   $("#exgrAuto").textContent = autoMax ? `Frågorna som rättas direkt är klara: ${examFmt(autoPts)} av ${examFmt(autoMax)} p. Nu läser ${mName()} dina skrivsvar och analyserar provet…` : `${mName()} läser dina svar och analyserar provet…`;
+  if (ex.criteria) $("#exgrAuto").textContent += " Rättar mot dina bedömningskriterier.";
   let ai = null, err = null;
   try {
     ai = await examAi({
-      mode: "examGrade", cfg: aiCfgPayload(configs.find(c => c.id === ex.cfg) || cfg()), title: ex.title,
+      mode: "examGrade", cfg: aiCfgPayload(configs.find(c => c.id === ex.cfg) || cfg()), title: ex.title, criteria: ex.criteria || "",
       parts: ex.parts.map(p => ({ title: p.title, text: p.text || null })),
       questions: ex.qs.map(q => ({
         id: q.id, part: q.part, type: q.type, q: q.q + (q.type === "translate" ? `\n${q.source}` : "") + (q.type === "cloze" ? `\n${q.text}` : "") + (q.type === "match" ? "\n" + q.pairs.map(p => p[0]).join(", ") : ""),

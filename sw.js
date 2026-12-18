@@ -56,6 +56,7 @@ const FILES = [
   "./textbook.js",
   "./inbox.js",
   "./inbox-run.js",
+  "./provkoll.js",
   "./top1000/es.txt",
   "./top1000/en.txt",
   "./top1000/de.txt",

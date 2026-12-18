@@ -1289,6 +1289,20 @@
         <div id="exWishChips" class="pv-wish-chips"></div>
         <small class="muted">AI:n anpassar provet efter det du skriver. Lämna tomt för ett vanligt prov.</small>
       </div>
+      <h3 class="pv-h">📋 Bedömningskriterier <small class="muted">(valfritt)</small></h3>
+      <div class="pv-crit">
+        <textarea id="exCrit" rows="4" maxlength="8000" placeholder="Klistra in lärarens bedömningsmatris eller kunskapskrav, t.ex. &quot;E: Eleven beskriver översiktligt … C: Eleven förklarar utförligt … A: Eleven analyserar och drar välgrundade slutsatser …&quot;"></textarea>
+        <div class="pv-crit-row">
+          <button id="exCritPaste" class="chip" type="button">📋 Klistra in</button>
+          <button id="exCritFile" class="chip" type="button">📁 Från fil</button>
+          <button id="exCritPhoto" class="chip" type="button">📷 Fota</button>
+          <button id="exCritClear" class="chip hidden" type="button">✕ Ta bort</button>
+          <span id="exCritN" class="pv-crit-n"></span>
+        </div>
+        <input id="exCritIn" type="file" hidden accept=".txt,.md,.docx,.pdf,application/pdf,image/*">
+        <input id="exCritCam" type="file" hidden accept="image/*" capture="environment">
+        <small class="muted">AI:n skriver provet så att du får visa det kriterierna beskriver – och rättar dina svar mot dem. Sparas för den här kortleken/konfigen.</small>
+      </div>
       <div class="setting-row pv-timer">
         <span class="setting-text"><b>⏱ Tidsgräns</b><small class="muted">Provet lämnas in automatiskt när tiden är slut</small></span>
         <label class="switch"><input id="exTimed" type="checkbox" role="switch" aria-label="Tidsgräns"><span class="slider"></span></label>
@@ -1483,5 +1497,6 @@
   <script src="textbook.js"></script>
   <script src="inbox.js"></script>
   <script src="inbox-run.js"></script>
+  <script src="provkoll.js"></script>
 </body>
 </html>

@@ -8675,3 +8675,63 @@ body.ib-running .cdlg-bg, body.ib-sheet-open .cdlg-bg { z-index: 4300; }
 .ib-seg-b.on { background: #fff; color: #5f3dc4; box-shadow: 0 2px 6px rgba(0,0,0,.12); }
 [data-theme="dark"] .ib-seg-b.on { background: #43358f; color: #fff; }
 .ib-near-ok { display: block; width: 100%; margin-top: 14px; font-size: 1.05rem; padding: 14px; }
+
+/* =====================================================================
+   🎯 Provkoll (provkoll.js): hur mycket du kan, och resten att öva på
+   ===================================================================== */
+.pk-body { padding-top: 12px; }
+.pk-top { display: flex; align-items: center; gap: 16px; }
+.pk-ring { width: 120px; height: 120px; flex: none; }
+.pk-ring .ib-pring-v b { font-size: 2rem; }
+.pk-tx h2 { margin: 0 0 4px; font-size: 1.3rem; }
+.pk-tx p { margin: 0 0 8px; line-height: 1.35; opacity: .85; }
+.pk-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.pk-chips span { padding: 4px 9px; border-radius: 999px; font-size: .76rem; font-weight: 800; animation: ob-pop-in .35s .4s both; }
+.pk-chips .ok { background: #d3f9d8; color: #2b8a3e; } .pk-chips .no { background: #ffe8cc; color: #a13f08; } .pk-chips .nv { background: rgba(0,0,0,.06); }
+[data-theme="dark"] .pk-chips .ok { background: #0b3d2e; color: #96f2d7; } [data-theme="dark"] .pk-chips .no { background: #3d2408; color: #ffc078; }
+.pk-time { margin: 14px 2px 8px; font-weight: 800; color: #d9480f; }
+[data-theme="dark"] .pk-time { color: #ffa94d; }
+.pk-list { display: flex; flex-direction: column; gap: 6px; }
+.pk-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 12px; background: var(--bg);
+  animation: ob-pop-in .3s calc(var(--i) * .03s) both; }
+.pk-row b, .pk-row .pk-sv { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pk-sv { opacity: .75; }
+.pk-lv { display: flex; gap: 3px; }
+.pk-lv i { width: 7px; height: 7px; border-radius: 50%; background: rgba(0,0,0,.15); }
+.pk-lv i.on { background: #ff922b; }
+.pk-wrong { color: #e03131; font-weight: 800; }
+.pk-foot { display: grid; gap: 8px; }
+.pk-mk { width: 100%; }
+.pk-btn .kd-btn-icon { font-size: 1.3rem; display: grid; place-items: center; }
+.kd-btn.pk-btn { background: linear-gradient(135deg, #ffa94d, #e8590c); box-shadow: 0 5px 0 #a13f08; color: #fff; }
+.pk-mini { margin-left: auto; }
+.pk-exam { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; width: 100%; margin: 10px 0 0; padding: 10px 14px; border-radius: 16px; cursor: pointer;
+  font: inherit; color: inherit; text-align: left; border: 2px solid rgba(232,89,12,.35); background: rgba(255,146,43,.1); }
+.pk-exam > span { grid-row: 1 / 3; font-size: 1.5rem; }
+.pk-exam small { opacity: .7; }
+.ib-sheet-bg.pk .ib-sheet-ok { background: linear-gradient(135deg, var(--a), var(--b)); }
+/* Provläget: bedömningskriterier */
+.pv-crit { display: flex; flex-direction: column; gap: 8px; }
+.pv-crit textarea { width: 100%; box-sizing: border-box; font: inherit; color: inherit; border: 2px solid rgba(0,0,0,.1); border-radius: 14px; padding: 10px 12px; background: var(--card); resize: vertical; min-height: 90px; }
+.pv-crit textarea:focus { outline: none; border-color: #4c6ef5; box-shadow: 0 0 0 4px rgba(76,110,245,.15); }
+.pv-crit-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pv-crit-n { font-size: .8rem; font-weight: 800; opacity: .7; }
+.pv-crit-n.on { color: #2b8a3e; opacity: 1; animation: ob-pop-in .35s cubic-bezier(.3,1.6,.5,1); }
+[data-theme="dark"] .pv-crit-n.on { color: #8ce99a; }
+
+/* =====================================================================
+   Genomgång på mobil (dec 2026): små rättelser
+   ===================================================================== */
+/* Memory: rutnätet får aldrig bli bredare än skärmen (långa ord tryckte ut det) */
+.mem-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (min-width: 520px) { .mem-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.mem-grid.roomy { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mt-face { overflow-wrap: anywhere; hyphens: auto; min-width: 0; }
+/* Sidprickarna längst ner: större yta att trycka på – prickarna ser likadana ut */
+.pg-dot:not(.on) { box-sizing: content-box; border: 8px solid transparent; background-clip: padding-box; }
+/* Riktningsknapparna (Svenska → Español): radbryt i stället för att klippa på smala skärmar */
+@media (max-width: 400px) { .dir3-opt small { white-space: normal; line-height: 1.15; } }
+/* Visningstid i Memory: minst 36 × 36 px att trycka på */
+.mem-set-btn { min-height: 36px; min-width: 36px; justify-content: center; }
+/* Smala skärmar döljer texten i verktygsknapparna – men ikonen i Visningstid ska synas */
+@media (max-width: 380px) { .tool .mem-set-ic { display: inline-block; } }
