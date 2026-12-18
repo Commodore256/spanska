@@ -52,7 +52,7 @@ function showBook() {
   render("tpl-book", "book");
   const sec = view.querySelector(".bk");
   const c = cfg(), lang = isLanguage(c), L = sideLabels(c);
-  const maxN = lang ? 40 : 20;
+  const maxN = lang ? 100 : 50, batch = lang ? 40 : 20;   // AI:n svarar med högst en sats i taget
   const st = load(lsKey("bookForm"), null) || {};
   let res = null, list = [];
 
@@ -179,7 +179,19 @@ function showBook() {
     loading(true);
     try {
       const exclude = moreWords ? list.map(w => lang ? w.es : w.sv) : [];
-      const r = await bkAsk({ ...q, exclude: [...exclude, ...cards.slice(0, 60).map(c => lang ? c.es : c.sv)].filter(Boolean) });
+      const have = cards.slice(0, 60).map(c => lang ? c.es : c.sv);
+      // Fler än en sats: fråga flera gånger i rad, och be om nya ord varje gång
+      let r = null, left = q.n, round = 0;
+      const rounds = Math.ceil(q.n / batch);
+      while (left > 0 && round < rounds) {
+        round++;
+        if (rounds > 1) { const m = out.querySelector(".bk-load-msg"); if (m) m.dataset.part = `Del ${round} av ${rounds}`; }
+        const got = await bkAsk({ ...q, n: Math.min(batch, left), exclude: [...exclude, ...(r ? r.words.map(w => lang ? w.es : w.sv) : []), ...have].filter(Boolean) });
+        if (!alive(out)) return;
+        if (!r) r = got;
+        else { const add = got.words.filter(w => !r.words.some(x => sameText(x.es, w.es) || sameText(x.sv, w.sv))); r.words.push(...add); if (!add.length) break; }
+        left = q.n - r.words.length;
+      }
       if (!alive(out)) return;
       const fresh = r.words.map(w => { const d = bkHas(w); return { ...w, dup: d, on: !d }; })
         .filter(w => !list.some(x => sameText(x.es, w.es) || sameText(x.sv, w.sv)));

@@ -1851,7 +1851,7 @@ function showCats() {
 // =====================================================================
 //  Importera flashcards från text
 // =====================================================================
-const MAX_IMPORT_CHARS = 20000;
+const MAX_IMPORT_CHARS = 60000;
 
 // Enkla, vanliga ord som inte blir kort när AI:n inte är kopplad
 const ES_STOP = new Set(("el la lo los las un una unos unas y e o u ni pero sino que de del a al en con por para sin " +
@@ -1893,6 +1893,34 @@ function localExtract(text) {
     .map(([w]) => isSv ? { sv: w, es: "", note: null } : { es: w, sv: "", note: null });
 }
 
+// Långa texter delas i bitar (AI:n ger högst 40 ord per anrop) – då kan en text ge hur många ord som helst
+function splitForExtract(text, size = 2500) {
+  const parts = [], paras = String(text).split(/\n\s*\n|\n/);
+  let cur = "";
+  const push = () => { if (cur.trim()) parts.push(cur.trim()); cur = ""; };
+  for (let p of paras) {
+    while (p.length > size) {           // ett jättelångt stycke delas vid meningsslut
+      const cut = Math.max(p.lastIndexOf(". ", size), p.lastIndexOf("! ", size), p.lastIndexOf("? ", size), size / 2);
+      if (cur) push();
+      parts.push(p.slice(0, cut + 1).trim()); p = p.slice(cut + 1);
+    }
+    if (cur.length + p.length + 1 > size) push();
+    cur += (cur ? "\n" : "") + p;
+  }
+  push();
+  return parts;
+}
+async function aiExtractAll(text, onProgress) {
+  const parts = splitForExtract(text);
+  if (parts.length <= 1) return aiExtract(text);
+  const out = new Array(parts.length);
+  let next = 0, done = 0;
+  await Promise.all(Array.from({ length: Math.min(3, parts.length) }, async () => {
+    while (next < parts.length) { const k = next++; try { out[k] = await aiExtract(parts[k]); } catch (e) { console.warn("Del " + (k + 1), e); out[k] = []; } onProgress?.(++done, parts.length); }
+  }));
+  if (out.every(x => !x.length)) throw new Error("AI:n svarade inte");
+  return out.flat();
+}
 async function aiExtract(text) {
   const ai = aiConfig(), url = ai.url;
   const known = cards.map(c => isLanguage() ? c.es : c.sv).filter(Boolean).slice(0, 400);
@@ -1987,7 +2015,7 @@ function showImport() {
         catch (e) { console.warn("Ordlistan misslyckades:", e); notice = "AI:n svarade inte, så ett enklare urval användes. "; terms = localExtract(text); }
       } else if (aiEnabled() && navigator.onLine) {
         status.textContent = "🤖 AI:n analyserar texten… det kan ta en halv minut.";
-        try { terms = await aiExtract(text); usedAi = true; }
+        try { terms = await aiExtractAll(text, (d, n) => { status.textContent = `🤖 AI:n analyserar texten… del ${d} av ${n} klar`; }); usedAi = true; }
         catch (e) {
           console.warn("Textanalys misslyckades:", e);
           notice = "AI:n svarade inte, så ett enklare urval användes. ";
