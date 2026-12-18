@@ -8091,3 +8091,82 @@ html[data-theme="dark"] .ob-tip { background: rgba(40,37,70,.94); color: #f1f3f5
 [data-anim="off"] .ob-bg *, [data-anim="off"] .ob-spot-wrap *, [data-anim="off"] .ob-rec::after { animation: none !important; transition: none !important; }
 [data-anim="off"] .ob-confetti { display: none; }
 @media (prefers-reduced-motion: reduce) { .ob-blobs i, .ob-hero-ring, .ob-prog i::after, .ob-rec::after, .ob-next.ready, .ob-next.ready::after { animation: none !important; } }
+
+/* =====================================================================
+   ✨ Kosmos (skin.js) – nebulosa i knappens egen färg, stjärnor och glöd.
+   Stjärnorna är stilla gradienter (ingen animation per knapp = inget extra jobb för
+   datorn). Glöden kommer vid hover/fokus och en ljusblixt ("warp") när man trycker.
+   ===================================================================== */
+html[data-skin-cosmic="on"] [data-sk="1"], .skin-cos {
+  background-image:
+    radial-gradient(circle at 13% 27%, #fff 0 1.1px, transparent 1.9px),
+    radial-gradient(circle at 71% 17%, rgba(255,255,255,.9) 0 .9px, transparent 1.6px),
+    radial-gradient(circle at 89% 66%, #fff 0 1.4px, transparent 2.4px),
+    radial-gradient(circle at 36% 84%, rgba(255,255,255,.85) 0 .8px, transparent 1.5px),
+    radial-gradient(circle at 56% 42%, rgba(255,255,255,.55) 0 .7px, transparent 1.3px),
+    radial-gradient(circle, rgba(255,255,255,.42) 0 .55px, transparent 1px),
+    radial-gradient(circle, rgba(220,230,255,.3) 0 .5px, transparent .95px),
+    radial-gradient(110% 90% at 88% 6%, color-mix(in srgb, var(--sk1) 82%, transparent), transparent 58%),
+    radial-gradient(85% 75% at 6% 102%, color-mix(in srgb, var(--sk1) 40%, transparent), transparent 62%),
+    radial-gradient(60% 50% at 45% 55%, color-mix(in srgb, var(--sk2) 70%, #ffffff 4%), transparent 75%),
+    linear-gradient(160deg, var(--sk2), #06040f 90%) !important;
+  background-size: auto, auto, auto, auto, auto, 23px 19px, 37px 29px, auto, auto, auto, auto !important;
+  background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 3px 5px, 11px 7px, 0 0, 0 0, 0 0, 0 0 !important;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat, no-repeat, no-repeat, no-repeat, no-repeat !important;
+}
+html[data-skin-cosmic="on"] [data-sk="1"] {
+  color: #fff !important;
+  box-shadow: 0 5px 0 var(--skd), inset 0 0 0 1px color-mix(in srgb, var(--sk1) 45%, transparent), inset 0 1px 0 rgba(255,255,255,.18),
+    0 8px 22px color-mix(in srgb, var(--sk1) 20%, transparent) !important;
+  text-shadow: 0 0 10px color-mix(in srgb, var(--sk1) 75%, transparent), 0 1px 2px rgba(0,0,0,.55);
+  transition: box-shadow .28s ease, filter .28s ease, transform .12s ease;
+}
+@media (hover: hover) {
+  html[data-skin-cosmic="on"] [data-sk="1"]:hover {
+    filter: brightness(1.14) saturate(1.15);
+    box-shadow: 0 5px 0 var(--skd), inset 0 0 0 1.5px color-mix(in srgb, var(--sk1) 80%, #fff), inset 0 1px 0 rgba(255,255,255,.25),
+      0 0 26px color-mix(in srgb, var(--sk1) 55%, transparent), 0 10px 26px color-mix(in srgb, var(--sk1) 30%, transparent) !important;
+  }
+}
+html[data-skin-cosmic="on"] [data-sk="1"]:focus-visible {
+  box-shadow: 0 5px 0 var(--skd), inset 0 0 0 2px #fff, 0 0 26px color-mix(in srgb, var(--sk1) 65%, transparent) !important;
+}
+/* Warp: kort ljusblixt inifrån när man trycker */
+html[data-skin-cosmic="on"] [data-sk="1"]:active {
+  transition-duration: .06s;
+  filter: brightness(1.35) saturate(1.3);
+  box-shadow: 0 1px 0 var(--skd), inset 0 0 0 2px #fff, inset 0 0 34px color-mix(in srgb, var(--sk1) 85%, #fff),
+    0 0 34px color-mix(in srgb, var(--sk1) 70%, transparent) !important;
+}
+html[data-skin-cosmic="on"][data-ol="on"] [data-sk="1"] { outline-color: var(--olc, color-mix(in srgb, var(--sk1) 75%, #fff)) !important; }
+.skin-prev i.skin-cos { border-radius: 6px; }
+
+/* Rymden (bg.js) – två stjärnlager som glider sakta åt olika håll, stjärnorna
+   blinkar med opacity och ett stjärnfall ibland. Bara transform/opacity = billigt. */
+#bgLayer.space { overflow: hidden; }
+#bgLayer.space::before, #bgLayer.space::after, .bg-preset-swatch.space::before {
+  content: ""; position: absolute; inset: -320px; pointer-events: none;
+  background-image: radial-gradient(circle, #fff 0 .9px, transparent 1.5px), radial-gradient(circle, rgba(255,255,255,.75) 0 .6px, transparent 1.1px),
+    radial-gradient(circle, rgba(200,220,255,.95) 0 1.2px, transparent 2px);
+  background-size: 97px 89px, 53px 61px, 211px 193px; background-position: 0 0, 23px 37px, 61px 13px;
+}
+#bgLayer.space::before { will-change: transform; animation: bg-starA 95s ease-in-out infinite alternate; }
+#bgLayer.space::after { will-change: transform, opacity; background-size: 131px 113px, 71px 83px, 293px 277px; background-position: 41px 17px, 9px 50px, 120px 88px;
+  animation: bg-starB 150s ease-in-out infinite alternate, bg-twinkle 4.5s ease-in-out infinite alternate; }
+@keyframes bg-starA { to { transform: translate(-260px, -120px); } }
+@keyframes bg-starB { to { transform: translate(200px, -160px); } }
+@keyframes bg-twinkle { from { opacity: .3; } to { opacity: .85; } }
+#bgLayer .bg-shoot { display: none; }
+#bgLayer.space .bg-shoot { display: block; position: absolute; top: 14%; left: 72%; width: 150px; height: 2px; border-radius: 2px; opacity: 0;
+  background: linear-gradient(90deg, transparent, rgba(190,210,255,.6) 60%, #fff); box-shadow: 0 0 8px rgba(200,220,255,.8);
+  transform: rotate(153deg); will-change: transform, opacity; animation: bg-shoot 13s linear infinite 3s; }
+@keyframes bg-shoot { 0%, 88% { opacity: 0; transform: rotate(153deg) translateX(0); } 89% { opacity: 1; }
+  96% { opacity: 0; transform: rotate(153deg) translateX(620px); } 100% { opacity: 0; transform: rotate(153deg) translateX(620px); } }
+.bg-preset-swatch.space::before { inset: 0; }
+[data-anim="off"] #bgLayer.space::before, [data-anim="off"] #bgLayer.space::after, [data-anim="off"] #bgLayer.space .bg-shoot { animation: none; }
+[data-anim="off"] #bgLayer.space::after { opacity: .6; }
+@media (prefers-reduced-motion: reduce) { #bgLayer.space::before, #bgLayer.space::after, #bgLayer.space .bg-shoot { animation: none; } }
+/* Rymden är mörk: rubriker och grå text direkt på bakgrunden blir ljusa */
+body.bg-space #view > section > h2, body.bg-space #view > section > h3, body.bg-space #view > section > .muted,
+body.bg-space #view > section > p, body.bg-space #view > section > .lead, body.bg-space #view > section > header h2, body.bg-space #view > section > header .muted {
+  color: #eef0ff !important; text-shadow: 0 1px 3px rgba(0,0,0,.7) !important; }

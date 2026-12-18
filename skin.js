@@ -28,6 +28,9 @@ const SKINS = [
   { id: "neon", name: "Neon", desc: "Svarta knappar med lysande kanter", mode: "line", surf: "#121217", text: "#f4f4f8", glow: true, pal: [
     ["#ff3b6b", "#ff3b6b"], ["#ff8a00", "#ff8a00"], ["#ffe600", "#ffe600"], ["#39ff88", "#39ff88"],
     ["#00f0ff", "#00f0ff"], ["#2f8cff", "#2f8cff"], ["#b14bff", "#b14bff"], ["#ff4bd8", "#ff4bd8"]] },
+  { id: "kosmos", name: "Kosmos", desc: "Nebulosor, stjärnor och glöd – varje färg blir sin egen galax", mode: "fill", cosmic: true, text: "#ffffff", pal: [
+    ["#ff4d6d", "#4a0b26", "#14030b"], ["#ff8c42", "#4d2209", "#170a02"], ["#ffd166", "#45370a", "#141003"], ["#3ef0a0", "#0a3a30", "#03110d"],
+    ["#2ee6ff", "#0a3049", "#030e17"], ["#6f95ff", "#121f5c", "#05091d"], ["#b46bff", "#2a1060", "#0b041d"], ["#ff5fd2", "#460d47", "#150416"]] },
   { id: "guld", name: "Svart & guld", desc: "Diskret och lyxigt", mode: "line", surf: "#1c1a18", text: "#f1e6cf", pal: Array.from({ length: 8 }, (_, i) =>
     i % 2 ? ["#c8a24a", "#8a6a24"] : ["#e6c46a", "#a67f2e"]) }
 ];
@@ -58,12 +61,15 @@ function skBucket(h) { return h < 15 || h >= 345 ? 0 : h < 40 ? 1 : h < 65 ? 2 :
 // tvingade webbläsaren att räkna om hela sidans layout en gång per knapp (startsidan hackade på mobilen)
 function skMeasure(e) {
   if (e.dataset.sk || e.closest(SK_SKIP)) return null;
-  const bg = getComputedStyle(e).backgroundImage, r = e.getBoundingClientRect();
+  const cs = getComputedStyle(e), r = e.getBoundingClientRect();
+  // Färgglad-temats rader har en enfärgad bakgrund i stället för en gradient
+  let bg = cs.backgroundImage;
+  if ((!bg || bg === "none") && e.matches(".fg-row, .fg-choice")) bg = cs.backgroundColor;
   return { e, bg, w: r.width, h: r.height };
 }
 function skTag(e) { const m = skMeasure(e); if (m) skMark(m); }
 function skMark({ e, bg, w, h }) {
-  if (!bg.includes("gradient") || w < 44 || h < 34) { if (w) e.dataset.sk = "0"; return; }
+  if (!(bg.includes("gradient") || /^rgb/.test(bg)) || w < 44 || h < 34) { if (w) e.dataset.sk = "0"; return; }
   const c = skHue(bg);
   if (!c || c.s < 0.28 || c.l < 0.15 || c.l > 0.9) { e.dataset.sk = "0"; return; }
   e.dataset.sk = "1";
@@ -113,6 +119,7 @@ function skinApply() {
   root.style.setProperty("--sk-text", t.text || "#fff");
   root.dataset.skinLine = t.line === "orig" ? "orig" : "pal";
   root.dataset.skinGlow = t.glow ? "on" : "off";
+  root.dataset.skinCosmic = t.cosmic ? "on" : "off";
   document.querySelectorAll('[data-sk="1"]').forEach(skPaint);
   const was = skOn;
   skOn = !!p.ol || t.mode !== "orig";
@@ -141,6 +148,7 @@ function showSkin() {
         const s = el("i");
         const orig = [["#ff6b6b", "#e03131", "#a51d1d"], ["#ffd43b", "#f59f00", "#c27c00"], ["#51cf66", "#2f9e44", "#237a33"], ["#4dabf7", "#1c7ed6", "#1864ab"]][[0, 2, 3, 5].indexOf(k)];
         if (t.mode === "orig") { s.style.background = `linear-gradient(135deg, ${orig[0]}, ${orig[1]})`; s.style.boxShadow = `0 3px 0 ${orig[2]}`; }
+        else if (t.cosmic) { const [a, c, d] = t.pal[k]; s.className = "skin-cos"; s.style.setProperty("--sk1", a); s.style.setProperty("--sk2", c); s.style.boxShadow = `0 3px 0 ${d}, 0 0 10px ${a}66`; }
         else if (t.mode === "fill") { const [a, c, d] = t.pal[k]; s.style.background = `linear-gradient(135deg, ${a}, ${c})`; s.style.boxShadow = `0 3px 0 ${d}`; }
         else { const line = t.line === "orig" ? `linear-gradient(135deg, ${orig[0]}, ${orig[1]})` : `linear-gradient(135deg, ${t.pal[k][0]}, ${t.pal[k][1]})`;
           s.style.background = `linear-gradient(${t.surf}, ${t.surf}) padding-box, ${line} border-box`; s.style.border = "3px solid transparent";
@@ -149,7 +157,10 @@ function showSkin() {
       }
       const tx = el("span", "skin-tx"); tx.append(el("b", "", t.name), el("small", "", t.desc));
       b.append(prev, tx, el("span", "skin-check", t.id === p.theme ? "✓" : ""));
-      b.onclick = () => { skinSave({ ...skinPrefs(), theme: t.id }); draw(); playClass(b, "pop"); };
+      b.onclick = () => {
+        skinSave({ ...skinPrefs(), theme: t.id }); draw(); playClass(b, "pop");
+        if (t.cosmic && typeof bgSettings === "function" && !(bgSettings().type === "preset" && bgSettings().preset === "space")) toast("✨ Tips: bakgrunden Rymden under Bakgrund passar till Kosmos");
+      };
       list.append(b);
     });
     // Kantlinjen

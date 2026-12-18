@@ -25,6 +25,8 @@ const BG_PRESETS = [
   { id: "ocean", name: "Hav", grad: ["#22b8cf", "#1864ab"], style: "flow", tag: "Rörlig" },
   { id: "forest", name: "Skog", grad: ["#8ce99a", "#2b8a3e"], style: "blobs" },
   { id: "candy", name: "Godis", grad: ["#f783ac", "#74c0fc"], style: "conic" },
+  { id: "space", name: "Rymden", space: true, tag: "Rörlig",
+    css: "radial-gradient(ellipse 70% 50% at 78% 18%, rgba(180,107,255,.45), transparent 70%), radial-gradient(ellipse 60% 45% at 15% 85%, rgba(46,230,255,.28), transparent 70%), radial-gradient(ellipse 45% 35% at 40% 45%, rgba(255,95,210,.16), transparent 70%), linear-gradient(170deg, #0d0a26, #05040f 60%, #0a0618)" },
   { id: "night", name: "Natthimmel", grad: ["#5f3dc4", "#0b1023"], style: "spot" },
   { id: "spain", name: "España", grad: ["#ffd43b", "#e03131"], style: "radial" }
 ];
@@ -41,6 +43,7 @@ function bgCss(s) {
     const p = BG_PRESETS.find(x => x.id === s.preset);
     if (!p) return "";
     if (p.video) return `center / cover no-repeat url("${p.poster}"), #10141c`;
+    if (p.css) return p.css;
     return bgCss({ type: "gradient", c1: p.grad[0], c2: p.grad[1], style: p.style });
   }
   if (s.type !== "gradient") return "";
@@ -83,6 +86,11 @@ function applyBg() {
   const preset = s.type === "preset" ? BG_PRESETS.find(x => x.id === s.preset) : null;
   layer.classList.toggle("flow", on && ((s.type === "gradient" && s.style === "flow") || (preset && !preset.video && preset.style === "flow")));
   layer.style.background = on ? css : "";
+  // Rymden: två stjärnlager som glider åt olika håll och ett stjärnfall ibland (bara transform – billigt)
+  const space = on && !!preset?.space;
+  layer.classList.toggle("space", space);
+  document.body.classList.toggle("bg-space", space);
+  if (space && !layer.querySelector(".bg-shoot")) { const sh = document.createElement("b"); sh.className = "bg-shoot"; layer.append(sh); }
   // Rörlig bakgrund: en video utan ljud som går runt i en loop
   let vid = layer.querySelector("video");
   if (on && preset?.video) {
@@ -203,7 +211,8 @@ function showBg() {
       v.src = p.video; v.poster = p.poster;
       v.onerror = () => { b.classList.add("missing"); b.title = "Videon saknas i appen än"; };
       sw.append(v);
-    } else sw.style.background = bgCss({ type: "gradient", c1: p.grad[0], c2: p.grad[1], style: p.style });
+    } else if (p.css) { sw.style.background = p.css; sw.classList.add("space"); }
+    else sw.style.background = bgCss({ type: "gradient", c1: p.grad[0], c2: p.grad[1], style: p.style });
     if (!p.video && p.style === "flow") sw.classList.add("flow");
     b.append(sw, el("b", "", p.name));
     if (p.tag) b.append(el("span", "bg-preset-tag", "▶ " + p.tag));
