@@ -6,12 +6,26 @@
 // =====================================================================
 const IB_ART_EX = { es: ["el/la", "”libro – bok” → ”el libro – boken”"], de: ["der/die/das", "”Buch – bok” → ”das Buch – boken”"],
   fr: ["le/la/l'", "”livre – bok” → ”le livre – boken”"], it: ["il/la/lo/l'", "”libro – bok” → ”il libro – boken”"], pt: ["o/a", "”livro – bok” → ”o livro – boken”"] };
-const IB_ARTS = /^(el|la|los|las|lo|un|una|unos|unas|der|die|das|den|dem|des|ein|eine|einen|einem|einer|le|les|une|du|il|gli|i|o|a|os|as|um|uma|the|an|att|en|ett)\s+/i;
-// Jämförelse utan stora bokstäver, accenter, skiljetecken och artiklar
-function ibNorm(s) {
-  let t = stripAccents(String(s || "").toLowerCase()).replace(/[¿?¡!.,;:"«»()\[\]…]/g, " ").replace(/\s+/g, " ").trim();
-  t = t.replace(/^l'\s*/, "");
-  for (let k = 0; k < 2; k++) t = t.replace(IB_ARTS, "");
+// Artiklar per språk – svenskan har bara sina egna (annars blir "i morgon" samma som "morgonen")
+const IB_ARTS = {
+  sv: /^(att|en|ett)\s+/i,
+  es: /^(el|la|los|las|lo|un|una|unos|unas)\s+/i,
+  de: /^(der|die|das|den|dem|des|ein|eine|einen|einem|einer)\s+/i,
+  fr: /^(le|la|les|un|une|des|du)\s+/i,
+  it: /^(il|lo|la|i|gli|le|un|uno|una)\s+/i,
+  pt: /^(o|a|os|as|um|uma|uns|umas)\s+/i,
+  en: /^(the|a|an|to)\s+/i
+};
+// Jämförelse utan stora bokstäver, accenter, skiljetecken och artiklar. side "sv" = den svenska sidan
+function ibNorm(s, side) {
+  const c = cfg(), lang = side === "sv" || !isLanguage(c) ? "sv" : c.lang;
+  let t = String(s || "").toLowerCase().normalize("NFC");
+  // Å, ä och ö är egna bokstäver på svenska (banken ≠ bänken) – andra accenter räknas inte
+  t = lang === "sv" ? stripAccents(t.replace(/[åäö]/g, m => ({ å: "\u0001", ä: "\u0002", ö: "\u0003" })[m])).replace(/[\u0001-\u0003]/g, m => "åäö"[m.charCodeAt(0) - 1]) : stripAccents(t);
+  t = t.replace(/[¿?¡!.,;:"«»()\[\]…]/g, " ").replace(/\s+/g, " ").trim();
+  if (lang === "fr" || lang === "it") t = t.replace(/^l'\s*/, "");
+  const re = IB_ARTS[lang] || IB_ARTS.sv;
+  for (let k = 0; k < 2; k++) t = t.replace(re, "");
   return t;
 }
 function ibLev(a, b) {
@@ -27,8 +41,9 @@ function ibLev(a, b) {
 }
 // Två översättningar som i praktiken är samma (bok/boken, stavfel)
 function ibSame(a, b) {
-  a = ibNorm(a); b = ibNorm(b);
+  a = ibNorm(a, "sv"); b = ibNorm(b, "sv");
   if (!a || !b || a === b) return true;
+  if (stripAccents(a) === stripAccents(b)) return false;   // bara å/ä/ö skiljer: olika ord (banken ≠ bänken)
   const [s, l] = a.length <= b.length ? [a, b] : [b, a];
   if (l.startsWith(s) && l.length - s.length <= 4) return true;
   return ibLev(a, b) <= (s.length > 6 ? 2 : 1);
@@ -354,6 +369,40 @@ function ibAsk(S, { say, title, sub, options, extra, mood = "think", same }) {
   });
 }
 
+// Alla kort som liknar något du redan har – en rad per kort, ett klick för att gå vidare
+function ibAskNear(S, near, lang) {
+  return new Promise(resolve => {
+    S.clear(); S.mode("q");
+    near.forEach(n => { n.choice = "both"; });
+    const q = el("div", "ib-q");
+    const nm = near.length;
+    if (typeof obSay === "function") q.append(obSay(nm === 1 ? "Ett ord liknar ett kort du redan har." : `${nm} ord liknar kort du redan har.`, "think"));
+    q.append(el("h2", "ib-q-h", "Behålla båda?"), el("p", "ib-near-lead", "Allt är förvalt som ”Behåll båda”. Ändra bara det du vill och tryck Klar."));
+    const list = el("div", "ib-near");
+    const pair = (a, b) => { const p = el("span", "ib-pair"); p.append(el("b", "", a || "–"), el("span", "", " – " + (b || "–"))); return p; };
+    near.forEach((n, i) => {
+      const row = el("div", "ib-near-row"); row.style.setProperty("--i", Math.min(i, 12));
+      const cmp = el("div", "ib-near-cmp");
+      const o = el("div", "ib-near-old"), w = el("div", "ib-near-new");
+      o.append(el("small", "", "Du har"), pair(lang ? n.ex.es : n.ex.sv, lang ? n.ex.sv : n.ex.es));
+      w.append(el("small", "", n.kind === "spelling" ? "Ny stavning" : "Nytt"), pair(lang ? n.t.es : n.t.sv, lang ? n.t.sv : n.t.es));
+      cmp.append(o, el("span", "ib-near-arrow", "→"), w);
+      const seg = el("div", "ib-seg");
+      [["both", "Behåll båda"], ["replace", n.kind === "spelling" ? "Rätta till nya" : "Byt till nya"], ["skip", "Behåll gamla"]].forEach(([v, t]) => {
+        const bt = el("button", "ib-seg-b" + (v === "both" ? " on" : ""), t); bt.type = "button";
+        bt.onclick = () => { n.choice = v; seg.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === bt)); playClass(bt, "ob-pop"); };
+        seg.append(bt);
+      });
+      row.append(cmp, seg);
+      list.append(row);
+    });
+    const ok = el("button", "ib-btn primary ib-near-ok", "Klar"); ok.type = "button";
+    ok.onclick = () => { sfx("select"); ok.disabled = true; setTimeout(resolve, animOn() ? 250 : 0); };
+    q.append(list, ok);
+    S.body.append(q);
+  });
+}
+
 // =====================================================================
 //  Huvudflödet
 // =====================================================================
@@ -405,8 +454,8 @@ async function ibRun() {
   const dedupe = (list, countAs) => {
     const out = [];
     for (const t of list) {
-      const kf = ibNorm(t[key]) || ibNorm(lang ? t.sv : t.es);
-      const hit = out.find(o => (ibNorm(o[key]) || ibNorm(lang ? o.sv : o.es)) === kf && (!lang || ibSame(o.sv, t.sv)));
+      const kf = ibNorm(t[key]) || ibNorm(lang ? t.sv : t.es, "sv");
+      const hit = out.find(o => (ibNorm(o[key]) || ibNorm(lang ? o.sv : o.es, "sv")) === kf && (!lang || ibSame(o.sv, t.sv)));
       if (hit) {
         stats[countAs]++;
         if (!hit.top && t.top) hit.top = t.top;
@@ -422,8 +471,8 @@ async function ibRun() {
   const existing = t => {
     const kf = ibNorm(t[key]);
     if (kf) return cards.find(cd => ibNorm(cd[key]) === kf && (!lang || ibSame(cd.sv, t.sv)));
-    const other = ibNorm(lang ? t.sv : t.es);
-    return other ? cards.find(cd => ibNorm(lang ? cd.sv : cd.es) === other) : null;
+    const other = ibNorm(lang ? t.sv : t.es, "sv");
+    return other ? cards.find(cd => ibNorm(lang ? cd.sv : cd.es, "sv") === other) : null;
   };
   const preHad = [];
   terms = terms.filter(t => { const ex = existing(t); if (ex) { preHad.push({ t, ex }); return false; } return true; });
@@ -444,38 +493,16 @@ async function ibRun() {
   // Nästan samma som ett kort du har: samma ord men annan betydelse, eller ett stavfel
   const near = [];
   for (const t of lang ? terms : []) {
-    const ne = ibNorm(t.es), ns = ibNorm(t.sv);
+    const ne = ibNorm(t.es), ns = ibNorm(t.sv, "sv");
     let ex = null, kind = null;
     if (ne && (ex = cards.find(cd => ibNorm(cd.es) === ne))) kind = "meaning";
-    else if (lang && ns && ne.length > 3 && (ex = cards.find(cd => ibNorm(cd.sv) === ns && ibLev(ibNorm(cd.es), ne) <= 2))) kind = "spelling";
+    else if (lang && ns && ne.length > 3 && (ex = cards.find(cd => ibNorm(cd.sv, "sv") === ns && ibLev(ibNorm(cd.es), ne) <= 2))) kind = "spelling";
     if (ex && kind) near.push({ t, ex, kind });
   }
   S.pct(92);
 
-  // ---------- 4. Frågorna, en i taget ----------
-  let sameAns = {};
-  for (let k = 0; k < near.length; k++) {
-    if (S.cancelled) return;
-    const n = near[k];
-    if (sameAns[n.kind]) { n.choice = sameAns[n.kind]; continue; }
-    const L = sideLabels(c);
-    const pair = (a, b) => { const p = el("span", "ib-pair"); p.append(el("b", "", a || "–"), el("span", "", " – "), el("span", "", b || "–")); return p; };
-    const sub = el("div", "ib-cmp");
-    const oldB = el("div", "ib-cmp-c old"), newB = el("div", "ib-cmp-c new");
-    oldB.append(el("small", "", "Du har redan"), pair(lang ? n.ex.es : n.ex.sv, lang ? n.ex.sv : n.ex.es));
-    newB.append(el("small", "", "Nytt från materialet"), pair(lang ? n.t.es : n.t.sv, lang ? n.t.sv : n.t.es));
-    sub.append(oldB, newB);
-    const left = near.length - k - 1, sameLeft = near.slice(k + 1).filter(x => x.kind === n.kind).length;
-    const ans = n.kind === "meaning"
-      ? await ibAsk(S, { say: left ? `En snabb fråga till (${k + 1} av ${near.length})` : "En snabb fråga innan jag lägger till korten", title: `”${lang ? n.t.es : n.t.sv}” finns redan med en annan ${lang ? "översättning" : "förklaring"}`, sub,
-        options: [{ label: "✨ Behåll båda", value: "both", sub: "Ordet har två betydelser" }, { label: "🔄 Byt till den nya", value: "replace", sub: "Uppdatera kortet du har" }, { label: "↩️ Behåll min gamla", value: "skip", sub: "Hoppa över det nya" }],
-        same: sameLeft ? `Gör samma för de ${sameLeft} andra liknande` : null })
-      : await ibAsk(S, { say: "Två stavningar – vilken är rätt?", title: `Nästan samma ord: vilken stavning stämmer?`, sub,
-        options: [{ label: `✔️ ${lang ? n.ex.es : n.ex.sv}`, value: "skip", sub: "Den du redan har" }, { label: `✔️ ${lang ? n.t.es : n.t.sv}`, value: "replace", sub: "Den nya – rätta kortet du har" }, { label: "✨ Behåll båda", value: "both" }],
-        same: sameLeft ? `Gör samma för de ${sameLeft} andra` : null });
-    n.choice = ans.value;
-    if (ans.same) sameAns[n.kind] = ans.value;
-  }
+  // ---------- 4. Liknande kort: alla på en skärm, förvalda som "Behåll båda" ----------
+  if (near.length && !S.cancelled) await ibAskNear(S, near, lang);
   // Var korten ska ligga (4): frågas alltid sist
   const nearSkip = new Set(near.filter(n => n.choice === "skip").map(n => n.t));
   const nearRepl = near.filter(n => n.choice === "replace");

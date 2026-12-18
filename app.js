@@ -2078,6 +2078,8 @@ function showImport() {
 const LIST_SEPS = [/^(.+?)\s+=\s+(.+)$/, /^([^\t]+)\t+(.+)$/, /^(.+?)\s+[–—]\s+(.+)$/, /^(.+?)\s+-{1,2}>?\s+(.+)$/, /^(.+?)\s*[→⇒]\s*(.+)$/, /^([^:]{1,60}?):\s+(.+)$/];
 const LIST_HEAD = /^(kapitel|kap\.?|avsnitt|lektion|glosor|glosa|ordlista|ord|begrepp|vocabulario|vocabulary|vokabeln|vocabulaire|unidad|cap[ií]tulo|unit|chapter|lecci[oó]n|tema|sida|s\.)\b[^:–—=]{0,30}:?$/i;
 const LIST_CHAP = /^(kapitel|kap\.?|avsnitt|lektion|unidad|cap[ií]tulo|unit|chapter|lecci[oó]n|kapitel|lektion|einheit|unit[àa]|unidade|chapitre|le[cç]on)\s*\d+[a-z]?\b/i;
+// Vanliga underrubriker i glosor ("Verb", "Substantiv", "Fraser" …) – med eller utan kolon
+const LIST_SUBHEAD = /^(verb|verben|substantiv|adjektiv|adverb|pronomen|prepositioner|konjunktioner|räkneord|fraser|uttryck|meningar|övrigt|övriga ord|extra|extraord|nyckelord|begrepp|glosor|ord|ordlista|vocabulario|verbos|sustantivos|adjetivos|expresiones|frases|presens|preteritum|imperfekt|perfekt|futurum|imperativ|grammatik|tema|repetition|läxa|läxglosor|veckans ord|veckans glosor)\s*:?$/i;
 function listSwedishScore(t) {
   t = " " + t.toLowerCase() + " ";
   return (t.match(/[åäö]/g) || []).length * 2 + (t.match(/ (att|en|ett|och|är|det|som|för|på|med|av|till|inte|jag|du|vi|de|min|din|man|om) /g) || []).length;
@@ -2107,6 +2109,8 @@ function parseCardList(text, c = cfg()) {
     // En lång förklaring som fortsätter på nästa rad (börjar med liten bokstav)
     const last = pairs[pairs.length - 1];
     if (last && /^[\p{Ll}(,]/u.test(l) && !rest.length && last[1].length > 25) { last[1] += " " + l; continue; }
+    // En ensam rubrik mitt i listan ("Verb", "Adjektiv:") – inte ett ord som saknar översättning
+    if (LIST_SUBHEAD.test(l) || (/^[\p{Lu}][\p{L}&/ -]{0,24}:$/u.test(l) && l.split(/\s+/).length <= 3)) continue;
     rest.push(l);
   }
   if (pairs.length < 3 || pairs.length < (pairs.length + rest.length) * 0.6) return null;
