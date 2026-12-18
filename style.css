@@ -8735,3 +8735,12 @@ body.ib-running .cdlg-bg, body.ib-sheet-open .cdlg-bg { z-index: 4300; }
 .mem-set-btn { min-height: 36px; min-width: 36px; justify-content: center; }
 /* Smala skärmar döljer texten i verktygsknapparna – men ikonen i Visningstid ska synas */
 @media (max-width: 380px) { .tool .mem-set-ic { display: inline-block; } }
+/* Smart import: exempel på liknande kort i den enda frågan */
+.ib-near-ex { display: flex; flex-direction: column; gap: 6px; }
+.ib-near-mini { display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px; align-items: center; padding: 8px 10px; border-radius: 12px; background: rgba(0,0,0,.04); font-size: .86rem;
+  animation: ob-pop-in .35s calc(.15s + var(--i) * .06s) cubic-bezier(.3,1.6,.5,1) both; }
+[data-theme="dark"] .ib-near-mini { background: rgba(255,255,255,.06); }
+.ib-near-mini > i { font-style: normal; opacity: .5; font-weight: 900; }
+.ib-near-mini .new b { color: #7048e8; }
+[data-theme="dark"] .ib-near-mini .new b { color: #b197fc; }
+.ib-near-more { opacity: .6; font-weight: 800; padding-left: 4px; }

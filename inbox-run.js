@@ -374,38 +374,27 @@ function ibAsk(S, { say, title, sub, options, extra, mood = "think", same }) {
   });
 }
 
-// Alla kort som liknar något du redan har – en rad per kort, ett klick för att gå vidare
-function ibAskNear(S, near, lang) {
-  return new Promise(resolve => {
-    S.clear(); S.mode("q");
-    near.forEach(n => { n.choice = "both"; });
-    const q = el("div", "ib-q");
-    const nm = near.length;
-    if (typeof obSay === "function") q.append(obSay(nm === 1 ? "Ett ord liknar ett kort du redan har." : `${nm} ord liknar kort du redan har.`, "think"));
-    q.append(el("h2", "ib-q-h", "Behålla båda?"), el("p", "ib-near-lead", "Allt är förvalt som ”Behåll båda”. Ändra bara det du vill och tryck Klar."));
-    const list = el("div", "ib-near");
-    const pair = (a, b) => { const p = el("span", "ib-pair"); p.append(el("b", "", a || "–"), el("span", "", " – " + (b || "–"))); return p; };
-    near.forEach((n, i) => {
-      const row = el("div", "ib-near-row"); row.style.setProperty("--i", Math.min(i, 12));
-      const cmp = el("div", "ib-near-cmp");
-      const o = el("div", "ib-near-old"), w = el("div", "ib-near-new");
-      o.append(el("small", "", "Du har"), pair(lang ? n.ex.es : n.ex.sv, lang ? n.ex.sv : n.ex.es));
-      w.append(el("small", "", n.kind === "spelling" ? "Ny stavning" : "Nytt"), pair(lang ? n.t.es : n.t.sv, lang ? n.t.sv : n.t.es));
-      cmp.append(o, el("span", "ib-near-arrow", "→"), w);
-      const seg = el("div", "ib-seg");
-      [["both", "Behåll båda"], ["replace", n.kind === "spelling" ? "Rätta till nya" : "Byt till nya"], ["skip", "Behåll gamla"]].forEach(([v, t]) => {
-        const bt = el("button", "ib-seg-b" + (v === "both" ? " on" : ""), t); bt.type = "button";
-        bt.onclick = () => { n.choice = v; seg.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === bt)); playClass(bt, "ob-pop"); };
-        seg.append(bt);
-      });
-      row.append(cmp, seg);
-      list.append(row);
-    });
-    const ok = el("button", "ib-btn primary ib-near-ok", "Klar"); ok.type = "button";
-    ok.onclick = () => { sfx("select"); ok.disabled = true; setTimeout(resolve, animOn() ? 250 : 0); };
-    q.append(list, ok);
-    S.body.append(q);
+// Kort som liknar något du redan har: EN fråga med tre val – valet gäller alla
+async function ibAskNear(S, near, lang) {
+  const n = near.length;
+  const sub = el("div", "ib-near-ex");
+  const pair = (a, b) => { const p = el("span", "ib-pair"); p.append(el("b", "", a || "–"), el("span", "", " – " + (b || "–"))); return p; };
+  near.slice(0, 3).forEach((x, i) => {
+    const r = el("div", "ib-near-mini"); r.style.setProperty("--i", i);
+    const o = el("span", "old"); o.append(pair(lang ? x.ex.es : x.ex.sv, lang ? x.ex.sv : x.ex.es));
+    const w = el("span", "new"); w.append(pair(lang ? x.t.es : x.t.sv, lang ? x.t.sv : x.t.es));
+    r.append(o, el("i", "", "→"), w);
+    sub.append(r);
   });
+  if (n > 3) sub.append(el("small", "ib-near-more", `+ ${n - 3} till`));
+  const ans = await ibAsk(S, { say: n === 1 ? "Ett ord liknar ett kort du redan har." : `${n} ord liknar kort du redan har.`,
+    title: n === 1 ? "Vad vill du göra med det?" : "Vad vill du göra med dem?", sub,
+    options: [
+      { label: "✨ Behåll båda", value: "both", sub: n === 1 ? "Det gamla kortet och det nya" : "Både dina gamla kort och de nya" },
+      { label: "🔄 Byt till de nya", value: "replace", sub: "Dina gamla kort uppdateras" },
+      { label: "↩️ Behåll mina gamla", value: "skip", sub: "De nya hoppas över" }
+    ] });
+  near.forEach(x => { x.choice = ans.value; });
 }
 
 // =====================================================================
