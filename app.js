@@ -1986,7 +1986,7 @@ function showImport() {
     }
   };
   updateCount();
-  ta.oninput = () => { save(lsKey("importDraft"), ta.value); updateCount(); };
+  ta.oninput = () => { save(lsKey("importDraft"), ta.value); save(lsKey("photoCheck"), null); updateCount(); };
   if ($("#importAll")) $("#importAll").onchange = () => { $("#importAllRow").dataset.touched = "1"; };
   $("#btnClearText").onclick = () => { ta.value = ""; save(lsKey("importDraft"), ""); updateCount(); status.textContent = ""; ta.focus(); };
   submit.onclick = async () => {
@@ -2009,6 +2009,15 @@ function showImport() {
       save(lsKey("importDraft"), rest.join("\n"));
       if (!all) return runSwipe(fresh, false, "");
       const n = addCardList(fresh, kd);
+      // Från foto: kontrollera att alla begrepp som AI:n räknade i bilden nu finns bland korten
+      const pc = load(lsKey("photoCheck"), null);
+      if (pc && pc.total) {
+        save(lsKey("photoCheck"), null);
+        const pool = kd ? klDeckCards(kd.id, false) : cards;
+        const there = list.filter(t => pool.some(c => sameText(c.es, t.es) || sameText(c.sv, t.sv))).length;
+        const all = Math.min(there, pc.total) >= pc.total;
+        setTimeout(() => toast(all ? `✅ Alla ${pc.total} begrepp från bilden finns nu ${kd ? "i " + kd.name : "i Mina kort"}` : `⚠ ${Math.min(there, pc.total)} av ${pc.total} begrepp från bilden finns bland korten – jämför med bilden`), 1400);
+      }
       toast(`📋 ${n} kort lades till` + (kd ? ` i ${kd.name}` : ""));
       sfx("add");
       if (rest.length && alive(ta)) { ta.value = rest.join("\n"); updateCount(); status.textContent = `✅ ${n} kort lades till. Raderna här under gick inte att dela upp – skriv dem som "ord = översättning" och tryck igen.`; return; }

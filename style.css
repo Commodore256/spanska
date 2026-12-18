@@ -8321,3 +8321,45 @@ body.bg-space #view > section > p, body.bg-space #view > section > .lead, body.b
 #filters .chip.top-chip.active b { background: rgba(255,255,255,.25); }
 .chip.hidden { display: none; }
 [data-theme="dark"] .chip.top-chip:not(.active) { color: #d0bfff; }
+
+/* =====================================================================
+   📷 Kontrollen efter fotoavläsningen: räknar begreppen och visar om alla kom med
+   ===================================================================== */
+.ph-steps { display: flex; margin: 10px auto 0; font-size: .92rem; }
+.ph-check { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: center; margin: 14px 0; padding: 14px 16px; border-radius: 20px;
+  background: var(--card); box-shadow: 0 4px 0 rgba(0,0,0,.06), 0 10px 26px rgba(0,0,0,.07); border: 2px solid #96f2d7; animation: ob-pop-in .5s cubic-bezier(.3,1.6,.5,1) both; }
+.ph-check.miss { border-color: #ffd43b; }
+.ph-check-ring { width: 62px; height: 62px; }
+.ph-check-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ph-check-ring circle { fill: none; stroke-width: 5; }
+.ph-check-ring .bg { stroke: rgba(0,0,0,.08); }
+.ph-check-ring .fg { stroke: #12b886; stroke-linecap: round; filter: drop-shadow(0 0 4px rgba(18,184,134,.5)); }
+.ph-check.miss .ph-check-ring .fg { stroke: #fab005; filter: drop-shadow(0 0 4px rgba(250,176,5,.5)); }
+.ph-check-ring path { fill: none; stroke: #12b886; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; transform: rotate(90deg); transform-origin: 26px 26px;
+  stroke-dasharray: 40; stroke-dashoffset: 40; transition: stroke-dashoffset .4s ease; }
+.ph-check.miss .ph-check-ring path { stroke: #f08c00; }
+.ph-check.done .ph-check-ring path { stroke-dashoffset: 0; }
+.ph-check.done.ok .ph-check-ring { animation: ob-bounce .5s cubic-bezier(.3,1.8,.5,1); }
+.ph-check-tx { display: flex; flex-direction: column; gap: 2px; }
+.ph-check-big { font-size: 1.1rem; font-weight: 800; }
+.ph-check-num { font-size: 2rem; font-weight: 900; font-variant-numeric: tabular-nums; color: #0ca678; }
+.ph-check.miss .ph-check-num { color: #e67700; }
+.ph-check-tx > span { opacity: .75; font-weight: 700; font-size: .9rem; }
+.ph-check-notes { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.ph-check-notes small { line-height: 1.35; }
+.ph-check-notes small.warn { color: #b35c00; font-weight: 700; }
+[data-theme="dark"] .ph-check-notes small.warn { color: #ffc078; }
+.ph-check-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ph-check-chip { padding: 5px 10px; border-radius: 999px; background: #e6fcf5; color: #087f5b; font-weight: 700; font-size: .8rem; animation: ob-pop-in .4s calc(1.1s + var(--i, 0) * .06s) cubic-bezier(.3,1.7,.5,1) both; }
+.ph-check-chip.more { background: transparent; opacity: .7; }
+[data-theme="dark"] .ph-check-chip { background: #0b3d2e; color: #96f2d7; }
+.ph-check-per { display: flex; flex-wrap: wrap; gap: 6px; }
+.ph-check-per span { padding: 3px 9px; border-radius: 999px; font-size: .78rem; font-weight: 800; }
+.ph-check-per .ok { background: #d3f9d8; color: #2b8a3e; }
+.ph-check-per .miss { background: #fff3bf; color: #8f5c00; }
+[data-anim="off"] .ph-check, [data-anim="off"] .ph-check * { animation: none !important; transition: none !important; }
+#phStatus { flex-wrap: wrap; }
+#phStatus .ph-steps { flex-basis: 100%; width: 100%; margin: 10px 0 0; padding-left: 8px; }
+.ph-check-tx { text-align: left; }
+#phStatus { color: var(--muted); font-size: 1rem; letter-spacing: 0; }
+#phStatus .ph-steps { color: var(--text); }
