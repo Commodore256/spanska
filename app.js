@@ -2096,7 +2096,45 @@ function listTargetScore(t, lang) {
   }[lang] || [/(?!)/g, /(?!)/g];
   return (t.match(R[0]) || []).length * 2 + (t.match(R[1]) || []).length;
 }
+// Frågeformat från glosövningar (t.ex. Glosor.eu): "Vad heter enligt på spanska? según".
+// "på svenska" betyder att frågan är på målspråket och svaret på svenska. Svar som fortsätter
+// på nästa rad slås ihop; rubriker, instruktioner och sidfötter hoppas över.
+const QUIZ_RE = /^(?:\d+[.)]\s*)?(?:vad|hur)\s+(?:heter|säger man|betyder|blir|översätts)\s+(.+?)\s+(?:på|till)\s+([a-zåäöé]+)\s*\?\s*(?:\(\s*\d+\s*ord\s*\))?\s*(.*)$/i;
+function parseQuizList(text, c = cfg()) {
+  const lines = String(text || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const hits = lines.filter(l => QUIZ_RE.test(l)).length;
+  if (hits < 3 || hits < lines.length * .4) return null;
+  const seen = new Map(); lines.forEach(l => seen.set(l, (seen.get(l) || 0) + 1));
+  const items = []; let cur = null;
+  for (const l of lines) {
+    const m = l.match(QUIZ_RE);
+    if (m) { cur = { q: m[1].trim(), toSv: /^svenska$/i.test(m[2]), a: m[3].replace(/^\t+/, "").trim(), extra: [] }; items.push(cur); continue; }
+    // Svaret fortsätter på nästa rad: kort, börjar med liten bokstav, inte en sidfot eller rubrik som upprepas
+    if (cur && l.length <= 50 && !/\t/.test(l) && seen.get(l) < 2 && /^[\p{Ll}¿¡(]/u.test(l) && !/^https?:|\d+\/\d+$/.test(l)) cur.extra.push(l);
+  }
+  const lang = isLanguage(c);
+  const terms = items.map(it => {
+    let a = it.a;
+    if (it.extra.length) {
+      const e = it.extra.join(" ");
+      // Den del som slutar med komma eller ett litet ord ("muchas veces, a") kommer först
+      a = !a ? e : (/[,]$|\s(a|de|del|por|lo|la|el|en|y|o|que|con|sin|al)$/i.test(e) ? e + " " + a : a + " " + e);
+    }
+    a = a.replace(/\s+/g, " ").trim();
+    let es = it.toSv ? it.q : a, sv = it.toSv ? a : it.q;
+    // Ibland är frågan felvänd i källan ("Vad heter antes på spanska? förr") – vänd tillbaka
+    const strip = x => x.replace(/[()]/g, " ");
+    if (lang && es && sv && ((listSwedishScore(strip(es)) > listTargetScore(strip(es), c.lang) && listTargetScore(strip(sv), c.lang) > listSwedishScore(strip(sv)))
+      || (/[åäö]/i.test(es) && !/[åäö]/i.test(sv) && c.lang !== "de"))) [es, sv] = [sv, es];
+    return { es, sv, note: null };
+  }).filter(t => t.es || t.sv);
+  terms.rest = [];
+  terms.quiz = true;
+  return terms.length >= 3 ? terms : null;
+}
 function parseCardList(text, c = cfg()) {
+  const quiz = parseQuizList(text, c);
+  if (quiz) return quiz;
   const lines = String(text || "").split(/\r?\n/).map(l => l.trim()).filter(l => l && !/^(#|\/\/)/.test(l));
   if (lines.length < 3) return null;
   const pairs = [], rest = [];

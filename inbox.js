@@ -21,7 +21,7 @@ function ibAiOk() { return aiEnabled() && navigator.onLine; }
 // ---------- Källorna (ett sätt att importera = en knapp) ----------
 const IB_SRC = [
   { id: "foto", icon: "📷", name: "Foto", desc: "Fota boken, glosor eller tavlan", ai: true, a: "#ff8787", b: "#e64980", sh: "#a61e4d" },
-  { id: "pdf", icon: "📄", name: "PDF", desc: "Glosblad, arbetsblad, kapitel", ai: true, a: "#ffa94d", b: "#f76707", sh: "#b9470a" },
+  { id: "pdf", icon: "📄", name: "PDF", desc: "Glosblad, arbetsblad, kapitel", a: "#ffa94d", b: "#f76707", sh: "#b9470a" },
   { id: "text", icon: "📋", name: "Klistra in", desc: "Ordlista eller vanlig text", a: "#ffd43b", b: "#f59f00", sh: "#b77700" },
   { id: "fil", icon: "📁", name: "Fil", desc: "Word, Excel, CSV, Quizlet, Anki", a: "#69db7c", b: "#2f9e44", sh: "#237a33" },
   { id: "bok", icon: "📘", name: "Läroboken", desc: "Bok och kapitel – AI:n föreslår", ai: true, a: "#4dabf7", b: "#1c7ed6", sh: "#1864ab" },

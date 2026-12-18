@@ -45,10 +45,21 @@ async function photoItem(f) {
   return { kind: "img", data: await photoShrink(f), name: f.name || "" };
 }
 // Skickar bilderna och PDF:erna till AI:n, som vet vilken konfig (ämne/språk) du är i
+// PDF:er med riktig text läses direkt i appen (pdftext.js) – snabbt, exakt och utan AI.
+// Bara bilder och inskannade PDF:er skickas till AI:n.
+async function photoLocalPdf(it) {
+  if (it.kind !== "pdf" || typeof pdfLocalText !== "function") return null;
+  try { const t = await pdfLocalText(it.data); return pdfTextOk(t) ? t : null; } catch (e) { console.warn("PDF-texten kunde inte läsas lokalt", e); return null; }
+}
 async function photoOcr(files) {
-  if (!aiEnabled()) throw new Error("AI:n är inte kopplad – logga in eller fyll i AI-koppling under ⚙");
   const items = [];
   for (const f of files) items.push(await photoItem(f));
+  const local = await Promise.all(items.map(photoLocalPdf));
+  if (local.every(Boolean)) {
+    photoOcr.parts = items.map((it, k) => ({ it, text: local[k], count: null, local: true }));
+    return local.join("\n\n");
+  }
+  if (!aiEnabled()) throw new Error(items.some(x => x.kind === "pdf") ? "Den här PDF:en är inskannad (bara bilder) – att läsa den behöver AI:n. Logga in eller fyll i AI-koppling under ⚙" : "AI:n är inte kopplad – logga in eller fyll i AI-koppling under ⚙");
   const ai = aiConfig();
   // En fil per anrop (flera samtidigt) – då får varje fil plats med hela sin text
   const one = it => fetchJson(ai.url.replace(/\/+$/, ""), {
@@ -59,13 +70,15 @@ async function photoOcr(files) {
   let next = 0, cut = false;
   await Promise.all(Array.from({ length: Math.min(3, items.length) }, async () => {
     while (next < items.length) {
-      const k = next++; const r = await one(items[k]);
+      const k = next++;
+      if (local[k]) { out[k] = local[k]; continue; }
+      const r = await one(items[k]);
       out[k] = (r.text || "").trim(); if (r.cut) cut = true;
       if (Number.isFinite(r.count)) counts[k] = r.count;
     }
   }));
   // Varje fil för sig: texten och hur många begrepp AI:n räknade (för kontrollen efteråt)
-  photoOcr.parts = items.map((it, k) => ({ it, text: out[k] || "", count: counts[k] }));
+  photoOcr.parts = items.map((it, k) => ({ it, text: out[k] || "", count: counts[k], local: !!local[k] }));
   const text = out.filter(Boolean).join("\n\n");
   if (!text) throw new Error(items.some(x => x.kind === "pdf") ? "AI:n hittade ingen text i PDF:en" : "AI:n hittade ingen text i bilden");
   if (cut) toast("⚠ En fil var väldigt lång och klipptes av på slutet – dela upp den (t.ex. färre sidor per PDF) om något saknas");

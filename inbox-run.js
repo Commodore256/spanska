@@ -86,12 +86,10 @@ function ibStage(items) {
   const phases = el("div", "ib-phases");
   const PH = ["Läser", "Sorterar", "Kontrollerar", "Klart"];
   PH.forEach(p => phases.append(el("span", "", p)));
-  const detBtn = el("button", "ib-det-btn", "Visa detaljer"); detBtn.type = "button";
-  const det = el("ul", "ib-det hidden");
+  const det = el("ul", "ib-det");
   const rows = items.map(it => { const li = el("li"); li.append(el("span", "ib-det-ic", it.icon), el("span", "ib-det-l", it.label), el("span", "ib-det-s", "väntar")); det.append(li); return li; });
-  detBtn.onclick = () => { det.classList.toggle("hidden"); detBtn.textContent = det.classList.contains("hidden") ? "Visa detaljer" : "Dölj detaljer"; };
   const body = el("div", "ib-run-body");
-  body.append(stage, count, status, barW, phases, detBtn, det);
+  body.append(stage, count, status, barW, phases, det);
   card.append(top, body);
   bg.append(blobs, card);
   document.body.append(bg);
@@ -204,6 +202,13 @@ async function ibFromText(text, onFound) {
 // Foto eller PDF: läs av, räkna, leta upp det som saknas – och läs sedan texten
 async function ibFromScan(it, onFound, onStep) {
   const ai = aiConfig(), x = it.data.it;
+  // PDF med riktig text: läs den direkt i appen (exakt, snabbt, ingen AI behövs)
+  if (x.kind === "pdf") {
+    onStep?.("Läser texten i PDF:en…");
+    const t = await photoLocalPdf(x);
+    if (t) { const res = await ibFromText(t, onFound); res.text = t; return res; }
+    if (!ibAiOk()) throw new Error("PDF:en är inskannad – att läsa den behöver AI:n");
+  }
   const r = await fetchJson(ai.url.replace(/\/+$/, ""), { method: "POST", headers: aiHeaders(ai),
     body: JSON.stringify({ mode: "ocr", images: x.kind === "img" ? [x.data] : [], pdfs: x.kind === "pdf" ? [x.data] : [], cfg: aiCfgPayload() }) }, x.kind === "pdf" ? 420000 : 150000);
   let text = String(r.text || "").trim();

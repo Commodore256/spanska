@@ -20,6 +20,7 @@ const FILES = [
   "./decks.js",
   "./bg.js",
   "./chat.js",
+  "./pdftext.js",
   "./photo.js",
   "./plan.js",
   "./notes.js",
