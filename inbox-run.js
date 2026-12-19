@@ -523,7 +523,7 @@ async function ibRunInner(onStage) {
   terms = dedupe(terms, "merged");
   const had = [...preHad];
   terms = terms.filter(t => { const ex = existing(t); if (ex) { had.push({ t, ex }); return false; } return true; });
-  stats.had = had.length;
+  stats.had = had.length; stats.hadList = had;
   // Nästan samma som ett kort du har: samma ord men annan betydelse, eller ett stavfel
   const near = [];
   for (const t of lang ? terms : []) {
@@ -694,7 +694,20 @@ function ibDone(S, { res, reads, items, stats, total }) {
   // Det appen gjorde själv
   const chips = el("div", "ib-did");
   const add = (n, t) => { if (n) chips.append(el("span", "", t.replace("#", n))); };
-  add(stats.had, "♻️ # fanns redan");
+  // "Fanns redan" går att klicka på: visar vilket kort du redan hade för varje ord
+  if (stats.had && stats.hadList?.length) {
+    const b = el("button", "ib-had-btn", `♻️ ${stats.had} fanns redan ▾`); b.type = "button";
+    const lang = isLanguage();
+    const box = el("div", "ib-had-list"); box.hidden = true;
+    stats.hadList.forEach(({ t, ex }, i) => {
+      const r = el("div", "ib-had-row"); r.style.setProperty("--i", Math.min(i, 15));
+      r.append(el("span", "", lang ? `${t.es} – ${t.sv}` : `${t.sv} – ${t.es}`), el("i", "", "="), el("b", "", lang ? `${ex.es} – ${ex.sv || "(tom)"}` : `${ex.sv} – ${ex.es || "(tom)"}`));
+      box.append(r);
+    });
+    b.onclick = () => { box.hidden = !box.hidden; b.textContent = `♻️ ${stats.had} fanns redan ${box.hidden ? "▾" : "▴"}`; };
+    chips.append(b);
+    setTimeout(() => chips.after(box), 0);
+  }
   add(stats.dupe + stats.merged, "🔗 # dubbletter ihopslagna");
   add(stats.fixed, "✏️ # stavfel rättade");
   add(stats.articles, "🏷️ # fick artikel");

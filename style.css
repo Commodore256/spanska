@@ -8746,3 +8746,11 @@ body.ib-running .cdlg-bg, body.ib-sheet-open .cdlg-bg { z-index: 4300; }
 .ib-near-more { opacity: .6; font-weight: 800; padding-left: 4px; }
 .ib-err-msg { font-size: .85rem; font-weight: 700; padding: 8px 12px; border-radius: 10px; background: rgba(250,82,82,.1); color: #c92a2a; }
 [data-theme="dark"] .ib-err-msg { color: #ffa8a8; }
+/* Smart import: vilka kort som fanns redan */
+.ib-did .ib-had-btn { font: inherit; font-size: inherit; font-weight: 800; border: 0; cursor: pointer; padding: 5px 10px; border-radius: 999px; background: rgba(112,72,232,.12); color: inherit; }
+.ib-had-list { display: flex; flex-direction: column; gap: 4px; max-height: 260px; overflow: auto; margin: 6px 0 4px; text-align: left; }
+.ib-had-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px; align-items: center; font-size: .82rem; padding: 6px 10px; border-radius: 10px; background: rgba(0,0,0,.04);
+  animation: ob-pop-in .3s calc(var(--i) * .03s) ease both; }
+[data-theme="dark"] .ib-had-row { background: rgba(255,255,255,.06); }
+.ib-had-row i { font-style: normal; opacity: .5; }
+.ib-had-list[hidden] { display: none; }
