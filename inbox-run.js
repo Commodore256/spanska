@@ -171,6 +171,11 @@ function ibErrText(e) {
   if (e?.status === 401 || /inte inloggad|fel lösenord/i.test(m)) return "du är utloggad från AI:n – logga in igen under ⚙";
   if (e?.status === 429 || /för många/i.test(m)) return "för många försök – vänta en stund";
   if (/failed to fetch|networkerror|load failed/i.test(m)) return "ingen kontakt med AI:n – kolla internet";
+  if (/svarade inte i tid|timeout/i.test(m)) return "AI:n tog för lång tid på sig";
+  if (/529|overloaded|överbelast/i.test(m)) return "AI:n är överbelastad just nu – försök igen om en stund";
+  if (/tomt svar/i.test(m)) return "AI:n gav ett tomt svar";
+  if (/not valid json|unexpected token|json/i.test(m)) return "AI:n gav ett konstigt svar";
+  if (/^HTTP 5\d\d/.test(m)) return "AI:n har tekniska problem just nu";
   return m.slice(0, 80);
 }
 async function ibFromText(text, onFound) {
@@ -183,7 +188,7 @@ async function ibFromText(text, onFound) {
     const t = looksLikeWordList(text) && lines.length ? lines.map(l => isLanguage() ? { es: l, sv: "" } : { sv: l, es: "" }) : localExtract(text);
     if (!t.length) throw e;
     onFound(t.length);
-    return { terms: t, expected: t.length, found: t.length, how: "local", miss: `AI:n svarade inte (${why}) – lästes utan AI` };
+    return { terms: t, expected: t.length, found: t.length, how: "local", miss: `kunde inte använda AI:n (${why}) – lästes utan AI` };
   }
 }
 async function ibFromTextAi(text, onFound) {
@@ -215,12 +220,15 @@ async function ibFromTextAi(text, onFound) {
   const parts = splitForExtract(text), out = new Array(parts.length);
   let failed = 0, why = "";
   await ibPool(parts.map((p, k) => async () => {
-    try { out[k] = await aiExtract(p); }
+    try {
+      out[k] = await aiExtract(p);
+      if (!out[k].length && p.split(/\s+/).length >= 15) throw new Error("tomt svar");
+    }
     catch (e) { console.warn(e); why = why || ibErrText(e); out[k] = localExtract(p); failed++; }   // AI:n svarade inte: plocka orden utan AI
     onFound(out[k].length);
   }), 3);
   const terms = out.flat();
-  return { terms, expected: terms.length, found: terms.length, miss: failed ? `AI:n svarade inte${why ? ` (${why})` : ""} – ${failed === parts.length ? "texten" : `${failed} av ${parts.length} delar`} lästes utan AI` : null, how: "prose" };
+  return { terms, expected: terms.length, found: terms.length, miss: failed ? `kunde inte använda AI:n${why ? ` (${why})` : ""} – ${failed === parts.length ? "texten" : `${failed} av ${parts.length} delar`} lästes utan AI` : null, how: "prose" };
 }
 // Foto eller PDF: läs av, räkna, leta upp det som saknas – och läs sedan texten
 async function ibFromScan(it, onFound, onStep) {
@@ -314,8 +322,8 @@ Raderna:
 ${JSON.stringify(input)}`;
   const r = await ibChatJson(prompt);
   return {
-    set: (r.set || []).map(x => ({ i: x.i, sv: x.begrepp, es: x.forklaring })),
-    warn: (r.warn || []).map(x => ({ i: x.i, esFix: x.forklaringFix || null, svFix: null, note: x.note })),
+    set: (Array.isArray(r?.set) ? r.set : []).filter(x => x && typeof x === "object").map(x => ({ i: x.i, sv: x.begrepp, es: x.forklaring })),
+    warn: (Array.isArray(r?.warn) ? r.warn : []).filter(x => x && typeof x === "object").map(x => ({ i: x.i, esFix: x.forklaringFix || null, svFix: null, note: x.note })),
     tip: []
   };
 }
@@ -330,13 +338,15 @@ async function ibQuality(terms, S, stats, from, span) {
   const todo = terms.slice(0, IB_MAX.quality), size = lang ? 25 : 12, batches = [];
   for (let i = 0; i < todo.length; i += size) batches.push(todo.slice(i, i + size));
   let done = 0;
-  const clip = v => String(v || "").trim().slice(0, 300);
+  const clip = v => typeof v === "string" ? v.trim().slice(0, 300) : "";   // bara text – aldrig null eller siffror från ett konstigt svar
   await ibPool(batches.map(rows => async () => {
     if (S.cancelled) return;
     let r = null;
     try { r = await ibQualityBatch(rows, c); } catch (e) { console.warn("Kontrollen", e); }
-    if (r) {
-      for (const s of (Array.isArray(r.set) ? r.set : [])) {
+    // AI:ns svar kan vara konstigt: ta bara rader som ser rätt ut
+    const ok = v => Array.isArray(v) ? v.filter(x => x && typeof x === "object" && Number.isInteger(x.i) && x.i >= 0 && x.i < rows.length) : [];
+    if (r && typeof r === "object") {
+      for (const s of ok(r.set)) {
         const t = rows[s.i]; if (!t) continue;
         const es = clip(s.es), sv = clip(s.sv);
         const oldEs = t.es, oldSv = t.sv;
@@ -345,12 +355,12 @@ async function ibQuality(terms, S, stats, from, span) {
         else if (sv && oldSv && sv !== oldSv && !(es && es !== oldEs)) stats.fixed++;
         if ((!oldEs && es) || (!oldSv && sv)) stats.filled++;
       }
-      for (const w of (Array.isArray(r.warn) ? r.warn : [])) {
+      for (const w of ok(r.warn)) {
         const t = rows[w.i]; if (!t) continue;
         const esFix = w.esFix && !sameText(w.esFix, t.es) ? clip(w.esFix) : null, svFix = w.svFix && !sameText(w.svFix, t.sv) ? clip(w.svFix) : null;
         if (esFix || svFix || w.note) { t.check = { status: "warn", byAi: true, esFix, svFix, note: w.note ? clip(w.note).slice(0, 140) : null }; stats.warn++; }
       }
-      for (const p of (Array.isArray(r.tip) ? r.tip : [])) { const t = rows[p.i]; if (t && p.tip) { t.tip = clip(p.tip).slice(0, 60); stats.tips++; } }
+      for (const p of ok(r.tip)) { const t = rows[p.i]; if (t && p.tip) { t.tip = clip(p.tip).slice(0, 60); stats.tips++; } }
       rows.forEach(t => { if (!t.check) t.check = (t.sv && t.es) ? { status: "ok", byAi: true } : { status: "warn", byAi: true, note: "Kunde inte fylla i den andra sidan – skriv in den själv." }; });
     } else rows.forEach(t => { if (!t.check) t.check = { status: "unchecked" }; });
     done++;
@@ -424,9 +434,13 @@ async function ibAskNear(S, near, lang) {
 //  Huvudflödet
 // =====================================================================
 // Om något oväntat går fel visas felet – i stället för att allt bara stängs
+let ibBusy = false;   // en import i taget (t.ex. vid dubbelklick på Skicka)
 async function ibRun() {
+  if (ibBusy || document.querySelector(".ib-run:not(.hide)")) return;
+  ibBusy = true;
   let S = null;
-  try { await ibRunInner(st => { S = st; }); }
+  // Låset släpps när fönstret finns – sedan är det fönstret som stoppar en andra import
+  try { await ibRunInner(st => { S = st; ibBusy = false; }); }
   catch (e) {
     console.error("Smart import", e);
     if (S && !S.cancelled) {
@@ -437,7 +451,7 @@ async function ibRun() {
       back.onclick = () => S.close();
       d.append(back); S.body.append(d);
     } else toast("⚠ Smart import: " + (ibErrText(e) || "okänt fel"));
-  }
+  } finally { ibBusy = false; }
 }
 async function ibRunInner(onStage) {
   const items = IB.items.slice(), c = cfg(), lang = isLanguage(c);

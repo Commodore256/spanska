@@ -74,10 +74,25 @@ function ibFits(newItems) {
     if (t.pdf > IB_MAX.pdf) { why.add(`högst ${IB_MAX.pdf} PDF:er`); continue; }
     if (t.text > IB_MAX.textTotal) { why.add(`högst ${IB_MAX.textTotal.toLocaleString("sv-SE")} tecken text`); continue; }
     if (t.book > IB_MAX.book) { why.add(`högst ${IB_MAX.book} kapitel från läroboken`); continue; }
-    if (t.est > IB_MAX.cards) { why.add(`ungefär ${IB_MAX.cards} kort åt gången`); continue; }
+    if (t.est > IB_MAX.cards) {
+      // En lång text: ta så många rader som får plats i stället för att säga nej till allt
+      const room = IB_MAX.cards - ibTotals([...IB.items, ...ok]).est;
+      if (it.kind === "text" && room >= 10) {
+        const lines = it.data.text.split(/\r?\n/), n = ibEst(it);
+        let k = Math.floor(lines.length * room / n);
+        while (k > 0 && ibTextKind(lines.slice(0, k).join("\n")).n > room) k = Math.floor(k * .95);
+        if (k > 0) {
+          const text = lines.slice(0, k).join("\n").trim();
+          ok.push({ ...it, sub: ibTextKindLabel(text), data: { ...it.data, text } });
+          why.add(`ungefär ${IB_MAX.cards} kort åt gången – de första ${k} raderna kom med, lägg in resten nästa gång`);
+          continue;
+        }
+      }
+      why.add(`ungefär ${IB_MAX.cards} kort åt gången`); continue;
+    }
     ok.push(it);
   }
-  if (why.size) toast(`🧺 Korgen tar ${[...why].join(" och ")}. ${ok.length ? "Resten fick inte plats" : "Det fick inte plats"} – gör kort av det du har först.`);
+  if (why.size) toast(`🧺 Korgen tar ${[...why].join(" och ")}.${[...why].some(w => w.includes("nästa gång")) ? "" : ` ${ok.length ? "Resten fick inte plats" : "Det fick inte plats"} – gör kort av det du har först.`}`);
   return ok;
 }
 function ibAdd(newItems, fromEl) {

@@ -31,7 +31,13 @@ function photoReadPdf(file) {
   return new Promise((resolve, reject) => {
     if (file.size > PDF_MAX_MB * 1024 * 1024) return reject(new Error(`PDF:en är för stor (max ${PDF_MAX_MB} MB) – dela upp den eller välj färre sidor`));
     const r = new FileReader();
-    r.onload = () => resolve(String(r.result).replace(/^data:[^;]*;/, "data:application/pdf;"));
+    r.onload = () => {
+      const url = String(r.result).replace(/^data:[^;]*;/, "data:application/pdf;");
+      // En riktig PDF har "%PDF" i början av filen
+      let head = ""; try { head = atob(url.split(",")[1].slice(0, 1400)); } catch { /* inte base64 */ }
+      if (!head.includes("%PDF")) return reject(new Error(`${file.name || "Filen"} är ingen riktig PDF`));
+      resolve(url);
+    };
     r.onerror = () => reject(new Error("Kunde inte läsa PDF:en"));
     r.readAsDataURL(file);
   });
