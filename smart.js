@@ -505,6 +505,14 @@ function smMapEl(ctx) {
 //  Startsidan för Smart pluggande: planen
 // =====================================================================
 function lang1() { return isLanguage(); }
+// Kunskapskartan kan visas platt (förkunskaperna) eller i 3D som moln, galax eller hjärna
+const SM_VIEWS = [
+  { id: "karta", icon: "🗺️", name: "Karta", title: "Platt karta: grunderna längst ner" },
+  { id: "moln", icon: "☁️", name: "Moln", title: "3D: kategorierna som glödande moln" },
+  { id: "galax", icon: "🌌", name: "Galax", title: "3D: kategorierna som spiralarmar runt ett svart hål" },
+  { id: "hjarna", icon: "🧠", name: "Hjärna", title: "3D: kategorierna som delar av en hjärna" }
+];
+function smView() { const v = load("app.smView", "karta"); return SM_VIEWS.some(o => o.id === v) ? v : "karta"; }
 function smLen() { return SM_LENS.find(l => l.id === load("app.smartLen", "normal")) || SM_LENS[1]; }
 function showSmart(deck) {
   titleEl.textContent = "Smart pluggande";
@@ -573,10 +581,42 @@ function showSmart(deck) {
     // Hur bra kan du korten?
     const mast = $("#smMastery");
     mast.innerHTML = ""; mast.append(smMasteryEl(ctx));
-    // Kunskapskartan
-    const map = $("#smMap");
-    map.innerHTML = ""; map.append(smMapEl(ctx));
+    // Kunskapskartan: som platt karta eller i 3D (moln, galax eller hjärna – galaxy.js)
+    drawMap();
     drawAi();
+  }
+  let gx = null;
+  function drawMap() {
+    const v = smView(), seg = $("#smViews"), map = $("#smMap");
+    if (!map) return;
+    if (seg) {
+      seg.innerHTML = "";
+      for (const o of SM_VIEWS) {
+        const b = el("button", "sm-view" + (o.id === v ? " on" : ""));
+        b.type = "button"; b.title = o.title;
+        b.append(el("span", "sm-view-ic", o.icon), el("span", "sm-view-tx", o.name));
+        b.onclick = () => { if (o.id === smView()) return; save("app.smView", o.id); drawMap(); playClass(b, "pop"); };
+        seg.append(b);
+      }
+    }
+    const sub = $("#smMapSub");
+    if (sub) sub.textContent = v === "karta" ? "grunderna längst ner – det som bygger på dem ovanför" : "varje prick är ett kort – röd kan du inte än, grön sitter";
+    const deckN = ctx.list.filter(n => n.inDeck).length;
+    if (v === "karta" || typeof gxCreate !== "function" || deckN < 2) {
+      if (gx) { gx.destroy(); gx = null; }
+      map.innerHTML = "";
+      if (v !== "karta" && deckN < 2) { const e = el("div", "sm-map empty"); e.append(el("p", "muted", "Lägg till minst 2 kort så tänds din kunskapsgalax.")); map.append(e); }
+      else map.append(smMapEl(ctx));
+      return;
+    }
+    if (gx && gx.alive()) { gx.update(ctx); gx.setMode(v); return; }
+    map.innerHTML = "";
+    gx = gxCreate(ctx, v, {
+      deck,
+      onStudyCat: sub => showSmart(sub),
+      onMode: m => { save("app.smView", m); const s2 = $("#smViews"); if (s2) s2.querySelectorAll(".sm-view").forEach((b, i) => b.classList.toggle("on", SM_VIEWS[i].id === m)); }
+    });
+    map.append(gx.el);
   }
   // AI:n letar efter samband som inte syns i texten
   function drawAi() {

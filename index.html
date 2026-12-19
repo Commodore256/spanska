@@ -1214,7 +1214,10 @@
       <button id="smStart" class="sm-start" type="button"><span class="sm-start-ic">▶</span><span class="sm-start-tx"><b>Starta</b><small id="smStartSub"></small></span></button>
       <h3 class="sm-h">Hur bra kan du korten?</h3>
       <div id="smMastery"></div>
-      <h3 class="sm-h">Kunskapskarta <small class="muted">grunderna längst ner – det som bygger på dem ovanför</small></h3>
+      <div class="sm-maphead">
+        <h3 class="sm-h">Kunskapskarta <small id="smMapSub" class="muted">grunderna längst ner – det som bygger på dem ovanför</small></h3>
+        <div id="smViews" class="sm-views" role="group" aria-label="Hur kartan ska se ut"></div>
+      </div>
       <div id="smMap"></div>
       <div id="smAi" class="sm-ai"></div>
       <details class="sm-how">
@@ -1463,6 +1466,7 @@
   <script src="plan.js"></script>
   <script src="notes.js"></script>
   <script src="smart.js"></script>
+  <script src="galaxy.js"></script>
   <script src="exam.js"></script>
   <script src="clean.js"></script>
   <script src="studytime.js"></script>
