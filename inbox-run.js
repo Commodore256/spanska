@@ -178,21 +178,21 @@ function ibErrText(e) {
   if (/^HTTP 5\d\d/.test(m)) return "AI:n har tekniska problem just nu";
   return m.slice(0, 80);
 }
-async function ibFromText(text, onFound) {
-  try { return await ibFromTextAi(text, onFound); }
+async function ibFromText(text, onFound, opts = {}) {
+  try { return await ibFromTextAi(text, onFound, opts); }
   catch (e) {
     // AI:n svarade inte – läs texten utan AI i stället för att ge upp
     console.warn("AI-läsningen misslyckades, läser utan AI", e);
     const why = ibErrText(e);
     const lines = ibListLines(text).filter(l => l.length < 60);
-    const t = looksLikeWordList(text) && lines.length ? lines.map(l => isLanguage() ? { es: l, sv: "" } : { sv: l, es: "" }) : localExtract(text);
+    const t = !opts.prose && looksLikeWordList(text) && lines.length ? lines.map(l => isLanguage() ? { es: l, sv: "" } : { sv: l, es: "" }) : localExtract(text);
     if (!t.length) throw e;
     onFound(t.length);
     return { terms: t, expected: t.length, found: t.length, how: "local", miss: `kunde inte använda AI:n (${why}) – lästes utan AI` };
   }
 }
-async function ibFromTextAi(text, onFound) {
-  const list = parseCardList(text);
+async function ibFromTextAi(text, onFound, opts = {}) {
+  const list = opts.prose ? null : parseCardList(text);
   if (list) {
     const terms = list.map(t => ({ es: t.es, sv: t.sv }));
     onFound(terms.length);
@@ -209,7 +209,7 @@ async function ibFromTextAi(text, onFound) {
     onFound(t.length);
     return { terms: t, expected: t.length, found: t.length, how: "local" };
   }
-  if (looksLikeWordList(text)) {
+  if (!opts.prose && looksLikeWordList(text)) {
     const lines = ibListLines(text).length;
     const t = await aiListAll(text);
     onFound(t.length);
@@ -237,7 +237,12 @@ async function ibFromScan(it, onFound, onStep) {
   if (x.kind === "pdf") {
     onStep?.("Läser texten i PDF:en…");
     const t = await photoLocalPdf(x);
-    if (t) { const res = await ibFromText(t, onFound); res.text = t; return res; }
+    if (t) {
+      // En presentation som PDF: punktlistor läses som text (inte en rad = ett kort), om det inte är en ordlista
+      let prose = false;
+      if (it.src === "pres") { const l = parseCardList(t), n = ibListLines(t).length; prose = !(l && l.length >= n * .6); }
+      const res = await ibFromText(t, onFound, { prose }); res.text = t; return res;
+    }
     if (!ibAiOk()) throw new Error("PDF:en är inskannad – att läsa den behöver AI:n");
   }
   const r = await fetchJson(ai.url.replace(/\/+$/, ""), { method: "POST", headers: aiHeaders(ai),
@@ -276,7 +281,7 @@ async function ibFromBook(d, onFound) {
 async function ibReadItem(it, onFound, onStep) {
   switch (it.kind) {
     case "img": case "pdf": return ibFromScan(it, onFound, onStep);
-    case "text": { const r = await ibFromText(it.data.text, onFound); r.text = it.data.text; return r; }
+    case "text": { const r = await ibFromText(it.data.text, onFound, { prose: !!it.data.prose }); r.text = it.data.text; return r; }
     case "book": return ibFromBook(it.data, onFound);
     case "top": {
       const l = await topLoad(cfg().lang), pick = ibTopPick(l, it.data.n);
@@ -586,6 +591,12 @@ async function ibRunInner(onStage) {
 function ibGuessName(items, reads) {
   const book = items.find(it => it.kind === "book");
   if (book) return book.label;
+  // En presentation: kortleken heter som presentationen
+  const pres = items.filter(it => it.src === "pres");
+  if (pres.length === 1 && pres.length === items.length) {
+    const t = (pres[0].data?.title || pres[0].label.replace(/\.(pptx|odp|pdf)$/i, "")).trim();
+    if (t) return t.slice(0, 50);
+  }
   for (const r of reads) {
     const m = String(r?.text || "").match(/(kapitel|kap\.?|lektion|unidad|cap[ií]tulo|chapter|unit|lecci[oó]n)\s*\d+[a-z]?[^\n]{0,30}/i);
     if (m) return m[0].trim().replace(/[:–-]\s*$/, "").replace(/^./, x => x.toUpperCase());

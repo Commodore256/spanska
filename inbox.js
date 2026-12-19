@@ -24,6 +24,7 @@ const IB_SRC = [
   { id: "pdf", icon: "📄", name: "PDF", desc: "Glosblad, arbetsblad, kapitel", a: "#ffa94d", b: "#f76707", sh: "#b9470a" },
   { id: "text", icon: "📋", name: "Klistra in", desc: "Ordlista eller vanlig text", a: "#ffd43b", b: "#f59f00", sh: "#b77700" },
   { id: "fil", icon: "📁", name: "Fil", desc: "Word, Excel, CSV, Quizlet, Anki", a: "#69db7c", b: "#2f9e44", sh: "#237a33" },
+  { id: "pres", icon: "🖥️", name: "Presentation", desc: "PowerPoint och Google Presentationer", a: "#da77f2", b: "#ae3ec9", sh: "#862e9c" },
   { id: "bok", icon: "📘", name: "Läroboken", desc: "Bok och kapitel – AI:n föreslår", ai: true, a: "#4dabf7", b: "#1c7ed6", sh: "#1864ab" },
   { id: "topp", icon: "📚", name: "Topp 1000", desc: "De vanligaste orden", a: "#9775fa", b: "#7048e8", sh: "#4c2fb0",
     show: () => isLanguage() && typeof TOP_LANGS !== "undefined" && TOP_LANGS.includes(cfg().lang) },
@@ -46,7 +47,7 @@ function ibEst(it) {
   switch (it.kind) {
     case "img": return 30;
     case "pdf": return Math.min(300, Math.round(20 + (it.data.it.size || 1e6) / 1048576 * 40));
-    case "text": return ibTextKind(it.data.text).n;
+    case "text": return it.data.prose ? Math.max(5, Math.round(splitForExtract(it.data.text).length * 20)) : ibTextKind(it.data.text).n;
     case "book": return it.data.n;
     case "top": return it.data.n;
     case "deck": return it.data.words.length;
@@ -155,6 +156,101 @@ async function ibUnzip(buf, want) {
   return out;
 }
 function ibXml(s) { return new DOMParser().parseFromString(s, "application/xml"); }
+
+// ---------- Presentationer ----------
+// PowerPoint (.pptx) och OpenDocument (.odp – så laddar Google Presentationer också ner).
+// Läses direkt i appen: en rad per stycke, tabeller som "kolumn1 <tabb> kolumn2", rubrik och talaranteckningar per bild.
+const ibTags = (node, name) => [...node.getElementsByTagName("*")].filter(e => e.localName === name);
+const ibAttr = (e, name) => { for (const a of e.attributes || []) if (a.localName === name) return a.value; return null; };
+function ibSlideLines(root, para, tbl, row, cell) {
+  const lines = [], inTbl = new Set();
+  for (const t of ibTags(root, tbl)) {
+    ibTags(t, para).forEach(p => inTbl.add(p));
+    ibTags(t, row).forEach((r, k) => {
+      const cells = ibTags(r, cell).map(c => ibTags(c, para).map(ibParaText).join(" ").trim()).filter(Boolean);
+      if (k === 0 && cells.length >= 2 && cells.slice(0, 2).every(x => IB_HEADER.test(x))) return;   // rubrikrad ("Spanska | Svenska")
+      if (cells.length) lines.push(cells.slice(0, 2).join("\t"));
+    });
+  }
+  const body = ibTags(root, para).filter(p => !inTbl.has(p)).map(ibParaText).map(x => x.trim()).filter(Boolean);
+  return [...body, ...lines];
+}
+function ibParaText(p) {
+  let out = "";
+  const walk = n => { for (const c of n.childNodes) {
+    if (c.nodeType === 3) { if (c.parentNode.localName === "t" || c.parentNode.localName === "span" || c.parentNode.localName === "p" || c.parentNode.localName === "h") out += c.nodeValue; }
+    else if (c.localName === "br" || c.localName === "line-break") out += " ";
+    else if (c.localName === "tab") out += "\t";
+    else if (c.localName === "s") out += " ";
+    else if (c.localName !== "rPr" && c.localName !== "pPr" && c.localName !== "endParaRPr") walk(c);
+  } };
+  walk(p);
+  return out.replace(/[ \u00a0]+/g, " ");
+}
+async function ibPptx(buf) {
+  const f = await ibUnzip(buf, n => /^ppt\/(slides|notesSlides)\/(_rels\/)?\w+?\d+\.xml(\.rels)?$/.test(n) || n === "ppt/presentation.xml" || n === "ppt/_rels/presentation.xml.rels");
+  const num = n => +(n.match(/(\d+)\.xml$/) || [0, 0])[1];
+  // Bildernas ordning står i presentation.xml (filnamnen kan vara i en annan ordning)
+  let order = [];
+  try {
+    const rels = {};
+    for (const r of ibTags(ibXml(f["ppt/_rels/presentation.xml.rels"] || "<x/>"), "Relationship")) rels[r.getAttribute("Id")] = r.getAttribute("Target");
+    for (const sid of ibTags(ibXml(f["ppt/presentation.xml"] || "<x/>"), "sldId")) {
+      const t = rels[sid.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id") || sid.getAttribute("r:id")];
+      if (t) order.push("ppt/" + t.replace(/^\/?ppt\//, ""));
+    }
+  } catch { order = []; }
+  const all = Object.keys(f).filter(n => /^ppt\/slides\/slide\d+\.xml$/.test(n)).sort((a, b) => num(a) - num(b));
+  if (!order.length || order.some(o => !f[o])) order = all;
+  return order.map(n => {
+    const doc = ibXml(f[n]);
+    let title = "";
+    const shapes = ibTags(doc, "sp");
+    const titleSp = shapes.filter(sp => ibTags(sp, "ph").some(ph => /^(title|ctrTitle)$/.test(ph.getAttribute("type") || "")));
+    titleSp.forEach(sp => { title = title || ibTags(sp, "p").map(ibParaText).join(" ").trim(); });
+    const root = doc.documentElement.cloneNode(true);
+    let sub = "";
+    ibTags(root, "sp").forEach(sp => {
+      const ty = ibTags(sp, "ph").map(ph => ph.getAttribute("type") || "").join(" ");
+      if (/\bsubTitle\b/.test(ty)) { sub = ibTags(sp, "p").map(ibParaText).join(" ").trim(); sp.remove(); }
+      else if (/\b(title|ctrTitle|sldNum|dt|ftr)\b/.test(ty)) sp.remove();
+    });
+    const lines = ibSlideLines(root, "p", "tbl", "tr", "tc");
+    // Talaranteckningar
+    let notes = "";
+    const rel = f[n.replace(/slides\/(slide\d+\.xml)$/, "slides/_rels/$1.rels")];
+    const nt = rel && ibTags(ibXml(rel), "Relationship").find(r => /notesSlide$/.test(r.getAttribute("Type") || ""));
+    if (nt) {
+      const nd = f["ppt/notesSlides/" + nt.getAttribute("Target").split("/").pop()];
+      if (nd) notes = ibTags(ibXml(nd), "sp").filter(sp => ibTags(sp, "ph").some(ph => ph.getAttribute("type") === "body")).flatMap(sp => ibTags(sp, "p").map(ibParaText)).map(x => x.trim()).filter(Boolean).join(" ");
+    }
+    return { title, sub, lines, notes };
+  });
+}
+async function ibOdp(buf) {
+  const f = await ibUnzip(buf, n => n === "content.xml");
+  const doc = ibXml(f["content.xml"] || "<x/>");
+  return ibTags(doc, "page").map(pg => {
+    const root = pg.cloneNode(true);
+    let notes = "";
+    ibTags(root, "notes").forEach(nn => { notes += ibTags(nn, "p").map(ibParaText).join(" ") + " "; nn.remove(); });
+    let title = "";
+    let sub = "";
+    ibTags(root, "frame").filter(fr => ibAttr(fr, "class") === "title").forEach(fr => { title = title || ibTags(fr, "p").concat(ibTags(fr, "h")).map(ibParaText).join(" ").trim(); fr.remove(); });
+    ibTags(root, "frame").filter(fr => ibAttr(fr, "class") === "subtitle").forEach(fr => { sub = sub || ibTags(fr, "p").map(ibParaText).join(" ").trim(); fr.remove(); });
+    const lines = ibSlideLines(root, "p", "table", "table-row", "table-cell").concat(ibTags(root, "h").map(ibParaText).map(x => x.trim()).filter(Boolean));
+    return { title, sub, lines, notes: notes.trim() };
+  });
+}
+// Bilderna → en text. En ren ordlista skickas utan rubriker och anteckningar (de stör bara);
+// annars får rubriker och anteckningar följa med, så att AI:n vet vad begreppen hör till.
+function ibPresText(slides) {
+  const lines = slides.flatMap(s => s.lines), body = lines.join("\n").trim();
+  const list = body && parseCardList(body);
+  if (list && list.length >= lines.length * .6) return { text: body, prose: false };
+  const text = slides.map(s => [s.title, s.sub, ...s.lines, s.notes ? `(Anteckningar: ${s.notes})` : ""].filter(Boolean).join("\n")).filter(Boolean).join("\n\n").trim();
+  return { text, prose: true };
+}
 async function ibDocx(buf) {
   const f = await ibUnzip(buf, n => n === "word/document.xml");
   const doc = ibXml(f["word/document.xml"] || "");
@@ -226,6 +322,19 @@ async function ibReadFile(f) {
     const it = await photoItem(f);
     return { kind: "pdf", src: "pdf", icon: "📄", label: name, sub: ibFmtSize(f.size || 0), data: { it } };
   }
+  if (["pptx", "odp"].includes(ext)) {
+    if (f.size > 80 * 1048576) throw new Error("Presentationen är för stor (max 80 MB)");
+    const slides = ext === "pptx" ? await ibPptx(await f.arrayBuffer()) : await ibOdp(await f.arrayBuffer());
+    const pt = ibPresText(slides);
+    let text = pt.text.replace(/\u0000/g, "");
+    if (!text) throw new Error(slides.length ? "Bilderna har ingen text (bara bilder) – spara som PDF och använd Foto" : "Hittade inga bilder i presentationen");
+    if (text.length > IB_MAX.text) text = text.slice(0, IB_MAX.text);
+    const title = slides.find(x => x.title)?.title || "";
+    const what = pt.prose ? "text – AI:n plockar ut begreppen" : `ordlista, ${ibTextKind(text).n} ord`;
+    return { kind: "text", src: "pres", icon: "🖥️", label: name, sub: `Presentation · ${slides.length} ${slides.length === 1 ? "bild" : "bilder"} · ${what}`, data: { text, name, title, prose: pt.prose } };
+  }
+  if (ext === "ppt") throw new Error("Gamla .ppt-filer går inte att läsa – öppna den och spara som .pptx eller PDF");
+  if (ext === "key") throw new Error("Keynote: välj Arkiv → Exportera till → PowerPoint eller PDF");
   if (f.size > 8 * 1048576) throw new Error("Filen är för stor (max 8 MB)");
   let text = "";
   if (ext === "docx") text = await ibDocx(await f.arrayBuffer());
@@ -236,7 +345,7 @@ async function ibReadFile(f) {
     if (/<[a-z][^>]*>/i.test(text)) text = ibHtmlText(text);   // Anki-export kan ha HTML
     // Quizlet: "term<tab>definition" per rad – eller allt på en rad med ; mellan korten
     if (!/\n/.test(text.trim()) && text.includes(";") && text.includes("\t")) text = text.split(";").join("\n");
-  } else if (["doc", "xls", "ppt", "pptx", "odt", "pages", "numbers"].includes(ext)) {
+  } else if (["doc", "xls", "odt", "pages", "numbers"].includes(ext)) {
     throw new Error(`.${ext} går inte att läsa – spara som .docx, .xlsx, .csv eller PDF`);
   } else text = await f.text();
   text = text.replace(/\u0000/g, "").trim();
@@ -509,14 +618,22 @@ const IB_SHEET = {
     setTimeout(() => { if (matchMedia("(pointer:fine)").matches) ta.focus(); }, 300);
     upd();
   },
-  fil(s) {
+  pres(s) { IB_SHEET.fil(s, null, true); },
+  fil(s, from, pres) {
     const got = [], body = el("div");
-    const drop = el("label", "ib-drop");
+    const drop = el("label", "ib-drop" + (pres ? " pres" : ""));
     const inp = el("input"); inp.type = "file"; inp.multiple = true; inp.hidden = true;
-    inp.accept = ".txt,.csv,.tsv,.md,.docx,.xlsx,text/plain,text/csv,application/pdf,.pdf,image/*";
-    drop.append(inp, el("span", "ib-drop-ic", "📁"), el("b", "", "Välj filer eller dra hit dem"), el("small", "", "Word (.docx) · Excel (.xlsx) · CSV · Quizlet- och Anki-export (.txt) · PDF · bilder"));
+    const PRES = ".pptx,.odp,.ppt,.key,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.oasis.opendocument.presentation";
+    inp.accept = pres ? PRES + ",.pdf,application/pdf" : ".txt,.csv,.tsv,.md,.docx,.xlsx,.pptx,.odp,text/plain,text/csv,application/pdf,.pdf,image/*";
+    if (pres) drop.append(inp, el("span", "ib-drop-ic", "🖥️"), el("b", "", "Välj presentationer eller dra hit dem"), el("small", "", "PowerPoint (.pptx) · Google Presentationer · PDF – blanda hur du vill"));
+    else drop.append(inp, el("span", "ib-drop-ic", "📁"), el("b", "", "Välj filer eller dra hit dem"), el("small", "", "Word (.docx) · Excel (.xlsx) · PowerPoint (.pptx) · CSV · Quizlet- och Anki-export (.txt) · PDF · bilder"));
     const list = el("div", "ib-list");
     body.append(drop, list);
+    if (pres) {
+      const tip = el("details", "ib-gtip");
+      tip.append(el("summary", "", "Har du en Google-presentation?"), el("p", "", "Öppna den och välj Arkiv → Ladda ned → Microsoft PowerPoint (.pptx) eller PDF. Lägg sedan in filen här."));
+      body.append(tip);
+    }
     const draw = () => {
       list.replaceChildren();
       got.forEach((g, i) => {
@@ -531,7 +648,14 @@ const IB_SHEET = {
       for (const f of [...files]) {
         const g = { name: f.name || "Fil" };
         got.push(g); draw();
-        try { g.item = await ibReadFile(f); } catch (e) { g.err = e.message || String(e); }
+        try {
+          g.item = await ibReadFile(f);
+          if (pres) {
+            if (!["text", "pdf"].includes(g.item.kind)) throw new Error("Det här är ingen presentation – använd Foto eller Fil");
+            g.item.src = "pres"; g.item.icon = "🖥️";
+            if (g.item.kind === "pdf") g.item.sub = `Presentation (PDF) · ${g.item.sub}`;
+          }
+        } catch (e) { g.item = null; g.err = e.message || String(e); }
         draw();
       }
     };

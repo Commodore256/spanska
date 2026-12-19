@@ -8754,3 +8754,11 @@ body.ib-running .cdlg-bg, body.ib-sheet-open .cdlg-bg { z-index: 4300; }
 [data-theme="dark"] .ib-had-row { background: rgba(255,255,255,.06); }
 .ib-had-row i { font-style: normal; opacity: .5; }
 .ib-had-list[hidden] { display: none; }
+/* Smart import: tips om Google Presentationer */
+.ib-gtip { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(174,62,201,.08); font-size: .85rem; }
+.ib-gtip summary { cursor: pointer; font-weight: 800; color: #9c36b5; list-style: none; }
+.ib-gtip summary::before { content: "💡 "; }
+.ib-gtip p { margin: 6px 0 0; line-height: 1.4; }
+[data-theme="dark"] .ib-gtip { background: rgba(218,119,242,.12); }
+[data-theme="dark"] .ib-gtip summary { color: #e599f7; }
+.ib-drop.pres { border-color: rgba(174,62,201,.45); }
