@@ -634,7 +634,7 @@ async function ibRunInner(onStage) {
   S.phase(3);
   await ibWait(450);
   const res = ibApply({ fresh, nearRepl, near, had, dest, deckName: nameIn.value.trim() || guessName, c, items });
-  res.histId = ibHistAdd(res, items);
+  res.histId = ibHistAdd(res, items, fresh, { dest, deckName: nameIn.value.trim() || guessName });
   ibHistRefresh();
   sfx("complete");
   ibDone(S, { res, reads, items, stats, total });
@@ -799,12 +799,14 @@ function ibUndo(u) {
 // =====================================================================
 const IB_HIST_MAX = 15;
 function ibHist() { const h = load(lsKey("ibHistory"), []); return Array.isArray(h) ? h : []; }
-function ibHistAdd(res, items) {
+function ibHistAdd(res, items, fresh = [], how = {}) {
   if (!res || (!res.added && !res.repl && !res.deckCount)) return null;
   const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   const where = [res.toMine ? "Mina kort" : "", res.toDeck && res.deck ? `”${res.deck.name}”` : ""].filter(Boolean).join(" + ");
   const src = items.slice(0, 3).map(it => `${it.icon} ${it.label}`).join(", ") + (items.length > 3 ? ` +${items.length - 3}` : "");
-  const h = [{ id, at: Date.now(), n: res.added, repl: res.repl || 0, where, src, undo: res.undo, undone: false }, ...ibHist()].slice(0, IB_HIST_MAX);
+  // Ordlistan sparas, så att du kan se den, ta tillbaka importen eller lägga till enstaka ord senare
+  const words = fresh.slice(0, 1000).map(t => ({ sv: t.sv || "", es: t.es || "", ...(t.tip ? { tip: t.tip } : {}), ...(t.top ? { top: t.top } : {}) }));
+  const h = [{ id, at: Date.now(), n: res.added, repl: res.repl || 0, where, src, undo: res.undo, undone: false, words, dest: how.dest || "mine", deckName: res.deck?.name || how.deckName || "", added: {} }, ...ibHist()].slice(0, IB_HIST_MAX);
   save(lsKey("ibHistory"), h);
   return id;
 }
@@ -841,10 +843,126 @@ async function ibHistUndo(e) {
   return true;
 }
 // Rita om rullgardinen (efter en import eller ett ångra) – öppen förblir öppen
-function ibHistRefresh() {
+function ibHistRefresh(open) {
   const old = typeof view !== "undefined" && view.querySelector(".ib-hist");
   if (!old) return;
-  const n = ibHistEl(); n.open = old.open; old.replaceWith(n);
+  const n = ibHistEl(); n.open = open || old.open; old.replaceWith(n);
+}
+function ibHistSave(e) { save(lsKey("ibHistory"), ibHist().map(x => x.id === e.id ? e : x)); }
+// Finns ordet redan i Mina kort eller i en kortlek?
+function ibWordHave(w) {
+  const same = x => sameText(x.es, w.es) && sameText(x.sv, w.sv);
+  return cards.some(same) || (typeof klCards === "function" && klCards().some(same));
+}
+// Ta tillbaka en ångrad import: orden som saknas läggs in igen, dit de låg förut
+function ibHistRedo(id) {
+  const e = ibHist().find(x => x.id === id);
+  if (!e || !e.undone || !Array.isArray(e.words)) return false;
+  const miss = e.words.filter(w => !ibWordHave(w));
+  if (!miss.length) { e.undone = false; ibHistSave(e); toast("Alla ord från importen finns redan i dina kort"); return true; }
+  const dest = e.dest || (/”/.test(e.where || "") ? (/Mina kort/.test(e.where) ? "both" : "deck") : "mine");
+  const deckName = e.deckName || ((e.where || "").match(/”(.+)”/) || [])[1] || "Import";
+  const res = ibApply({ fresh: miss.map(w => ({ ...w, check: { status: "ok" } })), nearRepl: [], near: [], had: [], dest, deckName, c: cfg(), items: [] });
+  e.undo = res.undo; e.undone = false; e.n = res.added; e.redoneAt = Date.now();
+  ibHistSave(e);
+  sfx("complete");
+  toast(`↷ Importen är tillbaka – ${miss.length} ${miss.length === 1 ? "kort" : "kort"}`);
+  return true;
+}
+// Popupen för en import: ordlistan med orden som inte finns i dina kort – plus lägger till, kryss ångrar
+function ibHistSheet(id) {
+  document.querySelectorAll(".ib-sheet-bg").forEach(x => x.remove());
+  const lang = isLanguage();
+  const bg = el("div", "ib-sheet-bg"), sh = el("div", "ib-sheet ib-hsheet");
+  sh.style.setProperty("--a", "#868e96"); sh.style.setProperty("--b", "#495057");
+  sh.setAttribute("role", "dialog");
+  const head = el("div", "ib-sheet-h"), back = el("button", "ib-sheet-back", "‹ Tillbaka"); back.type = "button";
+  const ttl = el("div", "ib-sheet-t");
+  head.append(back, ttl);
+  const body = el("div", "ib-sheet-b"), foot = el("div", "ib-sheet-f");
+  sh.append(head, body, foot);
+  bg.append(sh); document.body.append(bg);
+  document.body.classList.add("ib-sheet-open");
+  requestAnimationFrame(() => bg.classList.add("show"));
+  const close = () => {
+    bg.classList.remove("show"); bg.classList.add("hide"); document.body.classList.remove("ib-sheet-open");
+    document.removeEventListener("keydown", key);
+    setTimeout(() => bg.remove(), animOn() ? 320 : 0);
+    ibHistRefresh(true);
+  };
+  const key = ev => { if (ev.key === "Escape") close(); };
+  document.addEventListener("keydown", key);
+  back.onclick = close; bg.onclick = ev => { if (ev.target === bg) close(); };
+  // Vilka ord som visas räknas ut när popupen öppnas: de som saknas, plus de du lagt till härifrån
+  let e = ibHist().find(x => x.id === id);
+  if (!e) return close();
+  e.added = e.added && typeof e.added === "object" ? e.added : {};
+  const show = Array.isArray(e.words) ? e.words.map((w, i) => ({ w, i })).filter(({ w, i }) => (e.added[i] && cards.some(c => c.id === e.added[i])) || !ibWordHave(w)) : null;
+  function draw() {
+    e = ibHist().find(x => x.id === id) || e;
+    e.added = e.added && typeof e.added === "object" ? e.added : {};
+    ttl.replaceChildren(el("span", "ib-sheet-ic", "🕘"), el("b", "", `Import ${ibHistWhen(e.at).toLowerCase()}`));
+    body.replaceChildren();
+    const meta = el("div", "ib-hs-meta");
+    meta.append(el("b", "", `${e.words?.length ?? e.n} ${lang ? "ord" : "begrepp"} · ${e.where || "Mina kort"}`), el("small", "", e.src || ""));
+    const st = el("span", "ib-hs-st " + (e.undone ? "undone" : "ok"), e.undone ? "Ångrad" : "I dina kort");
+    meta.append(st);
+    body.append(meta);
+    // Ångra eller ta tillbaka hela importen
+    const act = el("div", "ib-hs-act");
+    if (e.undone) {
+      if (show) { const b = el("button", "ib-btn primary", "↷ Ta tillbaka importen"); b.type = "button"; b.onclick = () => { if (ibHistRedo(e.id)) { close(); } }; act.append(b); }
+    } else {
+      const b = el("button", "ib-btn ib-hs-undo", "↶ Ångra importen"); b.type = "button";
+      b.onclick = async () => { if (await ibHistUndo(e)) close(); };
+      act.append(b);
+    }
+    body.append(act);
+    if (!show) { body.append(el("p", "ib-hs-empty", "Ordlistan sparades inte för den här importen – den gjordes före uppdateringen.")); return; }
+    const have = e.words.length - show.length;
+    const nOut = show.filter(({ i }) => !(e.added[i] && cards.some(c => c.id === e.added[i]))).length;
+    body.append(el("p", "ib-hs-lead", show.length
+      ? `${nOut} ord finns inte i dina kort${have ? ` (${have} finns redan och visas inte)` : ""}. Tryck på + för att lägga till ett ord i Mina kort – ✕ ångrar.`
+      : `Alla ${e.words.length} ord från importen finns i dina kort ✓`));
+    const list = el("div", "ib-hs-list");
+    show.forEach(({ w, i }, k) => {
+      const r = el("div", "ib-hs-row"); r.style.setProperty("--i", Math.min(k, 14));
+      const tx = el("div", "ib-hs-tx");
+      tx.append(el("b", "", (lang ? w.es : w.sv) || "–"), el("small", "", (lang ? w.sv : w.es) || ""));
+      const on = !!(e.added[i] && cards.some(c => c.id === e.added[i]));
+      const b = el("button", "ib-hs-pm " + (on ? "x" : "plus"), on ? "✕" : "+"); b.type = "button";
+      b.setAttribute("aria-label", on ? `Ta bort ${w.es || w.sv} ur Mina kort igen` : `Lägg till ${w.es || w.sv} i Mina kort`);
+      b.onclick = () => {
+        const cur = ibHist().find(x => x.id === id) || e;
+        cur.added = cur.added && typeof cur.added === "object" ? cur.added : {};
+        if (cur.added[i] && cards.some(c => c.id === cur.added[i])) {
+          const cid = cur.added[i], at = cards.findIndex(c => c.id === cid);
+          if (at >= 0) cards.splice(at, 1);
+          delete cur.added[i]; saveCards(); toast(`”${w.es || w.sv}” är borttaget igen`);
+        } else {
+          const cd = newCard(w.sv, w.es);
+          cd.cat = typeof catForNew === "function" ? catForNew() : null;
+          cd.check = { status: "ok" }; cd.filledBy = "inbox";
+          if (w.tip) cd.tip = w.tip; if (w.top) cd.top = w.top;
+          cards.push(cd); saveCards();
+          cur.added[i] = cd.id; sfx("add");
+        }
+        ibHistSave(cur);
+        if (typeof refreshCardViews === "function") try { refreshCardViews(); } catch { /* ok */ }
+        draw();
+        const nb = body.querySelectorAll(".ib-hs-pm")[k]; if (nb) playClass(nb, "pop");
+      };
+      r.append(tx, b);
+      list.append(r);
+    });
+    body.append(list);
+    const n = Object.values(e.added).filter(cid => cards.some(c => c.id === cid)).length;
+    foot.replaceChildren();
+    const done = el("button", "ib-sheet-ok", n ? `Klar – ${n} ${n === 1 ? "ord" : "ord"} tillagda` : "Stäng"); done.type = "button";
+    done.onclick = close;
+    foot.append(done);
+  }
+  draw();
 }
 // Rullgardinen i Smart import
 function ibHistEl() {
@@ -859,11 +977,19 @@ function ibHistEl() {
     r.style.setProperty("--i", Math.min(i, 10));
     const tx = el("div", "ib-hist-tx");
     tx.append(el("b", "", `${ibHistWhen(e.at)} · ${e.n} ${e.n === 1 ? "kort" : "kort"}${e.repl ? ` · ${e.repl} uppdaterade` : ""}`), el("small", "", `${e.where || "Mina kort"} · ${e.src || ""}`));
-    r.append(tx);
-    if (e.undone) r.append(el("span", "ib-hist-st", "ångrad"));
-    else {
+    const open = el("button", "ib-hist-open"); open.type = "button"; open.setAttribute("aria-label", "Visa orden i importen");
+    open.append(tx, el("span", "ib-hist-more", "›"));
+    open.onclick = () => ibHistSheet(e.id);
+    r.append(open);
+    if (e.undone) {
+      if (Array.isArray(e.words) && e.words.length) {
+        const b = el("button", "ib-hist-redo", "↷ Ta tillbaka"); b.type = "button";
+        b.onclick = () => { if (ibHistRedo(e.id)) ibHistRefresh(true); };
+        r.append(b);
+      } else r.append(el("span", "ib-hist-st", "ångrad"));
+    } else {
       const b = el("button", "ib-hist-undo", "↶ Ångra"); b.type = "button";
-      b.onclick = async () => { if (await ibHistUndo(e)) { const n = ibHistEl(); n.open = true; det.replaceWith(n); } };
+      b.onclick = async () => { if (await ibHistUndo(e)) ibHistRefresh(true); };
       r.append(b);
     }
     list.append(r);
