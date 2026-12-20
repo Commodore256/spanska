@@ -9077,3 +9077,7 @@ body.gx-fs-open .cdlg-bg { z-index: 5200; }
 /* Svaga datorer: animationerna på startsidan står still när du inte rört något på en stund (app.js, calmHome) */
 html.lite.calm .home *, html.lite.calm .home *::before, html.lite.calm .home *::after, html.lite.calm .home,
 html.lite.calm .chat-fab, html.lite.calm .chat-fab *, html.lite.calm .notes-fab, html.lite.calm .notes-fab *, html.lite.calm .ch-fab, html.lite.calm .ch-fab * { animation-play-state: paused !important; }
+/* Mobil: de runda knapparna nere till höger (anteckningar, chatt) ska inte täcka det sista i en vy – mer plats att skrolla */
+@media (max-width: 700px) { body:not(.exam-mode) #view { padding-bottom: calc(170px + env(safe-area-inset-bottom)); } }
+/* Provläge: långa namn (Företagsekonomi) bryts inte mitt i ordet på mobilen – texten krymper i stället */
+.pv-hero-text h2 { overflow-wrap: normal; word-break: normal; hyphens: manual; font-size: clamp(1.15rem, 6.4vw, 1.6rem); }
