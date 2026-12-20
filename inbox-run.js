@@ -144,6 +144,8 @@ function ibStage(items) {
     // Frågeläge och slutläge: portalen krymper och flyttar upp
     mode(m) { card.classList.toggle("q", m === "q"); card.classList.toggle("done", m === "done"); },
     clear() { body.replaceChildren(); },
+    // Tillbaka till arbetsvyn (portalen, räknaren och listan) efter en fråga mitt i
+    restore() { card.classList.remove("q", "done"); body.replaceChildren(stage, count, status, barW, phases, det); },
     close() {
       bg.classList.remove("show"); bg.classList.add("hide");
       document.body.classList.remove("ib-running");
@@ -188,11 +190,20 @@ async function ibFromText(text, onFound, opts = {}) {
     const t = !opts.prose && looksLikeWordList(text) && lines.length ? lines.map(l => isLanguage() ? { es: l, sv: "" } : { sv: l, es: "" }) : localExtract(text);
     if (!t.length) throw e;
     onFound(t.length);
-    return { terms: t, expected: t.length, found: t.length, how: "local", miss: `kunde inte använda AI:n (${why}) – lästes utan AI` };
+    return { terms: t, expected: t.length, found: t.length, how: "local", aiFailed: true, miss: `kunde inte använda AI:n (${why}) – lästes utan AI` };
   }
 }
+// En eller två rader med avgränsare ("el burro – åsnan") är också en ordlista – inte löptext för AI:n
+function ibSmallList(text) {
+  const lines = String(text || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  if (!lines.length || lines.length > 2 || lines.some(l => l.length > 120)) return null;
+  const t = parseCardList(lines.concat(lines, lines).join("\n"));
+  if (!t || t.length !== lines.length * 3 || t.rest?.length) return null;
+  const out = t.slice(0, lines.length); out.rest = [];
+  return out;
+}
 async function ibFromTextAi(text, onFound, opts = {}) {
-  const list = opts.prose ? null : parseCardList(text);
+  const list = opts.prose ? null : (parseCardList(text) || ibSmallList(text));
   if (list) {
     const terms = list.map(t => ({ es: t.es, sv: t.sv }));
     onFound(terms.length);
@@ -228,7 +239,7 @@ async function ibFromTextAi(text, onFound, opts = {}) {
     onFound(out[k].length);
   }), 3);
   const terms = out.flat();
-  return { terms, expected: terms.length, found: terms.length, miss: failed ? `kunde inte använda AI:n${why ? ` (${why})` : ""} – ${failed === parts.length ? "texten" : `${failed} av ${parts.length} delar`} lästes utan AI` : null, how: "prose" };
+  return { terms, expected: terms.length, found: terms.length, aiFailed: failed > 0, miss: failed ? `kunde inte använda AI:n${why ? ` (${why})` : ""} – ${failed === parts.length ? "texten" : `${failed} av ${parts.length} delar`} lästes utan AI` : null, how: "prose" };
 }
 // Foto eller PDF: läs av, räkna, leta upp det som saknas – och läs sedan texten
 async function ibFromScan(it, onFound, onStep) {
@@ -455,33 +466,207 @@ async function ibAskNear(S, near, lang) {
 }
 
 // =====================================================================
+//  Fel språk? (6) – en engelsk ordlista i Spanska-konfigen, eller spanska glosor i ett ämne.
+//  Orden jämförs med topp 1000-listorna (och vanliga småord) för varje språk. En rad räknas
+//  bara om den har ord som finns i ett annat språk men INTE i konfigens språk – då blir det
+//  sällan fel (spanska och portugisiska delar många ord, och då frågar appen hellre inte alls).
+// =====================================================================
+const IB_LANG_FN = {
+  es: "el la los las lo un una unos unas de del al y o que en por para con sin es son está están muy más pero como su sus mi mis tu tus se le les me te nos yo él ella",
+  en: "the an to and or of in on at for with is are was were be it this that these those my your his her our their not do does did have has you he she we they",
+  de: "der die das den dem des ein eine einen einem einer und oder ist sind war nicht zu mit von für auf im in sich ich du er sie wir ihr es",
+  fr: "le la les un une des du de et ou est sont pas ne avec pour dans sur au aux je tu il elle nous vous ils elles ce cette",
+  it: "il lo la gli le un uno una di del della dei delle che non per con in su mi ti si ci sono io lui lei noi voi loro",
+  pt: "os as um uma uns umas de do da dos das ou é são não para com em no na nos nas que eu você ele ela nós",
+  sv: "och att det som en ett är på för med av till den har de inte om var jag du han hon vi ni man kan ska så men eller när från ut upp sig sin sitt sina vara ha bli blir blev får ger tar går kommer gör finns mycket många alla andra också bara efter under över mellan hos utan vid mot här där nu då sedan redan alltid aldrig kanske eftersom därför vilket vilka vad hur varför vem när detta dessa sådan själv både varje något några ingen inget inga hela sätt del tid år dag företag pengar"
+};
+const IB_LANG_DICT = { p: null };
+function ibTok(s) { return String(s || "").toLowerCase().normalize("NFC").split(/[^\p{L}]+/u).filter(t => t.length >= 2); }
+// Ordlistorna per språk (laddas en gång, ligger i appens cache – fungerar offline)
+function ibLangDicts() {
+  if (IB_LANG_DICT.p) return IB_LANG_DICT.p;
+  IB_LANG_DICT.p = (async () => {
+    if (typeof topLoad !== "function" || typeof TOP_LANGS === "undefined") return null;
+    const out = {}, sv = new Set(ibTok(IB_LANG_FN.sv));
+    await Promise.all(TOP_LANGS.map(async l => {
+      try {
+        const list = await topLoad(l), set = new Set();
+        const add = w => ibTok(w).forEach(t => { set.add(t); set.add(stripAccents(t)); });
+        list.forEach(w => { add(w.w); ibTok(w.sv).forEach(t => sv.add(t)); });
+        add(IB_LANG_FN[l] || "");
+        out[l] = set;
+      } catch (e) { console.warn("Språklistan", l, e); }
+    }));
+    if (Object.keys(out).length < 2) return null;
+    out.sv = sv;
+    return out;
+  })().catch(() => null);
+  return IB_LANG_DICT.p;
+}
+// Vilket språk är texterna på, om det inte är base? Ger { lang, n, of } eller null (= ser ut att stämma / vet inte)
+function ibLangGuess(texts, dicts, base) {
+  if (!dicts || !dicts[base]) return null;
+  const langs = Object.keys(dicts).filter(l => l !== base), excl = {};
+  langs.forEach(l => { excl[l] = 0; });
+  let n = 0, baseOnly = 0;
+  for (const s of texts) {
+    const T = ibTok(s);
+    if (!T.length) continue;
+    const hb = T.some(t => dicts[base].has(t));
+    const hits = langs.filter(l => T.some(t => dicts[l].has(t)));
+    if (!hb && !hits.length) continue;   // inga kända ord alls – säger inget
+    n++;
+    if (hb && !hits.length) baseOnly++;
+    if (!hb) hits.forEach(l => excl[l]++);
+  }
+  if (n < 5) return null;
+  const best = langs.slice().sort((a, b) => excl[b] - excl[a])[0];
+  if (excl[best] >= Math.max(4, n * .5) && baseOnly <= n * .15) return { lang: best, n: excl[best], of: n };
+  return null;
+}
+// Ett språk för en läst del: målspråkssidan för språk, båda sidor för ämnen
+function ibItemLang(terms, c, dicts) {
+  if (!dicts || terms.length < 5) return null;
+  if (isLanguage(c)) return ibLangGuess(terms.map(t => t.es), dicts, c.lang);
+  return ibLangGuess(terms.map(t => t.sv), dicts, "sv") || ibLangGuess(terms.map(t => t.es), dicts, "sv");
+}
+const ibLangName = l => l === "sv" ? "svenska" : (LANGS[l]?.name || l).toLowerCase();
+// Byt konfig mitt i importen – Smart import öppnas i den nya konfigen bakom importfönstret
+function ibSwitchTo(id) {
+  activeId = id; save("app.active", id);
+  loadConfigData(); loadStats(); applyConfigUI();
+  try { showInbox(true); } catch (e) { console.warn(e); }
+  setTimeout(() => { try { processQueue(); } catch { /* ok */ } }, 1500);
+}
+// Flytta delar till en annan konfigs korg (de väntar där tills du byter konfig)
+async function ibKorgMove(cid, moved) {
+  const rec = (await ibDbReq("readonly", st => st.get("korg|" + cid))) || { items: [], write: [], n: 0, uid: 0 };
+  let uid = Math.max(Number(rec.uid) || 0, ...(rec.items || []).map(x => Number(x.id) || 0));
+  const add = moved.map(it => { const x = { ...it, id: ++uid }; delete x.fail; return x; });
+  await ibDbReq("readwrite", st => {
+    add.forEach(it => { if (ibHasBlob(it)) st.put(it.data.it.data, ibBlobKey(cid, it.id)); });
+    const light = add.map(it => ibHasBlob(it) ? { ...it, blob: true, data: { ...it.data, it: { ...it.data.it, data: null } } } : it);
+    st.put({ ...rec, items: [...(rec.items || []), ...light], uid, at: Date.now() }, "korg|" + cid);
+  });
+}
+// Frågan när materialet verkar vara på fel språk. Ger { switched, drop: [index], cancel }
+async function ibLangCheck(S, items, reads, dictP) {
+  const c = cfg(), dicts = await dictP;
+  if (!dicts) return null;
+  const guesses = items.map((it, i) => ibItemLang(reads[i]?.terms || [], c, dicts));
+  const flagged = guesses.map((g, i) => g ? i : -1).filter(i => i >= 0);
+  if (!flagged.length) return null;
+  // Samma språk på alla som flaggades (annars frågar vi inte – det blir för krångligt)
+  const L = guesses[flagged[0]].lang;
+  if (flagged.some(i => guesses[i].lang !== L)) return null;
+  const readable = items.map((it, i) => (reads[i]?.terms || []).length ? i : -1).filter(i => i >= 0);
+  const all = readable.every(i => flagged.includes(i));
+  const here = isLanguage(c) ? ibLangName(c.lang) : c.name;
+  const what = all ? (items.length === 1 ? "Det här" : "Allt du lagt in") : flagged.length === 1 ? `”${items[flagged[0]].label}”` : `${flagged.length} av delarna`;
+  const target = L === "sv" ? null : configs.find(x => isLanguage(x) && x.lang === L);
+  const subjects = L === "sv" ? configs.filter(x => !isLanguage(x) && x.id !== c.id).slice(0, 3) : [];
+  const flag = L !== "sv" ? ({ es: "🇪🇸", en: "🇬🇧", de: "🇩🇪", fr: "🇫🇷", it: "🇮🇹", pt: "🇵🇹" }[L] || "🌍") : "📚";
+  const say = L === "sv" ? `${what} ser ut som svenska begrepp – inte ${here}.` : `${what} ser ut att vara på ${ibLangName(L)} – inte ${here}.`;
+  const options = [];
+  if (all) {
+    if (target) options.push({ label: `${flag} Byt till ${target.name}`, value: "switch:" + target.id, sub: `Korten hamnar i din ${target.name}-konfig` });
+    else if (L !== "sv") options.push({ label: `➕ Skapa en ${LANGS[L].name}-konfig`, value: "create", sub: `Korten hamnar där i stället` });
+    subjects.forEach(x => options.push({ label: `📚 Byt till ${x.name}`, value: "switch:" + x.id, sub: "Korten hamnar i den konfigen" }));
+    options.push({ label: `↪️ Fortsätt i ${c.name} ändå`, value: "keep", sub: "Det blir kort här som vanligt" });
+    options.push({ label: "✋ Avbryt", value: "cancel", sub: "Inget läggs till – korgen finns kvar" });
+  } else {
+    if (target) options.push({ label: `${flag} Lägg ${flagged.length === 1 ? "den" : "dem"} i ${target.name}-korgen`, value: "move:" + target.id, sub: `Resten blir kort här. ${flagged.length === 1 ? "Den väntar" : "De väntar"} i korgen när du byter till ${target.name}` });
+    else if (L !== "sv") options.push({ label: `➕ Skapa en ${LANGS[L].name}-konfig`, value: "createmove", sub: `${flagged.length === 1 ? "Den läggs" : "De läggs"} i korgen där – resten blir kort här` });
+    subjects.forEach(x => options.push({ label: `📚 Lägg ${flagged.length === 1 ? "den" : "dem"} i ${x.name}-korgen`, value: "move:" + x.id, sub: "Resten blir kort här" }));
+    options.push({ label: "⏭️ Hoppa över " + (flagged.length === 1 ? "den" : "dem"), value: "drop", sub: `${flagged.length === 1 ? "Den blir" : "De blir"} inga kort – resten blir kort som vanligt` });
+    options.push({ label: "↪️ Ta med allt ändå", value: "keep", sub: `Allt blir kort i ${c.name}` });
+  }
+  const sub = el("div", "ib-lang-ex");
+  const ex = flagged.flatMap(i => (reads[i]?.terms || []).slice(0, 4)).slice(0, 4);
+  ex.forEach((t, k) => { const r = el("span", "ib-lang-w"); r.style.setProperty("--i", k); r.append(el("b", "", (isLanguage(c) ? t.es : t.sv) || "–"), document.createTextNode(" – " + ((isLanguage(c) ? t.sv : t.es) || "–"))); sub.append(r); });
+  const ans = await ibAsk(S, { say, title: all ? "Vill du byta konfig?" : `Vad vill du göra med ${flagged.length === 1 ? "den" : "dem"}?`, sub, options });
+  const v = String(ans.value);
+  if (v === "keep") return { asked: true };
+  if (v === "cancel") return { cancel: true };
+  const runIds = new Set(items.map(it => it.id));
+  // Ny konfig för språket (som om du skapat den i ☰-menyn)
+  const createCfg = () => {
+    const n = LANGS[L].name, slug = n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 20);
+    const nc = { id: slug + "-" + Math.random().toString(36).slice(2, 6), name: n, icon: flag, type: "language", lang: L };
+    configs.push(nc); saveConfigs();
+    toast(`${nc.icon} ${nc.name} skapad`);
+    return nc;
+  };
+  if (v === "drop") return { asked: true, drop: flagged };
+  if (v.startsWith("move:") || v === "createmove") {
+    const dest = v === "createmove" ? createCfg() : configs.find(x => x.id === v.slice(5));
+    if (!dest) return { asked: true };
+    const moved = flagged.map(i => items[i]);
+    try { await ibKorgMove(dest.id, moved); } catch (e) { console.warn(e); toast("⚠ Det gick inte att flytta – de blir kort här i stället"); return { asked: true }; }
+    return { asked: true, drop: flagged, moved: dest, n: moved.length };
+  }
+  // Byt konfig och fortsätt importen där
+  const dest = v === "create" ? createCfg() : configs.find(x => x.id === v.slice(7));
+  if (!dest) return { asked: true };
+  // Delarna lämnar den här korgen (Skriv själv: markeras som gjorda)
+  IB_WRITE.log.forEach(e => { if (e.status === "sent" && runIds.has(e.itemId)) e.status = "done"; });
+  IB.items = IB.items.filter(it => !runIds.has(it.id));
+  ibKorgSave(true);
+  ibSwitchTo(dest.id);
+  await ibKorgLoad();
+  // Sidorna lästes för den förra konfigen – vänd paren om det behövs
+  const terms = reads.flatMap(r => r?.terms || []);
+  if (isLanguage(dest) && dicts[dest.lang]) {
+    const inL = T => T.some(x => dicts[dest.lang].has(x)), inSv = T => T.some(x => dicts.sv.has(x));
+    terms.forEach(t => { const a = ibTok(t.sv), b = ibTok(t.es); if (inL(a) && !inSv(a) && inSv(b) && !inL(b)) [t.sv, t.es] = [t.es, t.sv]; });
+  } else if (!isLanguage(dest)) {
+    // Ämne: begreppet är oftast den kortare sidan
+    const avg = k => terms.reduce((n, t) => n + String(t[k] || "").length, 0) / Math.max(1, terms.length);
+    if (avg("sv") > avg("es")) terms.forEach(t => { [t.sv, t.es] = [t.es, t.sv]; });
+  }
+  return { asked: true, switched: dest };
+}
+
+// =====================================================================
 //  Huvudflödet
 // =====================================================================
 // Om något oväntat går fel visas felet – i stället för att allt bara stängs
 let ibBusy = false;   // en import i taget (t.ex. vid dubbelklick på Skicka)
-async function ibRun() {
+// only: gör bara kort av de här (offline: det som går utan nät) – resten ligger kvar i korgen
+async function ibRun(only) {
   if (ibBusy || document.querySelector(".ib-run:not(.hide)")) return;
   ibBusy = true;
   let S = null;
+  try { await ibKorgLoad(); } catch { /* korgen i minnet räcker */ }
   // Låset släpps när fönstret finns – sedan är det fönstret som stoppar en andra import
-  try { await ibRunInner(st => { S = st; ibBusy = false; }); }
+  try { await ibRunInner(st => { S = st; ibBusy = false; }, only); }
   catch (e) {
     console.error("Smart import", e);
     if (S && !S.cancelled) {
       S.clear(); S.mode("done"); S.finished = true;
       const d = el("div", "ib-done");
       d.append(el("div", "ib-fail-ic", "🤔"), el("h2", "", "Något gick fel"), el("p", "muted", "Inget lades till. Det du lagt i korgen finns kvar, så du kan försöka igen."), el("p", "ib-err-msg", ibErrText(e) || "Okänt fel"));
-      const back = el("button", "ib-btn primary", "Tillbaka till korgen"); back.type = "button";
+      const row = el("div", "ib-dbtns");
+      const again = el("button", "ib-btn primary", "🔁 Försök igen"); again.type = "button";
+      again.onclick = () => { S.close(); setTimeout(() => ibRun(), animOn() ? 450 : 0); };
+      const back = el("button", "ib-btn", "Tillbaka till korgen"); back.type = "button";
       back.onclick = () => S.close();
-      d.append(back); S.body.append(d);
+      row.append(again, back); d.append(row); S.body.append(d);
     } else toast("⚠ Smart import: " + (ibErrText(e) || "okänt fel"));
   } finally { ibBusy = false; }
 }
-async function ibRunInner(onStage) {
-  const items = IB.items.slice(), c = cfg(), lang = isLanguage(c);
+// Ett fel som kan gå bättre nästa gång (nätet, AI:n var upptagen …) – inte ett fel i själva materialet
+function ibRetryable(e) {
+  if (!navigator.onLine) return true;
+  const m = String(e?.message || e || "");
+  if (/quizlet|404|finns inte|hittade ingen text|ser inte ut som en länk|bara länkar/i.test(m)) return false;
+  return [401, 408, 429, 500, 502, 503, 504, 529].includes(e?.status) || /failed to fetch|networkerror|load failed|network|svarade inte i tid|kunde inte nå|timeout|529|overloaded|överbelast|tomt svar|json|unexpected token|^HTTP 5\d\d|svarade med fel 5|inloggad|lösenord|för många|behöver AI|AI:n är inte kopplad|inskannad|uppdateras|inte delat|inte delad/i.test(m);
+}
+async function ibRunInner(onStage, only) {
+  const items = (only || IB.items).slice();
+  let c = cfg(), lang = isLanguage(c);
   if (!items.length) return;
-  // Skriv själv: det som nu blir kort visas som "kort gjorda" i Skrivet nu
-  if (typeof IB_WRITE !== "undefined") IB_WRITE.log.forEach(e => { if (e.status === "sent" && items.some(it => it.id === e.itemId)) e.status = "done"; });
+  const dictP = ibLangDicts();   // språklistorna laddas medan materialet läses
   const S = ibStage(items); onStage(S);
   const stats = { fixed: 0, articles: 0, tips: 0, warn: 0, filled: 0, dupe: 0, merged: 0, had: 0 };
   const reads = new Array(items.length);
@@ -505,13 +690,26 @@ async function ibRunInner(onStage) {
     } catch (e) {
       console.warn("Läsningen", it, e);
       const why = ibErrText(e);
-      reads[i] = { terms: [], expected: ibEst(it), found: 0, miss: "kunde inte läsas" + (why ? ` – ${why}` : "") };
+      reads[i] = { terms: [], expected: ibEst(it), found: 0, miss: "kunde inte läsas" + (why ? ` – ${why}` : ""), failed: true, why: why || "kunde inte läsas", retry: ibRetryable(e) };
       S.item(i, "warn", "kunde inte läsas" + (why ? ` – ${why}` : ""));
     }
     done++;
     S.pct(5 + 50 * done / items.length);
     if (done < items.length) S.text(`Läst ${done} av ${items.length} delar…`);
   }), 3);
+  if (S.cancelled) return;
+
+  // ---------- Fel språk? (6): fråga innan något kontrolleras ----------
+  let langMove = null;
+  try {
+    const lc = await ibLangCheck(S, items, reads, dictP);
+    if (S.cancelled) return;
+    if (lc?.cancel) { S.cancelled = true; S.close(); return; }
+    if (lc?.asked) S.restore();
+    if (lc?.switched) { c = cfg(); lang = isLanguage(c); toast(`${c.icon || ""} Nu i ${c.name}`); }
+    if (lc?.drop) lc.drop.forEach(i => { reads[i] = { ...reads[i], terms: [], expected: 0, found: 0, miss: null, langMoved: lc.moved || "skip" }; });
+    if (lc?.moved) langMove = lc;
+  } catch (e) { console.warn("Språkkollen", e); }
   if (S.cancelled) return;
 
   // ---------- 2. Sortera: rensa, ta bort dubbletter (3) ----------
@@ -637,8 +835,64 @@ async function ibRunInner(onStage) {
   res.histId = ibHistAdd(res, items, fresh, { dest, deckName: nameIn.value.trim() || guessName });
   ibHistRefresh();
   sfx("complete");
-  ibDone(S, { res, reads, items, stats, total });
-  IB.items = [];
+  const left = ibLeftovers(items, reads);
+  ibDone(S, { res, reads, items, stats, total, left });
+}
+// Efter en import: det som inte gick att läsa ligger kvar i korgen (med orsaken), resten tas bort.
+// Det som inte var med (offline: det som behöver nätet) ligger också kvar.
+function ibLeftovers(items, reads) {
+  const runIds = new Set(items.map(it => it.id));
+  // Bara det som kan gå bättre nästa gång ligger kvar (inte t.ex. en Quizlet-länk som alltid stoppas)
+  const failed = items.filter((it, i) => reads[i]?.failed && reads[i]?.retry);
+  failed.forEach(it => { const r = reads[items.indexOf(it)]; it.fail = { why: r.why || "kunde inte läsas", at: Date.now() }; });
+  const failedIds = new Set(failed.map(it => it.id));
+  // Bytte du konfig mitt i (fel språk) ligger det som missades kvar i den nya konfigens korg
+  const away = failed.filter(it => !IB.items.includes(it));
+  away.forEach(it => { it.id = ++ibUid; failedIds.add(it.id); });
+  IB.items = [...IB.items.filter(it => !runIds.has(it.id) || failedIds.has(it.id)), ...away];
+  const waiting = IB.items.filter(it => !runIds.has(it.id));
+  IB.queued = IB.items.length > 0 && (!navigator.onLine || waiting.length > 0);
+  // Skriv själv: det som nu blev kort visas som "kort gjorda" i Skrivet nu
+  if (typeof IB_WRITE !== "undefined") IB_WRITE.log.forEach(e => { if (e.status === "sent" && runIds.has(e.itemId)) e.status = "done"; });
+  ibKorgSave();
+  if (currentView === "inbox") { ibDrawTray(); ibDrawGrid(); }
+  // Lästes utan AI (AI:n svarade inte) – kan läsas om med AI:n
+  const partial = items.filter((it, i) => reads[i]?.aiFailed && !reads[i]?.failed);
+  return { failed, waiting, partial };
+}
+// Rutan "Försök igen" på slutskärmen och när inget hittades
+function ibRetryBox(S, left) {
+  const { failed = [], waiting = [], partial = [] } = left || {};
+  if (!failed.length && !waiting.length && !partial.length) return null;
+  const box = el("div", "ib-retry"), on = navigator.onLine;
+  const lines = [];
+  if (failed.length) lines.push(`🧺 ${failed.length} ${failed.length === 1 ? "del som inte gick att läsa ligger" : "delar som inte gick att läsa ligger"} kvar i korgen.`);
+  if (waiting.length) lines.push(`⏳ ${waiting.length} ${waiting.length === 1 ? "del väntar" : "delar väntar"} på nätet${on ? "" : waiting.length === 1 ? " – den körs av sig själv när du är online igen" : " – de körs av sig själva när du är online igen"}.`);
+  if (partial.length) lines.push(`✨ ${partial.length} ${partial.length === 1 ? "del lästes" : "delar lästes"} utan AI:n, eftersom den inte svarade.`);
+  lines.forEach(t => box.append(el("p", "", t)));
+  const row = el("div", "ib-retry-row");
+  if ((failed.length || waiting.length) && on) {
+    const n = IB.items.length;
+    const b = el("button", "ib-btn primary", `🔁 Försök igen (${n} ${n === 1 ? "del" : "delar"})`); b.type = "button";
+    b.onclick = () => { S.close(); IB.queued = false; setTimeout(() => ibRun(), animOn() ? 450 : 0); };
+    row.append(b);
+  } else if ((failed.length || waiting.length) && !on && !IB.queued) {
+    const b = el("button", "ib-btn", "⏳ Kör när jag är online"); b.type = "button";
+    b.onclick = () => { IB.queued = true; ibKorgSave(); b.disabled = true; b.textContent = "✓ Körs när du är online"; };
+    row.append(b);
+  }
+  if (partial.length && on && aiEnabled()) {
+    const b = el("button", "ib-btn", `✨ Läs om med AI:n (${partial.length})`); b.type = "button";
+    b.onclick = () => {
+      // Läs om samma material – det du redan fått hoppas över ("fanns redan"), nya ord läggs till
+      const again = partial.map(it => { const x = { ...it, id: ++ibUid }; delete x.fail; return x; });
+      IB.items.push(...again); IB.queued = false; ibKorgSave();
+      S.close(); setTimeout(() => ibRun(again), animOn() ? 450 : 0);
+    };
+    row.append(b);
+  }
+  if (row.childNodes.length) box.append(row);
+  return box;
 }
 
 // =====================================================================
@@ -1001,23 +1255,39 @@ function ibHistEl() {
 // Ingenting gick att läsa
 function ibFail(S, reads, items) {
   S.clear(); S.mode("done"); S.finished = true;
+  // Allt ligger kvar i korgen – det som inte gick att läsa får orsaken
+  items.forEach((it, i) => { if (reads[i]?.failed) it.fail = { why: reads[i].why || "kunde inte läsas", at: Date.now() }; });
+  if (!navigator.onLine) IB.queued = true;
+  ibKorgSave();
   const d = el("div", "ib-done");
-  d.append(el("div", "ib-fail-ic", "🤔"), el("h2", "", "Hittade inga ord"));
+  const net = reads.some(r => r?.failed && r.retry);
+  d.append(el("div", "ib-fail-ic", "🤔"), el("h2", "", net ? "Det gick inte att läsa just nu" : "Hittade inga ord"));
   const ul = el("ul", "ib-miss");
   reads.forEach((r, i) => ul.append(el("li", "", `${items[i].icon} ${items[i].label}: ${r?.miss || "inga ord hittades"}`)));
-  const back = el("button", "ib-btn primary", "Tillbaka till korgen"); back.type = "button";
-  back.onclick = () => S.close();
-  d.append(ul, el("p", "muted", "Kolla att bilden är skarp, att texten innehåller ord – eller prova ett annat sätt."), back);
+  d.append(ul, el("p", "muted", net ? (navigator.onLine ? "Allt ligger kvar i korgen. Försök igen om en stund." : "Allt ligger kvar i korgen och körs av sig självt när du är online igen.")
+    : "Kolla att bilden är skarp, att texten innehåller ord – eller prova ett annat sätt."));
+  const row = el("div", "ib-dbtns");
+  if (net && navigator.onLine) {
+    const again = el("button", "ib-btn primary", "🔁 Försök igen"); again.type = "button";
+    again.onclick = () => { S.close(); setTimeout(() => ibRun(), animOn() ? 450 : 0); };
+    row.append(again);
+  }
+  const back = el("button", "ib-btn" + (net && navigator.onLine ? "" : " primary"), "Tillbaka till korgen"); back.type = "button";
+  back.onclick = () => { S.close(); if (currentView === "inbox") { ibDrawTray(); ibDrawGrid(); } };
+  row.append(back);
+  d.append(row);
   S.body.append(d);
 }
 
 // =====================================================================
 //  Klart: hur stor del kom med, vad missades, och vad gjorde appen själv
 // =====================================================================
-function ibDone(S, { res, reads, items, stats, total }) {
+function ibDone(S, { res, reads, items, stats, total, left }) {
   S.clear(); S.mode("done"); S.finished = true;
   S.x.textContent = "Stäng";
-  const exp = reads.reduce((n, r) => n + (r?.expected || 0), 0), got = reads.reduce((n, r) => n + Math.min(r?.found || 0, r?.expected || 0), 0);
+  // Delar som inte gick att läsa alls ligger kvar i korgen – de räknas inte in i procenten (de visas för sig)
+  const ok = reads.filter(r => !r?.failed);
+  const exp = ok.reduce((n, r) => n + (r?.expected || 0), 0), got = ok.reduce((n, r) => n + Math.min(r?.found || 0, r?.expected || 0), 0);
   const pct = exp ? Math.max(0, Math.min(100, Math.round(100 * got / exp))) : 100;
   const d = el("div", "ib-done");
   if (typeof obConfetti === "function" && pct >= 80) d.append(obConfetti());
@@ -1039,6 +1309,16 @@ function ibDone(S, { res, reads, items, stats, total }) {
     const ul = el("ul", "ib-miss"); miss.slice(0, 5).forEach(m => ul.append(el("li", "", m)));
     if (miss.length > 5) ul.append(el("li", "", `+ ${miss.length - 5} till`));
     box.append(ul);
+    d.append(box);
+  }
+  const retry = ibRetryBox(S, left);
+  if (retry) d.append(retry);
+  // Fel språk: delar som flyttades till en annan konfigs korg
+  const mv = reads.find(r => r?.langMoved && typeof r.langMoved === "object")?.langMoved;
+  if (mv) {
+    const n = reads.filter(r => r?.langMoved === mv).length;
+    const box = el("div", "ib-retry");
+    box.append(el("p", "", `${mv.icon || "🧺"} ${n} ${n === 1 ? "del ligger" : "delar ligger"} nu i korgen i ${mv.name}. Byt till ${mv.name} i ☰-menyn för att göra kort av ${n === 1 ? "den" : "dem"}.`));
     d.append(box);
   }
   // Det appen gjorde själv

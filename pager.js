@@ -100,9 +100,14 @@ function pgBuild() {
   pgSwipe();
   // pgStart: sidans id ("adv", "teach" …) eller nummer
   if (pgStart !== null) { const s = typeof pgStart === "string" ? pgIdx(pgStart) : pgStart; pgStart = null; if (s >= 0 && s < PG_PAGES.length) pgGo(s, true); }
-  // Sidorna bredvid ritas en i taget när startsidan har ritats klart, så att den inte hackar när den visas.
-  // När appen startar visas laddningsskärmen tills allt är ritat (index.html).
-  pgIdle(() => { pgEnsure(pgIdx("adv")); pgIdle(() => { pgEnsure(pgIdx("mascot")); pgSplashDone(); pgIdle(() => { if (pgIdx("teach") >= 0) pgEnsure(pgIdx("teach")); }); }); });
+  // Laddningsskärmen (index.html) göms så fort startsidan är klar och alla filer har laddats. Sidorna bredvid
+  // ritas sedan en i taget när telefonen har tid över (de tar bara några hundradelar var) – förr väntade
+  // laddningsskärmen på dem, vilket gjorde starten nästan en sekund långsammare på en svag Chromebook.
+  const sides = () => pgIdle(() => { pgEnsure(pgIdx("adv")); pgIdle(() => { pgEnsure(pgIdx("mascot")); pgIdle(() => { if (pgIdx("teach") >= 0) pgEnsure(pgIdx("teach")); }); }); });
+  if (document.getElementById("splash")) {
+    const ready = () => { pgSplashDone(); setTimeout(sides, 450); };
+    if (document.readyState === "complete") ready(); else addEventListener("load", ready, { once: true });
+  } else sides();
 }
 function pgSplashDone() { requestAnimationFrame(() => requestAnimationFrame(() => window.splashDone?.())); }
 // Startar appen på något annat än startsidan (t.ex. inloggningen): göm laddningsskärmen när sidan har laddat

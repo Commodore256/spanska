@@ -67,7 +67,6 @@ function skMeasure(e) {
   if ((!bg || bg === "none") && e.matches(".fg-row, .fg-choice")) bg = cs.backgroundColor;
   return { e, bg, w: r.width, h: r.height };
 }
-function skTag(e) { const m = skMeasure(e); if (m) skMark(m); }
 function skMark({ e, bg, w, h }) {
   if (!(bg.includes("gradient") || /^rgb/.test(bg)) || w < 44 || h < 34) { if (w) e.dataset.sk = "0"; return; }
   const c = skHue(bg);

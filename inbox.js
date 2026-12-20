@@ -12,12 +12,168 @@
 // =====================================================================
 // Maxtak: så mycket som går att läsa på ett säkert sätt i en omgång
 const IB_MAX = { img: 20, pdf: 5, pdfMB: 18, text: 60000, textTotal: 150000, cards: 1000, book: 5, quality: 800 };
-let IB = { items: [] };   // korgen – bara i minnet (bilder och PDF:er är för stora för att sparas)
+// Korgen sparas i IndexedDB, en per konfig – även bilder och PDF:er (se "Korgen sparas" nedan).
+// queued: du var offline och korgen väntar på nätet – den körs av sig själv när du är online igen.
+let IB = { items: [], cfgId: null, queued: false };
 const IB_WRITE = { log: [], n: 0 };   // Skriv själv: allt du skrivit (även det som skickats till korgen)
 let ibUid = 0;
 
 function ibOn() { return load("app.expInbox", true) !== false; }
 function ibAiOk() { return aiEnabled() && navigator.onLine; }
+
+// ---------- Korgen sparas (IndexedDB) ----------
+// Allt i korgen finns kvar om appen stängs, laddas om eller telefonen låses. Själva bilden eller
+// PDF:en sparas för sig ("blob|konfig|id") en gång, så att korgen – som skrivs om vid varje
+// ändring – är liten och snabb att spara.
+const IB_DB = { p: null, saved: new Set(), tm: 0, chain: Promise.resolve(), warned: false };
+function ibDb() {
+  if (IB_DB.p) return IB_DB.p;
+  IB_DB.p = new Promise((res, rej) => {
+    if (typeof indexedDB === "undefined") return rej(new Error("IndexedDB saknas"));
+    const r = indexedDB.open("spanska-korg", 1);
+    r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains("korg")) r.result.createObjectStore("korg"); };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error || new Error("IndexedDB gick inte att öppna"));
+    r.onblocked = () => rej(new Error("IndexedDB är blockerad"));
+  }).catch(e => { IB_DB.p = null; throw e; });
+  return IB_DB.p;
+}
+// Kör fn(store) i en transaktion. Ger resultatet av den förfrågan fn returnerar (om någon).
+async function ibDbReq(mode, fn) {
+  const db = await ibDb();
+  return new Promise((res, rej) => {
+    const tx = db.transaction("korg", mode), st = tx.objectStore("korg");
+    let out;
+    const r = fn(st);
+    if (r && typeof r === "object" && "onsuccess" in r) r.onsuccess = () => { out = r.result; };
+    tx.oncomplete = () => res(out);
+    tx.onerror = () => rej(tx.error || new Error("IndexedDB-fel"));
+    tx.onabort = () => rej(tx.error || new Error("Sparandet avbröts"));
+  });
+}
+const ibBlobKey = (cid, id) => `blob|${cid}|${id}`;
+const ibHasBlob = it => (it.kind === "img" || it.kind === "pdf") && !!it.data?.it?.data;
+let ibLoadP = null;
+// Läser in korgen för den aktiva konfigen (en gång – sedan finns den i minnet)
+function ibKorgLoad() {
+  const cid = activeId;
+  if (IB.cfgId === cid && ibLoadP) return ibLoadP;
+  if (IB.cfgId !== cid) { IB.items = []; IB.queued = false; IB_WRITE.log = []; }
+  IB.cfgId = cid;
+  ibLoadP = (async () => {
+    let rec = null;
+    try { rec = await ibDbReq("readonly", st => st.get("korg|" + cid)); } catch (e) { console.warn("Korgen kunde inte läsas in", e); return; }
+    if (IB.cfgId !== cid || !rec) return;
+    const items = [];
+    let lost = 0;
+    for (const it of Array.isArray(rec.items) ? rec.items : []) {
+      if (!it || !it.kind) continue;
+      if (it.blob) {
+        let data = null;
+        try { data = await ibDbReq("readonly", st => st.get(ibBlobKey(cid, it.id))); } catch { /* finns inte */ }
+        if (!data) { lost++; continue; }
+        const x = { ...it, data: { ...it.data, it: { ...it.data.it, data } } };
+        delete x.blob;
+        items.push(x); IB_DB.saved.add(ibBlobKey(cid, it.id));
+      } else items.push(it);
+    }
+    if (IB.cfgId !== cid) return;
+    // Det du hann lägga i korgen medan den lästes in hamnar efter det sparade
+    IB.items = [...items, ...IB.items.filter(x => !items.some(y => y.id === x.id))];
+    IB.queued = !!rec.queued && IB.items.length > 0;
+    if (Array.isArray(rec.write)) { IB_WRITE.log = rec.write.filter(e => e && typeof e === "object"); IB_WRITE.n = Math.max(IB_WRITE.n, Number(rec.n) || 0); }
+    ibUid = Math.max(ibUid, Number(rec.uid) || 0, ...IB.items.map(x => Number(x.id) || 0));
+    if (lost) toast(`🧺 ${lost} ${lost === 1 ? "sak" : "saker"} i korgen gick inte att läsa in igen`);
+  })();
+  return ibLoadP;
+}
+// Sparar korgen (lite senare, så att många ändringar i rad blir en skrivning). now = spara direkt.
+function ibKorgSave(now) {
+  clearTimeout(IB_DB.tm);
+  if (!now) { IB_DB.tm = setTimeout(() => ibKorgSave(true), 300); return IB_DB.chain; }
+  const cid = IB.cfgId;
+  if (!cid) return IB_DB.chain;
+  const items = IB.items.slice(), write = IB_WRITE.log.slice(0, 300), queued = IB.queued && items.length > 0, n = IB_WRITE.n, uid = ibUid;
+  // En sparning i taget, i ordning
+  IB_DB.chain = IB_DB.chain.then(async () => {
+    try { await ibLoadP; } catch { /* sparar ändå */ }
+    const light = items.map(it => ibHasBlob(it) ? { ...it, blob: true, data: { ...it.data, it: { ...it.data.it, data: null } } } : it);
+    const keep = new Set(items.filter(ibHasBlob).map(it => ibBlobKey(cid, it.id)));
+    await ibDbReq("readwrite", st => {
+      for (const it of items) { const k = ibBlobKey(cid, it.id); if (ibHasBlob(it) && !IB_DB.saved.has(k)) st.put(it.data.it.data, k); }
+      if (light.length || write.length) st.put({ items: light, queued, write, n, uid, at: Date.now() }, "korg|" + cid);
+      else st.delete("korg|" + cid);
+    });
+    keep.forEach(k => IB_DB.saved.add(k));
+    // Bilder och PDF:er som inte ligger i korgen längre tas bort
+    const keys = await ibDbReq("readonly", st => st.getAllKeys(IDBKeyRange.bound(`blob|${cid}|`, `blob|${cid}|\uffff`)));
+    const old = (keys || []).filter(k => !keep.has(k));
+    if (old.length) { await ibDbReq("readwrite", st => { old.forEach(k => st.delete(k)); }); old.forEach(k => IB_DB.saved.delete(k)); }
+  }).catch(e => {
+    console.warn("Korgen kunde inte sparas", e);
+    if (!IB_DB.warned) { IB_DB.warned = true; toast("⚠ Korgen kunde inte sparas – det du lagt i den finns bara kvar tills appen stängs"); }
+  });
+  return IB_DB.chain;
+}
+// Spara direkt när appen göms (telefonen låses, du byter app)
+addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && IB_DB.tm) ibKorgSave(true); });
+addEventListener("pagehide", () => { if (IB_DB.tm) ibKorgSave(true); });
+
+// ---------- Offline: korgen väntar på nätet ----------
+// Det här behöver nätet (AI:n) för att bli bra kort. Ordlistor, egna ord, lekar, topp 1000 och
+// PDF:er med riktig text går att göra kort av även offline – de kontrolleras av AI:n senare.
+function ibNeedsNet(it) {
+  if (["img", "link", "book"].includes(it.kind)) return true;
+  if (it.kind === "text") return !!it.data.prose || ibTextKind(it.data.text).kind === "prose";
+  return false;
+}
+function ibQueue() {
+  IB.queued = true; ibKorgSave(); ibDrawTray(); ibHomeIcon();
+  toast("⏳ Du är offline – korgen väntar och startar av sig själv när du är online igen");
+}
+// Gör kort av allt: offline frågar den först om det som behöver nätet ska vänta
+async function ibGo() {
+  if (!IB.items.length) return;
+  if (navigator.onLine) { IB.queued = false; return ibRun(); }
+  const wait = IB.items.filter(ibNeedsNet), now = IB.items.filter(it => !ibNeedsNet(it));
+  if (!wait.length) return ibRun();
+  if (!now.length) return ibQueue();
+  const what = [...new Set(wait.map(it => ({ img: "foton", link: "länkar", book: "läroboken", text: "text som AI:n ska läsa" }[it.kind])))].join(", ");
+  const ok = await confirmDialog({ title: "Du är offline", icon: "📶",
+    text: `${wait.length} ${wait.length === 1 ? "del" : "delar"} i korgen behöver nätet (${what}). ${now.length === 1 ? "1 del kan bli kort direkt – AI:n kontrollerar korten" : `${now.length} delar kan bli kort direkt – AI:n kontrollerar korten`} när du är online igen.`,
+    ok: "Gör kort av det som går", cancel: "Vänta på nätet" });
+  if (!ok) return ibQueue();
+  IB.queued = true; ibKorgSave();
+  return ibRun(now);
+}
+// Online igen: körs av sig själv om du är i Smart import, annars visas en liten ruta
+function ibOnlineAgain() {
+  if (!ibOn()) return;
+  ibKorgLoad().then(() => {
+    if (currentView === "inbox") { ibDrawGrid(); ibDrawTray(); }
+    if (currentView === "home") ibHomeIcon();
+    if (!navigator.onLine || !IB.queued || !IB.items.length || ibBusy || document.querySelector(".ib-run:not(.hide)")) return;
+    if (currentView === "inbox") {
+      toast("📶 Du är online igen – importen startar");
+      setTimeout(() => { if (navigator.onLine && IB.queued && currentView === "inbox" && !document.querySelector(".ib-run:not(.hide)")) ibRun(); }, 1500);
+    } else ibNetPill();
+  });
+}
+function ibNetPill() {
+  document.querySelector(".ib-netpill")?.remove();
+  const p = el("div", "ib-netpill"); p.setAttribute("role", "status");
+  const n = IB.items.length;
+  const tx = el("span", "ib-netpill-tx");
+  tx.append(el("b", "", "📶 Online igen"), el("small", "", `${n} ${n === 1 ? "del" : "delar"} i Smart import väntar`));
+  const go = el("button", "ib-netpill-go", "Fortsätt"); go.type = "button";
+  const x = el("button", "ib-netpill-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Stäng");
+  go.onclick = () => { p.remove(); showInbox(true); setTimeout(() => ibRun(), animOn() ? 450 : 0); };
+  x.onclick = () => { p.classList.add("out"); setTimeout(() => p.remove(), animOn() ? 250 : 0); };
+  p.append(tx, go, x);
+  document.body.append(p);
+}
+addEventListener("online", () => setTimeout(ibOnlineAgain, 800));   // nätet behöver ofta en sekund innan det fungerar
+addEventListener("offline", () => { document.querySelector(".ib-netpill")?.remove(); if (currentView === "inbox") { ibDrawGrid(); ibDrawTray(); } });
 
 // ---------- Källorna (ett sätt att importera = en knapp) ----------
 const IB_SRC = [
@@ -36,11 +192,10 @@ const IB_SRC = [
     show: () => typeof hasBuiltinDecks === "function" && hasBuiltinDecks() },
   { id: "skriv", icon: "✍️", name: "Skriv själv", desc: "Ett i taget – AI:n fyller i resten", a: "#748ffc", b: "#4c6ef5", sh: "#364fc7" }
 ];
-const ibSrc = id => IB_SRC.find(s => s.id === id);
 
 // ---------- Uppskattningar och maxtak ----------
 function ibTextKind(text) {
-  const list = parseCardList(text);
+  const list = parseCardList(text) || (typeof ibSmallList === "function" ? ibSmallList(text) : null);
   if (list) return { kind: "list", n: list.length + (list.rest?.length || 0), list };
   if (looksLikeWordList(text)) return { kind: "lines", n: String(text).split(/\r?\n/).filter(l => l.trim()).length };
   return { kind: "prose", n: Math.max(5, Math.round(splitForExtract(text).length * 20)) };
@@ -103,11 +258,18 @@ function ibAdd(newItems, fromEl) {
   const ok = ibFits(newItems.map(it => ({ id: ++ibUid, ...it })));
   if (!ok.length) return false;
   IB.items.push(...ok);
+  ibKorgSave();
   sfx("add");
   if (fromEl && animOn()) ibFly(fromEl, ok[0].icon, ok.length);
   setTimeout(ibDrawTray, fromEl && animOn() ? 420 : 0);
   ibDrawGrid();
   return true;
+}
+// Tar bort saker ur korgen (och sparar)
+function ibRemove(pred) {
+  IB.items = IB.items.filter(it => !pred(it));
+  if (!IB.items.length) IB.queued = false;
+  ibKorgSave();
 }
 
 // ---------- Hjälpare för text ----------
@@ -393,6 +555,8 @@ function showInbox(force) {
     if (items.length) ibAdd(items, tray);
   });
   ibDrawGrid(); ibDrawTray();
+  // Korgen läses in från IndexedDB (den finns kvar sedan förra gången)
+  ibKorgLoad().then(() => { if (currentView === "inbox" && view.contains(sec)) { ibDrawGrid(); ibDrawTray(); } });
 }
 function ibDrawGrid() {
   const grid = view.querySelector(".ib-grid");
@@ -404,8 +568,10 @@ function ibDrawGrid() {
     const n = IB.items.filter(it => it.src === s.id).length;
     b.append(el("span", "ib-src-ic", s.icon), el("b", "", s.name), el("small", "", s.desc));
     if (n) b.append(el("span", "ib-src-n", String(n)));
-    const locked = s.ai && !ibAiOk();
+    // Utan AI går det inte alls. Offline (med AI) går det bra – det väntar i korgen tills du är online.
+    const locked = s.ai && !aiEnabled(), wait = s.ai && !locked && !navigator.onLine;
     if (locked) { b.classList.add("locked"); b.append(el("span", "ib-src-lock", "🔒 Kräver AI")); }
+    else if (wait) { b.classList.add("wait"); b.append(el("span", "ib-src-lock wait", "📶 Väntar på nät")); }
     b.onclick = () => { if (locked) { toast("Den här delen behöver AI:n – logga in eller koppla AI under ⚙"); return; } playClass(b, "pop"); IB_SHEET[s.id](s, b); };
     grid.append(b);
   });
@@ -420,25 +586,43 @@ function ibDrawTray() {
     e.append(el("span", "ib-empty-ic", "🧺"), el("b", "", "Korgen är tom"), el("small", "", "Välj ett sätt ovan – du kan blanda hur många du vill, t.ex. tre foton, en PDF och ett kapitel från läroboken."));
     tray.append(e);
   } else {
+    // Väntar på nätet: en tydlig rad överst
+    const offline = !navigator.onLine, needNet = IB.items.filter(ibNeedsNet).length;
+    if (IB.queued) {
+      const q = el("div", "ib-queue" + (offline ? "" : " on"));
+      const qt = el("span", "ib-queue-tx");
+      qt.append(el("b", "", offline ? "⏳ Väntar på nät" : "📶 Du är online igen"),
+        el("small", "", offline ? "Importen startar av sig själv när du är online igen. Du kan stänga appen – korgen finns kvar." : "Tryck på Gör kort av allt för att fortsätta."));
+      const stop = el("button", "ib-queue-x", "Vänta inte"); stop.type = "button";
+      stop.onclick = () => { IB.queued = false; ibKorgSave(); ibDrawTray(); ibHomeIcon(); };
+      q.append(el("span", "ib-queue-ic"), qt);
+      if (offline) q.append(stop);
+      tray.append(q);
+    } else if (offline && needNet) {
+      tray.append(el("p", "ib-offline", `📶 Du är offline – ${needNet} ${needNet === 1 ? "del behöver" : "delar behöver"} nätet. De kan vänta i korgen tills du är online.`));
+    }
     const meter = el("div", "ib-meter");
     const pct = Math.min(100, Math.round(100 * t.est / IB_MAX.cards));
     meter.innerHTML = `<span>≈ <b>${t.est}</b> kort</span><i><em style="width:${pct}%"></em></i><small>max ${IB_MAX.cards}</small>`;
     tray.append(meter);
     const list = el("div", "ib-chips");
     IB.items.forEach((it, i) => {
-      const c = el("div", "ib-chip");
+      const c = el("div", "ib-chip" + (it.fail ? " fail" : "") + (offline && ibNeedsNet(it) ? " net" : ""));
       c.style.setProperty("--i", i);
       if (it.kind === "img") { const th = el("span", "ib-chip-th"); th.style.backgroundImage = `url("${it.data.it.data}")`; c.append(th); }
       else c.append(el("span", "ib-chip-ic", it.icon));
       const tx = el("span", "ib-chip-tx"); tx.append(el("b", "", it.label), el("small", "", it.sub || ""));
-      const x = el("button", "ib-chip-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Ta bort");
-      x.onclick = () => { c.classList.add("out"); setTimeout(() => { IB.items = IB.items.filter(y => y.id !== it.id); ibDrawTray(); ibDrawGrid(); }, animOn() ? 220 : 0); };
+      // Det som missades förra gången ligger kvar – med orsaken
+      if (it.fail) tx.append(el("small", "ib-chip-fail", `⚠ Missades förra gången: ${it.fail.why || "kunde inte läsas"}`));
+      else if (offline && ibNeedsNet(it)) tx.append(el("small", "ib-chip-net", "📶 Väntar på nät"));
+      const x = el("button", "ib-chip-x", "✕"); x.type = "button"; x.setAttribute("aria-label", `Ta bort ${it.label}`);
+      x.onclick = () => { c.classList.add("out"); setTimeout(() => { ibRemove(y => y.id === it.id); ibDrawTray(); ibDrawGrid(); ibHomeIcon(); }, animOn() ? 220 : 0); };
       c.append(tx, x);
       list.append(c);
     });
     tray.append(list);
     const clear = el("button", "ib-clear", "Töm korgen"); clear.type = "button";
-    clear.onclick = () => { IB.items = []; ibDrawTray(); ibDrawGrid(); };
+    clear.onclick = () => { ibRemove(() => true); ibDrawTray(); ibDrawGrid(); ibHomeIcon(); };
     tray.append(clear);
   }
   bar.replaceChildren();
@@ -446,11 +630,18 @@ function ibDrawTray() {
   go.disabled = !IB.items.length;
   go.innerHTML = `<span class="ib-go-ic"><svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z"/></svg></span>`;
   const gt = el("span", "ib-go-tx");
-  gt.append(el("b", "", "Gör kort av allt"), el("small", "", IB.items.length ? `${IB.items.length} ${IB.items.length === 1 ? "del" : "delar"} · ≈ ${t.est} kort` : "Lägg något i korgen först"));
+  const waiting = IB.queued && !navigator.onLine;
+  gt.append(el("b", "", waiting ? "Väntar på nät…" : "Gör kort av allt"),
+    el("small", "", IB.items.length ? (waiting ? "Startar av sig själv när du är online" : `${IB.items.length} ${IB.items.length === 1 ? "del" : "delar"} · ≈ ${t.est} kort`) : "Lägg något i korgen först"));
   go.append(gt);
-  go.classList.toggle("ready", !!IB.items.length);
+  go.classList.toggle("ready", !!IB.items.length && !waiting);
+  go.classList.toggle("waiting", waiting);
   bar.classList.toggle("sticky", !!IB.items.length);
-  go.onclick = () => { if (IB.items.length) ibRun(); };
+  go.onclick = () => {
+    if (!IB.items.length) return;
+    if (waiting) { toast("⏳ Korgen väntar på nätet – den startar av sig själv när du är online"); return; }
+    ibGo();
+  };
   bar.append(go);
 }
 // Ett material flyger från knappen ner i korgen
@@ -771,7 +962,7 @@ const IB_SHEET = {
   // Skriv själv (variant B): ett kort i taget – AI:n översätter (språk) eller skriver förklaringen (ämne)
   // medan du skriver. "Skrivet nu" visar allt du skrivit, även det som redan ligger i korgen.
   skriv(s) {
-    const L = sideLabels(), lang = isLanguage(), canAi = ibAiOk(), W = IB_WRITE;
+    const L = sideLabels(), lang = isLanguage(), canAi = ibAiOk(), online = navigator.onLine, W = IB_WRITE;
     // Skickat men inte i korgen längre (du tog bort det där) → tillbaka som inte skickat
     W.log.forEach(e => { if (e.status === "sent" && !IB.items.some(it => it.id === e.itemId)) { e.status = "pending"; e.itemId = null; } });
     W.log = W.log.filter(e => e.status !== "done" || Date.now() - e.at < 6 * 3600e3).slice(0, 300);
@@ -801,17 +992,18 @@ const IB_SHEET = {
     const draw = () => {
       lab1.textContent = fk() === "es" ? L.es : L.sv; lab2.textContent = bk() === "es" ? L.es : L.sv;
       in1.placeholder = lang ? (fk() === "es" ? "Skriv ett ord" : "Skriv på svenska") : "Skriv ett begrepp";
-      in2.placeholder = !canAi && !lang ? "Skriv förklaringen" : lang ? (canAi ? "AI:n översätter…" : "Översätts med ordbok…") : "AI:n skriver en förklaring…";
+      in2.placeholder = !online ? (lang ? "Fylls i när du är online" : "Skriv förklaringen – eller fyll i den sen") : !canAi && !lang ? "Skriv förklaringen" : lang ? (canAi ? "AI:n översätter…" : "Översätts med ordbok…") : "AI:n skriver en förklaring…";
       const isSug = !touched && !!in2.value.trim() && sugFor === in1.value.trim();
       card.classList.toggle("busy", busy); in2.classList.toggle("sug", isSug);
       pill.textContent = busy ? (lang ? (canAi ? "AI:n översätter…" : "Letar i ordboken…") : "AI:n skriver…")
         : isSug ? (lang ? (canAi ? "✨ Översatt av AI:n – ändra om du vill" : "📖 Från ordboken – ändra om du vill") : "✨ Förklaring från AI:n – ändra om du vill")
+        : !online ? "📶 Offline – den tomma sidan fylls i när du är online"
         : canAi ? (lang ? "✨ AI:n översätter" : "✨ AI:n förklarar") : lang ? "📖 Ordboken översätter" : "Tom ruta? AI:n fyller i när den är kopplad";
       add.disabled = !in1.value.trim();
     };
     const suggest = async () => {
       const t = in1.value.trim();
-      if (!t || touched || (!canAi && !lang)) { busy = false; draw(); return; }
+      if (!t || touched || !online || (!canAi && !lang)) { busy = false; draw(); return; }
       const my = ++reqN;
       busy = true; draw();
       let out = "";
@@ -830,7 +1022,7 @@ const IB_SHEET = {
       if (!front) { in1.focus(); return false; }
       const back = in2.value.trim();
       W.log.unshift({ id: ++W.n, [fk()]: front, [bk()]: back, status: "pending", at: Date.now() });
-      reset(); drawLog(true); sheet.refresh(); sfx("add");
+      reset(); drawLog(true); sheet.refresh(); sfx("add"); ibKorgSave();
       in1.focus();
       return true;
     };
@@ -841,7 +1033,7 @@ const IB_SHEET = {
       it.data.pairs = it.data.pairs.filter(p => p.wid !== e.id);
       it.sub = `${it.data.pairs.length} ${unit(it.data.pairs.length)}`;
       if (!it.data.pairs.length) IB.items = IB.items.filter(x => x !== it);
-      ibDrawTray(); ibDrawGrid();
+      ibKorgSave(); ibDrawTray(); ibDrawGrid();
     };
     function drawLog(fresh) {
       logEl.replaceChildren();
@@ -862,13 +1054,13 @@ const IB_SHEET = {
             W.log = W.log.filter(x => x !== e);
             flip = lang && !e.es && !!e.sv ? flip : false;
             in1.value = e[fk()] || ""; in2.value = e[bk()] || ""; touched = !!in2.value; sugFor = "";
-            draw(); drawLog(); sheet.refresh(); in1.focus();
+            draw(); drawLog(); sheet.refresh(); in1.focus(); ibKorgSave();
           };
           const rm = el("button", "ib-w1-ic del", "✕"); rm.type = "button"; rm.setAttribute("aria-label", `Ta bort ${a}`);
           rm.onclick = () => {
             if (e.status === "sent") { dropFromTray(e); toast(`”${a}” är borttaget ur korgen`); }
             W.log = W.log.filter(x => x !== e);
-            drawLog(); sheet.refresh();
+            drawLog(); sheet.refresh(); ibKorgSave();
           };
           r.append(ed, rm);
         }
@@ -878,7 +1070,7 @@ const IB_SHEET = {
     in1.oninput = () => {
       if (!in2.value.trim() || sugFor) { touched = false; if (sugFor !== in1.value.trim()) { in2.value = ""; sugFor = ""; } }
       clearTimeout(tm); reqN++;
-      busy = !!in1.value.trim() && !touched && (canAi || lang);
+      busy = !!in1.value.trim() && !touched && online && (canAi || lang);
       if (busy) tm = setTimeout(suggest, 650);
       draw(); sheet.refresh();
     };
@@ -976,10 +1168,19 @@ function ibHomeIcon() {
   if (!ibOn()) return;
   const b = el("button", "ib-home"); b.id = "ibHome"; b.type = "button";
   b.append(ibPortalEl("ib-portal xs"));
-  const tx = el("span", "ib-home-tx"); tx.append(el("b", "", "Smart import"), el("small", "", "Lägg in allt – appen gör resten"));
+  const sub = el("small", "", "Lägg in allt – appen gör resten");
+  const tx = el("span", "ib-home-tx"); tx.append(el("b", "", "Smart import"), sub);
   b.append(tx, el("span", "ib-beta", "Beta"));
   b.onclick = () => { playClass(b, "pop"); showInbox(); };
   home.append(b);
+  // Har du saker i korgen (sparade sedan förra gången) syns det här
+  ibKorgLoad().then(() => {
+    if (!b.isConnected) return;
+    const n = IB.items.length;
+    if (!n) return;
+    b.classList.add("has");
+    sub.textContent = IB.queued && !navigator.onLine ? `⏳ ${n} ${n === 1 ? "del väntar" : "delar väntar"} på nät` : `🧺 ${n} ${n === 1 ? "del" : "delar"} i korgen – tryck för att fortsätta`;
+  });
 }
 // Portalen: en ring som snurrar och en kärna som pulserar (används i toppen, på startsidan och när den laddar)
 function ibPortalEl(cls) {
@@ -1002,6 +1203,8 @@ function ibPortalEl(cls) {
   };
   // Appen kan visa startsidan innan den här filen har laddats
   setTimeout(() => { if (currentView === "home") ibHomeIcon(); }, 0);
+  // Väntade korgen på nätet när appen stängdes? Då fortsätter den nu (om du är online)
+  setTimeout(() => { if (ibOn()) ibOnlineAgain(); }, 2500);
   // Tips (t.ex. oregelbundna verb) syns som en liten rad på kortet i Mina kort
   if (typeof cardRow === "function") {
     const prevRow = cardRow;

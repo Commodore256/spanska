@@ -329,7 +329,6 @@ function chestInfo() {
 }
 
 // ---------- Ljud ----------
-function chSoundOn() { return sfxOn(); }
 // Kistans ljud finns i sfx.js (släpps, skakar, öppnas, saker flyger ut, spänning, avslöjande)
 function chSnd(kind, lvl = 0) { sfx("chest", { kind, lvl }); }
 

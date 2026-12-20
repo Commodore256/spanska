@@ -925,9 +925,6 @@ const notesUI = (function () {
   };
 })();
 
-// Gammal ingång (t.ex. från andra vyer): öppna bubblan
-function showNotes() { notesUI.show(); }
-
 (function hookNotesView() {
   const prev = typeof klViewChange === "function" ? klViewChange : null;
   window.klViewChange = function (name) { if (prev) prev(name); notesUI.onView(name); };

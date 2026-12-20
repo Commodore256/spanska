@@ -876,7 +876,6 @@ function mStudentAst(input, list = false) {
   const r = typeof input === "string" ? mlParse(input) : input;
   return mAstRow(r, list ? { list: true } : {});
 }
-function mGivenTex(input) { return typeof input === "string" ? mlTex(mlParse(input)) : mlTex(input); }
 function mStripUnit(r, unit) {
   // "5 cm", "12 kr", "30°" → bara talet (för talsvar)
   const n = r.n.slice();

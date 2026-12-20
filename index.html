@@ -36,6 +36,9 @@
       try { a = JSON.parse(localStorage.getItem("app.anim")); } catch (e) {}
       if (a !== "on" && a !== "off") a = matchMedia("(prefers-reduced-motion: reduce)").matches ? "off" : "on";
       document.documentElement.dataset.anim = a;
+      // Lätta animationer (style.css, html.lite) på mobilen och på svaga datorer: få kärnor eller lite minne
+      var weak = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
+      if (weak || matchMedia("(pointer: coarse)").matches) document.documentElement.classList.add("lite");
     })();
   </script>
 </head>

@@ -527,6 +527,119 @@ function gxLayout(D, mode) { return mode === "moln" ? gxLayoutCloud(D) : mode ==
 //  Själva vyn
 // =====================================================================
 // opts: { deck, onStudyCat(subDeck) }
+// =====================================================================
+//  Veckans förändring: hur grön varje region är sparas en gång per dag (per kortlek), så att
+//  galaxen kan visa vilka regioner som blivit grönare (eller rödare) den senaste veckan.
+// =====================================================================
+function gxWeekKey(ctx) { return String(ctx?.deck?.id || "mina"); }
+function gxWeekSnap(ctx, D) {
+  if (!D || !D.cats.length || typeof todayKey !== "function") return [];
+  const key = lsKey("gxWeek"), all = load(key, {}) || {}, id = gxWeekKey(ctx), day = todayKey();
+  const list = (Array.isArray(all[id]) ? all[id] : []).filter(e => e && e.d && e.c);
+  const cur = {};
+  D.cats.forEach(c => { if (c.name !== "Övrigt" && c.idx.length >= 2) cur[c.name] = Math.round(c.k * 1000) / 1000; });
+  const last = list[list.length - 1];
+  if (last && last.d === day) { if (JSON.stringify(last.c) === JSON.stringify(cur)) return list; last.c = cur; }
+  else list.push({ d: day, c: cur });
+  while (list.length > 15) list.shift();
+  all[id] = list;
+  const ids = Object.keys(all);
+  const lastDay = k => { const l = all[k]; return (Array.isArray(l) && l.length && l[l.length - 1].d) || ""; };
+  if (ids.length > 12) ids.sort((a, b) => lastDay(a).localeCompare(lastDay(b))).slice(0, ids.length - 12).forEach(k => delete all[k]);
+  save(key, all);
+  return list;
+}
+// Jämför idag med för ungefär en vecka sedan (eller den äldsta dagen, om appen är nyare än så)
+function gxWeekDelta(list) {
+  const today = list[list.length - 1];
+  if (!today || list.length < 2 || typeof keyToDate !== "function") return null;
+  const t0 = keyToDate(today.d).getTime();
+  let base = null;
+  for (let i = list.length - 2; i >= 0; i--) if ((t0 - keyToDate(list[i].d).getTime()) / 864e5 >= 6) { base = list[i]; break; }
+  if (!base) base = list[0];
+  const days = Math.round((t0 - keyToDate(base.d).getTime()) / 864e5);
+  if (days < 1) return null;
+  const ch = new Map();
+  for (const n of Object.keys(today.c)) if (n in base.c) ch.set(n, today.c[n] - base.c[n]);
+  return { days, ch };
+}
+const gxDays = d => d >= 6 ? "Senaste veckan" : d === 1 ? "Sedan igår" : `Senaste ${d} dagarna`;
+
+// Gör en kortlek av en region – bara de röda orden eller hela regionen
+function gxDeckDialog(cat, nodes, weak, onDone) {
+  document.querySelectorAll(".gx-dlg-bg").forEach(x => x.remove());
+  const bg = el("div", "cdlg-bg gx-dlg-bg"), box = el("div", "cdlg gx-dlg");
+  box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "Gör en kortlek");
+  let which = weak.length ? "weak" : "all";
+  const name = el("input", "gx-dlg-in"); name.maxLength = 60;
+  const defName = () => which === "weak" ? `${cat.name} – att öva` : cat.name;
+  name.value = defName();
+  const pick = el("div", "gx-dlg-pick");
+  const opt = (v, label, n) => {
+    const b = el("button", "gx-dlg-opt" + (which === v ? " on" : "")); b.type = "button";
+    b.append(el("b", "", label), el("small", "", `${n} ${n === 1 ? "kort" : "kort"}`));
+    b.disabled = !n;
+    b.onclick = () => {
+      const was = defName();
+      which = v;
+      if (!name.value.trim() || name.value === was) name.value = defName();
+      pick.querySelectorAll(".gx-dlg-opt").forEach(x => x.classList.toggle("on", x === b));
+      upd();
+    };
+    return b;
+  };
+  pick.append(opt("weak", "🔴 Bara de röda", weak.length), opt("all", "🧠 Hela regionen", nodes.length));
+  const st = el("small", "gx-dlg-st");
+  const row = el("div", "cdlg-row"), no = el("button", "btn secondary", "Avbryt"), yes = el("button", "btn good", "Skapa kortleken");
+  row.append(no, yes);
+  box.append(el("div", "cdlg-icon", "🗂️"), el("h3", "", `Kortlek av ${cat.name}`), pick, name, st, row);
+  bg.append(box); document.body.append(bg);
+  requestAnimationFrame(() => bg.classList.add("show"));
+  const close = () => { bg.classList.remove("show"); document.removeEventListener("keydown", key); setTimeout(() => bg.remove(), 200); };
+  const key = e => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", key);
+  const exists = () => typeof klDecks === "function" && klDecks().find(d => sameText(d.name, name.value.trim()));
+  function upd() {
+    const ex = exists();
+    st.textContent = ex ? `Finns redan – korten läggs till i ”${ex.name}”` : "En ny kortlek skapas i Kortlekar";
+    yes.disabled = !name.value.trim() || !(which === "weak" ? weak : nodes).length;
+    yes.textContent = ex ? "Lägg till i kortleken" : "Skapa kortleken";
+  }
+  name.oninput = upd;
+  no.onclick = close;
+  bg.onclick = e => { if (e.target === bg) close(); };
+  yes.onclick = () => {
+    if (typeof klDecks !== "function") return;
+    const list = which === "weak" ? weak : nodes;
+    let deck = exists(), made = false;
+    if (!deck) {
+      const cols = typeof BK_COLORS !== "undefined" ? BK_COLORS : ["#7048e8"];
+      deck = { id: klNewId(), name: name.value.trim(), kind: "terms", color: cols[klDecks().length % cols.length], icon: "book", parent: null };
+      saveKlDecks([...klDecks(), deck]); made = true;
+    }
+    const kl = klCards();
+    let n = 0;
+    for (const x of list) {
+      const it = x.n?.item || {}, src = String(it.key || "").startsWith("c:") ? String(it.key).slice(2) : null;
+      if (kl.some(k => k.deck === deck.id && ((src && k.src === src) || (sameText(k.es, x.es) && sameText(k.sv, x.sv))))) continue;
+      kl.push({ id: klNewId(), src, deck: deck.id, sv: x.sv, es: x.es, added: Date.now(), box: 0, seen: 0, right: 0, wrong: 0, lastSeen: 0 });
+      n++;
+    }
+    saveKlCards(kl);
+    if (typeof sfx === "function") sfx("complete");
+    // Klart: visa det och erbjud att öppna kortleken
+    box.replaceChildren(el("div", "cdlg-icon", "✅"), el("h3", "", made ? `”${deck.name}” är skapad` : `${n} kort i ”${deck.name}”`),
+      el("p", "", made ? `${n} ${n === 1 ? "kort" : "kort"} från ${cat.name}. Kortleken finns under Kortlekar.` : n ? "Korten lades till i kortleken." : "Alla korten fanns redan i kortleken."));
+    const r2 = el("div", "cdlg-row"), ok = el("button", "btn secondary", "Stäng"), open = el("button", "btn good", "🗂️ Öppna kortleken");
+    ok.onclick = close;
+    open.onclick = () => { close(); if (typeof onDone === "function") onDone(deck); };
+    r2.append(ok, open); box.append(r2);
+    open.focus();
+  };
+  upd();
+  setTimeout(() => { if (matchMedia("(pointer:fine)").matches) name.focus(); }, 200);
+}
+
 function gxCreate(ctx0, mode0, opts = {}) {
   let ctx = ctx0, mode = GX_MODES.some(m => m.id === mode0) ? mode0 : "hjarna", dead = false;
   const anim = () => typeof animOn !== "function" || animOn();
@@ -559,7 +672,7 @@ function gxCreate(ctx0, mode0, opts = {}) {
   let camFrom = null, camTo = null, camT0 = 0, camDur = 900, yawVel = 0;
   let W = 1, H = 1, dpr = 1, focal = 1, f0 = 1, fitDist = 3, g = null, bg = null, sprites = [], spWhite = null, spWarm = null;
   let proj = new Float32Array(0), sel = -1, focus = -1, selSet = null, labelRects = [];
-  let raf = 0, visible = true, lastT = 0, idleT = 0, introT = -1, frames = 0, slow = 0;
+  let raf = 0, visible = true, lastT = 0, idleT = 0, introT = -1, frames = 0, slow = 0, week = null;
   const pulses = [];
   const font = (getComputedStyle(document.body).fontFamily || "system-ui").replace(/"/g, "'");
 
@@ -684,6 +797,7 @@ function gxCreate(ctx0, mode0, opts = {}) {
   function rebuild(kind) {
     const old = D;
     D = gxData(ctx);
+    try { week = gxWeekDelta(gxWeekSnap(ctx, D)); } catch (e) { console.warn("Veckans förändring", e); week = null; }
     recolor();
     if (!old || kind === "intro") relayout(kind || "intro");
     else if (old.sig !== D.sig) relayout("morph");
@@ -1080,11 +1194,15 @@ function gxCreate(ctx0, mode0, opts = {}) {
       const b = el("button", "gx-cat" + (ci === focus ? " on" : "")); b.type = "button";
       b.style.setProperty("--c", gxCss(c.k)); b.style.setProperty("--i", Math.min(i, 14));
       b.append(el("i"), el("b", "", c.name), el("span", "", gxPct(c.k)), el("small", "", String(c.idx.length)));
+      // Grönare eller rödare sedan förra veckan
+      const dk = week?.ch.get(c.name);
+      if (dk !== undefined && Math.abs(dk) >= 0.02) b.append(el("em", "gx-cat-d " + (dk > 0 ? "up" : "down"), `${dk > 0 ? "▲" : "▼"}${Math.round(Math.abs(dk) * 100)}`));
       b.title = `${c.name}: ${c.idx.length} kort, du kan ungefär ${gxPct(c.k)}`;
       b.onclick = () => setFocus(ci === focus ? -1 : ci);
       list.append(b);
     });
     catsEl.append(list);
+    catsEl.append(weekEl());
     if (typeof aiEnabled === "function" && aiEnabled() && D.nodes.length >= 3) {
       const again = el("button", "gx-resort", gxAi.running ? "🤖 AI:n sorterar…" : D.pending ? "🤖 Låt AI:n sortera" : "🔄 Sortera om med AI");
       again.type = "button";
@@ -1105,6 +1223,31 @@ function gxCreate(ctx0, mode0, opts = {}) {
       catsEl.append(again);
     }
   }
+  // Veckans förändring: vilka regioner har blivit grönare?
+  function weekEl() {
+    const w = el("div", "gx-week");
+    if (!week) {
+      w.append(el("small", "gx-week-h", "📈 Veckans förändring"), el("span", "gx-week-none", "Kom tillbaka om några dagar – då ser du här vilka delar som blivit grönare."));
+      return w;
+    }
+    const byName = new Map(D.cats.map((c, ci) => [c.name, ci]));
+    const ch = [...week.ch.entries()].filter(([n]) => byName.has(n));
+    const up = ch.filter(([, d]) => d >= 0.02).sort((a, b) => b[1] - a[1]).slice(0, 4);
+    const down = ch.filter(([, d]) => d <= -0.03).sort((a, b) => a[1] - b[1]).slice(0, 2);
+    w.append(el("small", "gx-week-h", "📈 " + gxDays(week.days)));
+    if (!up.length && !down.length) { w.append(el("span", "gx-week-none", "Inga stora förändringar än – öva så ser du vilka delar som blir grönare.")); return w; }
+    const row = el("div", "gx-week-row");
+    for (const [n, d] of [...up, ...down]) {
+      const ci = byName.get(n), b = el("button", "gx-week-chip " + (d > 0 ? "up" : "down")); b.type = "button";
+      b.append(el("b", "", `${d > 0 ? "▲" : "▼"} ${Math.round(Math.abs(d) * 100)} %`), document.createTextNode(" " + smShort(n, 18)));
+      b.title = d > 0 ? `${n} har blivit grönare` : `${n} har börjat glömmas – dags att repetera`;
+      b.onclick = () => setFocus(ci);
+      row.append(b);
+    }
+    w.append(row);
+    if (up.length) w.append(el("span", "gx-week-none", up.length === 1 ? `${up[0][0]} har blivit grönare – snyggt!` : `${up.length} delar har blivit grönare – snyggt!`));
+    return w;
+  }
   function chipFor(i) {
     const x = D.nodes[i], b = el("button", "gx-chip", smShort(x.name, 22)); b.type = "button";
     b.style.setProperty("--c", gxCss(x.k));
@@ -1123,6 +1266,10 @@ function gxCreate(ctx0, mode0, opts = {}) {
       info.append(head, meta);
       const nb = [...(selSet || [])].slice(0, 8);
       if (nb.length) { const r = el("div", "gx-i-row"); r.append(el("small", "", "Hör ihop med:"), ...nb.map(chipFor)); info.append(r); }
+      const reg = el("button", "gx-regbtn", `${mode === "hjarna" ? "🧠 Visa regionen" : "Visa"} ${smShort(c.name, 22)} ›`); reg.type = "button";
+      reg.style.setProperty("--c", gxCss(c.k));
+      reg.onclick = () => setFocus(x.ci);
+      info.append(reg);
       playClass(info, "pop-in");
       return;
     }
@@ -1139,8 +1286,29 @@ function gxCreate(ctx0, mode0, opts = {}) {
       info.append(head, segs, meta);
       const weak = c.idx.slice().sort((a, b) => D.nodes[a].k - D.nodes[b].k).slice(0, 6);
       if (weak.length) { const r = el("div", "gx-i-row"); r.append(el("small", "", "Svagast:"), ...weak.map(chipFor)); info.append(r); }
+      // De röda orden: du kan dem inte än (röd och orange)
+      const red = c.idx.filter(i => D.nodes[i].k < 0.45).sort((a, b) => D.nodes[a].k - D.nodes[b].k);
+      const acts = el("div", "gx-acts");
+      if (typeof opts.onStudyCat === "function" && red.length && red.length < c.idx.length) {
+        const r = el("button", "gx-act red", `🔴 Öva de röda (${red.length})`); r.type = "button";
+        r.title = `Öva bara de ${red.length} orden i ${c.name} som du inte kan än`;
+        r.onclick = () => {
+          const deck = ctx.deck || {};
+          setFs(false);
+          opts.onStudyCat({ ...deck, id: (deck.id || "mina") + "|gx:" + c.name + "|röda", name: `${deck.name || "Mina kort"} · röda i ${c.name}`, refresh: null,
+            items: red.map(i => D.nodes[i].n.item).filter(Boolean), back: () => showSmart(deck) });
+        };
+        acts.append(r);
+      }
+      if (typeof klDecks === "function" && c.idx.length) {
+        const k = el("button", "gx-act", "🗂️ Gör kortlek"); k.type = "button";
+        k.title = `Gör en kortlek av ${red.length && red.length < c.idx.length ? "de röda orden eller hela " : ""}${c.name}`;
+        k.onclick = () => gxDeckDialog(c, c.idx.map(i => D.nodes[i]), red.map(i => D.nodes[i]), deck => { setFs(false); if (typeof showKortlek === "function") showKortlek(deck.id); });
+        acts.append(k);
+      }
+      if (acts.childNodes.length) info.append(acts);
       if (typeof opts.onStudyCat === "function" && c.idx.length >= 2) {
-        const go = el("button", "gx-study", `🧠 Plugga ${smShort(c.name, 22)} smart`); go.type = "button";
+        const go = el("button", "gx-study", red.length === c.idx.length ? `🧠 Plugga ${smShort(c.name, 22)} smart (allt är rött)` : `🧠 Plugga ${smShort(c.name, 22)} smart`); go.type = "button";
         go.onclick = () => {
           const deck = ctx.deck || {};
           setFs(false);

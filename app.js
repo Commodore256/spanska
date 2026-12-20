@@ -764,6 +764,8 @@ let reopen = null;          // hur man kommer tillbaka hit från Inställningar
 let currentView = "home";
 
 function render(tplId, name) {
+  // En ny version väntar (se "PWA och uppdateringar"): starta den nu när du går till startsidan
+  if (name === "home" && typeof window.swUpdatePending === "function") window.swUpdatePending();
   window.speechSynthesis?.cancel();
   if (typeof autoNextStop === "function") autoNextStop();
   document.onkeydown = null;
@@ -3502,37 +3504,6 @@ function mcSame(a, b) {
   let both = 0; for (const x of ca) if (cb.has(x)) both++;
   return both / small >= 0.7;
 }
-// Längsta gemensamma delsträng (för sammansatta ord: kommandit|delägare)
-function mcLcs(a, b) {
-  let best = 0; const row = new Array(b.length + 1).fill(0);
-  for (let i = 1; i <= a.length; i++) {
-    let diag = 0;
-    for (let j = 1; j <= b.length; j++) {
-      const tmp = row[j];
-      row[j] = a[i - 1] === b[j - 1] ? diag + 1 : 0;
-      if (row[j] > best) best = row[j];
-      diag = tmp;
-    }
-  }
-  return best;
-}
-function mcTermToks(term) {
-  return [...new Set(stripAccents(mcNorm(withoutParens(term))).split(/[\s\-–\/]+/).filter(w => w.length >= 4 && !MC_STOP.has(w)))];
-}
-// Är ordet w (eller en tydlig del av det) en del av begreppet?
-function mcHits(w, toks) {
-  const W = stripAccents(w.toLowerCase());
-  if (W.length < 4) return false;
-  for (const t of toks) {
-    if (W === t) return true;
-    const stem = t.slice(0, Math.max(4, t.length - 2));
-    if (W.startsWith(stem) && Math.abs(W.length - t.length) <= 4) return true;   // böjning: kostnad – kostnaden
-    if (W.length >= 5 && t.length > W.length && (t.endsWith(W) || t.startsWith(W))) return true;   // bolag i aktiebolag
-    const l = mcLcs(W, t);
-    if (l >= 6 && l >= 0.6 * Math.min(W.length, t.length)) return true;      // del av ett sammansatt ord: delägare i kommanditdelägare
-  }
-  return false;
-}
 // Döljer begreppet i en förklaring. Korta svar (enstaka ord) lämnas orörda.
 // Bara ord som är SAMMA som begreppet döljs (också böjt: aktiebolag – aktiebolaget – aktiebolagen).
 // Delar av sammansatta ord och ord som bara liknar begreppet lämnas kvar, så att texten går att förstå.
@@ -3722,10 +3693,6 @@ function mcChoices(correct, side, pool, o = {}) {
 }
 // Frågan visar en förklaring och svaret är begreppet: dölj begreppet i frågan
 function mcPrompt(promptText, answer) { return mcLong(promptText) ? mcMask(promptText, answer) : promptText; }
-// Äldre anrop: bara felsvarens texter
-function pickDistractors(answer, side, pool, n = 3) {
-  return mcChoices(answer, side, pool, { n }).filter(c => !c.ok).map(c => c.text);
-}
 
 function runMC(deck) {
   titleEl.textContent = "Flerval";
@@ -4298,7 +4265,6 @@ const TK_XP = {
   table: ["Dag", "XP", "Kort övade", "Inlärda"], row: p => [p.xp, p.n, p.ms],
   sub: p => `${p.n} kort övade · ${p.ms} inlärda`, rowSub: v => `${v.n} kort${v.ms ? ` · ${v.ms} inlärda` : ""}`, has: v => v && (v.xp || v.n)
 };
-let tkHidden = TK_XP.hidden;   // konfiger du har släckt i förklaringen
 function drawTicker(range, root = view) { drawDayChart(root.querySelector('[data-chart="xp"]') || root, range, TK_XP); }
 
 function drawDayChart(root, range, M) {
@@ -4749,12 +4715,19 @@ document.getElementById("btnFull").onclick = () => {
 //  PWA och uppdateringar
 // =====================================================================
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
-  // Ladda om automatiskt när en ny version har tagit över (inte vid allra första installationen)
+  // Ladda om automatiskt när en ny version har tagit över (inte vid allra första installationen).
+  // Appen startar från cachen, så den nya versionen kan bli klar medan du övar: då väntar omladdningen
+  // tills du är på startsidan eller lägger appen åt sidan – du blir aldrig avbruten mitt i något.
   const hadController = !!navigator.serviceWorker.controller;
   let reloading = false;
+  const reloadNow = () => { if (!reloading) { reloading = true; location.reload(); } };
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (hadController && !reloading) { reloading = true; location.reload(); }
+    if (!hadController || reloading) return;
+    if (performance.now() < 12000 || currentView === "home") { reloadNow(); return; }
+    window.swUpdatePending = reloadNow;
+    toast("✨ En ny version av appen är klar – den startar när du går till startsidan");
   });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && window.swUpdatePending) window.swUpdatePending(); });
   navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
     .then(reg => {
       reg.update();
@@ -4764,6 +4737,21 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
     })
     .catch(err => console.warn("Service worker:", err));
 }
+
+// Svaga datorer (html.lite, se index.html): står du still på startsidan en stund pausas animationerna
+// där – de höll annars processorn igång hela tiden (ungefär en femtedel). Rör du något startar de direkt igen.
+(function calmHome() {
+  const root = document.documentElement;
+  if (!root.classList.contains("lite")) return;
+  let t = 0;
+  const wake = () => {
+    root.classList.remove("calm");
+    clearTimeout(t);
+    t = setTimeout(() => { if (currentView === "home" && !document.hidden) root.classList.add("calm"); }, 15000);
+  };
+  for (const ev of ["pointerdown", "keydown", "wheel", "touchstart", "scroll"]) addEventListener(ev, wake, { passive: true, capture: true });
+  wake();
+})();
 
 // Tvinga fram en uppdatering: töm cachen, avregistrera service workern och ladda om
 async function forceUpdate() {

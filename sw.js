@@ -80,9 +80,15 @@ const FILES = [
 ];
 
 // Installera: hämta ALLA filer på nytt direkt från servern (förbi webbläsarens cache).
+// En fil som inte finns (404, t.ex. borttagen men kvar i listan) hoppas över – annars skulle den nya
+// versionen aldrig kunna installeras. Går nätet ner mitt i försöker webbläsaren igen senare.
 self.addEventListener("install", event => {
   event.waitUntil(
-    caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" }))))
+    caches.open(CACHE).then(c => Promise.all(FILES.map(f =>
+      fetch(new Request(f, { cache: "reload" })).then(r => {
+        if (r.ok) return c.put(f, r);
+        if (r.status !== 404) throw new Error(`HTTP ${r.status}: ${f}`);
+      }))))
   );
   self.skipWaiting();
 });
@@ -96,9 +102,11 @@ self.addEventListener("activate", event => {
   );
 });
 
-// Nätverket först, och alltid kontrollera med servern att filen är färsk
-// (GitHub Pages låter annars webbläsaren använda gamla filer i 10 minuter).
-// Är du offline används cachen.
+// Appens egna filer (listan ovan) tas direkt från cachen – då startar appen lika snabbt med dåligt
+// nät som utan nät, i stället för att fråga servern om varje fil först. En ny version kommer med en
+// ny service worker (version.js ändras av publicera.bat): den hämtar alla filer, tar över, och appen
+// laddas om (app.js). Allt annat (t.ex. bakgrunder): nätverket först, och cachen om du är offline.
+const PRE = new Set(FILES.map(f => new URL(f, self.location).pathname));
 // Dela till appen: Android och Chromebook skickar det du delar hit (share_target i manifest.json).
 // Det sparas i en egen cache och appen öppnas med ?share=1, som lägger det i Smart import-korgen.
 const SHARE_CACHE = "spanska-share";
@@ -126,15 +134,25 @@ self.addEventListener("fetch", event => {
   }
   if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
   if (/\.(mp4|webm)$/i.test(new URL(req.url).pathname)) return;   // videor hämtas i bitar av webbläsaren
-  event.respondWith(
-    fetch(req.url, { cache: "no-cache" })
-      .then(resp => {
-        if (resp.ok) {
-          const copy = resp.clone();
-          caches.open(CACHE).then(c => c.put(req, copy));
-        }
-        return resp;
-      })
-      .catch(() => caches.match(req, { ignoreSearch: true }))
-  );
+  const url = new URL(req.url);
+  event.respondWith((async () => {
+    if (req.mode === "navigate" || PRE.has(url.pathname)) {
+      const hit = await caches.match(req, { cacheName: CACHE, ignoreSearch: req.mode === "navigate" });
+      if (hit) return hit;
+    }
+    // Nätverket först, och alltid kontrollera med servern att filen är färsk
+    // (GitHub Pages låter annars webbläsaren använda gamla filer i 10 minuter). Offline: cachen.
+    try {
+      const resp = await fetch(req.url, { cache: "no-cache" });
+      if (resp.ok) {
+        const copy = resp.clone();
+        caches.open(CACHE).then(c => c.put(req, copy));
+      }
+      return resp;
+    } catch (e) {
+      const m = await caches.match(req, { ignoreSearch: true });
+      if (m) return m;
+      throw e;
+    }
+  })());
 });
