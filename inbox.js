@@ -18,6 +18,8 @@ let IB = { items: [], cfgId: null, queued: false };
 const IB_WRITE = { log: [], n: 0 };   // Skriv själv: allt du skrivit (även det som skickats till korgen)
 let ibUid = 0;
 
+// Matte-konfig: Smart import gör ett kapitel med uppgifter i stället för kort
+function ibMath() { return typeof isMath === "function" && isMath(); }
 function ibOn() { return load("app.expInbox", true) !== false; }
 function ibAiOk() { return aiEnabled() && navigator.onLine; }
 
@@ -183,14 +185,14 @@ const IB_SRC = [
   { id: "fil", icon: "📁", name: "Fil", desc: "Word, Excel, CSV, Quizlet, Anki", a: "#69db7c", b: "#2f9e44", sh: "#237a33" },
   { id: "pres", icon: "🖥️", name: "Presentation", desc: "PowerPoint och Google Presentationer", a: "#da77f2", b: "#ae3ec9", sh: "#862e9c" },
   { id: "lank", icon: "🔗", name: "Länk", desc: "Webbsida eller Google-dokument", ai: true, a: "#a9e34b", b: "#74b816", sh: "#5c940d" },
-  { id: "bok", icon: "📘", name: "Läroboken", desc: "Bok och kapitel – AI:n föreslår", ai: true, a: "#4dabf7", b: "#1c7ed6", sh: "#1864ab" },
+  { id: "bok", icon: "📘", name: "Läroboken", desc: "Bok och kapitel – AI:n föreslår", ai: true, a: "#4dabf7", b: "#1c7ed6", sh: "#1864ab", show: () => !ibMath() },
   { id: "topp", icon: "📚", name: "Topp 1000", desc: "De vanligaste orden", a: "#9775fa", b: "#7048e8", sh: "#4c2fb0",
     show: () => isLanguage() && typeof TOP_LANGS !== "undefined" && TOP_LANGS.includes(cfg().lang) },
   { id: "notes", icon: "🗒️", name: "Anteckningar", desc: "Det du skrivit i Notes", a: "#3bc9db", b: "#1098ad", sh: "#0b7285",
     show: () => typeof notesAll === "function" && ibNoteTabs().length > 0 },
   { id: "lekar", icon: "🃏", name: "Färdiga lekar", desc: "Appens egna glosor", a: "#f783ac", b: "#d6336c", sh: "#a61e4d",
     show: () => typeof hasBuiltinDecks === "function" && hasBuiltinDecks() },
-  { id: "skriv", icon: "✍️", name: "Skriv själv", desc: "Ett i taget – AI:n fyller i resten", a: "#748ffc", b: "#4c6ef5", sh: "#364fc7" }
+  { id: "skriv", icon: "✍️", name: "Skriv själv", desc: "Ett i taget – AI:n fyller i resten", a: "#748ffc", b: "#4c6ef5", sh: "#364fc7", show: () => !ibMath() }
 ];
 
 // ---------- Uppskattningar och maxtak ----------
@@ -538,7 +540,7 @@ function showInbox(force) {
   const ht = el("div", "ib-hero-tx");
   const h = el("h2", "", "Smart import");
   h.append(el("span", "ib-beta", "🧪 Experimentell"));
-  ht.append(h, el("p", "muted", "Lägg allt du har i korgen. Appen läser, sorterar och kontrollerar – och frågar bara det den måste."));
+  ht.append(h, el("p", "muted", ibMath() ? "Lägg in kapitlet: foton på uppgifter, PDF:er, länkar eller text. Appen gör ett kapitel med färdigheter och uppgifter av allt." : "Lägg allt du har i korgen. Appen läser, sorterar och kontrollerar – och frågar bara det den måste."));
   hero.append(ht);
   const grid = el("div", "ib-grid"), tray = el("div", "ib-tray"), bar = el("div", "ib-send");
   sec.append(hero, el("p", "ib-lead", "1. Välj hur du vill lägga in material"), grid, el("p", "ib-lead", "2. Korgen"), tray, bar);
@@ -601,7 +603,7 @@ function ibDrawTray() {
     } else if (offline && needNet) {
       tray.append(el("p", "ib-offline", `📶 Du är offline – ${needNet} ${needNet === 1 ? "del behöver" : "delar behöver"} nätet. De kan vänta i korgen tills du är online.`));
     }
-    const meter = el("div", "ib-meter");
+    const meter = el("div", "ib-meter" + (ibMath() ? " hidden" : ""));
     const pct = Math.min(100, Math.round(100 * t.est / IB_MAX.cards));
     meter.innerHTML = `<span>≈ <b>${t.est}</b> kort</span><i><em style="width:${pct}%"></em></i><small>max ${IB_MAX.cards}</small>`;
     tray.append(meter);
@@ -631,8 +633,8 @@ function ibDrawTray() {
   go.innerHTML = `<span class="ib-go-ic"><svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z"/></svg></span>`;
   const gt = el("span", "ib-go-tx");
   const waiting = IB.queued && !navigator.onLine;
-  gt.append(el("b", "", waiting ? "Väntar på nät…" : "Gör kort av allt"),
-    el("small", "", IB.items.length ? (waiting ? "Startar av sig själv när du är online" : `${IB.items.length} ${IB.items.length === 1 ? "del" : "delar"} · ≈ ${t.est} kort`) : "Lägg något i korgen först"));
+  gt.append(el("b", "", waiting ? "Väntar på nät…" : ibMath() ? "Gör uppgifter av allt" : "Gör kort av allt"),
+    el("small", "", IB.items.length ? (waiting ? "Startar av sig själv när du är online" : ibMath() ? `${IB.items.length} ${IB.items.length === 1 ? "del" : "delar"} → ett kapitel med uppgifter` : `${IB.items.length} ${IB.items.length === 1 ? "del" : "delar"} · ≈ ${t.est} kort`) : "Lägg något i korgen först"));
   go.append(gt);
   go.classList.toggle("ready", !!IB.items.length && !waiting);
   go.classList.toggle("waiting", waiting);

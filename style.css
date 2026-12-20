@@ -9081,3 +9081,17 @@ html.lite.calm .chat-fab, html.lite.calm .chat-fab *, html.lite.calm .notes-fab,
 @media (max-width: 700px) { body:not(.exam-mode) #view { padding-bottom: calc(170px + env(safe-area-inset-bottom)); } }
 /* Provläge: långa namn (Företagsekonomi) bryts inte mitt i ordet på mobilen – texten krymper i stället */
 .pv-hero-text h2 { overflow-wrap: normal; word-break: normal; hyphens: manual; font-size: clamp(1.15rem, 6.4vw, 1.6rem); }
+/* Smart import: loggen "Visa vad som hände" och matte-kapitlet */
+.ib-logbtn { display: block; margin: 14px auto 0; border: 0; background: none; color: inherit; opacity: .55; font: inherit; font-size: .8rem; font-weight: 800; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.ib-logbtn:hover { opacity: .85; }
+.ib-log-bg { position: fixed; inset: 0; z-index: 6000; display: grid; place-items: center; padding: 14px; background: rgba(10,12,30,.55); }
+.ib-log { width: min(560px, 100%); max-height: 86vh; display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 20px; background: var(--card); color: var(--text, inherit); box-shadow: 0 20px 50px rgba(0,0,0,.35); }
+.ib-log h3 { margin: 0; }
+.ib-log p { margin: 0; font-size: .85rem; }
+.ib-log-pre { flex: 1; min-height: 120px; overflow: auto; margin: 0; padding: 10px; border-radius: 12px; background: rgba(0,0,0,.06); font: 11.5px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; word-break: break-word; user-select: text; }
+[data-theme="dark"] .ib-log-pre { background: rgba(255,255,255,.06); }
+.ib-log-row { display: flex; gap: 8px; }
+.ib-log-row .ib-btn { flex: 1; }
+.ib-math-secs { display: flex; flex-direction: column; gap: 6px; width: 100%; margin: 10px 0; }
+.ib-math-sec { display: flex; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: 14px; background: var(--bg); text-align: left; animation: ob-pop-in .35s calc(.3s + var(--i) * .07s) both; }
+.ib-math-sec small { opacity: .65; font-weight: 700; white-space: nowrap; }

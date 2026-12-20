@@ -665,6 +665,21 @@ async function mathAnalyze(src, existing) {
   wait.scrollIntoView({ block: "center", behavior: animOn() ? "smooth" : "auto" });
   try {
     const r = await mathAi("mathMap", { title: src.title, overview: src.overview, subs: src.subs }, 180000);
+    const ch = mathSaveAnalyzed(src, existing, r);
+    if (!existing) save(lsKey("mathDraft"), null);
+    if (currentView === "math-chapter") mathShowResult(ch);
+    else toast(`🗺️ Kartan för ${ch.title} är klar`);
+  } catch (e) {
+    toast("⚠ " + e.message);
+    btn.disabled = false;
+  } finally {
+    clearInterval(timer);
+    if (alive(wait)) wait.classList.add("hidden");
+  }
+}
+// Gör ett kapitel (en karta) av AI:ns svar och sparar det – används även av Smart import
+function mathSaveAnalyzed(src, existing, r) {
+    if (!r || !Array.isArray(r.sections) || !r.sections.length) throw new Error("AI:n hittade inga delkapitel");
     const p = mathProg();
     const old = existing ? existing.sections.flatMap(s => s.skills) : [];
     const norm = s => String(s || "").toLowerCase().replace(/[^a-zåäö0-9]+/g, " ").trim();
@@ -674,10 +689,12 @@ async function mathAnalyze(src, existing) {
       const num = /^\s*(\d+(?:\.\d+)*)/.exec(sec.title)?.[1];
       let mine = src.subs.find(s => num && s.title.trim().startsWith(num)) || src.subs.find(s => s.title && norm(s.title) === norm(sec.title));
       if (!mine && src.subs.length === r.sections.length) mine = src.subs[si];
+      // Bara en del med uppgifter (t.ex. från Smart import): den gäller alla delkapitel
+      if (!mine && src.subs.filter(s => s.examples).length === 1) mine = src.subs.find(s => s.examples);
       return {
         id: existing?.sections[si]?.id && norm(existing.sections[si].title) === norm(sec.title) ? existing.sections[si].id : mathId("s"),
         title: sec.title, summary: sec.summary || "", examples: mine?.examples || "",
-        skills: sec.skills.map(k => {
+        skills: (sec.skills || []).map(k => {
           // Samma färdighet som förut? Behåll den (och dina framsteg)
           const same = old.find(o => norm(o.title) === norm(k.title));
           return same ? { ...same, desc: k.desc || same.desc, level: k.level || same.level, example: k.example || same.example } : { id: mathId("k"), title: k.title, desc: k.desc || "", level: k.level, example: k.example || null, templates: [] };
@@ -691,18 +708,9 @@ async function mathAnalyze(src, existing) {
     mathSave(d);
     mathProgSave(p);
     mathSetCur(chId);
-    if (!existing) save(lsKey("mathDraft"), null);
     // Första delkapitlets uppgifter förbereds direkt
     if (sections[0]) mathPrefetch(chId, sections[0].id);
-    if (currentView === "math-chapter") mathShowResult(ch);
-    else toast(`🗺️ Kartan för ${ch.title} är klar`);
-  } catch (e) {
-    toast("⚠ " + e.message);
-    btn.disabled = false;
-  } finally {
-    clearInterval(timer);
-    if (alive(wait)) wait.classList.add("hidden");
-  }
+    return ch;
 }
 // Kartan som AI:n gjorde – innan du börjar
 function mathShowResult(ch) {

@@ -53,13 +53,60 @@ async function ibPool(tasks, n = 3) {
   let i = 0;
   await Promise.all(Array.from({ length: Math.min(n, tasks.length) }, async () => { while (i < tasks.length) { const k = i++; await tasks[k](); } }));
 }
+// ---------- Loggen "Visa vad som hände" ----------
+// Under varje import skrivs en kort dagbok: vad som lästes, hur lång tid det tog, vad AI:n svarade och
+// vad som gick fel. Den syns bara om du trycker på 🔍 på slutskärmen – och kan kopieras och skickas.
+const IB_LOG = { t0: 0, lines: [] };
+function ibLogStart(items) {
+  IB_LOG.t0 = performance.now(); IB_LOG.lines = [];
+  const c = cfg();
+  ibLog(`Smart import · v${typeof APP_VERSION !== "undefined" ? APP_VERSION : "?"} · ${new Date().toLocaleString("sv-SE")}`);
+  ibLog(`Konfig: ${c.name} (${c.type || "language"}${c.lang ? ", " + c.lang : ""}) · ${cards.length} kort · AI ${aiEnabled() ? "kopplad" : "inte kopplad"} · ${navigator.onLine ? "online" : "OFFLINE"}`);
+  ibLog(`Enhet: ${innerWidth}×${innerHeight}, ${navigator.hardwareConcurrency || "?"} kärnor${document.documentElement.classList.contains("lite") ? ", lätt läge" : ""}`);
+  items.forEach((it, i) => ibLog(`Del ${i + 1}: ${it.icon || ""} ${it.label} – ${it.kind}${it.sub ? " (" + String(it.sub).slice(0, 60) + ")" : ""}${it.data?.it?.size ? `, ${Math.round(it.data.it.size / 1024)} kB` : ""}${it.data?.text ? `, ${it.data.text.length} tecken` : ""}`));
+}
+function ibLog(msg) {
+  const t = IB_LOG.t0 ? ((performance.now() - IB_LOG.t0) / 1000).toFixed(1) : "0.0";
+  IB_LOG.lines.push(`[${t.padStart(5)} s] ${msg}`);
+  if (IB_LOG.lines.length > 400) IB_LOG.lines.splice(3, 1);
+}
+function ibLogText() { return IB_LOG.lines.join("\n") || "Ingen import har körts än."; }
+// Knappen 🔍 och rutan med loggen
+function ibLogBtn() {
+  const b = el("button", "ib-logbtn", "🔍 Visa vad som hände"); b.type = "button";
+  b.onclick = () => {
+    const bg = el("div", "ib-log-bg"), box = el("div", "ib-log");
+    box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Vad som hände");
+    const pre = el("pre", "ib-log-pre", ibLogText());
+    const row = el("div", "ib-log-row");
+    const cp = el("button", "ib-btn primary", "📋 Kopiera"); cp.type = "button";
+    cp.onclick = async () => {
+      try { await navigator.clipboard.writeText(ibLogText()); cp.textContent = "✓ Kopierad"; }
+      catch { const r = document.createRange(); r.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); cp.textContent = "Markerad – kopiera med Ctrl+C"; }
+    };
+    const x = el("button", "ib-btn", "Stäng"); x.type = "button";
+    x.onclick = () => bg.remove();
+    bg.onclick = e => { if (e.target === bg) bg.remove(); };
+    row.append(cp, x);
+    box.append(el("h3", "", "🔍 Vad som hände"), el("p", "muted", "Klistra in det här i chatten med Claude om något blev konstigt."), pre, row);
+    bg.append(box); document.body.append(bg);
+  };
+  return b;
+}
 async function ibChatJson(prompt, timeout = 90000) {
-  const ai = aiConfig();
-  const r = await fetchJson(ai.url.replace(/\/+$/, ""), { method: "POST", headers: aiHeaders(ai),
-    body: JSON.stringify({ mode: "chat", messages: [{ role: "user", content: prompt }], cfg: aiCfgPayload(), name: mascotName(), web: false }) }, timeout);
-  const m = String(r?.text || "").match(/\{[\s\S]*\}/);
-  if (!m) throw new Error("AI:n svarade inte med JSON");
-  return JSON.parse(m[0]);
+  const ai = aiConfig(), t0 = performance.now();
+  try {
+    const r = await fetchJson(ai.url.replace(/\/+$/, ""), { method: "POST", headers: aiHeaders(ai),
+      body: JSON.stringify({ mode: "chat", messages: [{ role: "user", content: prompt }], cfg: aiCfgPayload(), name: mascotName(), web: false }) }, timeout);
+    const m = String(r?.text || "").match(/\{[\s\S]*\}/);
+    if (!m) { ibLog(`AI (chat): svar utan JSON efter ${((performance.now() - t0) / 1000).toFixed(1)} s: ”${String(r?.text || "").slice(0, 120)}”`); throw new Error("AI:n svarade inte med JSON"); }
+    const out = JSON.parse(m[0]);
+    ibLog(`AI (chat): svar på ${((performance.now() - t0) / 1000).toFixed(1)} s, ${m[0].length} tecken`);
+    return out;
+  } catch (e) {
+    if (!/utan JSON/.test(String(e?.message))) ibLog(`AI (chat): FEL efter ${((performance.now() - t0) / 1000).toFixed(1)} s – ${e?.status ? "HTTP " + e.status + " " : ""}${String(e?.message || e).slice(0, 160)}`);
+    throw e;
+  }
 }
 
 // =====================================================================
@@ -642,6 +689,7 @@ async function ibRun(only) {
   try { await ibRunInner(st => { S = st; ibBusy = false; }, only); }
   catch (e) {
     console.error("Smart import", e);
+    ibLog(`KRASCH: ${String(e?.stack || e?.message || e).slice(0, 400)}`);
     if (S && !S.cancelled) {
       S.clear(); S.mode("done"); S.finished = true;
       const d = el("div", "ib-done");
@@ -651,7 +699,7 @@ async function ibRun(only) {
       again.onclick = () => { S.close(); setTimeout(() => ibRun(), animOn() ? 450 : 0); };
       const back = el("button", "ib-btn", "Tillbaka till korgen"); back.type = "button";
       back.onclick = () => S.close();
-      row.append(again, back); d.append(row); S.body.append(d);
+      row.append(again, back); d.append(row, ibLogBtn()); S.body.append(d);
     } else toast("⚠ Smart import: " + (ibErrText(e) || "okänt fel"));
   } finally { ibBusy = false; }
 }
@@ -666,6 +714,9 @@ async function ibRunInner(onStage, only) {
   const items = (only || IB.items).slice();
   let c = cfg(), lang = isLanguage(c);
   if (!items.length) return;
+  ibLogStart(items);
+  // Matte: materialet blir ett kapitel med uppgifter, inte glosor
+  if (typeof isMath === "function" && isMath(c)) { const S = ibStage(items); onStage(S); return ibRunMath(S, items); }
   const dictP = ibLangDicts();   // språklistorna laddas medan materialet läses
   const S = ibStage(items); onStage(S);
   const stats = { fixed: 0, articles: 0, tips: 0, warn: 0, filled: 0, dupe: 0, merged: 0, had: 0 };
@@ -683,13 +734,17 @@ async function ibRunInner(onStage, only) {
     const onStep = t => { S.text(`${it.label}: ${t.toLowerCase()}`); S.item(i, "busy", t.toLowerCase()); };
     if (it.kind === "img" || it.kind === "pdf") S.text(`Läser av ${it.kind === "pdf" ? "PDF:en" : it.label.toLowerCase()} och räknar begreppen…`);
     else if (it.kind === "book") S.text(`Bläddrar i ${it.label}…`);
+    const t0 = performance.now();
+    ibLog(`Del ${i + 1}: börjar läsa`);
     try {
       reads[i] = await ibReadItem(it, onFound, onStep);
       const r = reads[i];
+      ibLog(`Del ${i + 1}: klar på ${((performance.now() - t0) / 1000).toFixed(1)} s – ${r.terms.length} kort (räknade ${r.expected ?? "?"})${r.how ? ", sätt: " + r.how : ""}${r.miss ? " · " + r.miss : ""}`);
       S.item(i, r.miss ? "warn" : "done", `${r.terms.length} ${r.terms.length === 1 ? "kort" : "kort"}${r.miss ? " · " + r.miss : ""}`);
     } catch (e) {
       console.warn("Läsningen", it, e);
       const why = ibErrText(e);
+      ibLog(`Del ${i + 1}: FEL efter ${((performance.now() - t0) / 1000).toFixed(1)} s – ${e?.status ? "HTTP " + e.status + " " : ""}${String(e?.message || e).slice(0, 200)}${ibRetryable(e) ? " (kan försökas igen)" : ""}`);
       reads[i] = { terms: [], expected: ibEst(it), found: 0, miss: "kunde inte läsas" + (why ? ` – ${why}` : ""), failed: true, why: why || "kunde inte läsas", retry: ibRetryable(e) };
       S.item(i, "warn", "kunde inte läsas" + (why ? ` – ${why}` : ""));
     }
@@ -706,6 +761,7 @@ async function ibRunInner(onStage, only) {
     if (S.cancelled) return;
     if (lc?.cancel) { S.cancelled = true; S.close(); return; }
     if (lc?.asked) S.restore();
+    if (lc) ibLog(`Fel språk? ${lc.switched ? "bytte till " + lc.switched.name : lc.moved ? "flyttade " + lc.n + " delar till " + lc.moved.name : lc.drop ? "hoppade över " + lc.drop.length + " delar" : lc.cancel ? "avbröt" : "fortsatte ändå"}`);
     if (lc?.switched) { c = cfg(); lang = isLanguage(c); toast(`${c.icon || ""} Nu i ${c.name}`); }
     if (lc?.drop) lc.drop.forEach(i => { reads[i] = { ...reads[i], terms: [], expected: 0, found: 0, miss: null, langMoved: lc.moved || "skip" }; });
     if (lc?.moved) langMove = lc;
@@ -817,11 +873,17 @@ async function ibRunInner(onStage, only) {
   let dest = "mine";
   const total = fresh.length + nearRepl.length + had.length + near.filter(n => n.choice === "skip").length;
   if (hasDecks) {
+    // Samma som förra gången? Då räcker ett tryck
+    const last = load(lsKey("ibLast"), null);
+    const lastOk = last && ["mine", "deck", "both"].includes(last.dest) && (last.dest === "mine" || last.deck);
+    const lastTxt = lastOk ? (last.dest === "mine" ? "Mina kort" : last.dest === "deck" ? `kortleken ”${last.deck}”` : `Mina kort och ”${last.deck}”`) : "";
+    const options = [{ label: "📝 I Mina kort", value: "mine", sub: "Där du övar på allt" }, { label: "🗂️ I kortleken", value: "deck", sub: "Bara i kortleken ovan – ny eller en du har" }, { label: "✨ Båda", value: "both", sub: "I Mina kort och i kortleken ovan" }];
+    if (lastOk) options.unshift({ label: "↩️ Samma som förra gången", value: "last", sub: `I ${lastTxt}` });
     const ans = await ibAsk(S, { mood: "happy", say: `Allt klart! ${fresh.length} nya kort${had.length ? ` (och ${had.length} som du redan hade)` : ""}.`,
-      title: "Var vill du ha korten?",
-      options: [{ label: "📝 I Mina kort", value: "mine", sub: "Där du övar på allt" }, { label: "🗂️ I kortleken", value: "deck", sub: "Bara i kortleken ovan – ny eller en du har" }, { label: "✨ Båda", value: "both", sub: "I Mina kort och i kortleken ovan" }],
-      pre: deckBox });
+      title: "Var vill du ha korten?", options, pre: deckBox });
     dest = ans.value;
+    if (dest === "last") { dest = last.dest; if (last.deck) nameIn.value = last.deck; }
+    save(lsKey("ibLast"), { dest, deck: dest === "mine" ? (lastOk ? last.deck || null : null) : (nameIn.value.trim() || guessName) });
   }
   if (S.cancelled) return;
 
@@ -831,7 +893,10 @@ async function ibRunInner(onStage, only) {
   S.body.append(apply);
   S.phase(3);
   await ibWait(450);
+  ibLog(`Sortering: ${fresh.length} nya, ${had.length} fanns redan, ${near.length} liknande, kontroll: ${JSON.stringify({ rättade: stats.fixed, artiklar: stats.articles, ifyllda: stats.filled, kolla: stats.warn })}`);
+  ibLog(`Mål: ${dest === "mine" ? "Mina kort" : dest === "deck" ? "kortleken" : "Mina kort + kortleken"}${dest !== "mine" ? " ”" + (nameIn.value.trim() || guessName) + "”" : ""}`);
   const res = ibApply({ fresh, nearRepl, near, had, dest, deckName: nameIn.value.trim() || guessName, c, items });
+  ibLog(`Klart: ${res.added ?? fresh.length} kort lades till`);
   res.histId = ibHistAdd(res, items, fresh, { dest, deckName: nameIn.value.trim() || guessName });
   ibHistRefresh();
   sfx("complete");
@@ -1275,7 +1340,7 @@ function ibFail(S, reads, items) {
   const back = el("button", "ib-btn" + (net && navigator.onLine ? "" : " primary"), "Tillbaka till korgen"); back.type = "button";
   back.onclick = () => { S.close(); if (currentView === "inbox") { ibDrawTray(); ibDrawGrid(); } };
   row.append(back);
-  d.append(row);
+  d.append(row, ibLogBtn());
   S.body.append(d);
 }
 
@@ -1313,6 +1378,7 @@ function ibDone(S, { res, reads, items, stats, total, left }) {
   }
   const retry = ibRetryBox(S, left);
   if (retry) d.append(retry);
+  setTimeout(() => { if (d.isConnected) d.append(ibLogBtn()); }, 0);
   // Fel språk: delar som flyttades till en annan konfigs korg
   const mv = reads.find(r => r?.langMoved && typeof r.langMoved === "object")?.langMoved;
   if (mv) {
@@ -1376,4 +1442,138 @@ function ibDone(S, { res, reads, items, stats, total, left }) {
     if (k < 1) requestAnimationFrame(step); else ring.classList.add("full");
   };
   requestAnimationFrame(step);
+}
+
+// =====================================================================
+//  Matte: Smart import gör ett kapitel med uppgifter (samma som "Nytt kapitel" i matten)
+//  Allt i korgen läses som text (foton och PDF:er läses av), varje del blir ett delkapitel med
+//  exempeluppgifter, och AI:n gör kartan med färdigheter och E-, C- och A-uppgifter.
+// =====================================================================
+async function ibMathText(it, onStep) {
+  switch (it.kind) {
+    case "text": return String(it.data.text || "");
+    case "pairs": return it.data.pairs.map(p => [p.sv, p.es].filter(Boolean).join(" = ")).join("\n");
+    case "book": return [it.data.book && `Bok: ${it.data.book}`, it.data.chapter && `Kapitel: ${it.data.chapter}`, it.data.about && `Handlar om: ${it.data.about}`].filter(Boolean).join("\n");
+    case "img": case "pdf": {
+      const local = typeof photoLocalPdf === "function" ? await photoLocalPdf(it.data.it) : null;
+      if (local) return local;
+      if (!ibAiOk()) throw new Error(it.kind === "pdf" ? "PDF:en är inskannad – att läsa den behöver AI:n" : "Att läsa av en bild behöver AI:n");
+      onStep?.("Läser av…");
+      const ai = aiConfig();
+      const r = await fetchJson(ai.url.replace(/\/+$/, ""), { method: "POST", headers: aiHeaders(ai),
+        body: JSON.stringify({ mode: "ocr", images: it.kind === "img" ? [it.data.it.data] : [], pdfs: it.kind === "pdf" ? [it.data.it.data] : [], cfg: aiCfgPayload() }) }, it.kind === "pdf" ? 420000 : 150000);
+      const t = String(r?.text || "").trim();
+      if (!t) throw new Error("tomt svar – hittade ingen text");
+      return t;
+    }
+    case "link": {
+      onStep?.("Hämtar länken…");
+      const r = await ibFetchLink(it.data.url);
+      if (r?.kind === "text") return String(r.text || "");
+      if (r?.kind === "file" && r.b64) {
+        const bin = atob(r.b64), bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return ibMathText(await ibReadFile(new File([bytes], r.name || "fil", { type: r.mime || "" })), onStep);
+      }
+      throw new Error("Hittade inget att läsa på länken");
+    }
+  }
+  return "";
+}
+async function ibRunMath(S, items) {
+  const reads = new Array(items.length), texts = new Array(items.length).fill("");
+  S.phase(0); S.pct(3);
+  S.text(items.length === 1 ? `Läser ${items[0].label.toLowerCase()}…` : `Läser ${items.length} delar…`);
+  let done = 0;
+  await ibPool(items.map((it, i) => async () => {
+    if (S.cancelled) return;
+    S.item(i, "busy", "läser…");
+    const t0 = performance.now();
+    try {
+      const t = (await ibMathText(it, st => S.item(i, "busy", st.toLowerCase()))).trim();
+      texts[i] = t.slice(0, 8000);
+      reads[i] = { terms: [], expected: 0, found: 0, miss: t ? null : "ingen text" };
+      ibLog(`Del ${i + 1}: ${t.length} tecken text på ${((performance.now() - t0) / 1000).toFixed(1)} s`);
+      S.item(i, t ? "done" : "warn", t ? `${t.length > 999 ? Math.round(t.length / 100) / 10 + " k" : t.length} tecken` : "ingen text");
+    } catch (e) {
+      const why = ibErrText(e);
+      ibLog(`Del ${i + 1}: FEL – ${String(e?.message || e).slice(0, 200)}`);
+      reads[i] = { terms: [], expected: 0, found: 0, miss: "kunde inte läsas" + (why ? ` – ${why}` : ""), failed: true, why: why || "kunde inte läsas", retry: ibRetryable(e) };
+      S.item(i, "warn", "kunde inte läsas" + (why ? ` – ${why}` : ""));
+    }
+    done++; S.pct(5 + 45 * done / items.length);
+  }), 3);
+  if (S.cancelled) return;
+  const parts = items.map((it, i) => ({ it, text: texts[i] })).filter(p => p.text);
+  if (!parts.length) return ibFail(S, reads, items);
+  // Nytt kapitel eller lägg till i ett du har?
+  const chs = typeof mathChapters === "function" ? mathChapters() : [];
+  const guess = ibGuessName(items, reads) || "Nytt kapitel";
+  const nameIn = el("input", "ib-in ib-deckname"); nameIn.value = guess; nameIn.maxLength = 60;
+  const nameF = el("label", "ib-deckname-f"); nameF.append(el("span", "", "🗺️ Kapitlets namn – nytt eller ett du har"), nameIn);
+  const st = el("small", "ib-deckstate"), chips = el("div", "ib-deckchips");
+  const match = () => chs.find(ch => sameText(ch.title, nameIn.value.trim()));
+  const upd = () => {
+    const ex = match();
+    st.textContent = ex ? `✓ Finns redan – uppgifterna läggs till i ”${ex.title}”` : nameIn.value.trim() ? "✨ Ett nytt kapitel skapas" : "";
+    st.classList.toggle("old", !!ex);
+    chips.querySelectorAll(".ib-deckchip").forEach(b => b.classList.toggle("on", !!ex && b.dataset.id === ex.id));
+  };
+  chs.slice(-8).reverse().forEach((ch, i) => {
+    const b = el("button", "ib-deckchip", ch.title); b.type = "button"; b.dataset.id = ch.id; b.style.setProperty("--i", i);
+    b.onclick = e => { e.preventDefault(); nameIn.value = ch.title; upd(); };
+    chips.append(b);
+  });
+  nameIn.oninput = upd;
+  const box = el("div", "ib-deckbox"); box.append(nameF);
+  if (chs.length) box.append(el("small", "ib-deckchips-h", "Dina kapitel:"), chips);
+  box.append(st); upd();
+  const ans = await ibAsk(S, { mood: "happy", say: `Jag har läst ${parts.length} ${parts.length === 1 ? "del" : "delar"}. Nu gör jag uppgifter av det!`,
+    title: "Vilket kapitel?", pre: box,
+    options: [{ label: "🧠 Gör kapitlet", value: "go", sub: "AI:n delar in det i färdigheter med E-, C- och A-uppgifter" }, { label: "✋ Avbryt", value: "cancel", sub: "Inget görs – korgen finns kvar" }] });
+  if (S.cancelled) return;
+  if (ans.value === "cancel") { S.cancelled = true; S.close(); return; }
+  const existing = match() || null;
+  const title = nameIn.value.trim() || guess;
+  const newSubs = parts.map(p => ({ title: String(p.it.label || "").slice(0, 60), examples: p.text }));
+  const src = existing
+    ? { ...(existing.src || { title: existing.title, overview: "", subs: existing.sections.map(s => ({ title: s.title, examples: s.examples || "" })) }), title: existing.title }
+    : { title, overview: "", subs: [] };
+  src.subs = [...(src.subs || []).filter(s => s.title || s.examples), ...newSubs];
+  ibLog(`Matte: ${existing ? "lägger till i ”" + existing.title + "”" : "nytt kapitel ”" + title + "”"}, ${src.subs.length} delkapitel`);
+  // AI:n gör kartan
+  S.restore(); S.phase(2); S.pct(60);
+  S.text(`${mName()} delar in kapitlet i färdigheter…`);
+  const tips = ["Hittar färdigheterna…", "Sätter E-, C- och A-nivåer…", "Gör uppgifter…", "Nästan klart…"];
+  let ti = 0; const timer = setInterval(() => { if (!S.cancelled) { S.text(tips[ti = Math.min(tips.length - 1, ti + 1)]); S.pct(Math.min(95, 60 + ti * 9)); } }, 7000);
+  let ch;
+  const t0 = performance.now();
+  try {
+    const r = await mathAi("mathMap", { title: src.title, overview: src.overview || "", subs: src.subs }, 180000);
+    if (S.cancelled) return;
+    ch = mathSaveAnalyzed(src, existing, r);
+    ibLog(`Matte: kartan klar på ${((performance.now() - t0) / 1000).toFixed(1)} s – ${ch.sections.length} delkapitel, ${ch.sections.reduce((n, s) => n + s.skills.length, 0)} färdigheter`);
+  } finally { clearInterval(timer); }
+  sfx("complete");
+  ibLeftovers(items, reads);
+  // Klart
+  S.clear(); S.mode("done"); S.finished = true; S.x.textContent = "Stäng";
+  const d = el("div", "ib-done");
+  if (typeof obConfetti === "function") d.append(obConfetti());
+  const nK = ch.sections.reduce((n, s) => n + s.skills.length, 0);
+  d.append(el("div", "ib-fail-ic", "🗺️"), el("h2", "", existing ? `${ch.title} är uppdaterat` : `${ch.title} är klart`),
+    el("p", "muted", `${ch.sections.length} ${ch.sections.length === 1 ? "delkapitel" : "delkapitel"} · ${nK} ${nK === 1 ? "färdighet" : "färdigheter"} med E-, C- och A-uppgifter`));
+  const list = el("div", "ib-math-secs");
+  ch.sections.slice(0, 6).forEach((sec, i) => { const r = el("div", "ib-math-sec"); r.style.setProperty("--i", i); r.append(el("b", "", sec.title), el("small", "", `${sec.skills.length} ${sec.skills.length === 1 ? "färdighet" : "färdigheter"}`)); list.append(r); });
+  d.append(list);
+  const miss = reads.map((r, i) => r?.failed ? `${items[i].icon} ${items[i].label}: ${r.miss}` : null).filter(Boolean);
+  if (miss.length) { const ul = el("ul", "ib-miss"); miss.forEach(m => ul.append(el("li", "", m))); d.append(el("p", "muted", "Det här gick inte att läsa (det ligger kvar i korgen):"), ul); }
+  const btns = el("div", "ib-dbtns");
+  const go = el("button", "ib-btn primary", "▶ Börja öva"); go.type = "button";
+  go.onclick = () => { S.close(); const n = mathNextNode(mathChapter(ch.id)); if (n) mathStartNode(ch.id, n.id); else mathGoMap(); };
+  const map = el("button", "ib-btn", "🗺️ Visa kartan"); map.type = "button";
+  map.onclick = () => { S.close(); mathSetCur(ch.id); mathGoMap(); };
+  btns.append(go, map);
+  d.append(btns, ibLogBtn());
+  S.body.append(d);
 }
