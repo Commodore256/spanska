@@ -290,6 +290,24 @@ async function ibReadItem(it, onFound, onStep) {
     }
     case "deck": onFound(it.data.words.length); return { terms: it.data.words.map(([es, sv]) => ({ es, sv })), expected: it.data.words.length, found: it.data.words.length };
     case "pairs": onFound(it.data.pairs.length); return { terms: it.data.pairs.map(p => ({ ...p })), expected: it.data.pairs.length, found: it.data.pairs.length };
+    case "link": {
+      // Workern hämtar länken: text läses som inklistrad text, en fil (PDF, PowerPoint …) som om du valt den själv
+      onStep?.("Hämtar länken…");
+      const r = await ibFetchLink(it.data.url);
+      if (r?.kind === "text") {
+        const res = await ibFromText(String(r.text || ""), onFound);
+        res.text = r.text; res.title = r.title;
+        return res;
+      }
+      if (r?.kind === "file" && r.b64) {
+        const bin = atob(r.b64), bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const sub = await ibReadFile(new File([bytes], r.name || "fil", { type: r.mime || "" }));
+        onStep?.(`Läser ${sub.label}…`);
+        return ibReadItem(sub, onFound, onStep);
+      }
+      throw new Error("Hittade inget att läsa på länken");
+    }
   }
   return { terms: [], expected: 0, found: 0 };
 }
@@ -378,13 +396,14 @@ async function ibQuality(terms, S, stats, from, span) {
 // =====================================================================
 //  Frågorna – en i taget
 // =====================================================================
-function ibAsk(S, { say, title, sub, options, extra, mood = "think", same }) {
+function ibAsk(S, { say, title, sub, options, extra, pre, mood = "think", same }) {
   return new Promise(resolve => {
     S.clear(); S.mode("q");
     const q = el("div", "ib-q");
     if (typeof obSay === "function") q.append(obSay(say, mood));
     q.append(el("h2", "ib-q-h", title));
     if (sub) q.append(sub);
+    if (pre) q.append(pre);
     const opts = el("div", "ib-q-opts");
     let sameCb = null;
     options.forEach((o, i) => {
@@ -461,6 +480,8 @@ async function ibRun() {
 async function ibRunInner(onStage) {
   const items = IB.items.slice(), c = cfg(), lang = isLanguage(c);
   if (!items.length) return;
+  // Skriv själv: det som nu blir kort visas som "kort gjorda" i Skrivet nu
+  if (typeof IB_WRITE !== "undefined") IB_WRITE.log.forEach(e => { if (e.status === "sent" && items.some(it => it.id === e.itemId)) e.status = "done"; });
   const S = ibStage(items); onStage(S);
   const stats = { fixed: 0, articles: 0, tips: 0, warn: 0, filled: 0, dupe: 0, merged: 0, had: 0 };
   const reads = new Array(items.length);
@@ -559,18 +580,49 @@ async function ibRunInner(onStage) {
   // Var korten ska ligga (4): frågas alltid sist
   const nearSkip = new Set(near.filter(n => n.choice === "skip").map(n => n.t));
   const nearRepl = near.filter(n => n.choice === "replace");
-  const fresh = terms.filter(t => !nearSkip.has(t) && !nearRepl.some(n => n.t === t));
+  let fresh = terms.filter(t => !nearSkip.has(t) && !nearRepl.some(n => n.t === t));
+  // Vill du rätta korten innan de sparas? (en fråga – säger du nej går allt som vanligt)
+  if (fresh.length && !S.cancelled) {
+    const warn = fresh.filter(t => t.check?.status === "warn").length;
+    const ans = await ibAsk(S, { mood: "happy", say: `Jag har gjort ${fresh.length} nya kort${warn ? ` – ${warn} kan behöva kollas` : ""}.`,
+      title: "Vill du rätta korten?",
+      options: [{ label: "✏️ Ja, visa korten", value: "edit", sub: warn ? `Ändra, byt plats eller ta bort – de ${warn} att kolla visas först` : "Ändra, byt plats eller ta bort innan de sparas" },
+                { label: "👍 Jag behöver inte kolla igenom", value: "skip", sub: "Du kan alltid ändra dem i Mina kort sen" }] });
+    if (ans.value === "edit" && !S.cancelled) fresh = await ibReview(S, fresh, lang);
+    if (S.cancelled) return;
+  }
   const guessName = ibGuessName(items, reads);
-  const nameIn = el("input", "ib-in ib-deckname"); nameIn.value = guessName; nameIn.maxLength = 60;
-  const nameF = el("label", "ib-deckname-f"); nameF.append(el("span", "", "🗂️ Kortlekens namn"), nameIn);
   const hasDecks = typeof klDecks === "function";
+  // Kortleken: skriv ett nytt namn eller tryck på en kortlek du redan har
+  const nameIn = el("input", "ib-in ib-deckname"); nameIn.value = guessName; nameIn.maxLength = 60;
+  const nameF = el("label", "ib-deckname-f"); nameF.append(el("span", "", "🗂️ Kortlek – ny eller en du har"), nameIn);
+  const deckState = el("small", "ib-deckstate");
+  const decks = hasDecks ? klDecks().filter(d => !d.kind || d.kind === "terms") : [];
+  const chips = el("div", "ib-deckchips");
+  const updDeck = () => {
+    const ex = decks.find(d => sameText(d.name, nameIn.value.trim()));
+    deckState.textContent = ex ? `✓ Finns redan – korten läggs till i ”${ex.name}”` : nameIn.value.trim() ? "✨ En ny kortlek skapas" : "";
+    deckState.classList.toggle("old", !!ex);
+    chips.querySelectorAll(".ib-deckchip").forEach(b => b.classList.toggle("on", !!ex && b.dataset.id === ex.id));
+  };
+  decks.slice(-8).reverse().forEach((d, i) => {
+    const b = el("button", "ib-deckchip", d.name); b.type = "button"; b.dataset.id = d.id; b.style.setProperty("--i", i);
+    b.onclick = e => { e.preventDefault(); nameIn.value = d.name; updDeck(); playClass(b, "pop"); };
+    chips.append(b);
+  });
+  nameIn.oninput = updDeck;
+  const deckBox = el("div", "ib-deckbox");
+  deckBox.append(nameF);
+  if (decks.length) deckBox.append(el("small", "ib-deckchips-h", "Dina kortlekar:"), chips);
+  deckBox.append(deckState);
+  updDeck();
   let dest = "mine";
   const total = fresh.length + nearRepl.length + had.length + near.filter(n => n.choice === "skip").length;
   if (hasDecks) {
     const ans = await ibAsk(S, { mood: "happy", say: `Allt klart! ${fresh.length} nya kort${had.length ? ` (och ${had.length} som du redan hade)` : ""}.`,
       title: "Var vill du ha korten?",
-      options: [{ label: "📝 I Mina kort", value: "mine", sub: "Där du övar på allt" }, { label: "🗂️ I en egen kortlek", value: "deck", sub: "Bara i kortleken – bra för ett kapitel" }, { label: "✨ Båda", value: "both", sub: "I Mina kort och i en kortlek" }],
-      extra: nameF });
+      options: [{ label: "📝 I Mina kort", value: "mine", sub: "Där du övar på allt" }, { label: "🗂️ I kortleken", value: "deck", sub: "Bara i kortleken ovan – ny eller en du har" }, { label: "✨ Båda", value: "both", sub: "I Mina kort och i kortleken ovan" }],
+      pre: deckBox });
     dest = ans.value;
   }
   if (S.cancelled) return;
@@ -585,6 +637,72 @@ async function ibRunInner(onStage) {
   sfx("complete");
   ibDone(S, { res, reads, items, stats, total });
   IB.items = [];
+}
+
+// =====================================================================
+//  Rätta korten innan de sparas: ändra i rutorna, byt plats eller ta bort
+// =====================================================================
+function ibReview(S, fresh, lang) {
+  return new Promise(resolve => {
+    S.clear(); S.mode("q");
+    const L = sideLabels();
+    const k1 = lang ? "es" : "sv", k2 = lang ? "sv" : "es";
+    // De som AI:n tyckte behöver kollas först, annars samma ordning som i materialet
+    const list = fresh.slice().sort((a, b) => (b.check?.status === "warn") - (a.check?.status === "warn"));
+    const box = el("div", "ib-rev");
+    box.append(el("h2", "ib-q-h", "Rätta korten"), el("p", "ib-rev-lead", "Ändra direkt i rutorna. ⇄ byter plats på sidorna och ✕ tar bort kortet."));
+    const head = el("div", "ib-rev-head"); head.append(el("small", "", lang ? L.es : L.sv), el("small", "", lang ? L.sv : L.es));
+    const rows = el("div", "ib-rev-rows");
+    box.append(head, rows);
+    const count = () => list.filter(t => !t.removed).length;
+    const done = el("button", "ib-btn primary ib-rev-done"); done.type = "button";
+    const updDone = () => { done.textContent = `✓ Klart – fortsätt (${count()} kort)`; };
+    let shown = 0;
+    const more = el("button", "ib-btn ib-rev-more"); more.type = "button";
+    const row = (t, i) => {
+      const r = el("div", "ib-rev-row" + (t.check?.status === "warn" ? " warn" : ""));
+      r.style.setProperty("--i", Math.min(i, 12));
+      const a = el("input", "ib-in"), b = el("input", "ib-in");
+      a.value = t[k1] || ""; b.value = t[k2] || "";
+      a.setAttribute("aria-label", lang ? L.es : L.sv); b.setAttribute("aria-label", lang ? L.sv : L.es);
+      const edited = () => { t[k1] = a.value.trim(); t[k2] = b.value.trim(); t.edited = true; if (t.check?.status === "warn") t.check = { status: "ok", byUser: true }; r.classList.remove("warn"); };
+      a.oninput = b.oninput = edited;
+      const sw = el("button", "ib-rev-ic", "⇄"); sw.type = "button"; sw.title = "Byt plats"; sw.setAttribute("aria-label", "Byt plats på sidorna");
+      sw.onclick = () => { [a.value, b.value] = [b.value, a.value]; edited(); playClass(r, "pop"); };
+      const del = el("button", "ib-rev-ic del", "✕"); del.type = "button"; del.setAttribute("aria-label", "Ta bort kortet");
+      del.onclick = () => {
+        t.removed = !t.removed;
+        r.classList.toggle("gone", t.removed);
+        del.textContent = t.removed ? "↩" : "✕"; del.setAttribute("aria-label", t.removed ? "Ångra borttagningen" : "Ta bort kortet");
+        a.disabled = b.disabled = sw.disabled = t.removed;
+        updDone();
+      };
+      r.append(a, b, sw, del);
+      if (t.check?.status === "warn" && (t.check.note || t.check.esFix || t.check.svFix)) {
+        const fix = t.check[lang ? "esFix" : "svFix"] || t.check[lang ? "svFix" : "esFix"];
+        r.append(el("small", "ib-rev-note", `🟡 ${t.check.note || "Kolla det här kortet"}${fix ? ` – förslag: ${fix}` : ""}`));
+      }
+      return r;
+    };
+    const showMore = () => {
+      const next = list.slice(shown, shown + 150);
+      next.forEach((t, j) => rows.append(row(t, shown + j)));
+      shown += next.length;
+      more.hidden = shown >= list.length;
+      more.textContent = `Visa ${Math.min(150, list.length - shown)} till (${list.length - shown} kvar)`;
+    };
+    more.onclick = showMore;
+    showMore();
+    const foot = el("div", "ib-rev-foot");
+    foot.append(done);
+    box.append(more, foot);
+    updDone();
+    done.onclick = () => {
+      sfx("select");
+      resolve(fresh.filter(t => !t.removed && (t.sv || t.es)));
+    };
+    S.body.append(box);
+  });
 }
 
 // Namnförslag till kortleken: läroboken, en rubrik i materialet eller dagens datum

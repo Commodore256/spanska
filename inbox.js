@@ -13,6 +13,7 @@
 // Maxtak: så mycket som går att läsa på ett säkert sätt i en omgång
 const IB_MAX = { img: 20, pdf: 5, pdfMB: 18, text: 60000, textTotal: 150000, cards: 1000, book: 5, quality: 800 };
 let IB = { items: [] };   // korgen – bara i minnet (bilder och PDF:er är för stora för att sparas)
+const IB_WRITE = { log: [], n: 0 };   // Skriv själv: allt du skrivit (även det som skickats till korgen)
 let ibUid = 0;
 
 function ibOn() { return load("app.expInbox", true) !== false; }
@@ -25,6 +26,7 @@ const IB_SRC = [
   { id: "text", icon: "📋", name: "Klistra in", desc: "Ordlista eller vanlig text", a: "#ffd43b", b: "#f59f00", sh: "#b77700" },
   { id: "fil", icon: "📁", name: "Fil", desc: "Word, Excel, CSV, Quizlet, Anki", a: "#69db7c", b: "#2f9e44", sh: "#237a33" },
   { id: "pres", icon: "🖥️", name: "Presentation", desc: "PowerPoint och Google Presentationer", a: "#da77f2", b: "#ae3ec9", sh: "#862e9c" },
+  { id: "lank", icon: "🔗", name: "Länk", desc: "Webbsida eller Google-dokument", ai: true, a: "#a9e34b", b: "#74b816", sh: "#5c940d" },
   { id: "bok", icon: "📘", name: "Läroboken", desc: "Bok och kapitel – AI:n föreslår", ai: true, a: "#4dabf7", b: "#1c7ed6", sh: "#1864ab" },
   { id: "topp", icon: "📚", name: "Topp 1000", desc: "De vanligaste orden", a: "#9775fa", b: "#7048e8", sh: "#4c2fb0",
     show: () => isLanguage() && typeof TOP_LANGS !== "undefined" && TOP_LANGS.includes(cfg().lang) },
@@ -32,7 +34,7 @@ const IB_SRC = [
     show: () => typeof notesAll === "function" && ibNoteTabs().length > 0 },
   { id: "lekar", icon: "🃏", name: "Färdiga lekar", desc: "Appens egna glosor", a: "#f783ac", b: "#d6336c", sh: "#a61e4d",
     show: () => typeof hasBuiltinDecks === "function" && hasBuiltinDecks() },
-  { id: "skriv", icon: "✍️", name: "Skriv själv", desc: "Ord för ord – tom ruta fylls i", a: "#748ffc", b: "#4c6ef5", sh: "#364fc7" }
+  { id: "skriv", icon: "✍️", name: "Skriv själv", desc: "Ett i taget – AI:n fyller i resten", a: "#748ffc", b: "#4c6ef5", sh: "#364fc7" }
 ];
 const ibSrc = id => IB_SRC.find(s => s.id === id);
 
@@ -52,6 +54,7 @@ function ibEst(it) {
     case "top": return it.data.n;
     case "deck": return it.data.words.length;
     case "pairs": return it.data.pairs.length;
+    case "link": return 40;
   }
   return 10;
 }
@@ -361,8 +364,8 @@ function ibTextKindLabel(text) {
 // =====================================================================
 //  Vyn
 // =====================================================================
-function showInbox() {
-  if (!ibOn()) return showHome();
+function showInbox(force) {
+  if (!ibOn() && !force) return showHome();
   titleEl.textContent = "Smart import";
   goBack = showHome; reopen = showInbox;
   render("tpl-inbox", "inbox");
@@ -736,40 +739,233 @@ const IB_SHEET = {
     const sheet = ibSheet(s, { body, ready: () => picked.size > 0, okLabel: () => picked.size ? `Lägg i korgen (${picked.size} ${picked.size === 1 ? "lek" : "lekar"})` : "Välj lekar",
       onOk: () => BUILTIN_DECKS.filter(d => picked.has(d.id)).map(d => ({ kind: "deck", src: "lekar", icon: "🃏", label: d.name, sub: `${visibleWords(d).length} glosor`, data: { name: d.name, words: visibleWords(d) } })) });
   },
-  skriv(s) {
-    const L = sideLabels(), lang = isLanguage(), body = el("div", "ib-write");
-    const head = el("div", "ib-wr-h"); head.append(el("small", "", lang ? L.es : L.sv), el("small", "", lang ? L.sv : L.es));
-    const rows = el("div", "ib-wr-rows");
-    body.append(el("p", "muted", "Skriv ett ord per rad. Lämnar du ena rutan tom fyller appen i den. Du kan också klistra in flera rader på en gång."), head, rows);
-    const val = () => [...rows.children].map(r => { const [a, b] = r.querySelectorAll("input"); return lang ? { es: a.value.trim(), sv: b.value.trim() } : { sv: a.value.trim(), es: b.value.trim() }; }).filter(p => p.es || p.sv);
-    const addRow = (a = "", b = "") => {
-      const r = el("div", "ib-wr-row"); r.style.setProperty("--i", rows.children.length % 8);
-      const i1 = el("input", "ib-in"), i2 = el("input", "ib-in");
-      i1.value = a; i2.value = b; i1.placeholder = lang ? L.es : L.sv; i2.placeholder = lang ? L.sv : L.es;
-      const onIn = () => { if (r === rows.lastElementChild && (i1.value || i2.value)) addRow(); sheet?.refresh(); };
-      i1.oninput = i2.oninput = onIn;
-      i1.addEventListener("paste", e => {
-        const t = e.clipboardData?.getData("text") || "";
-        if (!/\n/.test(t.trim())) return;
-        e.preventDefault();
-        const list = parseCardList(t);
-        const pairs = list ? list.map(p => lang ? [p.es, p.sv] : [p.sv, p.es]) : t.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => [l, ""]);
-        r.remove();
-        pairs.forEach(([x, y]) => addRow(x, y));
-        addRow(); sheet?.refresh();
+  lank(s) {
+    const body = el("div");
+    const ta = el("textarea", "ib-ta"); ta.rows = 4; ta.maxLength = 4000;
+    ta.placeholder = "Klistra in länkar – en per rad.\nT.ex. ett Google-dokument, en webbsida med glosor eller en PDF på nätet.";
+    const row = el("div", "ib-ta-row"), paste = el("button", "ib-mini", "📋 Klistra in"); paste.type = "button";
+    row.append(el("span", "ib-hint"), el("small", "muted", "Högst 5 länkar"), paste);
+    const list = el("div", "ib-list");
+    const tip = el("details", "ib-gtip");
+    tip.append(el("summary", "", "Google-dokument och Quizlet"), el("p", "", "Google-dokument, kalkylark och presentationer: välj Dela → Alla som har länken först. Quizlet stoppar tyvärr sådana hämtningar – välj Exportera i Quizlet och använd Klistra in."));
+    body.append(ta, row, list, tip);
+    const links = () => [...new Set(ta.value.split(/\s+/).map(x => x.trim().replace(/[),.;]+$/, "")).filter(x => /^https?:\/\/[^\s/]+\.[^\s]+/i.test(x)))].slice(0, 5);
+    const upd = () => {
+      list.replaceChildren();
+      links().forEach((u, i) => {
+        const k = ibLinkKind(u), r = el("div", "ib-file" + (k.warn ? " warn" : ""));
+        r.style.setProperty("--i", i);
+        r.append(el("span", "ib-file-ic", k.icon), el("b", "", k.name), el("small", "", k.warn || ibShortUrl(u)));
+        list.append(r);
       });
-      r.append(i1, i2); rows.append(r);
-      return r;
+      sheet.refresh();
     };
-    addRow(); addRow(); addRow();
-    const sheet = ibSheet(s, { body, ready: () => val().length > 0, okLabel: () => val().length ? `Lägg i korgen (${val().length} ord)` : "Skriv minst ett ord",
-      onOk: () => [{ kind: "pairs", src: "skriv", icon: "✍️", label: "Egna ord", sub: `${val().length} ord`, data: { pairs: val() } }] });
+    ta.oninput = upd;
+    paste.onclick = async () => { try { const t = await navigator.clipboard.readText(); if (t) { ta.value = (ta.value ? ta.value + "\n" : "") + t.trim(); upd(); } } catch { toast("Tryck och håll i rutan och välj Klistra in"); } };
+    const sheet = ibSheet(s, { body, ready: () => links().length > 0, okLabel: () => links().length ? `Lägg i korgen (${links().length} ${links().length === 1 ? "länk" : "länkar"})` : "Klistra in en länk",
+      note: "Länken hämtas när du trycker på Gör kort av allt.",
+      onOk: () => links().map(u => { const k = ibLinkKind(u); return { kind: "link", src: "lank", icon: k.icon, label: k.name, sub: ibShortUrl(u), data: { url: u } }; }) });
+    setTimeout(() => { if (matchMedia("(pointer:fine)").matches) ta.focus(); }, 300);
+  },
+  // Skriv själv (variant B): ett kort i taget – AI:n översätter (språk) eller skriver förklaringen (ämne)
+  // medan du skriver. "Skrivet nu" visar allt du skrivit, även det som redan ligger i korgen.
+  skriv(s) {
+    const L = sideLabels(), lang = isLanguage(), canAi = ibAiOk(), W = IB_WRITE;
+    // Skickat men inte i korgen längre (du tog bort det där) → tillbaka som inte skickat
+    W.log.forEach(e => { if (e.status === "sent" && !IB.items.some(it => it.id === e.itemId)) { e.status = "pending"; e.itemId = null; } });
+    W.log = W.log.filter(e => e.status !== "done" || Date.now() - e.at < 6 * 3600e3).slice(0, 300);
+    let flip = false, touched = false, sugFor = "", busy = false, tm = 0, reqN = 0;
+    const fk = () => lang ? (flip ? "sv" : "es") : "sv", bk = () => fk() === "sv" ? "es" : "sv";
+    const body = el("div", "ib-w1");
+    const card = el("div", "ib-w1-card");
+    const lab1 = el("span", "ib-w1-lab"), in1 = el("input", "ib-in ib-w1-front");
+    in1.maxLength = 200; in1.autocomplete = "off"; in1.spellcheck = false;
+    const f1 = el("label", "ib-w1-f"); f1.append(lab1, in1);
+    const mid = el("div", "ib-w1-mid"), pill = el("span", "ib-w1-pill");
+    mid.append(el("i"), pill, el("i"));
+    let flipB = null;
+    if (lang) { flipB = el("button", "ib-w1-flip", "⇄"); flipB.type = "button"; flipB.title = "Skriv på svenska i stället"; flipB.setAttribute("aria-label", "Byt vilket språk du skriver på"); mid.append(flipB); }
+    const lab2 = el("span", "ib-w1-lab"), in2 = el("textarea", "ib-in ib-w1-back");
+    in2.rows = lang ? 1 : 3; in2.maxLength = lang ? 200 : 600;
+    const f2 = el("label", "ib-w1-f"); f2.append(lab2, in2);
+    const shim = el("span", "ib-w1-shim"); f2.append(shim);
+    card.append(f1, mid, f2);
+    const add = el("button", "ib-w1-add"); add.type = "button"; add.append(el("span", "ib-w1-plus", "＋"), document.createTextNode(" Lägg till"));
+    const tip = el("small", "ib-w1-tip", "Enter lägger till och börjar på nästa direkt");
+    const logH = el("div", "ib-w1-logh"), logInfo = el("small");
+    logH.append(el("b", "", "Skrivet nu"), logInfo);
+    const logEl = el("div", "ib-w1-log");
+    body.append(card, add, tip, logH, logEl);
+    const unit = n => lang ? "ord" : "begrepp";
+    const draw = () => {
+      lab1.textContent = fk() === "es" ? L.es : L.sv; lab2.textContent = bk() === "es" ? L.es : L.sv;
+      in1.placeholder = lang ? (fk() === "es" ? "Skriv ett ord" : "Skriv på svenska") : "Skriv ett begrepp";
+      in2.placeholder = !canAi && !lang ? "Skriv förklaringen" : lang ? (canAi ? "AI:n översätter…" : "Översätts med ordbok…") : "AI:n skriver en förklaring…";
+      const isSug = !touched && !!in2.value.trim() && sugFor === in1.value.trim();
+      card.classList.toggle("busy", busy); in2.classList.toggle("sug", isSug);
+      pill.textContent = busy ? (lang ? (canAi ? "AI:n översätter…" : "Letar i ordboken…") : "AI:n skriver…")
+        : isSug ? (lang ? (canAi ? "✨ Översatt av AI:n – ändra om du vill" : "📖 Från ordboken – ändra om du vill") : "✨ Förklaring från AI:n – ändra om du vill")
+        : canAi ? (lang ? "✨ AI:n översätter" : "✨ AI:n förklarar") : lang ? "📖 Ordboken översätter" : "Tom ruta? AI:n fyller i när den är kopplad";
+      add.disabled = !in1.value.trim();
+    };
+    const suggest = async () => {
+      const t = in1.value.trim();
+      if (!t || touched || (!canAi && !lang)) { busy = false; draw(); return; }
+      const my = ++reqN;
+      busy = true; draw();
+      let out = "";
+      try {
+        if (canAi) { const r = await aiCheck(fk() === "sv" ? t : "", fk() === "es" ? t : ""); out = String(r?.[bk()] || "").trim(); }
+        else { const r = await freeTranslate(t, fk() === "sv"); out = String(r?.text || "").trim(); }
+      } catch (e) { console.warn("Skriv själv: förslaget", e); }
+      if (my !== reqN || !in2.isConnected) return;
+      busy = false;
+      if (!touched && in1.value.trim() === t) { sugFor = t; in2.value = out; }
+      draw(); sheet.refresh();
+    };
+    const reset = () => { in1.value = ""; in2.value = ""; touched = false; sugFor = ""; busy = false; reqN++; clearTimeout(tm); draw(); };
+    const addCard = () => {
+      const front = in1.value.trim();
+      if (!front) { in1.focus(); return false; }
+      const back = in2.value.trim();
+      W.log.unshift({ id: ++W.n, [fk()]: front, [bk()]: back, status: "pending", at: Date.now() });
+      reset(); drawLog(true); sheet.refresh(); sfx("add");
+      in1.focus();
+      return true;
+    };
+    const pairOf = e => ({ sv: e.sv || "", es: e.es || "", wid: e.id });
+    const dropFromTray = e => {
+      const it = IB.items.find(x => x.id === e.itemId);
+      if (!it) return;
+      it.data.pairs = it.data.pairs.filter(p => p.wid !== e.id);
+      it.sub = `${it.data.pairs.length} ${unit(it.data.pairs.length)}`;
+      if (!it.data.pairs.length) IB.items = IB.items.filter(x => x !== it);
+      ibDrawTray(); ibDrawGrid();
+    };
+    function drawLog(fresh) {
+      logEl.replaceChildren();
+      const pend = W.log.filter(e => e.status === "pending").length;
+      logInfo.textContent = W.log.length ? `${W.log.length} kort · ${pend} inte skickade` : "";
+      if (!W.log.length) { logEl.append(el("p", "ib-w1-empty", "Varje kort du lägger till hamnar här. Råkar du skicka in något kan du ändra eller ta bort det här efteråt.")); return; }
+      W.log.slice(0, 60).forEach((e, i) => {
+        const r = el("div", "ib-w1-row" + (fresh && i === 0 ? " new" : ""));
+        const tx = el("div", "ib-w1-tx");
+        const a = lang ? e.es : e.sv, b = lang ? e.sv : e.es;
+        tx.append(el("b", "", a || "–"), el("small", b ? "" : "empty", b || "fylls i när korten görs"));
+        const st = el("span", "ib-w1-st " + e.status, e.status === "pending" ? "inte skickat" : e.status === "sent" ? "i korgen" : "kort gjorda");
+        r.append(tx, st);
+        if (e.status !== "done") {
+          const ed = el("button", "ib-w1-ic", "✎"); ed.type = "button"; ed.setAttribute("aria-label", `Ändra ${a}`);
+          ed.onclick = () => {
+            if (e.status === "sent") dropFromTray(e);
+            W.log = W.log.filter(x => x !== e);
+            flip = lang && !e.es && !!e.sv ? flip : false;
+            in1.value = e[fk()] || ""; in2.value = e[bk()] || ""; touched = !!in2.value; sugFor = "";
+            draw(); drawLog(); sheet.refresh(); in1.focus();
+          };
+          const rm = el("button", "ib-w1-ic del", "✕"); rm.type = "button"; rm.setAttribute("aria-label", `Ta bort ${a}`);
+          rm.onclick = () => {
+            if (e.status === "sent") { dropFromTray(e); toast(`”${a}” är borttaget ur korgen`); }
+            W.log = W.log.filter(x => x !== e);
+            drawLog(); sheet.refresh();
+          };
+          r.append(ed, rm);
+        }
+        logEl.append(r);
+      });
+    }
+    in1.oninput = () => {
+      if (!in2.value.trim() || sugFor) { touched = false; if (sugFor !== in1.value.trim()) { in2.value = ""; sugFor = ""; } }
+      clearTimeout(tm); reqN++;
+      busy = !!in1.value.trim() && !touched && (canAi || lang);
+      if (busy) tm = setTimeout(suggest, 650);
+      draw(); sheet.refresh();
+    };
+    in2.oninput = () => { touched = !!in2.value.trim(); if (touched) { reqN++; busy = false; } else sugFor = ""; draw(); };
+    in1.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); addCard(); } };
+    in2.onkeydown = e => { if (e.key === "Enter" && (lang || !e.shiftKey)) { e.preventDefault(); addCard(); } };
+    add.onclick = () => { if (addCard()) playClass(add, "pop"); };
+    if (flipB) flipB.onclick = () => {
+      flip = !flip;
+      const a = in1.value, b = in2.value;
+      in1.value = b; in2.value = a; touched = !!in2.value.trim(); sugFor = ""; reqN++; busy = false;
+      flipB.title = flip ? "Skriv på spanska i stället" : "Skriv på svenska i stället";
+      draw(); playClass(card, "pop"); in1.focus();
+    };
+    const pending = () => W.log.filter(e => e.status === "pending");
+    const toSend = () => pending().length + (in1.value.trim() ? 1 : 0);
+    const sheet = ibSheet(s, { body, ready: () => toSend() > 0,
+      okLabel: () => toSend() ? `Lägg i korgen (${toSend()} ${unit(toSend())})` : (W.log.length ? "Allt ligger i korgen" : `Skriv minst ett ${lang ? "ord" : "begrepp"}`),
+      onOk: () => {
+        if (in1.value.trim()) addCard();
+        const list = pending();
+        if (!list.length) return [];
+        const id = ++ibUid;
+        list.forEach(e => { e.status = "sent"; e.itemId = id; });
+        return [{ id, kind: "pairs", src: "skriv", icon: "✍️", label: lang ? "Egna ord" : "Egna begrepp", sub: `${list.length} ${unit(list.length)}`, data: { pairs: list.slice().reverse().map(pairOf) } }];
+      } });
+    draw(); drawLog();
+    setTimeout(() => in1.focus(), 350);
   }
 };
 // Topp 1000: de första orden som du inte redan har
 function ibTopPick(list, n) {
   return list.filter(w => !cards.some(c => c.top === w.n || sameText(c.es, w.w))).slice(0, n);
 }
+
+// ---------- Länkar ----------
+function ibLinkKind(u) {
+  let h = "", path = "";
+  try { const x = new URL(u); h = x.hostname.toLowerCase(); path = x.pathname; } catch { /* trasig länk */ }
+  if (h === "docs.google.com" && /^\/document\//.test(path)) return { icon: "📝", name: "Google-dokument" };
+  if (h === "docs.google.com" && /^\/spreadsheets\//.test(path)) return { icon: "📊", name: "Google-kalkylark" };
+  if (h === "docs.google.com" && /^\/presentation\//.test(path)) return { icon: "🖥️", name: "Google-presentation" };
+  if (h === "drive.google.com") return { icon: "📁", name: "Fil i Google Drive" };
+  if (/(^|\.)quizlet\.com$/.test(h)) return { icon: "⚠️", name: "Quizlet", warn: "Quizlet brukar stoppa hämtningen – exportera setet och använd Klistra in" };
+  if (/\.pdf$/i.test(path)) return { icon: "📄", name: "PDF på nätet" };
+  if (/\.(pptx|odp)$/i.test(path)) return { icon: "🖥️", name: "Presentation på nätet" };
+  return { icon: "🌐", name: h.replace(/^www\./, "") || "Webbsida" };
+}
+function ibShortUrl(u) { return String(u).replace(/^https?:\/\/(www\.)?/, "").replace(/[?#].*$/, "").slice(0, 60); }
+async function ibFetchLink(url) {
+  const ai = aiConfig();
+  try {
+    return await fetchJson(ai.url.replace(/\/+$/, ""), { method: "POST", headers: aiHeaders(ai), body: JSON.stringify({ mode: "fetchurl", url }) }, 45000);
+  } catch (e) {
+    // En gammal worker känner inte till läget och svarar "Inget ord"
+    if (/^Inget ord/.test(e?.message || "")) throw new Error("AI-workern behöver uppdateras för att hämta länkar – klistra in nya worker.js i Cloudflare");
+    throw e;
+  }
+}
+
+// ---------- Dela till appen (Android och Chromebook) ----------
+// Det du delar från en annan app skickas av service workern (sw.js) till cachen "spanska-share",
+// och appen öppnas med ?share=1. Då hamnar materialet i Smart import-korgen.
+async function ibTakeShare() {
+  if (!/[?&]share=1\b/.test(location.search) || typeof caches === "undefined") return;
+  try { history.replaceState(null, "", location.pathname); } catch { /* ok */ }
+  let meta = null, files = [];
+  try {
+    const c = await caches.open("spanska-share");
+    const m = await c.match("./__share/meta");
+    if (m) meta = await m.json();
+    for (const f of meta?.files || []) { const r = await c.match(f.key); if (r) files.push(new File([await r.blob()], f.name || "fil", { type: f.type || "" })); }
+    for (const k of await c.keys()) await c.delete(k);
+  } catch (e) { console.warn("Dela till appen", e); }
+  if (!meta) return;
+  const items = [];
+  for (const f of files) { try { items.push(await ibReadFile(f)); } catch (e) { toast(`⚠ ${f.name}: ${e.message || e}`); } }
+  const text = String(meta.text || "").trim(), url = String(meta.url || "").trim();
+  const urls = [url, ...(text.match(/https?:\/\/\S+/g) || [])].filter(Boolean);
+  const plain = text.replace(/https?:\/\/\S+/g, "").trim();
+  if (plain.length >= 2) items.push({ kind: "text", src: "text", icon: "📋", label: meta.title ? String(meta.title).slice(0, 40) : "Delad text", sub: ibTextKindLabel(plain), data: { text: plain.slice(0, IB_MAX.text) } });
+  else for (const u of [...new Set(urls)].slice(0, 3)) { const k = ibLinkKind(u); items.push({ kind: "link", src: "lank", icon: k.icon, label: k.name, sub: ibShortUrl(u), data: { url: u } }); }
+  if (!items.length) { toast("Det du delade gick inte att läsa"); return; }
+  showInbox(true);
+  const ok = ibAdd(items, null);
+  if (ok) toast(`🧺 ${items.length === 1 ? "Det du delade ligger" : `${items.length} saker ligger`} i korgen – tryck på Gör kort av allt`);
+}
+setTimeout(() => ibTakeShare(), 600);
 
 // ---------- Startsidan: en ikon längst ner (experimentell) ----------
 function ibHomeIcon() {

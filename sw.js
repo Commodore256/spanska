@@ -91,7 +91,7 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== SHARE_CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -99,8 +99,31 @@ self.addEventListener("activate", event => {
 // Nätverket först, och alltid kontrollera med servern att filen är färsk
 // (GitHub Pages låter annars webbläsaren använda gamla filer i 10 minuter).
 // Är du offline används cachen.
+// Dela till appen: Android och Chromebook skickar det du delar hit (share_target i manifest.json).
+// Det sparas i en egen cache och appen öppnas med ?share=1, som lägger det i Smart import-korgen.
+const SHARE_CACHE = "spanska-share";
 self.addEventListener("fetch", event => {
   const req = event.request;
+  if (req.method === "POST" && new URL(req.url).pathname.endsWith("/share-target")) {
+    event.respondWith((async () => {
+      try {
+        const fd = await req.formData(), c = await caches.open(SHARE_CACHE);
+        for (const k of await c.keys()) await c.delete(k);
+        const files = [];
+        let i = 0;
+        for (const f of fd.getAll("files")) {
+          if (!f || typeof f === "string" || !f.size || i >= 20) continue;
+          const key = `./__share/f${i++}`;
+          await c.put(key, new Response(f, { headers: { "Content-Type": f.type || "application/octet-stream" } }));
+          files.push({ key, name: f.name, type: f.type });
+        }
+        const meta = { title: fd.get("title") || "", text: fd.get("text") || "", url: fd.get("url") || "", files, at: Date.now() };
+        await c.put("./__share/meta", new Response(JSON.stringify(meta), { headers: { "Content-Type": "application/json" } }));
+      } catch (e) { /* appen öppnas ändå */ }
+      return Response.redirect("./index.html?share=1", 303);
+    })());
+    return;
+  }
   if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
   if (/\.(mp4|webm)$/i.test(new URL(req.url).pathname)) return;   // videor hämtas i bitar av webbläsaren
   event.respondWith(
