@@ -380,6 +380,7 @@ function showInbox(force) {
   hero.append(ht);
   const grid = el("div", "ib-grid"), tray = el("div", "ib-tray"), bar = el("div", "ib-send");
   sec.append(hero, el("p", "ib-lead", "1. Välj hur du vill lägga in material"), grid, el("p", "ib-lead", "2. Korgen"), tray, bar);
+  if (typeof ibHistEl === "function") sec.append(ibHistEl());
   // Dra och släpp filer var som helst på sidan
   sec.addEventListener("dragover", e => { e.preventDefault(); sec.classList.add("drop"); });
   sec.addEventListener("dragleave", e => { if (!sec.contains(e.relatedTarget)) sec.classList.remove("drop"); });

@@ -634,6 +634,8 @@ async function ibRunInner(onStage) {
   S.phase(3);
   await ibWait(450);
   const res = ibApply({ fresh, nearRepl, near, had, dest, deckName: nameIn.value.trim() || guessName, c, items });
+  res.histId = ibHistAdd(res, items);
+  ibHistRefresh();
   sfx("complete");
   ibDone(S, { res, reads, items, stats, total });
   IB.items = [];
@@ -787,8 +789,87 @@ function ibUndo(u) {
   if (typeof klCards === "function") {
     const kids = new Set(u.klIds);
     saveKlCards(klCards().filter(x => !kids.has(x.id)));
-    if (u.deckId) saveKlDecks(klDecks().filter(d => d.id !== u.deckId));
+    // Kortleken tas bara bort om den är tom nu (du kan ha lagt till egna kort i den efteråt)
+    if (u.deckId && !klCards().some(x => x.deck === u.deckId)) saveKlDecks(klDecks().filter(d => d.id !== u.deckId));
   }
+}
+
+// =====================================================================
+//  Senaste importer: en lista som går att ångra i efterhand
+// =====================================================================
+const IB_HIST_MAX = 15;
+function ibHist() { const h = load(lsKey("ibHistory"), []); return Array.isArray(h) ? h : []; }
+function ibHistAdd(res, items) {
+  if (!res || (!res.added && !res.repl && !res.deckCount)) return null;
+  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  const where = [res.toMine ? "Mina kort" : "", res.toDeck && res.deck ? `”${res.deck.name}”` : ""].filter(Boolean).join(" + ");
+  const src = items.slice(0, 3).map(it => `${it.icon} ${it.label}`).join(", ") + (items.length > 3 ? ` +${items.length - 3}` : "");
+  const h = [{ id, at: Date.now(), n: res.added, repl: res.repl || 0, where, src, undo: res.undo, undone: false }, ...ibHist()].slice(0, IB_HIST_MAX);
+  save(lsKey("ibHistory"), h);
+  return id;
+}
+function ibHistMark(id) {
+  if (!id) return;
+  save(lsKey("ibHistory"), ibHist().map(e => e.id === id ? { ...e, undone: true, undoneAt: Date.now() } : e));
+}
+function ibHistWhen(t) {
+  const d = new Date(t), now = new Date(), hm = d.toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" });
+  if (d.toDateString() === now.toDateString()) return `Idag ${hm}`;
+  if (d.toDateString() === new Date(now - 864e5).toDateString()) return `Igår ${hm}`;
+  return `${d.getDate()} ${["jan", "feb", "mar", "apr", "maj", "jun", "jul", "aug", "sep", "okt", "nov", "dec"][d.getMonth()]} ${hm}`;
+}
+// "Är du säker?" – med det som faktiskt händer: hur många kort, om du har övat på dem och vad som händer med kortleken
+async function ibHistUndo(e) {
+  const ids = new Set(e.undo?.newIds || []), still = cards.filter(cd => ids.has(cd.id));
+  const practiced = still.filter(cd => (cd.box || 0) > 0 || (cd.seen || 0) > 0 || (typeof smMemAll === "function" && smMemAll()["c:" + cd.id]?.n)).length;
+  const klIds = new Set(e.undo?.klIds || []);
+  const deck = e.undo?.deckId && typeof klDecks === "function" ? klDecks().find(d => d.id === e.undo.deckId) : null;
+  const extra = deck ? klCards().filter(x => x.deck === deck.id && !klIds.has(x.id)).length : 0;
+  const lines = [];
+  if (still.length) lines.push(`${still.length} ${still.length === 1 ? "kort" : "kort"} tas bort ur Mina kort.`);
+  else if (e.n) lines.push("Korten finns inte kvar i Mina kort (du har redan tagit bort dem).");
+  if (e.undo?.repl?.length) lines.push(`${e.undo.repl.length} kort som importen ändrade får tillbaka sin gamla text.`);
+  if (klIds.size) lines.push(deck && !extra ? `Kortleken ”${deck.name}” tas bort.` : `Korten tas bort ur kortleken${deck ? ` ”${deck.name}”` : ""}${extra ? ` (${extra} kort som du lagt till själv finns kvar)` : ""}.`);
+  if (practiced) lines.push(`⚠ Du har övat på ${practiced} av dem – det du övat på försvinner också.`);
+  lines.push("Det här går inte att ångra.");
+  const ok = await confirmDialog({ title: `Är du säker?`, text: `Ångra importen från ${ibHistWhen(e.at).toLowerCase()}.\n\n${lines.join("\n")}`, ok: "Ja, ångra importen", cancel: "Nej, behåll", icon: "↶", danger: true });
+  if (!ok) return false;
+  ibUndo(e.undo);
+  ibHistMark(e.id);
+  sfx("delete");
+  toast("↶ Importen är ångrad");
+  return true;
+}
+// Rita om rullgardinen (efter en import eller ett ångra) – öppen förblir öppen
+function ibHistRefresh() {
+  const old = typeof view !== "undefined" && view.querySelector(".ib-hist");
+  if (!old) return;
+  const n = ibHistEl(); n.open = old.open; old.replaceWith(n);
+}
+// Rullgardinen i Smart import
+function ibHistEl() {
+  const h = ibHist();
+  const det = el("details", "ib-hist");
+  if (!h.length) det.hidden = true;
+  const sum = el("summary", "ib-hist-s");
+  sum.append(el("span", "ib-hist-ic", "🕘"), el("b", "", "Senaste importer"), el("small", "", `${h.filter(e => !e.undone).length} att ångra`), el("span", "ib-hist-ar", "▾"));
+  const list = el("div", "ib-hist-list");
+  h.forEach((e, i) => {
+    const r = el("div", "ib-hist-row" + (e.undone ? " undone" : ""));
+    r.style.setProperty("--i", Math.min(i, 10));
+    const tx = el("div", "ib-hist-tx");
+    tx.append(el("b", "", `${ibHistWhen(e.at)} · ${e.n} ${e.n === 1 ? "kort" : "kort"}${e.repl ? ` · ${e.repl} uppdaterade` : ""}`), el("small", "", `${e.where || "Mina kort"} · ${e.src || ""}`));
+    r.append(tx);
+    if (e.undone) r.append(el("span", "ib-hist-st", "ångrad"));
+    else {
+      const b = el("button", "ib-hist-undo", "↶ Ångra"); b.type = "button";
+      b.onclick = async () => { if (await ibHistUndo(e)) { const n = ibHistEl(); n.open = true; det.replaceWith(n); } };
+      r.append(b);
+    }
+    list.append(r);
+  });
+  det.append(sum, list);
+  return det;
 }
 
 // Ingenting gick att läsa
@@ -872,7 +953,7 @@ function ibDone(S, { res, reads, items, stats, total }) {
   undo.onclick = async () => {
     const ok = await confirmDialog({ title: "Ångra importen?", text: "Korten som lades till tas bort igen.", ok: "Ångra", cancel: "Behåll", icon: "↶" });
     if (!ok) return;
-    ibUndo(res.undo); toast("↶ Importen är ångrad"); S.close(); showInbox();
+    ibUndo(res.undo); ibHistMark(res.histId); ibHistRefresh(); toast("↶ Importen är ångrad"); S.close(); showInbox();
   };
   if (!res.added && !res.repl) prac.classList.add("hidden");
   btns.append(prac, show, undo);
