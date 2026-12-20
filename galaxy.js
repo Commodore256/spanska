@@ -381,23 +381,11 @@ function gxLayoutCloud(D) {
       const s = rad * (1.05 - 0.32 * D.nodes[i].k);   // det du kan ligger närmare kärnan
       pos[i * 3] = cx + x * s; pos[i * 3 + 1] = cy + y * s; pos[i * 3 + 2] = cz + z * s;
     }
-    const rnd = gxRng(1000 + ci), rgb = gxCatRgb(c);
-    for (let d = 0, n = Math.min(170, 34 + c.idx.length); d < n; d++) {
-      let x, y, z; do { x = rnd() * 2 - 1; y = rnd() * 2 - 1; z = rnd() * 2 - 1; } while (x * x + y * y + z * z > 1);
-      const s = rad * 1.45 * Math.pow(rnd(), 0.35);
-      const l = Math.hypot(x, y, z) || 1;
-      dust.add("c" + ci, rgb, 0.34, 1, cx + x / l * s, cy + y / l * s, cz + z / l * s);
-    }
   });
   // Ord som hör ihop (i samma kategori) dras lite närmare varandra
   for (let it = 0; it < 4; it++) for (const [a, b] of D.edges) {
     if (D.nodes[a].ci !== D.nodes[b].ci) continue;
     for (let q = 0; q < 3; q++) { const d = (pos[b * 3 + q] - pos[a * 3 + q]) * 0.07; pos[a * 3 + q] += d; pos[b * 3 + q] -= d; }
-  }
-  const rnd = gxRng(77);
-  for (let d = 0; d < 170; d++) {
-    const th = rnd() * Math.PI * 2, ph = Math.acos(rnd() * 2 - 1), r = (R + 0.45) * Math.cbrt(rnd());
-    dust.add("bg", GX_COOL, 0.16, 1, r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph) * 0.8, r * Math.sin(ph) * Math.sin(th));
   }
   return { pos, dust: dust.done(), cam: { pitch: 0.28, ty: 0.04 } };
 }
@@ -712,11 +700,11 @@ function gxCreate(ctx0, mode0, opts = {}) {
       n.addColorStop(0, `rgba(${c},.12)`); n.addColorStop(1, `rgba(${c},0)`);
       x.fillStyle = n; x.fillRect(0, 0, W, H);
     }
-    for (let i = 0, n = Math.round(W * H / (2600 * dpr * dpr)); i < n; i++) {
-      const sx = rnd() * W, sy = rnd() * H, s = (0.4 + rnd() * rnd() * 1.4) * dpr, a = 0.15 + rnd() * 0.7;
-      x.fillStyle = `rgba(${rnd() < 0.2 ? "255,225,190" : rnd() < 0.3 ? "180,200,255" : "235,240,255"},${a})`;
+    // Bara svaga, små stjärnor långt bak – så att de aldrig kan tas för ett ord
+    for (let i = 0, n = Math.round(W * H / (6000 * dpr * dpr)); i < n; i++) {
+      const sx = rnd() * W, sy = rnd() * H, s = (0.4 + rnd() * 0.4) * dpr, a = 0.06 + rnd() * 0.14;
+      x.fillStyle = `rgba(200,210,240,${a.toFixed(3)})`;
       x.fillRect(sx, sy, s, s);
-      if (rnd() < 0.02) { x.globalAlpha = a * 0.5; x.fillRect(sx - 3 * dpr, sy + s / 2 - 0.25 * dpr, 6 * dpr + s, 0.5 * dpr); x.fillRect(sx + s / 2 - 0.25 * dpr, sy - 3 * dpr, 0.5 * dpr, 6 * dpr + s); x.globalAlpha = 1; }
     }
   }
 
@@ -822,15 +810,18 @@ function gxCreate(ctx0, mode0, opts = {}) {
   const tmp = new Float32Array(4);
   function P(x, y, z) { project(x, y, z, tmp, 0); return tmp[3] > 0 ? { x: tmp[0], y: tmp[1], f: tmp[2], z: tmp[3] } : null; }
 
+  // Formen (hjärnan, galaxens kärna) ritas som ett svagt grått dis – bara orden har färg och är prickar
+  // Ordens storlek: tydligt större än allt annat, och större ju fler ord de hänger ihop med
+  function gxNodeR(x, f, isSel) { return (1.9 + 0.6 * Math.sqrt(x.deg)) * dpr * Math.min(3, Math.max(0.7, f)) * (isSel ? 1.8 : 1); }
   function drawDust(d, alphaMul) {
     if (!d || alphaMul <= 0.01) return;
-    const s0 = Math.max(1, 1.15 * dpr);
+    const s0 = Math.max(0.7, 0.8 * dpr);
     for (const gr of d.groups) {
-      g.fillStyle = `rgba(${gr.rgb},${(gr.a * alphaMul).toFixed(3)})`;
+      g.fillStyle = `rgba(${GX_COOL},${(Math.min(gr.a, 0.36) * 0.32 * alphaMul).toFixed(3)})`;
       for (let i = gr.from; i < gr.to; i++) {
         project(d.pos[i * 3], d.pos[i * 3 + 1], d.pos[i * 3 + 2], tmp, 0);
         if (tmp[3] <= 0) continue;
-        const s = s0 * Math.min(2.2, Math.max(0.6, tmp[2] / f0));
+        const s = s0 * Math.min(1.4, Math.max(0.6, tmp[2] / f0));
         g.fillRect(tmp[0] - s / 2, tmp[1] - s / 2, s, s);
       }
     }
@@ -960,12 +951,12 @@ function gxCreate(ctx0, mode0, opts = {}) {
     for (let i = 0; i < N; i++) {
       const o = i * 4; if (proj[o + 3] <= 0) continue;
       const x = D.nodes[i], f = proj[o + 2] / f0;
-      let a = (x.seen ? 1 : 0.6) * gxClamp(1.35 - (proj[o + 3] - cam.dist) * 0.42, 0.3, 1);
+      let a = gxClamp(1.35 - (proj[o + 3] - cam.dist) * 0.42, 0.45, 1);
       if (focus >= 0 && x.ci !== focus) a *= 0.13;
       if (sel >= 0 && i !== sel && !(selSet && selSet.has(i))) a *= 0.3;
-      if (tw) a *= 0.86 + 0.14 * Math.sin(tw * 2.1 + (i * 2.7) % 6.28);
-      const r = (1.15 + 0.55 * Math.sqrt(x.deg)) * dpr * Math.min(3, Math.max(0.5, f)) * (i === sel ? 1.8 : 1);
-      g.globalAlpha = a * (x.seen ? 0.55 : 0.32);
+      if (tw) a *= 0.94 + 0.06 * Math.sin(tw * 2.1 + (i * 2.7) % 6.28);
+      const r = gxNodeR(x, f, i === sel);
+      g.globalAlpha = a * 0.5;
       g.drawImage(sprites[gxBucket(x.k)], proj[o] - r * 3.2, proj[o + 1] - r * 3.2, r * 6.4, r * 6.4);
     }
     // Kärnorna ovanpå, utan att färgerna blandas till vitt där det är tätt
@@ -973,12 +964,14 @@ function gxCreate(ctx0, mode0, opts = {}) {
     for (let i = 0; i < N; i++) {
       const o = i * 4; if (proj[o + 3] <= 0) continue;
       const x = D.nodes[i], f = proj[o + 2] / f0;
-      let a = (x.seen ? 1 : 0.62) * gxClamp(1.35 - (proj[o + 3] - cam.dist) * 0.42, 0.35, 1);
+      let a = gxClamp(1.35 - (proj[o + 3] - cam.dist) * 0.42, 0.5, 1);
       if (focus >= 0 && x.ci !== focus) a *= 0.13;
       if (sel >= 0 && i !== sel && !(selSet && selSet.has(i))) a *= 0.3;
-      const r = (1.15 + 0.55 * Math.sqrt(x.deg)) * dpr * Math.min(3, Math.max(0.5, f)) * (i === sel ? 1.8 : 1);
+      const r = gxNodeR(x, f, i === sel);
       g.globalAlpha = a;
       g.drawImage(dots[gxBucket(x.k)], proj[o] - r, proj[o + 1] - r, 2 * r, 2 * r);
+      // Ett ord du inte övat än: en vit ring runt pricken (i stället för att vara blek)
+      if (!x.seen && a > 0.2 && r > 1.4) { g.globalAlpha = a * 0.7; g.strokeStyle = "#fff"; g.lineWidth = Math.max(0.8, 0.9 * dpr); g.beginPath(); g.arc(proj[o], proj[o + 1], r + 1.6 * dpr, 0, 6.2832); g.stroke(); }
     }
     g.globalCompositeOperation = "lighter";
     g.globalAlpha = 1;
@@ -995,7 +988,7 @@ function gxCreate(ctx0, mode0, opts = {}) {
         if (proj[a + 3] <= 0 || proj[c + 3] <= 0) continue;
         if (focus >= 0 && D.nodes[e[0]].ci !== focus) continue;
         const x = proj[a] + (proj[c] - proj[a]) * p.t, y = proj[a + 1] + (proj[c + 1] - proj[a + 1]) * p.t;
-        const s = 3.2 * dpr; g.globalAlpha = Math.sin(p.t * Math.PI) * 0.9;
+        const s = 1.8 * dpr; g.globalAlpha = Math.sin(p.t * Math.PI) * 0.45;
         g.drawImage(spWhite, x - s, y - s, 2 * s, 2 * s);
       }
       g.globalAlpha = 1;
