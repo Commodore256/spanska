@@ -1005,12 +1005,21 @@ function gxCreate(ctx0, mode0, opts = {}) {
     lastDraw = now;
   }
   let lastDraw = 0;
-  function label(text, x, y, size, color, weight = 700, sub = "") {
+  // Djup: det som är nära är större och tydligare, det som är långt bort mindre och svagare
+  // fNear/fFar: närmaste och längsta avståndet i bilden just nu – så att skillnaden alltid syns
+  let fNear = 1, fFar = 1;
+  function gxDepth(f) {
+    const t = fNear > fFar * 1.02 ? gxClamp((f - fFar) / (fNear - fFar), 0, 1) : 0.5;
+    const s = 0.62 + 0.9 * Math.pow(t, 1.2);   // 0,62 (längst bort) – 1,52 (närmast)
+    return { s, a: 0.35 + 0.65 * t };
+  }
+  function label(text, x, y, size, color, weight = 700, sub = "", alpha = 1) {
+    const ga = g.globalAlpha; g.globalAlpha = ga * alpha;
     g.font = `${weight} ${Math.round(size * dpr)}px ${font}`;
     if ("letterSpacing" in g) g.letterSpacing = `${(0.08 * size * dpr).toFixed(1)}px`;
     const w = g.measureText(text).width, h = size * dpr * (sub ? 2.3 : 1.3);
     const rect = { x: x - w / 2 - 4 * dpr, y: y - h / 2 - 2 * dpr, w: w + 8 * dpr, h: h + 4 * dpr };
-    for (const r of labelRects) if (rect.x < r.x + r.w && r.x < rect.x + rect.w && rect.y < r.y + r.h && r.y < rect.y + rect.h) return null;
+    for (const r of labelRects) if (rect.x < r.x + r.w && r.x < rect.x + rect.w && rect.y < r.y + r.h && r.y < rect.y + rect.h) { g.globalAlpha = ga; return null; }
     labelRects.push(rect);
     g.textAlign = "center"; g.textBaseline = "middle";
     g.shadowColor = "rgba(0,0,0,.9)"; g.shadowBlur = 6 * dpr;
@@ -1018,10 +1027,15 @@ function gxCreate(ctx0, mode0, opts = {}) {
     if (sub) { g.font = `600 ${Math.round(size * 0.82 * dpr)}px ${font}`; g.fillStyle = "rgba(225,232,255,.7)"; g.fillText(sub, x, y + size * dpr * 0.75); }
     g.shadowBlur = 0;
     if ("letterSpacing" in g) g.letterSpacing = "0px";
+    g.globalAlpha = ga;
     return rect;
   }
   function drawLabels(introA) {
     labelRects = [];
+    // Djupet i bilden: från orden (som ligger runt om) – så får rubriker och ord samma skala
+    fNear = 0; fFar = Infinity;
+    for (let i = 0; i < D.nodes.length; i++) { const f = proj[i * 4 + 2]; if (proj[i * 4 + 3] > 0) { if (f > fNear) fNear = f; if (f < fFar) fFar = f; } }
+    if (!isFinite(fFar)) fFar = fNear = 1;
     const order = D.cats.map((c, ci) => ci).sort((a, b) => (a === focus ? -1 : b === focus ? 1 : D.cats[b].idx.length - D.cats[a].idx.length));
     g.globalAlpha = introA;
     // Det markerade kortet först (det får alltid plats)
@@ -1034,9 +1048,12 @@ function gxCreate(ctx0, mode0, opts = {}) {
       const near = [];
       for (let i = 0; i < D.nodes.length; i++) if (proj[i * 4 + 3] > 0 && (focus < 0 || D.nodes[i].ci === focus) && i !== sel) near.push(i);
       near.sort((a, b) => proj[a * 4 + 3] - proj[b * 4 + 3]);
-      for (const i of near.slice(0, focus >= 0 ? 22 : 16)) label(smShort(D.nodes[i].name, 18), proj[i * 4], proj[i * 4 + 1] - 11 * dpr, 10, gxCss(D.nodes[i].k, 0.95), 700);
+      for (const i of near.slice(0, focus >= 0 ? 22 : 16)) {
+        const dp = gxDepth(proj[i * 4 + 2]);
+        label(smShort(D.nodes[i].name, 18), proj[i * 4], proj[i * 4 + 1] - (7 + 5 * dp.s) * dpr, 10 * dp.s, gxCss(D.nodes[i].k, 0.95), 700, "", dp.a);
+      }
     }
-    const catRects = [];
+    const catRects = [], cl = [];
     for (const ci of order) {
       const c = D.cats[ci], ce = centers[ci]; if (!ce) continue;
       if (focus >= 0 && ci !== focus) continue;
@@ -1045,8 +1062,13 @@ function gxCreate(ctx0, mode0, opts = {}) {
       else if (mode === "hjarna") { const l = Math.hypot(lx, ly - 0.1, lz) || 1; lx += lx / l * 0.12; ly += (ly - 0.1) / l * 0.12; lz += lz / l * 0.12; }
       else if (mode === "moln") ly += ce.r * 1.25;
       else ly += 0.08;
-      const p = P(lx, ly, lz); if (!p) continue;
-      const r = label(c.name.toUpperCase(), p.x, p.y, ci === focus ? 14 : 11, gxCss(c.k, 1), 800, `${gxPct(c.k)} · ${c.idx.length}`);
+      const p = P(lx, ly, lz); if (p) cl.push({ ci, p });
+    }
+    // Närmast först (de får plats först och ritas störst), sedan längre bort
+    cl.sort((a, b) => (a.ci === focus ? -1 : b.ci === focus ? 1 : b.p.f - a.p.f));
+    for (const { ci, p } of cl) {
+      const c = D.cats[ci], dp = ci === focus ? { s: 1.3, a: 1 } : gxDepth(p.f);
+      const r = label(c.name.toUpperCase(), p.x, p.y, 11 * dp.s, gxCss(c.k, 1), 800, dp.s > 0.7 ? `${gxPct(c.k)} · ${c.idx.length}` : "", dp.a);
       if (r) catRects.push({ ...r, ci });
     }
     g.globalAlpha = 1;
