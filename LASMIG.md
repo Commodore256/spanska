@@ -188,7 +188,7 @@ Stäng och öppna appen på enheterna för att få den nya versionen.
 - **Flashcards**: vänd kortet, säg om du kunde eller inte. Ord du inte kan kommer tillbaka snart.
 - **Skrivförhör**: se svenska, skriv spanska. Accentknappar (á é í ó ú ñ ¿ ¡). Fel accent räknas som "nästan".
 - **Ordlista**: alla ord med uppläsning och stjärnor för hur bra du kan dem.
-- **Kategorier** (📁 överst i Mina kort): huvudkategorier med underkategorier, t.ex. Caminando 3 › Kapitel 1.
+- **Kategorier** (📁 överst i Mina kort): huvudkategorier med underkategorier, t.ex. Kapitel 1 › Glosor.
   Nya och importerade kort hamnar i vald kategori, och övningarna använder bara korten i den. "Hantera kategorier"
   för att lägga till, byta namn och ta bort. Flytta ett kort med ✏️.
 - **Spanska steg 3** (startsidan): sex färdiga lekar med egna ord på steg 3-teman – inte bokens ordlistor.
@@ -274,7 +274,6 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
 
 ## Nästa steg
 - Steg 2: lägg upp på GitHub Pages så den kan installeras på Chromebook och Android.
-- Senare: glosor efter kapitlen i Caminando 3.
 
 ### Flyttbara bubblor, chattens "Nytt svar" och snitt i plugg-tiden
 - **`fabdrag.js`**: håll in `.chat-fab`, `.notes-fab` eller `.ch-fab` i 0,38 s och dra. Vid släpp fäster bubblan vid
@@ -577,3 +576,4 @@ Ny startsida under Tema → Startsida: **Färgglad 🧪 Test** (`app.homeTpl` = 
 - **🏆 Veckoligan under Öva** (`tstLigaBtn`, samma knapp som `lgHome`): egen knapp på testets startsida direkt under Öva (tills vidare). Raden i Framsteg är borta, och `fn:liga` tas bort ur favoriterna en gång (`tstLigaFavFix`, flaggan "app.tstLigaFav").
 - **Inga stjärnor**: i testet göms alla ☆ (`html[data-home-test] .fg-star`) och raden Dina favoriter/tipset tas bort. `app.favs` ändras inte, så favoriterna syns i vanliga Färgglad.
 - **Lägga till ord och Kalender som två rutor** (`tstTiles`, prototyp B med rivkalendern från D i designytan "Färgglad Test – knapp-prototyper"): två höga rutor bredvid varandra. Lägga till ord: en kortlek som solfjäder med ditt senaste korta ord, ett gult plus och antal kort/kortlekar → listan Lägga till ord. Kalender: vit med orange kant, en rivkalender med dagens månad, datum och veckodag, och "Prov om N dagar" (`fgNextExam`/`daysUntil`) eller "Inga prov inlagda" → kalendern.
+- **Inget om läroboken i appen** (2026-12-21): nya Spanska-konfigar får ingen förifylld kategori längre. Den gamla tomma kategorin tas bort en gång (`app.noBookCat`) om inga kort ligger i den – egna importer rörs inte. I testet är raden Färdiga övningslekar borta ur Lägga till ord (lekarna finns kvar i Smart import och Äventyret).

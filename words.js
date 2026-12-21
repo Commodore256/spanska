@@ -88,7 +88,7 @@ const BUILTIN_DECKS = [
 
   // ---------------------------------------------------------------
   //  Spanska steg 3 – egna ord på typiska steg 3-teman.
-  //  (Inte bokens ordlistor – de lägger du in själv under Mina kort › Caminando 3.)
+  //  Egna ord, inte från någon lärobok.
   // ---------------------------------------------------------------
   {
     id: "s3-arbete", group: "Spanska steg 3", name: "Arbete & ekonomi",

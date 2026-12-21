@@ -146,12 +146,12 @@ function loadConfigData() {
   listFilter = load(lsKey("filter"), "all");
   listSort = load(lsKey("sort"), "new");
   cats = load(lsKey("cats"), null);
-  if (!Array.isArray(cats)) {
-    // Spanska får en färdig huvudkategori för läroboken
-    cats = activeId === "spanska"
-      ? [{ id: "caminando3", name: "Caminando 3", parent: null }, { id: "caminando3-k1", name: "Kapitel 1", parent: "caminando3" }]
-      : [];
-    save(lsKey("cats"), cats);
+  if (!Array.isArray(cats)) { cats = []; save(lsKey("cats"), cats); }
+  // Den förifyllda läroboks-kategorin som äldre versioner skapade tas bort – men bara om inga kort ligger i den
+  if (activeId === "spanska" && !load("app.noBookCat", 0)) {
+    const old = new Set(["caminando3", "caminando3-k1"]);
+    if (cats.some(c => old.has(c.id)) && !cards.some(c => old.has(c.cat))) { cats = cats.filter(c => !old.has(c.id)); save(lsKey("cats"), cats); }
+    save("app.noBookCat", 1);
   }
   listCat = load(lsKey("listCat"), "all");
   if (listCat !== "all" && listCat !== "none" && !cats.some(c => c.id === listCat)) listCat = "all";

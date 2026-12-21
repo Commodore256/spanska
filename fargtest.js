@@ -50,7 +50,7 @@ Object.assign(FG_FN, {
 // Provplaneringen i Kalendern, Provkoll i Mina kort (⋯) och Provläget, märken/plugg-tid/ligan i Framsteg, boken i Smart import.
 // "Plugga till prov" blir bara Kalender och "Spela och tävla" försvinner (allt i den fanns redan på andra ställen).
 const TST_FN_ADD = { words: ["tsmart"] };
-const TST_FN_DROP = { words: ["book"], other: ["ach", "time"] };
+const TST_FN_DROP = { words: ["book", "decks"], other: ["ach", "time"] };
 const TST_GROUP_D = { words: "Lägg in material, Mina kort och kortlekar", other: "Prylar, ämne, tema och inställningar" };
 const TST_GROUP_HIDE = ["exam", "play", "other"];   // "Andra funktioner": prylar, byt ämne, tema, inställningar och uppdatera har egna vägar (☰, ⚙, garderoben)
 function tstFns(id, fns) {
