@@ -88,16 +88,8 @@ fgDrawMain = function (wrap) {
     if (TST_GROUP_D[g.id]) b.querySelector("small").textContent = TST_GROUP_D[g.id];
     if (g.id === "words") words = b.closest(".fg-choice-w");
   });
-  if (words && typeof showCalendar === "function") {
-    const item = { id: "fn:kalender", name: "Kalender", icon: "📅" };
-    const card = el("div", "fg-choice-w");
-    const b = el("button", "fg-choice"); b.type = "button";
-    b.style.setProperty("--fc", "#f76707"); b.style.setProperty("--fs", "#b9470a"); b.style.setProperty("--i", 1);
-    b.innerHTML = `<span class="fg-ic" aria-hidden="true">📅</span><span class="fg-tx"><b>Kalender</b><small>Prov, uppgifter och provplanering</small></span>`;
-    b.onclick = () => showCalendar();
-    card.append(b, fgStar(item, () => fgRender()));
-    words.after(card);
-  }
+  // Lägga till ord och Kalender: två höga rutor bredvid varandra (prototyp B, med rivkalendern från D)
+  if (words) words.replaceWith(tstTiles());
   // Inga stjärnor/favoriter i testet (favoriterna sparas ändå och syns i vanliga Färgglad)
   wrap.querySelectorAll(".fg-favs, .fg-tip").forEach(x => x.remove());
   wrap.prepend(tstBanner());
@@ -224,6 +216,41 @@ function tstProgressCard() {
   if (N.claim) { b.append(el("span", "fg-dot tst-prog-dot")); b.title = "Det finns en daglig belöning att hämta"; }
   b.onclick = () => { tstSfx("tap"); fgOpen("tprogress"); };
   return b;
+}
+// ---------- Lägga till ord och Kalender som två rutor ----------
+const TST_MON = ["JAN", "FEB", "MAR", "APR", "MAJ", "JUN", "JUL", "AUG", "SEP", "OKT", "NOV", "DEC"];
+const TST_DAY = ["SÖNDAG", "MÅNDAG", "TISDAG", "ONSDAG", "TORSDAG", "FREDAG", "LÖRDAG"];
+function tstTiles() {
+  const grid = el("div", "tst-tiles");
+  // Kortleken: det senaste ordet du lade in står på det översta kortet
+  const w = el("button", "tst-tile tst-words"); w.type = "button";
+  const byNew = [...cards].filter(c => c.sv && c.es).sort((a, b) => (b.created || 0) - (a.created || 0));
+  const last = byNew.find(c => c.es.length <= 11 && c.sv.length <= 14) || byNew[0];   // ett kort ord får plats på kortet
+  const nDecks = typeof klDecks === "function" ? klDecks().filter(d => !d.parent).length : 0;
+  const fan = el("span", "tst-fan"); fan.setAttribute("aria-hidden", "true");
+  fan.append(el("i", "c1"), el("i", "c2"));
+  const top = el("i", "c3");
+  top.append(el("b", "", last ? last.es : (isLanguage() ? "hola" : "Begrepp")), el("span", "tst-fan-line"), el("small", "", last ? last.sv : (isLanguage() ? "hej" : "förklaring")));
+  fan.append(top);
+  const plus = el("span", "tst-plus", "+"); plus.setAttribute("aria-hidden", "true");
+  w.append(fan, plus, el("b", "tst-tile-n", "Lägga till ord"),
+    el("small", "tst-tile-s", `${cards.length} kort` + (nDecks ? ` · ${nDecks} ${nDecks === 1 ? "kortlek" : "kortlekar"}` : "")));
+  w.onclick = () => { tstSfx("tap"); fgOpen("words"); };
+  // Kalendern: en rivkalender med dagens datum och nästa prov
+  const k = el("button", "tst-tile tst-cal"); k.type = "button";
+  const now = new Date();
+  const pad = el("span", "tst-riv"); pad.setAttribute("aria-hidden", "true");
+  pad.append(el("i", "r1"), el("i", "r2"), el("span", "tst-riv-m", TST_MON[now.getMonth()]), el("b", "tst-riv-d", String(now.getDate())), el("small", "tst-riv-w", TST_DAY[now.getDay()]));
+  const ex = typeof fgNextExam === "function" ? fgNextExam() : null;
+  const dd = ex && typeof daysUntil === "function" ? daysUntil(ex.date) : null;
+  const chip = el("span", "tst-cal-chip" + (ex ? "" : " none"),
+    ex ? (dd <= 0 ? "Prov idag!" : dd === 1 ? "Prov i morgon" : `Prov om ${dd} dagar`) : "Inga prov inlagda");
+  if (ex) k.title = ex.title || "Prov";
+  k.append(pad, chip, el("b", "tst-tile-n", "Kalender"));
+  k.setAttribute("aria-label", `Kalender – ${chip.textContent}`);
+  k.onclick = () => { tstSfx("tap"); if (typeof showCalendar === "function") showCalendar(); };
+  grid.append(w, k);
+  return grid;
 }
 // Veckoligan som en knapp på startsidan (samma utseende som på klassiska startsidan)
 function tstLigaBtn() {

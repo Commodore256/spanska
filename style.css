@@ -9657,3 +9657,36 @@ html.lite .tsh-pulse, html.lite .tst-imp-ic svg, html.lite .tst-banner-ic { anim
 /* 🧪 Testet: inga stjärnor (favoriter) */
 html[data-home-test] .fg-star { display: none !important; }
 html[data-home-test] .fg-choice, html[data-home-test] .fg-row { padding-right: 16px; }
+/* 🧪 Testet: Lägga till ord och Kalender som två höga rutor (prototyp B, rivkalendern från D) */
+.tst-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tst-tile { position: relative; overflow: hidden; height: 196px; border: 0; border-radius: 24px; padding: 14px; font: inherit; text-align: left; cursor: pointer;
+  display: flex; flex-direction: column; justify-content: flex-end; animation: popIn .3s .1s both; transition: transform .12s, box-shadow .12s; }
+.tst-tile:active { transform: translateY(4px); }
+.tst-tile-n { position: relative; font-size: 1.2rem; font-weight: 900; line-height: 1.1; }
+.tst-tile-s { position: relative; font-size: .76rem; font-weight: 800; opacity: .95; }
+.tst-words { color: #fff; background: linear-gradient(150deg, #f06595, #d6336c 60%, #a61e4d); box-shadow: 0 6px 0 #861a40; }
+.tst-words:active { box-shadow: 0 2px 0 #861a40; }
+.tst-fan { position: absolute; inset: 0; }
+.tst-fan i { position: absolute; top: 18px; width: 70px; height: 88px; border-radius: 12px; transition: transform .35s cubic-bezier(.3,1.5,.5,1); }
+.tst-fan .c1 { left: 22px; background: rgba(255,255,255,.45); transform: rotate(-14deg); }
+.tst-fan .c2 { left: 40px; background: rgba(255,255,255,.7); transform: rotate(-4deg); }
+.tst-fan .c3 { left: 58px; top: 14px; background: #fff; transform: rotate(7deg); box-shadow: 0 6px 14px rgba(0,0,0,.18); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 4px; box-sizing: border-box; color: #a61e4d; text-align: center; }
+.tst-fan .c3 b { font-size: .8rem; line-height: 1.1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tst-fan .c3 small { font-size: .68rem; color: #7a6a80; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tst-fan-line { width: 34px; height: 3px; border-radius: 2px; background: #fcc2d7; }
+.tst-words:hover .c1 { transform: rotate(-20deg) translateX(-4px); } .tst-words:hover .c3 { transform: rotate(12deg) translateY(-3px); }
+.tst-plus { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border-radius: 50%; background: #ffd43b; color: #7a4a00; display: grid; place-items: center; font-size: 1.6rem; font-weight: 900; line-height: 1; box-shadow: 0 3px 0 #e67700; }
+.tst-cal { color: var(--text); background: var(--card); box-shadow: 0 6px 0 #b9470a, inset 0 0 0 3px #f76707; align-items: center; justify-content: flex-start; gap: 8px; padding-top: 18px; }
+.tst-cal:active { box-shadow: 0 2px 0 #b9470a, inset 0 0 0 3px #f76707; }
+.tst-cal .tst-tile-n { align-self: flex-start; margin-top: auto; }
+.tst-riv { position: relative; width: 84px; height: 94px; flex: none; border-radius: 12px; background: #fff; box-shadow: 0 6px 12px rgba(0,0,0,.18), 0 0 0 1px rgba(0,0,0,.06); transform: rotate(-4deg);
+  display: flex; flex-direction: column; overflow: visible; transition: transform .35s cubic-bezier(.3,1.5,.5,1); }
+.tst-cal:hover .tst-riv { transform: rotate(3deg) translateY(-2px); }
+.tst-riv-m { height: 24px; border-radius: 12px 12px 0 0; background: #e03131; color: #fff; font-size: .7rem; font-weight: 900; letter-spacing: .08em; display: grid; place-items: center; }
+.tst-riv i { position: absolute; top: -6px; width: 8px; height: 14px; border-radius: 4px; background: #495057; }
+.tst-riv .r1 { left: 20px; } .tst-riv .r2 { right: 20px; }
+.tst-riv-d { flex: 1; display: grid; place-items: center; font-size: 2.5rem; line-height: 1; color: #1f1b3a; }
+.tst-riv-w { text-align: center; padding-bottom: 6px; font-size: .6rem; font-weight: 900; color: #868e96; }
+.tst-cal-chip { padding: 4px 10px; border-radius: 999px; background: #ffe8cc; color: #a33f00; font-size: .74rem; font-weight: 900; white-space: nowrap; }
+.tst-cal-chip.none { background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--muted); }
+[data-anim="off"] .tst-tile, [data-anim="off"] .tst-tile * { animation: none !important; transition: none !important; }
