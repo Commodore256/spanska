@@ -545,6 +545,16 @@ function ibLangDicts() {
       } catch (e) { console.warn("Språklistan", l, e); }
     }));
     if (Object.keys(out).length < 2) return null;
+    // Större svensk lista: vanliga ord + ord från gymnasieämnena (ekonomi, juridik, samhälle, historia, NO, matte …)
+    try {
+      const r = await fetch("top1000/sv-extra.txt");
+      if (r.ok) (await r.text()).split("\n").forEach(l => { if (!l.startsWith("#")) ibTok(l).forEach(t => sv.add(t)); });
+    } catch (e) { console.warn("Svenska ordlistan", e); }
+    // Böjningar (kostnad → kostnaden, kostnader, kostnaderna …). Bara ord på minst 4 bokstäver,
+    // så att korta ord inte råkar bli lika med ord på andra språk.
+    const SV_END = ["en", "et", "er", "ar", "or", "na", "erna", "arna", "orna", "n", "t", "s", "a", "ade", "de", "ens", "ets", "ns", "ts", "ers", "ars"];
+    const other = Object.values(out);
+    for (const w of [...sv]) if (w.length >= 4) for (const e of SV_END) { const f = w + e; if (!other.some(set => set.has(f))) sv.add(f); }
     out.sv = sv;
     return out;
   })().catch(() => null);

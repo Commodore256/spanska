@@ -9099,3 +9099,21 @@ html.lite.calm .chat-fab, html.lite.calm .chat-fab *, html.lite.calm .notes-fab,
 .gx-back { position: absolute; left: 50%; top: 40px; transform: translateX(-50%); z-index: 3; border: 1px solid #ffffff2a; border-radius: 999px; padding: 7px 14px;
   background: rgba(12,16,40,.78); color: #e6ebff; font: 800 .8rem/1 inherit; font-family: inherit; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.35); animation: ob-pop-in .35s both; }
 .gx-back:active { transform: translateX(-50%) scale(.95); }
+/* ⚡ Dagens utmaning */
+.dc-box { max-width: 400px; text-align: left; }
+.dc-box .ob-say { margin-bottom: 6px; }
+.dc-h { text-align: center; margin: 8px 0 10px; }
+.dc-words { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 0 14px; }
+.dc-word { padding: 5px 11px; border-radius: 999px; font-weight: 800; font-size: .85rem; background: color-mix(in srgb, #ff5a5a 16%, var(--card)); border: 1px solid color-mix(in srgb, #ff5a5a 45%, transparent);
+  animation: ob-pop-in .35s calc(var(--i) * 70ms + .15s) both; }
+.dc-box .ib-q-opts { display: grid; gap: 8px; }
+.ob-opt.dc-wait { opacity: .45; cursor: wait; }
+/* 🔴 Kortlek med de svåraste orden */
+.kl-hard { display: flex; align-items: center; gap: 10px; width: 100%; margin: 10px 0; padding: 11px 13px; border-radius: 16px; text-align: left; font: inherit; color: inherit; cursor: pointer;
+  background: color-mix(in srgb, #ff5a5a 12%, var(--card)); border: 1.5px solid color-mix(in srgb, #ff5a5a 45%, transparent); box-shadow: 0 4px 0 color-mix(in srgb, #ff5a5a 35%, transparent); transition: transform .15s; }
+.kl-hard:hover:not(:disabled) { transform: translateY(-2px); }
+.kl-hard:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 color-mix(in srgb, #ff5a5a 35%, transparent); }
+.kl-hard-ic { font-size: 1.3rem; }
+.kl-hard-tx { display: flex; flex-direction: column; gap: 2px; }
+.kl-hard-tx small { color: var(--muted); }
+.kl-hard.empty, .kl-hard:disabled { opacity: .55; cursor: default; box-shadow: none; }

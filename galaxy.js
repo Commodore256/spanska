@@ -661,6 +661,7 @@ function gxCreate(ctx0, mode0, opts = {}) {
   let dustNew = null, dustOld = null, dustT0 = 0, centers = [], edgeB = [], spokeB = [], keyPos = new Map();
   const cam = { yaw: 0.55, pitch: 0.25, dist: 3, tx: 0, ty: 0, tz: 0 };
   let drawOrder = null;
+  const gxLite = () => document.documentElement.classList.contains("lite") || slow > 10;
   let camFrom = null, camTo = null, camT0 = 0, camDur = 900, yawVel = 0;
   let W = 1, H = 1, dpr = 1, focal = 1, f0 = 1, fitDist = 3, g = null, bg = null, sprites = [], spWhite = null, spWarm = null;
   let proj = new Float32Array(0), sel = -1, focus = -1, selSet = null, labelRects = [];
@@ -713,7 +714,8 @@ function gxCreate(ctx0, mode0, opts = {}) {
   }
 
   // ---------- Storlek ----------
-  let dprCap = 1.75;
+  // Svag telefon (html.lite): ritar med lägre upplösning från början – det är rastreringen som kostar mest
+  let dprCap = document.documentElement.classList.contains("lite") ? 1.25 : 1.75;
   function resize() {
     const r = stage.getBoundingClientRect();
     dpr = Math.min(dprCap, window.devicePixelRatio || 1);
@@ -836,10 +838,10 @@ function gxCreate(ctx0, mode0, opts = {}) {
   function gxNear(z) { return zFar > 1e8 ? 0.5 : gxClamp((zFar - z) / (zFar - zNear), 0, 1); }
   function drawDust(d, alphaMul) {
     if (!d || alphaMul <= 0.01) return;
-    const s0 = Math.max(0.7, 0.8 * dpr);
+    const s0 = Math.max(0.7, 0.8 * dpr), step = gxLite() ? 2 : 1;   // svag telefon: halva diset
     for (const gr of d.groups) {
-      g.fillStyle = `rgba(${GX_COOL},${(Math.min(gr.a, 0.36) * 0.32 * alphaMul).toFixed(3)})`;
-      for (let i = gr.from; i < gr.to; i++) {
+      g.fillStyle = `rgba(${GX_COOL},${(Math.min(gr.a, 0.36) * 0.32 * alphaMul * step).toFixed(3)})`;
+      for (let i = gr.from; i < gr.to; i += step) {
         project(d.pos[i * 3], d.pos[i * 3 + 1], d.pos[i * 3 + 2], tmp, 0);
         if (tmp[3] <= 0) continue;
         const s = s0 * Math.min(1.4, Math.max(0.6, tmp[2] / f0));
@@ -973,6 +975,9 @@ function gxCreate(ctx0, mode0, opts = {}) {
     if (!drawOrder || drawOrder.length !== N) drawOrder = new Int32Array(N).map((_, i) => i);
     drawOrder.sort((p, q) => proj[q * 4 + 3] - proj[p * 4 + 3]);
     gxDepthRange();
+    // Svag telefon (html.lite) eller många ord: glöd bara på de närmaste punkterna – det är glöden som kostar mest
+    const lite = gxLite();
+    const glowFrom = lite ? (N > 150 ? 0.7 : 0.4) : (N > 500 ? 0.5 : N > 300 ? 0.25 : -1);
     g.globalCompositeOperation = "source-over";
     for (let j = 0; j < N; j++) {
       const i = drawOrder[j], o = i * 4; if (proj[o + 3] <= 0) continue;
@@ -981,10 +986,12 @@ function gxCreate(ctx0, mode0, opts = {}) {
       let dim = 1;
       if (focus >= 0 && x.ci !== focus) dim *= 0.13;
       if (sel >= 0 && i !== sel && !(selSet && selSet.has(i))) dim *= 0.3;
-      const r = gxNodeR(x, f, i === sel, gxNear(proj[o + 3]));
+      const near = gxNear(proj[o + 3]), r = gxNodeR(x, f, i === sel, near);
       // glöd (svag, blandas inte upp till vitt)
-      g.globalAlpha = fog * dim * (tw ? 0.3 + 0.03 * Math.sin(tw * 2.1 + (i * 2.7) % 6.28) : 0.3);
-      g.drawImage(sprites[gxBucket(x.k)], px - r * 3, py - r * 3, r * 6, r * 6);
+      if (near > glowFrom || i === sel) {
+        g.globalAlpha = fog * dim * (tw && !lite ? 0.3 + 0.03 * Math.sin(tw * 2.1 + (i * 2.7) % 6.28) : 0.3);
+        g.drawImage(sprites[gxBucket(x.k)], px - r * 3, py - r * 3, r * 6, r * 6);
+      }
       if (dim < 1) { // nedtonade (annan region/ej valda): bara en svag prick, skymmer inget
         g.globalAlpha = dim * fog; g.drawImage(dots[gxBucket(x.k)], px - r, py - r, 2 * r, 2 * r); continue;
       }
@@ -992,7 +999,7 @@ function gxCreate(ctx0, mode0, opts = {}) {
       g.globalAlpha = 0.92; g.fillStyle = "#070a1c";
       g.beginPath(); g.arc(px, py, r + 1.3 * dpr, 0, 6.2832); g.fill();
       g.globalAlpha = 1; g.drawImage(dots[gxBucket(x.k)], px - r, py - r, 2 * r, 2 * r);
-      if (fog < 1) { g.globalAlpha = (1 - fog) * 0.85; g.beginPath(); g.arc(px, py, r, 0, 6.2832); g.fill(); }
+      if (fog < 1 && !lite) { g.globalAlpha = (1 - fog) * 0.85; g.beginPath(); g.arc(px, py, r, 0, 6.2832); g.fill(); }
       // Ett ord du inte övat än: en vit ring runt pricken
       if (!x.seen && r > 1.4) { g.globalAlpha = 0.25 + 0.5 * fog; g.strokeStyle = "#fff"; g.lineWidth = Math.max(0.8, 0.9 * dpr); g.beginPath(); g.arc(px, py, r + 1.6 * dpr, 0, 6.2832); g.stroke(); }
     }
@@ -1000,7 +1007,7 @@ function gxCreate(ctx0, mode0, opts = {}) {
     g.globalAlpha = 1;
     // Signaler som åker längs trådarna
     if (anim() && D.edges.length && introA >= 1) {
-      const want = Math.min(28, Math.ceil(D.edges.length / 6));
+      const want = Math.min(lite ? 10 : 28, Math.ceil(D.edges.length / 6));
       while (pulses.length < want) pulses.push({ e: Math.floor(Math.random() * D.edges.length), t: -Math.random() * 1.5, v: 0.5 + Math.random() * 0.6, back: Math.random() < 0.5 });
       for (const p of pulses) {
         p.t += p.v * (now - lastDraw) / 1000;
@@ -1040,17 +1047,25 @@ function gxCreate(ctx0, mode0, opts = {}) {
   function label(text, x, y, size, color, weight = 700, sub = "", alpha = 1) {
     const ga = g.globalAlpha; g.globalAlpha = ga * alpha;
     g.font = `${weight} ${Math.round(size * dpr)}px ${font}`;
-    if ("letterSpacing" in g) g.letterSpacing = `${(0.08 * size * dpr).toFixed(1)}px`;
+    const ls = "letterSpacing" in g && !gxLite();
+    if (ls) g.letterSpacing = `${(0.08 * size * dpr).toFixed(1)}px`;
     const w = g.measureText(text).width, h = size * dpr * (sub ? 2.3 : 1.3);
     const rect = { x: x - w / 2 - 4 * dpr, y: y - h / 2 - 2 * dpr, w: w + 8 * dpr, h: h + 4 * dpr };
     for (const r of labelRects) if (rect.x < r.x + r.w && r.x < rect.x + rect.w && rect.y < r.y + r.h && r.y < rect.y + rect.h) { g.globalAlpha = ga; return null; }
     labelRects.push(rect);
     g.textAlign = "center"; g.textBaseline = "middle";
-    g.shadowColor = "rgba(0,0,0,.9)"; g.shadowBlur = 6 * dpr;
-    g.fillStyle = color; g.fillText(text, x, sub ? y - size * dpr * 0.5 : y);
-    if (sub) { g.font = `600 ${Math.round(size * 0.82 * dpr)}px ${font}`; g.fillStyle = "rgba(225,232,255,.7)"; g.fillText(sub, x, y + size * dpr * 0.75); }
-    g.shadowBlur = 0;
-    if ("letterSpacing" in g) g.letterSpacing = "0px";
+    const ty = sub ? y - size * dpr * 0.5 : y;
+    if (gxLite()) { // billig mörk kontur i stället för suddig skugga
+      g.strokeStyle = "rgba(4,6,18,.85)"; g.lineWidth = 3 * dpr; g.lineJoin = "round"; g.strokeText(text, x, ty);
+      g.fillStyle = color; g.fillText(text, x, ty);
+      if (sub) { g.font = `600 ${Math.round(size * 0.82 * dpr)}px ${font}`; g.strokeText(sub, x, y + size * dpr * 0.75); g.fillStyle = "rgba(225,232,255,.7)"; g.fillText(sub, x, y + size * dpr * 0.75); }
+    } else {
+      g.shadowColor = "rgba(0,0,0,.9)"; g.shadowBlur = 6 * dpr;
+      g.fillStyle = color; g.fillText(text, x, ty);
+      if (sub) { g.font = `600 ${Math.round(size * 0.82 * dpr)}px ${font}`; g.fillStyle = "rgba(225,232,255,.7)"; g.fillText(sub, x, y + size * dpr * 0.75); }
+      g.shadowBlur = 0;
+    }
+    if (ls) g.letterSpacing = "0px";
     g.globalAlpha = ga;
     return rect;
   }

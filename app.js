@@ -766,6 +766,7 @@ let currentView = "home";
 function render(tplId, name) {
   // En ny version väntar (se "PWA och uppdateringar"): starta den nu när du går till startsidan
   if (name === "home" && typeof window.swUpdatePending === "function") window.swUpdatePending();
+  if (name === "home" && typeof dcMaybeOffer === "function") dcMaybeOffer();
   window.speechSynthesis?.cancel();
   if (typeof autoNextStop === "function") autoNextStop();
   document.onkeydown = null;
@@ -1142,6 +1143,7 @@ function showMyCards() {
   goBack = showHome; reopen = showMyCards;
   editingId = null;
   render("tpl-mycards", "mycards");
+  if (typeof klHardButton === "function") { const hb = klHardButton("Mina kort", klHardFromCards); if (hb) $("#practiceInfo").after(hb); }
   selIds = null;
   $("#btnSelAll").onclick = () => {
     const vis = filteredCards();
@@ -2702,6 +2704,7 @@ function revealNext(btn, ok, hold = null, extra = 0) {
 function showDone(deck, text, again, right = 0, total = 0, { countPerfect = true } = {}) {
   if (countPerfect && total >= 5 && right === total) announceAch(addTotal("perfect"));
   render("tpl-done", "done");
+  if (total > 0 && typeof dcMarkDone === "function") dcMarkDone();
   $("#doneText").textContent = text;
   const big = view.querySelector(".big");
   const share = total ? right / total : 0;

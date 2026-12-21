@@ -65,6 +65,7 @@ const FILES = [
   "./top1000/fr.txt",
   "./top1000/it.txt",
   "./top1000/pt.txt",
+  "./top1000/sv-extra.txt",
   "./larare/klassrum.jpg",
   "./larare/klassrum-suddig.jpg",
   "./larare/bord.jpg",

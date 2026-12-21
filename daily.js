@@ -356,3 +356,60 @@ function drDecorate() {
   }
   setTimeout(() => { if (typeof currentView !== "undefined" && currentView === "home") drDecorate(); }, 0);
 })();
+
+// =====================================================================
+//  ⚡ Dagens utmaning – efter dagens första avklarade övning
+// =====================================================================
+// När du har klarat en övning (showDone) och sedan kommer tillbaka till startsidan väntar appen 1 s
+// och frågar om du vill köra en snabb genomgång av dina 5 svåraste ord (övade men inte inlärda).
+// "Nej" går att trycka på först efter 1 s. Frågan kommer högst en gång per dag och konfig.
+function dcHardest(n = 5) {
+  const score = c => c.box * 2 - 3 * (c.wrong || 0) / Math.max(1, c.seen || 0) - (c.wrong || 0) * 0.05;
+  return cards.filter(c => c.sv && c.es && (c.seen || 0) > 0 && !isKnown(c)).sort((a, b) => score(a) - score(b)).slice(0, n);
+}
+// Anropas när en övning är klar
+function dcMarkDone() { if (load(lsKey("dcAsked"), "") !== todayKey()) save(lsKey("dcPend"), todayKey()); }
+// Anropas när startsidan ritas
+function dcMaybeOffer() {
+  const t = todayKey();
+  if (load(lsKey("dcPend"), "") !== t || load(lsKey("dcAsked"), "") === t) return;
+  setTimeout(() => {
+    if (currentView !== "home" || document.querySelector(".cdlg-bg") || load(lsKey("dcAsked"), "") === t) return;
+    const hard = dcHardest();
+    if (hard.length < 2) return;   // för få övade ord än – fråga en annan dag
+    save(lsKey("dcAsked"), t); save(lsKey("dcPend"), "");
+    dcDialog(hard);
+  }, 1000);
+}
+function dcDialog(hard) {
+  const bg = el("div", "cdlg-bg dc-bg"), box = el("div", "cdlg dc-box");
+  box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true");
+  const n = hard.length;
+  if (typeof obSay === "function") box.append(obSay(`Bra jobbat idag! Vill du ta en snabb utmaning med dina ${n} svåraste ord?`, "happy"));
+  box.append(el("h2", "ib-q-h dc-h", "⚡ Dagens utmaning"));
+  const chips = el("div", "dc-words");
+  hard.forEach((c, i) => { const s = el("span", "dc-word", c.es || c.sv); s.style.setProperty("--i", i); chips.append(s); });
+  box.append(chips);
+  const opts = el("div", "ib-q-opts");
+  const mk = (ic, label, sub, i) => {
+    const b = el("button", "ob-opt ib-q-opt"); b.type = "button"; b.style.setProperty("--i", i);
+    b.append(el("span", "ob-opt-ic", ic));
+    const tx = el("span", "ob-opt-tx"); tx.append(document.createTextNode(label), el("small", "ib-q-sub", sub)); b.append(tx);
+    opts.append(b); return b;
+  };
+  const yes = mk("⚡", "Ja, kör!", `${n} ord · tar ungefär en minut`, 0);
+  const no = mk("🌙", "Nej, inte nu", "Du får frågan igen i morgon", 1);
+  no.disabled = true; no.classList.add("dc-wait");
+  box.append(opts); bg.append(box); document.body.append(bg);
+  requestAnimationFrame(() => bg.classList.add("show"));
+  setTimeout(() => { no.disabled = false; no.classList.remove("dc-wait"); }, 1000);
+  const close = () => { bg.classList.remove("show"); setTimeout(() => bg.remove(), 220); };
+  no.onclick = () => { if (typeof sfx === "function") sfx("select"); close(); };
+  yes.onclick = () => {
+    if (typeof sfx === "function") sfx("select");
+    yes.classList.add("on"); close();
+    const ids = new Set(hard.map(c => c.id));
+    const mk = () => ({ ...myCardsDeck(cards.filter(c => ids.has(c.id))), name: "⚡ Dagens utmaning", back: showHome, all: true, refresh: mk });
+    setTimeout(() => runCards(mk()), animOn() ? 250 : 0);
+  };
+}

@@ -581,6 +581,7 @@ function showSmart(deck) {
     // Hur bra kan du korten?
     const mast = $("#smMastery");
     mast.innerHTML = ""; mast.append(smMasteryEl(ctx));
+    if (typeof klHardButton === "function") { const hb = klHardButton(deck.name || "Mina kort", () => klHardFromDeck(deck)); if (hb) mast.append(hb); }
     // Kunskapskartan: som platt karta eller i 3D (moln, galax eller hjärna – galaxy.js)
     drawMap();
     drawAi();
@@ -1273,6 +1274,7 @@ function showSmartDone(deck, len, ctx, S) {
   titleEl.textContent = "Smart pluggande";
   render("tpl-smart-done", "smart-done");
   goBack = deck.back; reopen = deck.back;
+  if (typeof dcMarkDone === "function") dcMarkDone();
   const st = S.stats, share = st.answers ? st.right / st.answers : 0, mins = Math.max(1, Math.round((Date.now() - st.start) / 60000));
   sfx("complete", st.answers ? share : 1);
   if (st.firstN >= 5 && st.firstOk === st.firstN) announceAch(addTotal("perfect"));

@@ -230,6 +230,9 @@ function showKortlek(id) {
     if (!subs.length) subWrap.append(el("p", "muted small kd-hint", "Inga underlekar än. En underlek kan t.ex. vara ett avsnitt i kapitlet – med egen typ."));
   }
 
+  // 🔴 Kortlek med de svåraste orden
+  const hardB = klHardButton(d.name, () => klHardFromKl(id));
+  if (hardB) $("#kdCardsHead").closest("h3").before(hardB);
   // Korten
   drawKlCardList(id);
 }
@@ -630,3 +633,58 @@ function klViewChange(name) {
 
 // Första vyn ritades innan den här filen laddades – fyll i ikonerna nu
 klViewChange(currentView);
+
+// =====================================================================
+//  🔴 Kortlek med de svåraste orden – i en kortlek, i Mina kort och i Smart pluggande
+// =====================================================================
+// Bara ord som du har övat (sett minst en gång) men inte lärt dig än (nivå under KNOWN_BOX).
+// list: [{ sv, es, src, seen, box, wrong }]. Svårast först: lägst nivå, sedan flest fel per försök.
+function klHardList(list) {
+  return list.filter(x => x.sv && x.es && (x.seen || 0) > 0 && (x.box || 0) < KNOWN_BOX)
+    .sort((a, b) => (a.box || 0) - (b.box || 0) || (b.wrong || 0) / Math.max(1, b.seen) - (a.wrong || 0) / Math.max(1, a.seen));
+}
+const KL_HARD_SUFFIX = " – svåraste orden";
+function klHardButton(baseName, getList) {
+  if (String(baseName).endsWith(KL_HARD_SUFFIX)) return null;
+  const n = klHardList(getList()).length;
+  const b = el("button", "kl-hard" + (n ? "" : " empty")); b.type = "button";
+  b.append(el("span", "kl-hard-ic", "🔴"));
+  const tx = el("span", "kl-hard-tx");
+  tx.append(el("b", "", "Vill du göra en kortlek med de svåraste orden?"),
+    el("small", "", n ? `${n} ${n === 1 ? "ord" : "ord"} som du har övat men inte kan än` : "Inga än – öva lite först, så samlas de svåra orden här"));
+  b.append(tx);
+  b.disabled = !n;
+  b.onclick = () => klMakeHardDeck(baseName, klHardList(getList()));
+  return b;
+}
+async function klMakeHardDeck(baseName, hard) {
+  if (!hard.length) { toast("Inga svåra ord än – öva lite först"); return; }
+  const name = (String(baseName || "Mina kort").replace(/^[^\p{L}\p{N}]+/u, "").trim() || "Mina kort") + KL_HARD_SUFFIX;
+  let deck = klDecks().find(d => sameText(d.name, name));
+  const ok = await confirmDialog({ icon: "🔴", title: "Gör en kortlek med de svåraste orden?",
+    text: `${hard.length} ${hard.length === 1 ? "ord" : "ord"} som du har övat men inte kan än ` + (deck ? `läggs i ”${deck.name}” (som redan finns).` : `blir en ny kortlek: ”${name}”.`),
+    ok: deck ? "Uppdatera kortleken" : "Skapa kortleken", cancel: "Inte nu" });
+  if (!ok) return;
+  if (!deck) {
+    deck = { id: klNewId(), name, kind: "terms", color: "#e03131", icon: "book", parent: null };
+    saveKlDecks([...klDecks(), deck]);
+  }
+  const kl = klCards();
+  let n = 0;
+  for (const x of hard) {
+    if (kl.some(k => k.deck === deck.id && ((x.src && k.src === x.src) || (sameText(k.es, x.es) && sameText(k.sv, x.sv))))) continue;
+    kl.push({ id: klNewId(), src: x.src || null, deck: deck.id, sv: x.sv, es: x.es, added: Date.now(), box: 0, seen: 0, right: 0, wrong: 0, lastSeen: 0 });
+    n++;
+  }
+  saveKlCards(kl);
+  if (typeof sfx === "function") sfx("complete");
+  toast(n ? `🔴 ${n} svåra ord i ”${deck.name}”` : `Alla orden fanns redan i ”${deck.name}”`);
+  showKortlek(deck.id);
+}
+// Källorna: Mina kort, en kortlek och en övningslek (Smart pluggande)
+const klHardFromCards = () => cards.map(c => ({ sv: c.sv, es: c.es, src: c.id, seen: c.seen, box: c.box, wrong: c.wrong }));
+const klHardFromKl = id => klDeckCards(id).map(c => ({ sv: c.sv, es: c.es, src: c.src || null, seen: c.seen, box: c.box, wrong: c.wrong }));
+const klHardFromDeck = deck => (deck.items || []).map(it => {
+  const st = it.stat ? it.stat() : { n: 0, w: 0 }, key = String(it.key || "");
+  return { sv: it.sv, es: it.es, src: key.startsWith("c:") ? key.slice(2) : null, seen: st.n, box: it.box ? it.box() : 0, wrong: st.w };
+});

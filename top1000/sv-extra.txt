@@ -1,0 +1,125 @@
+# Svenska ord för språkkollen i Smart import (vanliga ord + gymnasieämnen). Ett eller flera ord per rad.
+# Böjningar (-en, -et, -er, -ar, -na, -erna, -ade ...) läggs till automatiskt när listan laddas.
+
+## Småord och vanliga ord
+och att det som en ett är på för med av till den har de inte om var jag du han hon vi ni man kan ska så men eller när från ut upp sig sin sitt sina
+vara ha bli blir blev blivit får fick fått ger gav gett tar tog tagit går gick gått kommer kom kommit gör gjorde gjort finns fanns funnits
+mycket många alla andra också bara efter under över mellan hos utan vid mot här där nu då sedan redan alltid aldrig kanske eftersom därför
+vilket vilka vilken vad hur varför vem vems detta dessa denna sådan sådant sådana själv själva både varje något några ingen inget inga hela
+mig dig honom henne oss er dem deras hans hennes dess vår vårt våra din ditt dina min mitt mina någon något någonting ingenting allt
+ju väl nog ändå även dock således alltså nämligen däremot dessutom slutligen först sist senare tidigare ofta ibland sällan genast snart
+idag igår imorgon ikväll förr nyss strax fortfarande ännu länge kort hit dit bort hem hemma borta framme inne ute uppe nere fram tillbaka
+mer mest mindre minst flera färre fler bättre bäst sämre sämst större störst äldre äldst yngre yngst längre längst högre högst lägre lägst
+genom enligt inom utom bakom framför bredvid kring runt omkring längs trots bland sedan inför ifrån utanför innanför ovanför nedanför
+om fast fastän medan innan tills förrän ifall såvida såsom liksom sådär sådan således varken antingen samt respektive dvs bl.a t.ex
+ja nej kanske tack hej hejdå förlåt ursäkta snälla gärna absolut inte riktigt verkligen faktiskt egentligen ganska väldigt jättebra helt
+ett två tre fyra fem sex sju åtta nio tio elva tolv tretton fjorton femton sexton sjutton arton nitton tjugo trettio fyrtio femtio sextio sjuttio åttio nittio hundra tusen miljon miljard
+första andra tredje fjärde femte sjätte sjunde åttonde nionde tionde hälften halv halva kvart procent dubbel
+
+## Vanliga verb
+arbeta arbetar arbetade jobba jobbar jobbade läsa läser läste skriva skriver skrev skrivit räkna räknar räknade tänka tänker tänkte
+tro tror trodde veta vet visste vetat förstå förstår förstod förstått lära lär lärde lärt lärde plugga pluggar pluggade studera studerar studerade
+säga säger sa sade sagt tala talar talade prata pratar pratade fråga frågar frågade svara svarar svarade berätta berättar berättade förklara förklarar förklarade
+se ser såg sett titta tittar tittade höra hör hörde lyssna lyssnar lyssnade känna känner kände känt hitta hittar hittade söka söker sökte
+använda använder använde använt behöva behöver behövde vilja vill ville velat kunna kunde kunnat skola skulle måste borde brukar brukade
+börja börjar började sluta slutar slutade fortsätta fortsätter fortsatte ändra ändrar ändrade öka ökar ökade minska minskar minskade
+köpa köper köpte sälja säljer sålde betala betalar betalade kosta kostar kostade låna lånar lånade spara sparar sparade tjäna tjänar tjänade
+äga äger ägde hyra hyr hyrde investera investerar investerade producera producerar producerade tillverka tillverkar tillverkade
+välja väljer valde valt bestämma bestämmer bestämde besluta beslutar beslutade rösta röstar röstade styra styr styrde leda leder ledde
+hjälpa hjälper hjälpte ge ta göra gå komma stå står stod sitta sitter satt ligga ligger låg ställa ställer ställde lägga lägger lade la
+bo bor bodde leva lever levde dö dör dog döda föda föds föddes växa växer växte skapa skapar skapade bygga bygger byggde
+visa visar visade jämföra jämför jämförde beskriva beskriver beskrev analysera analyserar analyserade diskutera diskuterar diskuterade
+argumentera argumenterar argumenterade motivera motiverar motiverade redogöra redogör redogjorde definiera definierar definierade
+undersöka undersöker undersökte mäta mäter mätte beräkna beräknar beräknade lösa löser löste förenkla förenklar förenklade
+påverka påverkar påverkade orsaka orsakar orsakade leda bero beror berodde innebära innebär innebar handla handlar handlade
+utvecklas utvecklar utvecklade utveckla förändra förändrar förändrade fungera fungerar fungerade gälla gäller gällde krävs kräver krävde
+äta äter åt dricka dricker drack sova sover sov springa springer sprang träna tränar tränade spela spelar spelade resa reser reste
+öppna öppnar öppnade stänga stänger stängde vinna vinner vann förlora förlorar förlorade hända händer hände ske sker skedde
+
+## Vanliga adjektiv
+stor stort stora liten litet lilla små ny nytt nya gammal gammalt gamla bra dålig dåligt dåliga god gott goda viktig viktigt viktiga
+lätt lätta svår svårt svåra enkel enkelt enkla vanlig vanligt vanliga ovanlig möjlig möjligt omöjlig hög högt höga låg lågt låga
+lång långt långa kort korta snabb snabbt snabba långsam långsamt rik rikt rika fattig fattigt fattiga billig billigt billiga dyr dyrt dyra
+egen eget egna offentlig offentligt offentliga privat privata ekonomisk ekonomiskt ekonomiska politisk politiskt politiska social socialt sociala
+global globalt globala nationell nationellt nationella lokal lokalt lokala internationell internationellt internationella svensk svenskt svenska
+fri fritt fria rätt fel sann sant sanna falsk falskt hel helt hela tom tomt tomma full fullt fulla säker säkert säkra osäker
+positiv positivt positiva negativ negativt negativa total totalt totala genomsnittlig genomsnittligt relativ relativt absolut direkt indirekt
+historisk historiskt historiska modern modernt moderna religiös religiöst religiösa kristen kristet kristna muslimsk judisk hinduisk buddhistisk
+demokratisk demokratiskt demokratiska rättvis rättvist rättvisa hållbar hållbart hållbara miljövänlig naturlig naturligt naturliga
+kemisk kemiskt kemiska fysisk fysiskt fysiska biologisk biologiskt biologiska psykisk psykiskt psykiska matematisk matematiskt
+
+## Vardag och samhälle
+människa människor person personer barn familj förälder föräldrar mamma pappa syster bror vän vänner kompis lärare elev elever klass skola gymnasium
+lektion läxa prov betyg kurs ämne uppgift fråga svar exempel text bok sida kapitel ord mening stycke rubrik sammanfattning
+hus hem lägenhet rum kök stad land värld sverige europa jorden väg gata bil buss tåg cykel resa jobb arbete lön pengar kronor kr euro dollar
+mat vatten luft natur miljö klimat väder tid timme minut sekund vecka månad år århundrade decennium framtid nutid dåtid historia
+fördel nackdel orsak följd konsekvens problem lösning möjlighet risk mål syfte metod resultat slutsats fakta källa åsikt argument
+del delar helhet faktor faktorer förhållande förhållanden utveckling förändring ökning minskning skillnad likhet jämförelse
+
+## Företagsekonomi och ekonomi
+ekonomi företagsekonomi nationalekonomi privatekonomi företag företagare entreprenör entreprenörskap affärsidé affärsplan verksamhet bransch
+aktiebolag handelsbolag enskild firma kommanditbolag ekonomisk förening aktie aktier aktieägare styrelse vd ledning anställd anställda personal
+kund kunder leverantör konkurrent konkurrens marknad marknadsföring reklam varumärke produkt produkter tjänst tjänster vara varor sortiment
+pris priser prissättning kostnad kostnader intäkt intäkter utgift utgifter inkomst inkomster vinst förlust resultat omsättning försäljning
+budget budgetering kalkyl kalkylering självkostnad bidrag täckningsbidrag marginal bruttovinst nettovinst rörelseresultat
+fasta rörliga särkostnad samkostnad styckkostnad nollpunkt break-even lönsamhet lönsam räntabilitet likviditet soliditet
+balansräkning resultaträkning bokföring bokslut verifikation konto debet kredit tillgång tillgångar skuld skulder eget kapital kapital
+anläggningstillgång omsättningstillgång lager kassa bank avskrivning avskrivningar investering investeringar finansiering lån ränta räntor
+moms mervärdesskatt skatt skatter arbetsgivaravgift sociala avgifter inkomstskatt bolagsskatt deklaration skatteverket
+utbud efterfrågan jämvikt jämviktspris inflation deflation konjunktur högkonjunktur lågkonjunktur recession bnp tillväxt arbetslöshet
+riksbanken reporänta växelkurs valuta valutor export import handel frihandel tull tullar globalisering bistånd fattigdom välfärd
+offentlig sektor privat sektor kommun kommuner region landsting staten skattesystem bidrag pension pensioner försäkring försäkringar
+sparande konsumtion konsument konsumenter producent producenter hushåll hushållet kretslopp kretsloppsmodell resurser knapphet alternativkostnad
+börs börsen fond fonder aktiefond indexfond obligation obligationer avkastning risk diversifiering kreditkort lån bolån amortering
+organisation organisationsschema ledarskap motivation affärsmodell strategi swot målgrupp segmentering positionering marknadsmix
+logistik inköp produktion kvalitet hållbarhet csr etik avtal kontrakt faktura offert order leverans betalningsvillkor
+
+## Privatjuridik och samhällskunskap
+juridik privatjuridik rätt rättigheter skyldigheter lag lagar lagstiftning regel regler paragraf rättegång domstol tingsrätt hovrätt högsta
+avtalsrätt avtal köprätt köplagen konsumentköplagen reklamation garanti hävning fel dröjsmål familjerätt äktenskap sambo samboende skilsmässa
+arv arvsrätt testamente bodelning laglott dödsbo förmyndare vårdnad underhåll hyresrätt hyresavtal bostadsrätt äganderätt fastighet
+arbetsrätt anställningsavtal uppsägning avsked semester fackförening kollektivavtal arbetsmiljö diskriminering brott straff påföljd
+demokrati diktatur riksdag regering statsminister minister ministrar parti partier val valet rösträtt grundlag grundlagar yttrandefrihet tryckfrihet
+monarki republik kung kommunfullmäktige myndighet myndigheter media massmedia nyheter journalistik propaganda källkritik
+politik ideologi ideologier liberalism socialism konservatism feminism nationalism ekologism vänster höger mänskliga rättigheter fn eu nato
+samhälle samhällen medborgare medborgarskap migration integration jämställdhet jämlikhet segregation identitet kultur normer värderingar
+socialisation genus etnicitet klass klasser makt opinion lobbying intressegrupp folkomröstning välfärdsstat skattetryck
+
+## Historia
+historia forntid antiken medeltiden renässansen upplysningen industrialiseringen nutid epok epoker period perioder
+krig fred revolution revolutionen världskrig första andra världskriget kalla kriget imperium imperialism kolonialism kolonier kolonisation
+kung drottning kejsare adel bönder borgare präster ståndssamhället feodalism slaveri slav slavar handel upptäcktsresor reformationen
+franska revolutionen ryska revolutionen industriella revolutionen nazism fascism kommunism kapitalism förintelsen diktatorer demokratisering
+orsak orsaker följder källa källor tolkning historiker arkeologi civilisation civilisationer stormakt stormaktstiden vikingatiden
+
+## Religion och filosofi
+religion religioner tro gud gudar kristendom kristendomen islam judendom judendomen hinduism hinduismen buddhism buddhismen
+bibeln koranen toran kyrka kyrkan moské synagoga tempel bön präst imam rabbin profet profeten jesus muhammed buddha
+etik moral moralisk etisk dygd dygdetik pliktetik konsekvensetik utilitarism livsåskådning sekularisering ateism agnosticism
+filosofi filosof kunskap sanning verklighet existens frihet ansvar rättvisa människosyn
+
+## Naturkunskap, biologi, kemi, fysik
+naturkunskap biologi kemi fysik naturvetenskap experiment hypotes teori observation laboration mätning
+cell celler cellen cellkärna arvsmassa dna gen gener kromosom kromosomer evolution naturligt urval art arter ekosystem näringskedja
+fotosyntes cellandning energi näring protein proteiner kolhydrater fett fetter vitaminer mineraler hormon hormoner immunförsvar bakterie bakterier virus
+kropp kroppen hjärta hjärna lungor blod blodet muskler skelett nervsystem matsmältning sjukdom sjukdomar vaccin antibiotika hälsa
+atom atomer molekyl molekyler grundämne grundämnen ämne ämnen kemisk reaktion lösning syra syror bas baser salt ph jon joner elektron elektroner proton neutron
+koldioxid syre kväve väte vatten metan växthuseffekt växthusgaser klimatförändring klimatförändringar fossila bränslen förnybar energi kärnkraft solenergi vindkraft
+kraft krafter rörelse hastighet acceleration massa tyngd tryck temperatur värme ljus ljud våg vågor elektricitet ström spänning resistans magnet strålning
+
+## Matematik
+matematik matte tal heltal decimaltal bråk procent procentenhet promille ekvation ekvationer olikhet uttryck variabel variabler konstant
+addition subtraktion multiplikation division summa differens produkt kvot term faktor potens potenser exponent kvadratrot rot
+funktion funktioner graf grafer koordinat koordinatsystem lutning linjär linjära räta linje k-värde m-värde andragradsfunktion exponentialfunktion
+geometri triangel rektangel kvadrat cirkel radie diameter omkrets area volym vinkel vinklar parallell sannolikhet statistik medelvärde median typvärde
+diagram tabell förändringsfaktor index ränta-på-ränta avrunda avrundning ungefär beräkna förenkla lös
+
+## Svenska och språk
+svenska språk språket grammatik ordklass ordklasser substantiv verb adjektiv adverb pronomen preposition konjunktion subjekt predikat objekt
+stavning meningsbyggnad textanalys argumenterande text utredande text novell roman dikt lyrik drama berättelse författare litteratur
+retorik tal talare ethos pathos logos disposition inledning avslutning källhänvisning referat citat
+
+## Geografi och psykologi
+geografi karta kontinent kontinenter befolkning befolkningstillväxt urbanisering stad landsbygd klimatzon jordbruk naturresurser
+psykologi beteende personlighet minne inlärning stress motivation känslor perception intelligens utvecklingspsykologi
+idrott hälsa motion kondition styrka träning kost sömn livsstil
