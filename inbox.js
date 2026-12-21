@@ -142,7 +142,7 @@ async function ibGo() {
   if (!now.length) return ibQueue();
   const what = [...new Set(wait.map(it => ({ img: "foton", link: "länkar", book: "läroboken", text: "text som AI:n ska läsa" }[it.kind])))].join(", ");
   const ok = await confirmDialog({ title: "Du är offline", icon: "📶",
-    text: `${wait.length} ${wait.length === 1 ? "del" : "delar"} i korgen behöver nätet (${what}). ${now.length === 1 ? "1 del kan bli kort direkt – AI:n kontrollerar korten" : `${now.length} delar kan bli kort direkt – AI:n kontrollerar korten`} när du är online igen.`,
+    text: `${wait.length} ${wait.length === 1 ? "sak" : "saker"} i korgen behöver nätet (${what}). ${now.length === 1 ? "1 sak kan bli kort direkt – AI:n kollar korten" : `${now.length} saker kan bli kort direkt – AI:n kollar korten`} när du är online igen.`,
     ok: "Gör kort av det som går", cancel: "Vänta på nätet" });
   if (!ok) return ibQueue();
   IB.queued = true; ibKorgSave();
@@ -166,7 +166,7 @@ function ibNetPill() {
   const p = el("div", "ib-netpill"); p.setAttribute("role", "status");
   const n = IB.items.length;
   const tx = el("span", "ib-netpill-tx");
-  tx.append(el("b", "", "📶 Online igen"), el("small", "", `${n} ${n === 1 ? "del" : "delar"} i Smart import väntar`));
+  tx.append(el("b", "", "📶 Online igen"), el("small", "", `${n} ${n === 1 ? "sak" : "saker"} i Smart import väntar`));
   const go = el("button", "ib-netpill-go", "Fortsätt"); go.type = "button";
   const x = el("button", "ib-netpill-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Stäng");
   go.onclick = () => { p.remove(); showInbox(true); setTimeout(() => ibRun(), animOn() ? 450 : 0); };
@@ -539,11 +539,11 @@ function showInbox(force) {
   hero.append(ibPortalEl("ib-portal sm"));
   const ht = el("div", "ib-hero-tx");
   const h = el("h2", "", "Smart import");
-  h.append(el("span", "ib-beta", "🧪 Experimentell"));
-  ht.append(h, el("p", "muted", ibMath() ? "Lägg in kapitlet: foton på uppgifter, PDF:er, länkar eller text. Appen gör ett kapitel med färdigheter och uppgifter av allt." : "Lägg allt du har i korgen. Appen läser, sorterar och kontrollerar – och frågar bara det den måste."));
+  h.append(el("span", "ib-beta", "✨ Ny"));
+  ht.append(h, el("p", "muted", ibMath() ? "Lägg in kapitlet – foton på uppgifter, PDF:er, länkar eller text. Appen gör övningsuppgifter av allt." : "Lägg in det du vill plugga på – foton, PDF:er, text eller länkar. Appen gör kort av allt och frågar bara när den behöver hjälp."));
   hero.append(ht);
   const grid = el("div", "ib-grid"), tray = el("div", "ib-tray"), bar = el("div", "ib-send");
-  sec.append(hero, el("p", "ib-lead", "1. Välj hur du vill lägga in material"), grid, el("p", "ib-lead", "2. Korgen"), tray, bar);
+  sec.append(hero, ibStepsEl(0), el("div", "ib-guide-slot"), el("p", "ib-lead", "Vad vill du lägga in?"), grid, el("p", "ib-lead", "🧺 Din korg"), tray, bar);
   if (typeof ibHistEl === "function") sec.append(ibHistEl());
   // Dra och släpp filer var som helst på sidan
   sec.addEventListener("dragover", e => { e.preventDefault(); sec.classList.add("drop"); });
@@ -583,9 +583,16 @@ function ibDrawTray() {
   if (!tray || !bar) return;
   tray.replaceChildren();
   const t = ibTotals();
+  // Stegraden och maskoten
+  const n0 = IB.items.length;
+  ibStepsSet(view.querySelector(".ib-steps"), n0 ? 1 : 0, { subs: [n0 ? `${n0} ${n0 === 1 ? "sak" : "saker"}` : "Välj nedan", n0 ? "Tryck på knappen" : "", ""] });
+  view.querySelector(".ib-grid")?.classList.toggle("ib-hinting", !n0);
+  // Tom korg: maskoten står ovanför knapparna och pekar ner på dem
+  const slot = view.querySelector(".ib-guide-slot");
+  if (slot) { if (!n0 && !slot.firstChild) slot.append(ibGuideEl(true)); else if (n0) slot.replaceChildren(); }
   if (!IB.items.length) {
     const e = el("div", "ib-empty");
-    e.append(el("span", "ib-empty-ic", "🧺"), el("b", "", "Korgen är tom"), el("small", "", "Välj ett sätt ovan – du kan blanda hur många du vill, t.ex. tre foton, en PDF och ett kapitel från läroboken."));
+    e.append(el("span", "ib-empty-ic", "🧺"), el("b", "", "Korgen är tom"), el("small", "ib-empty-tip", "Det du väljer ovanför hamnar här. Du kan lägga i flera saker – t.ex. tre foton, en PDF och ett kapitel ur boken."));
     tray.append(e);
   } else {
     // Väntar på nätet: en tydlig rad överst
@@ -601,7 +608,7 @@ function ibDrawTray() {
       if (offline) q.append(stop);
       tray.append(q);
     } else if (offline && needNet) {
-      tray.append(el("p", "ib-offline", `📶 Du är offline – ${needNet} ${needNet === 1 ? "del behöver" : "delar behöver"} nätet. De kan vänta i korgen tills du är online.`));
+      tray.append(el("p", "ib-offline", `📶 Du är offline – ${needNet} ${needNet === 1 ? "sak behöver" : "saker behöver"} nätet. De kan vänta i korgen tills du är online.`));
     }
     const meter = el("div", "ib-meter" + (ibMath() ? " hidden" : ""));
     const pct = Math.min(100, Math.round(100 * t.est / IB_MAX.cards));
@@ -626,6 +633,7 @@ function ibDrawTray() {
     const clear = el("button", "ib-clear", "Töm korgen"); clear.type = "button";
     clear.onclick = () => { ibRemove(() => true); ibDrawTray(); ibDrawGrid(); ibHomeIcon(); };
     tray.append(clear);
+    if (!IB.queued) tray.append(ibGuideEl(false));
   }
   bar.replaceChildren();
   const go = el("button", "ib-go"); go.type = "button";
@@ -634,7 +642,7 @@ function ibDrawTray() {
   const gt = el("span", "ib-go-tx");
   const waiting = IB.queued && !navigator.onLine;
   gt.append(el("b", "", waiting ? "Väntar på nät…" : ibMath() ? "Gör uppgifter av allt" : "Gör kort av allt"),
-    el("small", "", IB.items.length ? (waiting ? "Startar av sig själv när du är online" : ibMath() ? `${IB.items.length} ${IB.items.length === 1 ? "del" : "delar"} → ett kapitel med uppgifter` : `${IB.items.length} ${IB.items.length === 1 ? "del" : "delar"} · ≈ ${t.est} kort`) : "Lägg något i korgen först"));
+    el("small", "", IB.items.length ? (waiting ? "Startar av sig själv när du är online" : ibMath() ? `${IB.items.length} ${IB.items.length === 1 ? "sak" : "saker"} → övningsuppgifter` : `${IB.items.length} ${IB.items.length === 1 ? "sak" : "saker"} · blir ungefär ${t.est} kort`) : "Lägg något i korgen först"));
   go.append(gt);
   go.classList.toggle("ready", !!IB.items.length && !waiting);
   go.classList.toggle("waiting", waiting);
@@ -1181,7 +1189,7 @@ function ibHomeIcon() {
     const n = IB.items.length;
     if (!n) return;
     b.classList.add("has");
-    sub.textContent = IB.queued && !navigator.onLine ? `⏳ ${n} ${n === 1 ? "del väntar" : "delar väntar"} på nät` : `🧺 ${n} ${n === 1 ? "del" : "delar"} i korgen – tryck för att fortsätta`;
+    sub.textContent = IB.queued && !navigator.onLine ? `⏳ ${n} ${n === 1 ? "sak väntar" : "saker väntar"} på nät` : `🧺 ${n} ${n === 1 ? "sak" : "saker"} i korgen – tryck för att fortsätta`;
   });
 }
 // Portalen: en ring som snurrar och en kärna som pulserar (används i toppen, på startsidan och när den laddar)
@@ -1217,3 +1225,60 @@ function ibPortalEl(cls) {
     };
   }
 })();
+
+// =====================================================================
+//  Stegraden överst: 1 Lägg i korgen → 2 Gör kort → 3 Klart!
+//  Används på Smart import-sidan och i importfönstret (inbox-run.js).
+// =====================================================================
+const IB_STEP_SVG = {
+  korg: `<svg viewBox="0 0 24 24"><path d="M4 10h16l-1.6 8.4a2 2 0 0 1-2 1.6H7.6a2 2 0 0 1-2-1.6z"/><path d="M8 10l3-6M16 10l-3-6M9 14v3M12 14v3M15 14v3"/></svg>`,
+  magi: `<svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>`,
+  klar: `<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`,
+  fel: `<svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg>`
+};
+function ibStepsEl(k = 0) {
+  const w = el("div", "ib-steps"); w.dataset.k = -1;
+  const names = [["korg", "Lägg i korgen"], ["magi", ibMath() ? "Gör uppgifter" : "Gör kort"], ["klar", "Klart!"]];
+  names.forEach(([ic, name], j) => {
+    if (j) { const ln = el("span", "ib-step-line"); ln.append(el("i")); w.append(ln); }
+    const s = el("div", "ib-step"); s.style.setProperty("--j", j);
+    const dot = el("span", "ib-step-dot");
+    dot.innerHTML = `<span class="ib-step-ring"></span><span class="ib-step-ic">${IB_STEP_SVG[ic]}</span><span class="ib-step-ok">${IB_STEP_SVG.klar}</span><span class="ib-step-spark"></span>`;
+    s.append(dot, el("b", "", name), el("small", "ib-step-sub", ""));
+    w.append(s);
+  });
+  ibStepsSet(w, k);
+  return w;
+}
+// k = steget du är på (0, 1, 2). subs = små texter under stegen. fail = steget gick inte
+function ibStepsSet(w, k, { subs = [], fail = false } = {}) {
+  if (!w) return;
+  const prev = Number(w.dataset.k);
+  w.dataset.k = k;
+  const steps = [...w.querySelectorAll(".ib-step")], lines = [...w.querySelectorAll(".ib-step-line")];
+  steps.forEach((s, j) => {
+    const done = j < k || (k === 2 && j === 2 && !fail);
+    s.classList.toggle("done", done);
+    s.classList.toggle("cur", j === k && !done);
+    s.classList.toggle("fail", fail && j === k);
+    if (fail && j === k) s.querySelector(".ib-step-ok").innerHTML = IB_STEP_SVG.fel;
+    const sub = s.querySelector(".ib-step-sub"); if (subs[j] != null) sub.textContent = subs[j];
+    // Steget blev klart nyss: bock som poppar + gnistor
+    if (done && prev >= 0 && (j >= prev) && animOn()) playClass(s, "ib-step-pop");
+  });
+  lines.forEach((ln, j) => ln.classList.toggle("on", j < k));
+  if (prev >= 0 && k > prev && steps[k] && animOn()) playClass(steps[k], "ib-step-jump");
+}
+// Maskoten visar vägen: tom korg → peka upp mot knapparna. Något i korgen → peka ner mot Gör kort.
+function ibGuideEl(empty) {
+  const g = el("div", "ib-guide down" + (empty ? " top" : ""));
+  const say = empty
+    ? (ibMath() ? "Börja här nere! Fota uppgifterna eller välj en PDF från kapitlet – du kan blanda." : "Börja här nere! Ta ett foto, välj en PDF eller klistra in en lista – du kan blanda hur mycket du vill.")
+    : (IB.items.length === 1 ? "Bra! Lägg i mer om du vill – annars trycker du på knappen här nere." : `Bra, ${IB.items.length} saker! Lägg i mer om du vill – annars trycker du på knappen här nere.`);
+  const arrow = el("span", "ib-guide-arrow");
+  arrow.innerHTML = `<svg viewBox="0 0 24 24"><path d="M6 14l6-6 6 6"/><path d="M6 20l6-6 6 6"/></svg>`;
+  if (typeof obSay === "function") g.append(obSay(say, empty ? "think" : "happy"));
+  else g.append(el("p", "", say));
+  g.append(arrow);
+  return g;
+}

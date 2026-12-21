@@ -9117,3 +9117,80 @@ html.lite.calm .chat-fab, html.lite.calm .chat-fab *, html.lite.calm .notes-fab,
 .kl-hard-tx { display: flex; flex-direction: column; gap: 2px; }
 .kl-hard-tx small { color: var(--muted); }
 .kl-hard.empty, .kl-hard:disabled { opacity: .55; cursor: default; box-shadow: none; }
+/* ===== Smart import: stegraden 1 → 2 → 3 ===== */
+.ib-steps { display: flex; align-items: flex-start; gap: 0; margin: 6px 0 4px; padding: 12px 10px 10px; border-radius: 20px;
+  background: color-mix(in srgb, #7048e8 7%, var(--card)); border: 1.5px solid color-mix(in srgb, #7048e8 18%, transparent); position: relative; overflow: hidden; }
+.ib-steps.in-run { margin: 0 0 6px; }
+.ib-step { flex: 0 0 auto; width: 84px; display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; position: relative; z-index: 1; }
+.ib-step b { font-size: .78rem; line-height: 1.15; opacity: .55; transition: opacity .3s; }
+.ib-step-sub { font-size: .66rem; opacity: .65; min-height: .9em; line-height: 1.2; }
+.ib-step.cur b, .ib-step.done b { opacity: 1; }
+.ib-step-dot { position: relative; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--text) 9%, transparent); color: color-mix(in srgb, var(--text) 45%, transparent); transition: background .35s, color .35s, transform .35s; }
+.ib-step-dot svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.ib-step-ic, .ib-step-ok { position: absolute; inset: 0; display: grid; place-items: center; transition: transform .35s cubic-bezier(.2,1.6,.4,1), opacity .25s; }
+.ib-step-ok { transform: scale(0) rotate(-40deg); opacity: 0; }
+.ib-step-ok svg { stroke-width: 3; }
+/* Steget du är på: lysande, snurrande ring och puls */
+.ib-step.cur .ib-step-dot { background: linear-gradient(135deg, #9775fa, #4c6ef5); color: #fff; transform: scale(1.08); box-shadow: 0 6px 18px rgba(112,72,232,.45); animation: ib-step-glow 2s ease-in-out infinite; }
+.ib-step-ring { position: absolute; inset: -5px; border-radius: 50%; opacity: 0; transition: opacity .3s;
+  background: conic-gradient(from 0deg, transparent 0 55%, #b197fc 70%, #fff 80%, transparent 82%); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); }
+.ib-step.cur .ib-step-ring { opacity: 1; animation: ib-step-spin 1.6s linear infinite; }
+.ib-step.cur .ib-step-ic svg { animation: ib-step-wiggle 2.4s ease-in-out infinite; }
+/* Klart: grönt, bocken poppar in */
+.ib-step.done .ib-step-dot { background: linear-gradient(135deg, #51cf66, #2f9e44); color: #fff; box-shadow: 0 4px 12px rgba(47,158,68,.35); }
+.ib-step.done .ib-step-ic { transform: scale(0); opacity: 0; }
+.ib-step.done .ib-step-ok { transform: none; opacity: 1; }
+.ib-step.fail .ib-step-dot { background: linear-gradient(135deg, #ff8787, #e03131); color: #fff; box-shadow: 0 4px 12px rgba(224,49,49,.35); animation: none; transform: none; }
+.ib-step.fail .ib-step-ring { opacity: 0; animation: none; }
+.ib-step.fail .ib-step-ic { transform: scale(0); opacity: 0; }
+.ib-step.fail .ib-step-ok { transform: none; opacity: 1; }
+/* Gnistor när ett steg blir klart */
+.ib-step-spark { position: absolute; inset: -14px; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle, #ffd43b 0 2.5px, transparent 3px) 50% 0 / 8px 8px no-repeat, radial-gradient(circle, #69db7c 0 2.5px, transparent 3px) 100% 50% / 8px 8px no-repeat,
+    radial-gradient(circle, #74c0fc 0 2.5px, transparent 3px) 50% 100% / 8px 8px no-repeat, radial-gradient(circle, #f783ac 0 2.5px, transparent 3px) 0 50% / 8px 8px no-repeat,
+    radial-gradient(circle, #ffd43b 0 2px, transparent 2.5px) 15% 15% / 7px 7px no-repeat, radial-gradient(circle, #b197fc 0 2px, transparent 2.5px) 85% 85% / 7px 7px no-repeat,
+    radial-gradient(circle, #69db7c 0 2px, transparent 2.5px) 85% 15% / 7px 7px no-repeat, radial-gradient(circle, #74c0fc 0 2px, transparent 2.5px) 15% 85% / 7px 7px no-repeat; }
+.ib-step.ib-step-pop .ib-step-dot { animation: ib-step-pop .55s cubic-bezier(.2,1.6,.4,1); }
+.ib-step.ib-step-pop .ib-step-spark { animation: ib-step-spark .7s ease-out; }
+.ib-step.ib-step-jump .ib-step-dot { animation: ib-step-jump .6s cubic-bezier(.2,1.6,.4,1), ib-step-glow 2s ease-in-out .6s infinite; }
+/* Linjen mellan stegen fylls med ett ljus som åker fram */
+.ib-step-line { flex: 1 1 auto; height: 6px; margin-top: 19px; border-radius: 999px; background: color-mix(in srgb, var(--text) 10%, transparent); position: relative; overflow: hidden; min-width: 18px; }
+.ib-step-line i { position: absolute; inset: 0; width: 0; border-radius: inherit; background: linear-gradient(90deg, #51cf66, #20c997); transition: width .7s cubic-bezier(.6,0,.2,1); }
+.ib-step-line.on i { width: 100%; }
+.ib-step-line.on i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 0 30%, rgba(255,255,255,.75) 50%, transparent 70% 100%); background-size: 200% 100%; animation: ib-step-shine 1.8s linear infinite; }
+/* Linjen till nästa steg "laddar" när du är på steget före */
+.ib-step.cur + .ib-step-line::before { content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: repeating-linear-gradient(90deg, rgba(151,117,250,.55) 0 6px, transparent 6px 14px); background-size: 28px 100%; animation: ib-step-march .9s linear infinite; }
+@keyframes ib-step-spin { to { transform: rotate(360deg); } }
+@keyframes ib-step-glow { 50% { box-shadow: 0 6px 26px rgba(112,72,232,.7), 0 0 0 6px rgba(151,117,250,.15); } }
+@keyframes ib-step-wiggle { 0%, 70%, 100% { transform: none; } 78% { transform: rotate(-12deg) scale(1.1); } 86% { transform: rotate(10deg) scale(1.1); } }
+@keyframes ib-step-pop { 0% { transform: scale(.6); } 60% { transform: scale(1.25); } 100% { transform: none; } }
+@keyframes ib-step-jump { 0% { transform: scale(1); } 35% { transform: translateY(-8px) scale(1.15); } 100% { transform: scale(1.08); } }
+@keyframes ib-step-spark { 0% { opacity: 1; transform: scale(.4) rotate(0); } 100% { opacity: 0; transform: scale(1.5) rotate(40deg); } }
+@keyframes ib-step-shine { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@keyframes ib-step-march { to { background-position: 28px 0; } }
+html.lite .ib-step.cur .ib-step-dot, html.lite .ib-step.cur .ib-step-ic svg, html.lite .ib-step-line.on i::after, html.lite .ib-step.cur + .ib-step-line::before { animation: none; }
+html.lite .ib-step.cur .ib-step-ring { animation-duration: 2.4s; }
+@media (prefers-reduced-motion: reduce) { .ib-steps *, .ib-steps *::before, .ib-steps *::after { animation: none !important; transition: none !important; } }
+
+/* ===== Smart import: maskoten visar vägen ===== */
+.ib-guide { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
+.ib-guide .ob-say { margin: 0; }
+.ib-guide .ob-owl { width: 56px; height: 56px; }
+.ib-guide .ob-bub { font-size: .9rem; text-align: left; }
+.ib-guide-arrow { position: absolute; right: 18px; width: 34px; height: 34px; color: #9775fa; pointer-events: none; }
+.ib-guide-arrow svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.ib-guide.up .ib-guide-arrow { top: -30px; animation: ib-guide-up 1.2s ease-in-out infinite; }
+.ib-guide.down { margin-top: 12px; padding-bottom: 26px; }
+.ib-guide.down .ib-guide-arrow { bottom: -6px; left: 50%; right: auto; margin-left: -17px; transform: rotate(180deg); animation: ib-guide-down 1.2s ease-in-out infinite; }
+.ib-guide-arrow svg path:last-child { opacity: .45; }
+@keyframes ib-guide-up { 50% { transform: translateY(-7px); } }
+@keyframes ib-guide-down { 0%, 100% { transform: rotate(180deg); } 50% { transform: rotate(180deg) translateY(-7px); } }
+.ib-guide.top { margin: 12px 0 -4px; }
+.ib-empty-tip { opacity: .65; max-width: 420px; line-height: 1.35; margin-top: 6px; }
+/* Knapparna lyser upp en i taget när korgen är tom */
+.ib-grid.ib-hinting .ib-src { animation: ob-pop-in .42s calc(var(--i) * .045s) cubic-bezier(.3,1.6,.5,1) both, ib-src-hint 4.5s ease-in-out calc(var(--i) * .22s + 1s) infinite; }
+@keyframes ib-src-hint { 0%, 12%, 100% { filter: none; } 6% { filter: brightness(1.18) drop-shadow(0 0 10px color-mix(in srgb, var(--a) 70%, transparent)); transform: translateY(-3px); } }
+html.lite .ib-grid.ib-hinting .ib-src { animation: ob-pop-in .42s calc(var(--i) * .045s) cubic-bezier(.3,1.6,.5,1) both; }
+html.lite .ib-guide-arrow { animation: none; }
