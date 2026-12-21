@@ -9795,6 +9795,7 @@ html[data-theme="dark"] { --stig-bg: linear-gradient(160deg, #52545a, #3a3b40 75
 .sn-layer ::selection { background: rgba(28,126,214,.4); color: inherit; }
 .sn-svb { position: absolute; margin: 0; font-weight: 600; overflow-wrap: break-word; -webkit-user-select: text; user-select: text; cursor: text; }
 .sn-svb.mid { text-align: center; }
+.sn-errcode { display: block; margin-top: 10px; text-align: center; color: var(--muted); overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }
 .sn-rest { margin-top: 14px; padding: 14px 16px; border-radius: 16px; background: var(--card, #fff); box-shadow: 0 2px 10px rgba(0,0,0,.08); } .sn-rest h3 { margin: 0; font-size: 1.1rem; } .sn-rest small { color: var(--muted); font-weight: 600; }
 .sn-rest-i { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(128,128,150,.25); } .sn-rest-i p { margin: 0; -webkit-user-select: text; user-select: text; } .sn-rest-i .o { font-weight: 700; } .sn-rest-i .s { margin-top: 3px; color: var(--muted); }
 .sn-full { position: fixed; inset: 0; z-index: 1100; background: #111214; display: flex; flex-direction: column; }

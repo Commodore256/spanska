@@ -211,6 +211,20 @@ function snapCut(img, c, edge = 2200) {
 }
 
 // ---------- 2. Avläsningen ----------
+// Felet på vanlig svenska, och om det är värt att försöka igen direkt
+function snapErr(e) {
+  const m = String(e?.message || e), code = Number((m.match(/(?:svarade|HTTP)\s+(\d{3})/) || [])[1] || e?.status || 0);
+  if (/usage limits?/i.test(m)) { const d = (m.match(/access on (\d{4}-\d{2}-\d{2})/) || [])[1]; return { text: "Månadens kostnadsgräns för AI:n är nådd" + (d ? `. Den öppnas igen ${d}` : "") + " – eller när gränsen höjs i Claude Console." }; }
+  if (/credit balance|billing/i.test(m)) return { text: "AI-kontot har slut på krediter. Fyll på hos Anthropic, sedan fungerar det igen." };
+  if (code === 529 || /overloaded/i.test(m)) return { again: true, text: "AI:n är överbelastad just nu. Vänta någon minut och försök igen." };
+  if (code === 429 || /rate.?limit/i.test(m)) return { again: true, text: "Det blev för många frågor till AI:n på kort tid. Vänta en minut och försök igen." };
+  if (code === 401 || code === 403) return { text: "AI-servern nekade åtkomst. Logga in igen under ⚙ Inställningar." };
+  if (code === 413 || /too large|exceeds/i.test(m)) return { text: "Bilden blev för stor. Rama in en mindre del och försök igen." };
+  if (/inte i tid/i.test(m) || code === 524 || code === 504) return { text: "Det tog för lång tid. Rama in en mindre del av bilden och försök igen." };
+  if (/failed to fetch|networkerror|load failed/i.test(m)) return { again: true, text: "Kunde inte nå AI-servern. Kolla nätet och försök igen." };
+  if (code >= 500 || /tomt svar/i.test(m)) return { again: true, text: "AI-servern fick ett tillfälligt fel. Försök igen om en stund." };
+  return { text: "Bilden gick inte att läsa." };
+}
 async function snapRead() {
   if (!SN) return;
   if (!navigator.onLine) { toast("📶 Du är offline – försök igen när du har nät"); return; }
@@ -236,7 +250,18 @@ async function snapRead() {
     const cr = el("button", "rd-btn", "✂️ Ändra kanterna"); cr.type = "button"; cr.onclick = () => snapCrop();
     row.append(re, cr); out.append(row);
   };
-  const post = body => { const ai = aiConfig(); return fetchJson(ai.url.replace(/\/+$/, ""), { method: "POST", headers: aiHeaders(ai), body: JSON.stringify({ ...body, cfg: aiCfgPayload() }) }, 150000); };
+  const send = body => { const ai = aiConfig(); return fetchJson(ai.url.replace(/\/+$/, ""), { method: "POST", headers: aiHeaders(ai), body: JSON.stringify({ ...body, cfg: aiCfgPayload() }) }, 150000); };
+  // Tillfälliga fel (överbelastad AI, tappat nät) försöks en gång till innan något fel visas
+  const post = async body => {
+    try { return await send(body); }
+    catch (e) {
+      if (!snapErr(e).again || !alive2()) throw e;
+      status.textContent = "AI:n svarade inte – försöker igen …";
+      await new Promise(ok => setTimeout(ok, 3500));
+      if (!alive2()) throw e;
+      return send(body);
+    }
+  };
   try {
     await new Promise(ok => setTimeout(ok, 30));   // låt bilden synas innan bildanalysen räknar
     const P = snapGray(cv), M = snapMask(P), lines = snapLines(P, M);
@@ -276,7 +301,8 @@ async function snapRead() {
     }
     sfx("popup");
   } catch (e) {
-    if (alive2()) fail("⚠ Bilden gick inte att läsa: " + (e.message || e));
+    console.error("Fota och översätt:", e);
+    if (alive2()) { fail("⚠ " + snapErr(e).text); out.append(el("small", "sn-errcode", "Felkod: " + String(e.message || e).replace(/\s+/g, " ").slice(0, 220))); }
   } finally { clearTimeout(slow); }
 }
 
