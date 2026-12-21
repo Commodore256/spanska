@@ -660,7 +660,7 @@ function gxCreate(ctx0, mode0, opts = {}) {
   let D = null, L = null, cur = new Float32Array(0), from = null, to = null, delays = null, mT0 = 0, mDur = 0;
   let dustNew = null, dustOld = null, dustT0 = 0, centers = [], edgeB = [], spokeB = [], keyPos = new Map();
   const cam = { yaw: 0.55, pitch: 0.25, dist: 3, tx: 0, ty: 0, tz: 0 };
-  let drawOrder = null;
+  let drawOrder = null, drawnR = new Float32Array(0);   // ritade radien per punkt (0 = nedtonad/ej ritad), för trycken
   const gxLite = () => document.documentElement.classList.contains("lite") || slow > 10;
   let camFrom = null, camTo = null, camT0 = 0, camDur = 900, yawVel = 0;
   let W = 1, H = 1, dpr = 1, focal = 1, f0 = 1, fitDist = 3, g = null, bg = null, sprites = [], spWhite = null, spWarm = null;
@@ -973,6 +973,7 @@ function gxCreate(ctx0, mode0, opts = {}) {
     // skymmer de som ligger bakom (man ser inte igenom dem). Långt bort = mörkare i stället för genomskinlig.
     const tw = anim() ? now / 1000 : 0;
     if (!drawOrder || drawOrder.length !== N) drawOrder = new Int32Array(N).map((_, i) => i);
+    if (drawnR.length !== N) drawnR = new Float32Array(N); else drawnR.fill(0);
     drawOrder.sort((p, q) => proj[q * 4 + 3] - proj[p * 4 + 3]);
     gxDepthRange();
     // Svag telefon (html.lite) eller många ord: glöd bara på de närmaste punkterna – det är glöden som kostar mest
@@ -987,6 +988,7 @@ function gxCreate(ctx0, mode0, opts = {}) {
       if (focus >= 0 && x.ci !== focus) dim *= 0.13;
       if (sel >= 0 && i !== sel && !(selSet && selSet.has(i))) dim *= 0.3;
       const near = gxNear(proj[o + 3]), r = gxNodeR(x, f, i === sel, near);
+      drawnR[i] = dim < 0.2 ? 0 : r;
       // glöd (svag, blandas inte upp till vitt)
       if (near > glowFrom || i === sel) {
         g.globalAlpha = fog * dim * (tw && !lite ? 0.3 + 0.03 * Math.sin(tw * 2.1 + (i * 2.7) % 6.28) : 0.3);
@@ -1184,9 +1186,11 @@ function gxCreate(ctx0, mode0, opts = {}) {
       cam.dist = gxClamp(pinch.dist * pinch.d / (Math.hypot(a.x - b.x, a.y - b.y) || 1), 0.5, 9);
     } else if (down) {
       const dx = e.clientX - down.x, dy = e.clientY - down.y;
-      if (Math.hypot(dx, dy) > 6) down.moved = true;
-      cam.yaw = down.yaw - dx * 0.0085;   // kartan följer fingret/musen
-      if (root.classList.contains("fs") || e.pointerType === "mouse") cam.pitch = gxClamp(down.pitch - dy * 0.0065, -1.4, 1.4);
+      if (!down.moved && Math.hypot(dx, dy) > (e.pointerType === "mouse" ? 5 : 11)) { down.moved = true; down.x = e.clientX; down.y = e.clientY; down.lx = e.clientX; }
+      if (!down.moved) return;   // ett tryck som darrar lite vrider inte kartan
+      const ddx = e.clientX - down.x, ddy = e.clientY - down.y;
+      cam.yaw = down.yaw - ddx * 0.0085;   // kartan följer fingret/musen
+      if (root.classList.contains("fs") || e.pointerType === "mouse") cam.pitch = gxClamp(down.pitch - ddy * 0.0065, -1.4, 1.4);
       const now = performance.now();
       if (now - down.lt > 0) { yawVel = -(e.clientX - down.lx) * 0.0085 / Math.max(1, (now - down.lt) / 16.7); down.lx = e.clientX; down.lt = now; }
     }
@@ -1196,7 +1200,7 @@ function gxCreate(ctx0, mode0, opts = {}) {
     const wasTap = down && !down.moved && ptrs.size === 1 && performance.now() - down.t < 500;
     ptrs.delete(e.pointerId);
     if (ptrs.size < 2) pinch = null;
-    if (!ptrs.size) { dragging = false; if (wasTap && e.type === "pointerup") tapAt(e); else if (down && performance.now() - down.lt > 80) yawVel = 0; down = null; }
+    if (!ptrs.size) { dragging = false; if (wasTap && e.type === "pointerup") tapAt(e, down.x, down.y); else if (down && performance.now() - down.lt > 80) yawVel = 0; down = null; }
     kick();
   };
   cv.addEventListener("pointerup", up);
@@ -1207,18 +1211,36 @@ function gxCreate(ctx0, mode0, opts = {}) {
     cam.dist = gxClamp(cam.dist * Math.exp(e.deltaY * 0.0012), 0.5, 9); idleT = performance.now(); camTo = null; kick();
   }, { passive: false });
   cv.addEventListener("dblclick", () => { sel = -1; selSet = null; focus = -1; flyTo(camTarget()); drawInfo(); drawCats(); });
-  function tapAt(e) {
-    const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * dpr, y = (e.clientY - r.top) * dpr;
-    for (const h of labelHits) if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) { setFocus(h.ci === focus ? -1 : h.ci); return; }
-    let best = -1, bd = 1e9;
-    for (let i = 0; i < D.nodes.length; i++) {
-      const o = i * 4; if (proj[o + 3] <= 0) continue;
-      if (focus >= 0 && D.nodes[i].ci !== focus) continue;
-      // Punkter på andra sidan (bortre ~40 %) går inte att trycka på – snurra så att de kommer närmare
-      if (i !== sel && gxNear(proj[o + 3]) < 0.4) continue;
-      const d = Math.hypot(proj[o] - x, proj[o + 1] - y);
-      const thr = Math.max(16 * dpr, (1.5 + 0.9 * Math.sqrt(D.nodes[i].deg)) * dpr * 2.2);
-      if (d < thr && d + proj[o + 3] * 2 < bd) { bd = d + proj[o + 3] * 2; best = i; }
+  // Vilken punkt trycker man på? 1) den FRÄMSTA punkt som faktiskt ritats under fingret (samma storlek som den syns),
+  // 2) annars en rubrik, 3) annars närmaste punkt inom fingerbredd – men inte de på bortre sidan.
+  // för testerna: vad som ritats senast
+  root.gxDebug = () => ({ proj, drawnR, order: drawOrder, sel, focus, W: cv.width, cssW: cv.getBoundingClientRect().width });
+  function tapAt(e, px, py) {
+    const r = cv.getBoundingClientRect(), sx = cv.width / Math.max(1, r.width), sy = cv.height / Math.max(1, r.height);
+    const x = (px - r.left) * sx, y = (py - r.top) * sy;
+    const touch = e.pointerType !== "mouse", css = sx;   // 1 CSS-pixel i canvas-pixlar
+    const ok = i => proj[i * 4 + 3] > 0 && drawnR[i] > 0 && !(focus >= 0 && D.nodes[i].ci !== focus);
+    let best = -1;
+    // först exakt under fingret, sedan med lite marginal (främst först båda gångerna)
+    for (const pad of [0, (touch ? 5 : 2) * css]) {
+      if (best >= 0 || !drawOrder) break;
+      for (let j = drawOrder.length - 1; j >= 0; j--) {
+        const i = drawOrder[j]; if (!ok(i)) continue;
+        if (Math.hypot(proj[i * 4] - x, proj[i * 4 + 1] - y) <= drawnR[i] + pad) { best = i; break; }
+      }
+    }
+    if (best < 0) for (const h of labelHits) if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) { setFocus(h.ci === focus ? -1 : h.ci); return; }
+    if (best < 0) {
+      const reach = (touch ? 24 : 12) * css;
+      let bd = 1e9;
+      for (let i = 0; i < D.nodes.length; i++) {
+        if (!ok(i)) continue;
+        const nr = gxNear(proj[i * 4 + 3]);
+        if (focus < 0 && i !== sel && nr < 0.3) continue;   // bortre sidan: snurra den närmare först
+        const d = Math.hypot(proj[i * 4] - x, proj[i * 4 + 1] - y) - drawnR[i];
+        const score = d - nr * 6 * css;                     // lika nära fingret → den som ligger närmast dig
+        if (d < reach && score < bd) { bd = score; best = i; }
+      }
     }
     if (best >= 0) select(best);
     else if (sel >= 0) select(-1);
