@@ -310,8 +310,9 @@ function tstLevelPath(N) {
 // Dagsmålet: kort ELLER minuter, med ett reglage. Returnerar false i de andra startsidorna när målet är kort (då används den gamla frågan).
 function goalDialog(force) {
   if (!force && !tstOn() && goalUnit() !== "min") return false;
+  const before = goalLabel();
   const U = { kort: { key: "app.goal", get: getGoal, max: 100, big: "kort", per: "kort om dagen" }, min: { key: "app.goalMin", get: getGoalMin, max: 120, big: "min", per: "minuter om dagen" } };
-  tstSheet({ icon: "🎯", title: "Dagsmål", cls: "tst-goal", onClose: () => { if (currentView === "home") showHome(); }, build: body => {
+  tstSheet({ icon: "🎯", title: "Dagsmål", cls: "tst-goal", onClose: () => tstGoalClosed(before), build: body => {
     const seg = el("div", "tst-g-seg"); seg.setAttribute("role", "radiogroup"); seg.setAttribute("aria-label", "Vad målet räknas i");
     const val = el("div", "tst-g-val"), num = el("b"), per = el("small"); val.append(num, per);
     const rng = el("input", "tst-g-rng"); rng.type = "range"; rng.min = 5; rng.step = 5;
@@ -359,8 +360,31 @@ if (typeof showAch === "function") {
   const tstRealAch = showAch;
   showAch = function () {
     tstRealAch.apply(this, arguments);
-    if (tstLive() && currentView === "ach") view.querySelectorAll('.ticker[data-chart="xp"], #achTime').forEach(x => x.remove());
+    if (!tstLive() || currentView !== "ach") return;
+    view.querySelectorAll('.ticker[data-chart="xp"], #achTime').forEach(x => x.remove());
+    // Tydlig husknapp överst (följer med när man skrollar)
+    const sec = view.querySelector("section.ach"), h2 = sec?.querySelector("h2");
+    if (!h2) return;
+    const head = el("div", "fg-phead tst-achhead"), b = el("button", "fg-back", "🏠 Tillbaka"); b.type = "button";
+    b.onclick = () => { tstSfx("tap"); (goBack || showHome)(); };
+    head.append(b, h2); sec.prepend(head);
   };
+}
+// Dagsmåls-rutans innehåll (ritas om för sig när målet ändras, så att resten av sidan står still)
+function tstGoalFill(b) {
+  const G = goalInfo();
+  b.classList.toggle("is-full", G.done);
+  b.setAttribute("aria-label", `Dagsmål: ${G.text} idag. Tryck för att ändra målet`);
+  const row = el("span", "tst-b-row"); row.append(el("b", "", "Dagsmål"), el("b", "", G.text));
+  const bar = el("span", "tst-b-bar"), fill = el("i"); fill.style.width = Math.round(100 * G.frac) + "%"; bar.append(fill);
+  b.replaceChildren(row, bar, el("small", "", G.done ? "Klart för idag!" : "tryck för att ändra"));
+}
+function tstGoalClosed(before) {
+  if (currentView !== "home" || goalLabel() === before) return;   // inget ändrat – rör inget
+  const tile = view.querySelector(".tst-b.b-goal"), bubble = view.querySelector("#homeMascot .hm-bubble");
+  if (!tile) { showHome(); return; }   // de andra startsidorna
+  tstGoalFill(tile);
+  if (bubble) bubble.textContent = homeMood()[1];
 }
 // Framsteg-sidan (prototyp H): rutor i olika storlekar. Rutor med kant nertill går att trycka på, platta rutor visar bara siffror.
 function tstProgressPanel(wrap, home) {
@@ -388,11 +412,8 @@ function tstProgressPanel(wrap, home) {
   fire.append(num, el("span", "", N.streak === 1 ? "dag i rad" : "dagar i rad"), el("small", "", N.n || !N.streak ? `bästa: ${best}` : "Öva idag för att behålla den"));
   if (typeof countUp === "function") countUp(num, N.streak); else num.textContent = N.streak;
   // Dagsmålet
-  const G = N.G, done = G.done;
-  const goal = tile("b-goal" + (done ? " is-full" : ""), () => goalDialog(true), `Dagsmål: ${G.text} idag. Tryck för att ändra målet`);
-  const gt = el("span", "tst-b-row"); gt.append(el("b", "", "Dagsmål"), el("b", "", G.text));
-  const bar = el("span", "tst-b-bar"), fill = el("i"); bar.append(fill); fill.style.width = Math.round(100 * G.frac) + "%";
-  goal.append(gt, bar, el("small", "", done ? "Klart för idag!" : "tryck för att ändra"));
+  const goal = tile("b-goal", () => goalDialog(true), "Dagsmål");
+  tstGoalFill(goal);
   // Belöningen
   if (typeof dailyOpen === "function") {
     const g = tile("b-gift" + (N.claim ? " ready" : ""), () => dailyOpen(), N.claim ? "Belöning: öppna" : "Dagliga belöningar");

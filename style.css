@@ -9747,3 +9747,6 @@ html[data-home-test] .fg-choice, html[data-home-test] .fg-row { padding-right: 1
 .cdlg p.tst-g-now { margin: 0; text-align: center; font-weight: 800; }
 .cdlg.tst-xp { max-width: 560px; }
 .tst-xp .ticker { margin: 0; box-shadow: none; }
+.tst-achhead { position: sticky; top: 0; z-index: 5; padding: 8px 0; background: var(--bg); box-shadow: 0 -20px 0 var(--bg); }
+.tst-achhead .fg-back { flex: none; }
+html[data-theme="dark"] .tst-achhead .fg-back { color: #c5bdff; }
