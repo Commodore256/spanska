@@ -660,6 +660,7 @@ function gxCreate(ctx0, mode0, opts = {}) {
   let D = null, L = null, cur = new Float32Array(0), from = null, to = null, delays = null, mT0 = 0, mDur = 0;
   let dustNew = null, dustOld = null, dustT0 = 0, centers = [], edgeB = [], spokeB = [], keyPos = new Map();
   const cam = { yaw: 0.55, pitch: 0.25, dist: 3, tx: 0, ty: 0, tz: 0 };
+  let drawOrder = null;
   let camFrom = null, camTo = null, camT0 = 0, camDur = 900, yawVel = 0;
   let W = 1, H = 1, dpr = 1, focal = 1, f0 = 1, fitDist = 3, g = null, bg = null, sprites = [], spWhite = null, spWarm = null;
   let proj = new Float32Array(0), sel = -1, focus = -1, selSet = null, labelRects = [];
@@ -954,32 +955,33 @@ function gxCreate(ctx0, mode0, opts = {}) {
         g.stroke();
       }
     }
-    // Punkterna (korten)
+    // Punkterna (korten) – ritas bakifrån och framåt och är täta, så att en nära punkt
+    // skymmer de som ligger bakom (man ser inte igenom dem). Långt bort = mörkare i stället för genomskinlig.
     const tw = anim() ? now / 1000 : 0;
-    for (let i = 0; i < N; i++) {
-      const o = i * 4; if (proj[o + 3] <= 0) continue;
-      const x = D.nodes[i], f = proj[o + 2] / f0;
-      let a = gxClamp(1.35 - (proj[o + 3] - cam.dist) * 0.42, 0.45, 1);
-      if (focus >= 0 && x.ci !== focus) a *= 0.13;
-      if (sel >= 0 && i !== sel && !(selSet && selSet.has(i))) a *= 0.3;
-      if (tw) a *= 0.94 + 0.06 * Math.sin(tw * 2.1 + (i * 2.7) % 6.28);
-      const r = gxNodeR(x, f, i === sel);
-      g.globalAlpha = a * 0.5;
-      g.drawImage(sprites[gxBucket(x.k)], proj[o] - r * 3.2, proj[o + 1] - r * 3.2, r * 6.4, r * 6.4);
-    }
-    // Kärnorna ovanpå, utan att färgerna blandas till vitt där det är tätt
+    if (!drawOrder || drawOrder.length !== N) drawOrder = new Int32Array(N).map((_, i) => i);
+    drawOrder.sort((p, q) => proj[q * 4 + 3] - proj[p * 4 + 3]);
     g.globalCompositeOperation = "source-over";
-    for (let i = 0; i < N; i++) {
-      const o = i * 4; if (proj[o + 3] <= 0) continue;
-      const x = D.nodes[i], f = proj[o + 2] / f0;
-      let a = gxClamp(1.35 - (proj[o + 3] - cam.dist) * 0.42, 0.5, 1);
-      if (focus >= 0 && x.ci !== focus) a *= 0.13;
-      if (sel >= 0 && i !== sel && !(selSet && selSet.has(i))) a *= 0.3;
+    for (let j = 0; j < N; j++) {
+      const i = drawOrder[j], o = i * 4; if (proj[o + 3] <= 0) continue;
+      const x = D.nodes[i], f = proj[o + 2] / f0, px = proj[o], py = proj[o + 1];
+      const fog = gxClamp(1.35 - (proj[o + 3] - cam.dist) * 0.42, 0.4, 1);
+      let dim = 1;
+      if (focus >= 0 && x.ci !== focus) dim *= 0.13;
+      if (sel >= 0 && i !== sel && !(selSet && selSet.has(i))) dim *= 0.3;
       const r = gxNodeR(x, f, i === sel);
-      g.globalAlpha = a;
-      g.drawImage(dots[gxBucket(x.k)], proj[o] - r, proj[o + 1] - r, 2 * r, 2 * r);
-      // Ett ord du inte övat än: en vit ring runt pricken (i stället för att vara blek)
-      if (!x.seen && a > 0.2 && r > 1.4) { g.globalAlpha = a * 0.7; g.strokeStyle = "#fff"; g.lineWidth = Math.max(0.8, 0.9 * dpr); g.beginPath(); g.arc(proj[o], proj[o + 1], r + 1.6 * dpr, 0, 6.2832); g.stroke(); }
+      // glöd (svag, blandas inte upp till vitt)
+      g.globalAlpha = fog * dim * (tw ? 0.3 + 0.03 * Math.sin(tw * 2.1 + (i * 2.7) % 6.28) : 0.3);
+      g.drawImage(sprites[gxBucket(x.k)], px - r * 3, py - r * 3, r * 6, r * 6);
+      if (dim < 1) { // nedtonade (annan region/ej valda): bara en svag prick, skymmer inget
+        g.globalAlpha = dim * fog; g.drawImage(dots[gxBucket(x.k)], px - r, py - r, 2 * r, 2 * r); continue;
+      }
+      // mörk kant som täcker det som ligger bakom
+      g.globalAlpha = 0.92; g.fillStyle = "#070a1c";
+      g.beginPath(); g.arc(px, py, r + 1.3 * dpr, 0, 6.2832); g.fill();
+      g.globalAlpha = 1; g.drawImage(dots[gxBucket(x.k)], px - r, py - r, 2 * r, 2 * r);
+      if (fog < 1) { g.globalAlpha = (1 - fog) * 0.85; g.beginPath(); g.arc(px, py, r, 0, 6.2832); g.fill(); }
+      // Ett ord du inte övat än: en vit ring runt pricken
+      if (!x.seen && r > 1.4) { g.globalAlpha = 0.25 + 0.5 * fog; g.strokeStyle = "#fff"; g.lineWidth = Math.max(0.8, 0.9 * dpr); g.beginPath(); g.arc(px, py, r + 1.6 * dpr, 0, 6.2832); g.stroke(); }
     }
     g.globalCompositeOperation = "lighter";
     g.globalAlpha = 1;
