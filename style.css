@@ -9638,7 +9638,7 @@ html[data-theme="dark"] .tst-news-go { color: #c5bdff; }
 .mycards.tst-on #btnDupes, .mycards.tst-on #btnClean, .mycards.tst-on .pk-mini, .mycards.tst-on .sel-tools,
 .mycards.tst-on .sel-pick[aria-label^="Flytta"], .mycards.tst-on .kl-hard, .home.tst-on .ib-home, .kli.tst-on #kliText, .kli.tst-on #kliPhoto, .home.tst-on #snapHome { display: none !important; }
 .home.tst-on .ib-home:has(+ .sn-home) { margin-bottom: 70px; }
-.kd-btn.tst-imp { width: 100%; margin: 0 0 12px; background: linear-gradient(115deg, #7048e8, #845ef7 45%, #12b886); box-shadow: 0 6px 0 #4c2fb0, 0 12px 22px rgba(112,72,232,.28); }
+.kd-btn.tst-imp { width: 100%; margin: 0 0 12px; background: linear-gradient(115deg, #845ef7, #6741d9 55%, #12a37c); box-shadow: 0 6px 0 #432a9e; } .tst-imp-orb { flex: none; margin: 0; } .tst-imp-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .mycards .kd-btn.tst-imp { margin: 14px 0 18px; }
 .kli .kd-btn.tst-imp { margin: 0; }
 .tst-imp-ic svg { width: 26px; height: 26px; animation: tstSpin 7s linear infinite; }
 @keyframes tstSpin { to { transform: rotate(360deg); } }

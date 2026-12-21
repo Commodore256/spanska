@@ -39,7 +39,7 @@ const tstSfx = n => { if (typeof sfx === "function") sfx(n); };
 // =====================================================================
 // Nya funktioner i Färgglads listor (bara i testet)
 Object.assign(FG_FN, {
-  tsmart: { tst: true, name: "Lägg in material", icon: "✨", c: "#7048e8",
+  tsmart: { tst: true, name: "Smart import", icon: "✨", c: "#7048e8",
     d: () => isLanguage() ? "Foto, PDF, text, länk, boken eller Topp 1000 – Smart import gör kort av allt" : "Foto, PDF, text, länk eller presentation – Smart import gör kort av allt",
     show: () => tstOn() && typeof showInbox === "function", run: () => showInbox(true) },
   thard: { tst: true, name: "Svåra ord", icon: "🔴", c: "#e03131", d: () => tstHardText(), show: () => tstOn(), run: () => showTstHard(showHome) },
@@ -51,7 +51,7 @@ Object.assign(FG_FN, {
 // "Plugga till prov" blir bara Kalender och "Spela och tävla" försvinner (allt i den fanns redan på andra ställen).
 const TST_FN_ADD = { words: ["tsmart"] };
 const TST_FN_DROP = { words: ["book", "decks"], other: ["ach", "time"] };
-const TST_GROUP_D = { words: "Lägg in material, Mina kort och kortlekar", other: "Prylar, ämne, tema och inställningar" };
+const TST_GROUP_D = { words: "Smart import, Mina kort och kortlekar", other: "Prylar, ämne, tema och inställningar" };
 const TST_GROUP_HIDE = ["exam", "play", "other"];   // "Andra funktioner": prylar, byt ämne, tema, inställningar och uppdatera har egna vägar (☰, ⚙, garderoben)
 function tstFns(id, fns) {
   const add = TST_FN_ADD[id] || [], drop = TST_FN_DROP[id] || [];
@@ -128,7 +128,7 @@ function tstOpenPractice() {
 }
 const TST_NEWS = [
   ["🆕", "🗂️", "Alla mina kort och Smart import", "”Lägga till ord” har blivit två knappar. Alla mina kort har Mina ord överst och kortlekarna under – korten blandas aldrig, och sökrutan letar i allt.", () => showKortlekar(showHome)],
-  ["1", "📥", "Alla importer → Smart import", "Mina ord och kortlekarna har en knapp: Lägg in material. Foto, PDF, text, boken och Topp 1000 finns där.", () => showMyCards()],
+  ["1", "📥", "Alla importer → Smart import", "Mina ord och kortlekarna har en knapp: Smart import. Foto, PDF, text, boken och Topp 1000 finns där.", () => showMyCards()],
   ["2", "🗂️", "Kategorier → kortlekar", "Kategorierna blir kortlekar med ett tryck under Alla mina kort – med säkerhetskopia först, och det går att ångra.", () => showKortlekar(showHome)],
   ["3", "🧩", "Öva i fyra grupper", "Kort, Skriva, Prata och lyssna, Läsa. Svårt läge är ett val i Flashcards och Lyssna ett val i Skrivförhör.", tstOpenPractice],
   ["4", "🎤", "Ett Uttal", "Bara Uttalsträning finns kvar – den gamla Uttal-övningen var redan ersatt, nu säger märket det också.", tstOpenPractice],
@@ -831,7 +831,8 @@ if (typeof showKlImport === "function") {
 }
 function tstImportButton(sub, onclick) {
   const b = el("button", "kd-btn tst-imp"); b.type = "button";
-  b.innerHTML = `<span class="kd-btn-icon tst-imp-ic">${TST_SPARK}</span><span><b>Lägg in material</b><small></small></span>`;
+  b.innerHTML = `<span class="tst-imp-tx"><b>Smart import</b><small></small></span><span class="kd-btn-go">›</span>`;
+  b.prepend(ibPortalEl("ib-portal xs tst-imp-orb"));
   b.querySelector("small").textContent = sub;
   b.onclick = () => { playClass(b, "pop"); tstSfx("tap"); onclick(); };
   return b;
@@ -841,7 +842,7 @@ function tstKlImport() {
   const sec = view.querySelector("section.kli"), id = tstKlId;
   if (!sec || !id || sec.classList.contains("tst-on")) return;
   sec.classList.add("tst-on");
-  const b = tstImportButton("Smart import: foto, PDF, text eller länk – välj den här kortleken på slutet", () => tstOpenInbox(() => showKlImport(id), id));
+  const b = tstImportButton("Foto, PDF, text eller länk – välj den här kortleken på slutet", () => tstOpenInbox(() => showKlImport(id), id));
   sec.querySelector(".kli-actions")?.prepend(b);
 }
 function tstInbox() {
@@ -1154,7 +1155,7 @@ function tstMyCards() {
   // 1: en knapp för allt material (Foto, Läroboken och Importera text göms)
   const form = sec.querySelector("#addForm");
   if (form && typeof showInbox === "function") {
-    form.after(tstImportButton(FG_FN.tsmart.d(), () => tstOpenInbox(showMyCards)));
+    form.after(tstImportButton("Foto, PDF, text, länk eller skriv själv", () => tstOpenInbox(showMyCards)));
   }
   // 8: verktygen under ⋯
   tstMore(sec);
@@ -1258,7 +1259,7 @@ wgTplPicker = function () {
     ["classic", "Klassisk", "Panelen med nivå, XP, räknare och dagsmål"],
     ["widgets", "Widgets", "Som hemskärmen på en mobil: aktivitetsringar, streak, nedräkning till provet, läxan och dagens ord. Dra för att flytta."],
     ["farg", "Färgglad", "Enkel att hitta i: en stor Öva-knapp, dina stjärnmärkta favoriter och fyra tydliga val. Lila topprad."],
-    [TST_ID, "Färgglad 🧪 Test", "En kopia av Färgglad där vi provar att slå ihop saker: Lägg in material, Öva i grupper, Svåra ord, Framsteg och ⚙ på övningarna. Byt tillbaka när du vill."]
+    [TST_ID, "Färgglad 🧪 Test", "En kopia av Färgglad där vi provar att slå ihop saker: Smart import, Öva i grupper, Svåra ord, Framsteg och ⚙ på övningarna. Byt tillbaka när du vill."]
   ];
   const TOAST = { classic: "🏠 Startsidan är klassisk igen", widgets: "📱 Startsidan visar nu widgets", farg: "🌈 Startsidan är nu färgglad", [TST_ID]: "🧪 Färgglad Test är på – tryck ”Vad är nytt?” på startsidan" };
   const draw = () => {
