@@ -821,7 +821,19 @@ function gxCreate(ctx0, mode0, opts = {}) {
 
   // Formen (hjärnan, galaxens kärna) ritas som ett svagt grått dis – bara orden har färg och är prickar
   // Ordens storlek: tydligt större än allt annat, och större ju fler ord de hänger ihop med
-  function gxNodeR(x, f, isSel) { return (1.9 + 0.6 * Math.sqrt(x.deg)) * dpr * Math.min(3, Math.max(0.7, f)) * (isSel ? 1.8 : 1); }
+  function gxNodeR(x, f, isSel, t = 0.5) { return (1.9 + 0.6 * Math.sqrt(x.deg)) * dpr * Math.min(3, Math.max(0.7, f)) * (0.45 + 1.15 * t) * (isSel ? 1.8 : 1); }
+  // Hur nära en punkt är, 0 = längst bort, 1 = närmast (inom det som syns nu, eller inom den inzoomade regionen)
+  let zNear = 0, zFar = 1;
+  function gxDepthRange() {
+    zNear = Infinity; zFar = -Infinity;
+    for (let i = 0; i < D.nodes.length; i++) {
+      const z = proj[i * 4 + 3]; if (z <= 0) continue;
+      if (focus >= 0 && D.nodes[i].ci !== focus) continue;
+      if (z < zNear) zNear = z; if (z > zFar) zFar = z;
+    }
+    if (!isFinite(zNear) || zFar - zNear < 1e-3) { zNear = 0; zFar = 1e9; }
+  }
+  function gxNear(z) { return zFar > 1e8 ? 0.5 : gxClamp((zFar - z) / (zFar - zNear), 0, 1); }
   function drawDust(d, alphaMul) {
     if (!d || alphaMul <= 0.01) return;
     const s0 = Math.max(0.7, 0.8 * dpr);
@@ -960,6 +972,7 @@ function gxCreate(ctx0, mode0, opts = {}) {
     const tw = anim() ? now / 1000 : 0;
     if (!drawOrder || drawOrder.length !== N) drawOrder = new Int32Array(N).map((_, i) => i);
     drawOrder.sort((p, q) => proj[q * 4 + 3] - proj[p * 4 + 3]);
+    gxDepthRange();
     g.globalCompositeOperation = "source-over";
     for (let j = 0; j < N; j++) {
       const i = drawOrder[j], o = i * 4; if (proj[o + 3] <= 0) continue;
@@ -968,7 +981,7 @@ function gxCreate(ctx0, mode0, opts = {}) {
       let dim = 1;
       if (focus >= 0 && x.ci !== focus) dim *= 0.13;
       if (sel >= 0 && i !== sel && !(selSet && selSet.has(i))) dim *= 0.3;
-      const r = gxNodeR(x, f, i === sel);
+      const r = gxNodeR(x, f, i === sel, gxNear(proj[o + 3]));
       // glöd (svag, blandas inte upp till vitt)
       g.globalAlpha = fog * dim * (tw ? 0.3 + 0.03 * Math.sin(tw * 2.1 + (i * 2.7) % 6.28) : 0.3);
       g.drawImage(sprites[gxBucket(x.k)], px - r * 3, py - r * 3, r * 6, r * 6);
@@ -1186,6 +1199,8 @@ function gxCreate(ctx0, mode0, opts = {}) {
     for (let i = 0; i < D.nodes.length; i++) {
       const o = i * 4; if (proj[o + 3] <= 0) continue;
       if (focus >= 0 && D.nodes[i].ci !== focus) continue;
+      // Punkter på andra sidan (bortre ~40 %) går inte att trycka på – snurra så att de kommer närmare
+      if (i !== sel && gxNear(proj[o + 3]) < 0.4) continue;
       const d = Math.hypot(proj[o] - x, proj[o + 1] - y);
       const thr = Math.max(16 * dpr, (1.5 + 0.9 * Math.sqrt(D.nodes[i].deg)) * dpr * 2.2);
       if (d < thr && d + proj[o + 3] * 2 < bd) { bd = d + proj[o + 3] * 2; best = i; }
