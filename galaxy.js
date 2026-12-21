@@ -1010,8 +1010,9 @@ function gxCreate(ctx0, mode0, opts = {}) {
   let fNear = 1, fFar = 1;
   function gxDepth(f) {
     const t = fNear > fFar * 1.02 ? gxClamp((f - fFar) / (fNear - fFar), 0, 1) : 0.5;
-    const s = 0.62 + 0.9 * Math.pow(t, 1.2);   // 0,62 (längst bort) – 1,52 (närmast)
-    return { s, a: 0.35 + 0.65 * t };
+    const s = 0.6 + 0.95 * Math.pow(t, 1.2);   // 0,6 (längst bort) – 1,55 (närmast)
+    // Det som ligger nästan bakom syns knappt – det närmaste syns tydligt
+    return { s, a: t < 0.35 ? 0.04 + t * 0.6 : 0.25 + 0.75 * (t - 0.35) / 0.65 };
   }
   function label(text, x, y, size, color, weight = 700, sub = "", alpha = 1) {
     const ga = g.globalAlpha; g.globalAlpha = ga * alpha;
@@ -1062,12 +1063,18 @@ function gxCreate(ctx0, mode0, opts = {}) {
       else if (mode === "hjarna") { const l = Math.hypot(lx, ly - 0.1, lz) || 1; lx += lx / l * 0.12; ly += (ly - 0.1) / l * 0.12; lz += lz / l * 0.12; }
       else if (mode === "moln") ly += ce.r * 1.25;
       else ly += 0.08;
-      const p = P(lx, ly, lz); if (p) cl.push({ ci, p });
+      const p = P(lx, ly, lz); if (!p) continue;
+      // Djupet = var regionens ord faktiskt ligger (inte var rubriken sitter), så framsidan är nära och baksidan långt bort
+      let m = 0, n = 0;
+      for (const i of c.idx) if (proj[i * 4 + 3] > 0) { m += proj[i * 4 + 2]; n++; }
+      cl.push({ ci, p, d: n ? m / n : p.f });
     }
+    // Rubrikernas egen skala: den närmaste och den längsta regionen i bilden just nu
+    if (cl.length > 1) { fNear = Math.max(...cl.map(x => x.d)); fFar = Math.min(...cl.map(x => x.d)); }
     // Närmast först (de får plats först och ritas störst), sedan längre bort
-    cl.sort((a, b) => (a.ci === focus ? -1 : b.ci === focus ? 1 : b.p.f - a.p.f));
-    for (const { ci, p } of cl) {
-      const c = D.cats[ci], dp = ci === focus ? { s: 1.3, a: 1 } : gxDepth(p.f);
+    cl.sort((a, b) => (a.ci === focus ? -1 : b.ci === focus ? 1 : b.d - a.d));
+    for (const { ci, p, d } of cl) {
+      const c = D.cats[ci], dp = ci === focus ? { s: 1.3, a: 1 } : gxDepth(d);
       const r = label(c.name.toUpperCase(), p.x, p.y, 11 * dp.s, gxCss(c.k, 1), 800, dp.s > 0.7 ? `${gxPct(c.k)} · ${c.idx.length}` : "", dp.a);
       if (r) catRects.push({ ...r, ci });
     }
