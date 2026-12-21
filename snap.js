@@ -88,7 +88,19 @@ function snapCrop() {
   const box = el("div", "sn-crop"), img = SN.img, c = SN.crop;
   box.style.setProperty("--ratio", img.naturalWidth / img.naturalHeight);
   const frame = el("div", "sn-frame");
-  box.append(img, frame);
+  // Bilden ligger på en egen yta som zoomas in mot det inramade (med lite av det utanför kvar runt om)
+  const inn = el("div", "sn-cropin"); inn.append(img, frame); box.append(inn);
+  // V = bildens läge och storlek i andelar av fönstret (sx, sy: bredd och höjd)
+  const V = { x: 0, y: 0, sx: 1, sy: 1 }, R = img.naturalWidth / img.naturalHeight;
+  const A = () => R * box.clientHeight / (box.clientWidth || 1);                 // bredd per höjd, i fönstrets andelar
+  const size = sy => { V.sy = sy; V.sx = sy * A(); }, whole = () => Math.min(1, 1 / A());   // hela bilden syns
+  const place = () => { inn.style.width = V.sx * 100 + "%"; inn.style.height = V.sy * 100 + "%"; inn.style.left = V.x * 100 + "%"; inn.style.top = V.y * 100 + "%"; };
+  const inside = () => { V.x = V.sx <= 1 ? (1 - V.sx) / 2 : Math.min(0, Math.max(1 - V.sx, V.x)); V.y = V.sy <= 1 ? (1 - V.sy) / 2 : Math.min(0, Math.max(1 - V.sy, V.y)); };
+  const fit = (soft = true) => {
+    const w0 = whole(); size(Math.max(w0, Math.min(w0 * 8, 0.84 / (c.b - c.t), (c.l === 0 && c.r === 1 ? 1 : 0.86) / ((c.r - c.l) * A()))));
+    V.x = 0.5 - V.sx * (c.l + c.r) / 2; V.y = 0.5 - V.sy * (c.t + c.b) / 2; inside();
+    inn.classList.toggle("soft", soft); place();
+  };
   const draw = () => {
     frame.style.left = c.l * 100 + "%"; frame.style.top = c.t * 100 + "%";
     frame.style.right = (1 - c.r) * 100 + "%"; frame.style.bottom = (1 - c.b) * 100 + "%";
@@ -108,30 +120,44 @@ function snapCrop() {
     h.onpointerdown = e => {
       e.preventDefault(); e.stopPropagation();
       h.setPointerCapture(e.pointerId);
-      const r = box.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY, c0 = { ...c };
+      inn.classList.remove("soft");
+      const r = box.getBoundingClientRect(), px = e2 => (e2.clientX - r.left) / r.width, py = e2 => (e2.clientY - r.top) / r.height;
+      const p = { x: px(e), y: py(e) }, X = q => V.x + q * V.sx, Y = q => V.y + q * V.sy;
+      const off = { l: p.x - X(c.l), r: p.x - X(c.r), t: p.y - Y(c.t), b: p.y - Y(c.b) };
       frame.classList.add("drag");
-      h.onpointermove = ev => {
-        for (const s of k) move(s, c0[s] + (s === "l" || s === "r" ? (ev.clientX - x0) / r.width : (ev.clientY - y0) / r.height));
+      let run = 0;
+      const step = () => {
+        run = 0;
+        // Vid fönstrets kant zoomas bilden ut, så att man kan dra tillbaka kanten hur långt som helst
+        const out = k.includes("l") && p.x < 0.05 && V.x < -1e-4 || k.includes("r") && p.x > 0.95 && V.x + V.sx > 1.0001 || k.includes("t") && p.y < 0.05 && V.y < -1e-4 || k.includes("b") && p.y > 0.95 && V.y + V.sy > 1.0001;
+        if (out) {
+          const o = { ...V }, fx = k.includes("l") ? 1 : k.includes("r") ? 0 : 0.5, fy = k.includes("t") ? 1 : k.includes("b") ? 0 : 0.5;
+          size(Math.max(whole(), V.sy * 0.975)); const f = V.sy / o.sy; V.x = fx - (fx - o.x) * f; V.y = fy - (fy - o.y) * f; inside(); place();
+        }
+        for (const q of k) move(q, q === "l" || q === "r" ? (p.x - off[q] - V.x) / V.sx : (p.y - off[q] - V.y) / V.sy);
         draw();
+        if (out) run = requestAnimationFrame(step);
       };
-      h.onpointerup = h.onpointercancel = () => { h.onpointermove = null; frame.classList.remove("drag"); };
+      h.onpointermove = ev => { p.x = px(ev); p.y = py(ev); if (!run) run = requestAnimationFrame(step); };
+      h.onpointerup = h.onpointercancel = () => { h.onpointermove = null; if (run) { cancelAnimationFrame(run); step(); cancelAnimationFrame(run); } frame.classList.remove("drag"); fit(); };
     };
     h.onclick = e => e.stopPropagation();
     h.onkeydown = e => {
       const d = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
       if (!d || k.length > 1) return;
-      e.preventDefault(); move(k, c[k] + d * 0.01); draw();
+      e.preventDefault(); move(k, c[k] + d * 0.01); draw(); fit();
     };
     frame.append(h);
   }
   box.onclick = () => { const big = el("img"); big.src = SN.url; big.alt = "Ditt foto"; snapFull(big, SN.img.naturalWidth / SN.img.naturalHeight); };
   const row = el("div", "sn-acts");
   const go = el("button", "rd-btn primary sn-go", "✨ Läs av texten"); go.type = "button"; go.onclick = () => snapRead();
-  const full = el("button", "rd-btn", "Hela bilden"); full.type = "button"; full.onclick = () => { Object.assign(c, { l: 0, t: 0, r: 1, b: 1 }); draw(); };
+  const full = el("button", "rd-btn", "Hela bilden"); full.type = "button"; full.onclick = () => { Object.assign(c, { l: 0, t: 0, r: 1, b: 1 }); draw(); fit(); };
   const other = el("button", "rd-btn", "📷 Ny bild"); other.type = "button"; other.onclick = () => showSnap();
   row.append(go, full, other);
   out.append(head, box, row);
-  draw();
+  draw(); fit(false);
+  const ro = new ResizeObserver(() => { if (!box.isConnected) return ro.disconnect(); if (!frame.classList.contains("drag")) fit(false); }); ro.observe(box);
 }
 // Hur snett är textraderna? Provar vinklar och tar den där bläcket samlas tydligast i vågräta rader (0 = rakt eller osäkert)
 function snapSkew(img, sx, sy, sw, sh) {
@@ -472,6 +498,16 @@ function snapLines(P, M) {
     const hit = out.some(q => { const ox = Math.min(q.x2, l.x2) - Math.max(q.x1, l.x1), oy = Math.min(q.b[3], l.b[3]) - Math.max(q.b[1], l.b[1]); return q.val !== l.val && ox > 0 && oy > 0 && ox * oy > 0.4 * (l.x2 - l.x1) * (l.b[3] - l.b[1]); });
     if (!hit) out.push(l);
   }
+  // "1." eller "a)" långt till vänster om sin text hör ihop med raden: då läser AI:n dem tillsammans
+  for (const m of out.slice()) {
+    if (m.x2 - m.x1 > m.h * 3.2 || m.bits.length > 5) continue;
+    const y = m.curve.k[0], q = out.filter(l => l !== m && l.val === m.val && l.x1 > m.x2 && l.x1 - m.x2 < m.h * 2.4 && l.x2 - l.x1 > m.x2 - m.x1 && Math.min(l.h, m.h) > Math.max(l.h, m.h) * 0.55 && Math.abs(snapY(l.curve, l.x1) - y) < m.h * 0.35).sort((a, b) => a.x1 - b.x1)[0];
+    if (!q || out.some(l => l !== m && l.x2 <= m.x1 && m.x1 - l.x2 < m.h * 2.4 && Math.abs(snapY(l.curve, l.x2) - y) < m.h * 0.35)) continue;
+    q.bits.push(...m.bits); q.x1 = m.x1; const w = q.x2 - q.x1; q.up = Math.max(q.up, m.up); q.dn = Math.max(q.dn, m.dn);
+    const ok = [snapY(q.curve, q.x1), snapY(q.curve, (q.x1 + q.x2) / 2), snapY(q.curve, q.x2)];
+    q.curve = Math.abs(q.curve.k[2]) < 0.5 ? { k: [ok[1], (ok[2] - ok[1]), 0], mx: (q.x1 + q.x2) / 2, r: w / 2 } : q.curve;
+    q.b = [q.x1, Math.min(q.b[1], m.b[1]), q.x2, Math.max(q.b[3], m.b[3])]; out.splice(out.indexOf(m), 1);
+  }
   // Skräp: är det väldigt många rader behålls de som liknar text mest (AI:n sorterar bort resten)
   return snapOrder(out.slice(0, 200));
 }
@@ -546,13 +582,10 @@ function snapLayout(lines, blocks, skip, M, W) {
     l.em = Math.max(6, Math.min(l.up / m.up, top / plain.up * 1.03, (l.up + l.dn) / (m.up + m.dn) * 1.15)); l.base = snapY(l.curve, (l.x1 + l.x2) / 2);
     l.heavy = snapStroke(M, W, l);
   }
+  for (let i = 0; i < out.length; i++) { snapRows(out[i]); const parts = snapItems(out[i]); if (parts) { out.splice(i, 1, ...parts); i--; } }
   const heavy = all.length ? snapMid(all.map(l => l.heavy)) : 1, unread = lines.filter(l => !used.has(l.n) && !skip.has(l.n));
   const inside = (l, b, own) => { const ox = Math.min(l.x2, b[2]) - Math.max(l.x1, b[0]), oy = Math.min(l.b[3], b[3]) - Math.max(l.b[1], b[1]); return ox > (l.x2 - l.x1) * 0.4 && oy > (l.b[3] - l.b[1]) * own; };
   for (const bl of out) {
-    // Två bitar på samma rad (stort mellanrum) räknas som en rad
-    bl.rows = [];
-    for (const l of bl.lines) { const r = bl.rows.find(q => Math.abs(q[0].base - l.base) < l.h * 0.6); if (r) r.push(l); else bl.rows.push([l]); }
-    bl.rows.sort((a, b) => a[0].base - b[0].base);
     bl.b = [Math.min(...bl.lines.map(l => l.b[0])), Math.min(...bl.lines.map(l => l.b[1])), Math.max(...bl.lines.map(l => l.b[2])), Math.max(...bl.lines.map(l => l.b[3]))];
     bl.em = snapMid(bl.lines.map(l => l.em));
     const n = bl.rows.length; bl.step = n > 1 ? (bl.rows[n - 1][0].base - bl.rows[0][0].base) / (n - 1) : bl.em * 1.25;
@@ -562,7 +595,86 @@ function snapLayout(lines, blocks, skip, M, W) {
   }
   // Nästan samma storlek på sidan är samma storlek
   const ems = out.map(b => b.em); out.forEach((b, i) => { b.em = snapMid(ems.filter(v => Math.abs(v / ems[i] - 1) < 0.14)); });
+  snapColumns(out, M, W);
   return out;
+}
+// Två bitar på samma rad (stort mellanrum) räknas som en rad
+function snapRows(bl) {
+  bl.rows = [];
+  for (const l of bl.lines) { const r = bl.rows.find(q => Math.abs(q[0].base - l.base) < l.h * 0.6); if (r) r.push(l); else bl.rows.push([l]); }
+  bl.rows.sort((a, b) => a[0].base - b[0].base); bl.rows.forEach(r => r.sort((a, b) => a.x1 - b.x1));
+}
+// Punktlistor och numrerade listor: "• ", "1. ", "a) " i början av raden
+const SN_DOT = /^\s*([•●▪■◦○‣∙·*\-–—])\s+(?=\S)/, SN_MARK = /^\s*([•●▪■◦○‣∙·*\-–—]|\(?\d{1,2}[.):]|\(?[a-zA-Z][.)])\s+(?=\S)/;
+const snapRowText = r => r.map(l => l.t).join(" ");
+// Flera punkter i samma stycke: dela upp dem, om översättningen går att dela på samma ställen
+function snapItems(bl) {
+  if (bl.rows.length < 2 || !bl.sv) return null;
+  const at = bl.rows.map((r, i) => SN_MARK.test(snapRowText(r)) ? i : -1).filter(i => i >= 0);
+  if (at.length < 2 || at[0] !== 0) return null;
+  const dot = SN_DOT.test(snapRowText(bl.rows[0]));
+  const sv = bl.sv.split(dot ? /(?:^|\s+)(?=[•●▪■◦○‣∙·*\-–—]\s+\S)/ : /(?:^|\s+)(?=\(?(?:\d{1,2}[.):]|[a-zA-Z][.)])\s+\S)/).map(s => s.trim()).filter(Boolean);
+  if (sv.length !== at.length) return null;
+  return at.map((a, i) => ({ sv: sv[i], lines: bl.rows.slice(a, at[i + 1] ?? bl.rows.length).flat() }));
+}
+// Var raden delar sig mellan punkten/siffran och texten (x för texten), mätt i bilden
+// Finns punkten eller siffran kvar i bilden strax till vänster om raden?
+function snapLeft(M, W, l) {
+  const y0 = snapY(l.curve, l.x1), a = Math.max(0, Math.round(l.x1 - l.em * 2.4)), z = Math.round(l.x1 - l.em * 0.2); let n = 0;
+  for (let y = Math.max(0, Math.round(y0 - l.em * 0.72)); y < y0; y++) for (let x = a; x < z; x++) if (M[y * W + x] === l.val) n++;
+  return n > l.em * l.em * 0.02;
+}
+function snapGap(l) {
+  const bs = l.bits.slice().sort((a, b) => a[0] - b[0]); let x = bs[0][2];
+  for (const b of bs) { if (b[0] - x > l.h * 0.3) return b[0] - l.x1 < l.em * 3.2 ? { x: b[0], end: x } : null; x = Math.max(x, b[2]); }
+  return null;
+}
+// Vänsterkanterna: det som står under vartannat ska börja exakt under vartannat, precis som i originalet.
+// tx = där texten börjar, mx = där punkten eller siffran börjar
+function snapColumns(out, M, W) {
+  for (const b of out) {
+    const l = b.rows[0][0], txt = snapRowText(b.rows[0]), m = txt.match(SN_MARK), own = b.rows[0].length > 1 && SN_MARK.test(l.t + " x");
+    b.mark = b.kind = null; b.mx = b.b[0]; b.tx = b.b[0]; b.txt = b.sv;
+    if (m || own) {
+      let g = own ? { x: b.rows[0][1].x1 } : snapGap(l);
+      if (!own && g && Math.abs((g.end - l.x1) / l.em - snapMetric(m[1]).w) > 0.45) g = null;   // mellanrummet var mellan två ord
+      b.txt = b.sv.replace(SN_MARK, "");
+      const q = m ? m[1] : l.t.trim(); b.kind = /\d/.test(q) ? "n" : /[a-z]/i.test(q) ? "l" : "d";
+      if (!own && snapLeft(M, W, l)) continue;   // punkten eller siffran syns redan i bilden
+      b.mark = m ? m[1] : l.t.trim(); b.mx = l.x1; b.tx = g ? g.x : l.x1 + snapMetric(b.mark + " n").w * l.em - snapMetric("n").w * l.em;
+      b.txt = b.sv.replace(SN_MARK, "");
+    } else if (SN_DOT.test(b.sv) || SN_MARK.test(b.sv) && snapLeft(M, W, l)) b.txt = b.sv.replace(SN_MARK, "");   // punkten sitter kvar i bilden
+    if (!b.mark) {
+      // En punkt som AI:n inte skrev ut men som räknats in i raden: låt den vara kvar i bilden
+      const g = snapGap(l), first = g && l.bits.filter(q => q[2] <= g.end);
+      if (first?.length === 1) { const q = first[0], w = q[2] - q[0], h = q[3] - q[1], y = snapY(l.curve, q[0]); if (w < l.em * 0.6 && h < l.em * 0.5 && w > h * 0.5 && y - q[3] > l.em * 0.06 && q[4] > w * h * 0.5) { l.bits = l.bits.filter(v => v !== q); l.x1 = g.x; b.b[0] = Math.min(...b.lines.map(v => v.x1)); b.mx = b.tx = b.b[0]; } }
+    }
+  }
+  // "1 Hola", "2 Adiós": siffror utan punkt är en lista om de följer på varandra
+  const num = b => !b.mark && b.sv ? Number((snapRowText(b.rows[0]).match(/^(\d{1,2})\s+\p{L}/u) || [])[1] || 0) : 0, ns = out.map(num);
+  out.forEach((b, i) => {
+    if (!ns[i] || !out.some((o, j) => Math.abs(ns[j] - ns[i]) === 1 && ns[j] && Math.abs(o.b[0] - b.b[0]) < b.em)) return;
+    const l = b.rows[0][0], g = snapGap(l); if (!g || Math.abs((g.end - l.x1) / l.em - snapMetric(String(ns[i])).w) > 0.4 || !new RegExp("^" + ns[i] + "\\s").test(b.sv)) return;
+    b.mark = String(ns[i]); b.kind = "n"; b.mx = l.x1; b.tx = g.x; b.txt = b.sv.replace(/^\d+\s+/, "");
+  });
+  const cols = [];
+  for (const b of out.filter(q => !q.unsure).sort((p, q) => p.b[1] - q.b[1])) {
+    let best = null, bd = 1e9;
+    for (const c of cols) { const o = c[c.length - 1], d = Math.abs(o.tx - b.tx), e = Math.max(o.em, b.em); if (d < e * (o.kind === b.kind ? 0.8 : o.kind && b.kind ? 0 : 0.45) && e < Math.min(o.em, b.em) * 1.3 && b.b[1] - o.b[3] < e * 8 && d < bd) { bd = d; best = c; } }
+    if (best) best.push(b); else cols.push([b]);
+  }
+  // Rak lodrät linje – eller lätt lutande om hela sidan lutar på fotot
+  const line = (c, key) => {
+    const ys = c.map(b => b.b[1]), xs = c.map(b => b[key]), sl = [];
+    for (let i = 0; i < c.length; i++) for (let j = i + 1; j < c.length; j++) if (ys[j] - ys[i] > 1) sl.push((xs[j] - xs[i]) / (ys[j] - ys[i]));
+    let k = c.length > 3 && sl.length ? snapMid(sl) : 0; if (Math.abs(k * (Math.max(...ys) - Math.min(...ys))) < c[0].em * 0.5 || Math.abs(k) > 0.03) k = 0;
+    const m = snapMid(xs.map((x, i) => x - k * ys[i])); c.forEach((b, i) => { b[key] = m + k * ys[i]; });
+  };
+  for (const c of cols) {
+    if (c.length < 2) continue;
+    line(c, "tx"); const ms = c.filter(b => b.mark); if (ms.length > 1) line(ms, "mx");
+    const tl = snapMid(c.map(b => b.tilt)); c.forEach(b => { b.col = c; b.tilt = tl; });
+  }
 }
 // Målar över bokstäverna (och bara dem) med pappret bakom, så att skuggor, linjer och färgade rutor blir kvar.
 function snapErase(cv, P, M, blocks) {
@@ -596,7 +708,7 @@ function snapErase(cv, P, M, blocks) {
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
         const o = (Y1 + y) * W + X1 + x; if (a[y * w + x] || M[o]) continue;
         const j = (((y + cs / 2) / cs | 0) * gw + ((x + cs / 2) / cs | 0)) * 4, n = S1[j + 3], mean = (S1[j] * 77 + S1[j + 1] * 150 + S1[j + 2] * 29) / 256 / n;
-        if ((P.g[o] - mean) * side < -1) continue;
+        if ((P.g[o] - mean) * side < -7) continue;
         S[j] += px[o * 4]; S[j + 1] += px[o * 4 + 1]; S[j + 2] += px[o * 4 + 2]; S[j + 3]++;
       }
       let full = 0; for (let j = 3; j < S.length; j += 4) if (S[j] >= 3) { S[j - 3] /= S[j]; S[j - 2] /= S[j]; S[j - 1] /= S[j]; S[j] = 1; full++; } else S[j] = 0;
@@ -648,7 +760,7 @@ function snapPicEl(src, W, H, label) {
   // Textlagret är lika stort som bildens pixlar och skalas till den storlek bilden visas i
   const fit = () => { const w = pic.clientWidth; if (w) layer.style.transform = `scale(${w / W})`; };
   new ResizeObserver(fit).observe(pic); fit();
-  pic._layer = layer;
+  pic._layer = layer; snapTouch(pic, layer);
   return pic;
 }
 function snapResult(out, cv, data, r, P, M, lines) {
@@ -678,7 +790,7 @@ function snapResult(out, cv, data, r, P, M, lines) {
   const crop = el("button", "rd-btn", "✂️ Ändra kanterna"); crop.type = "button"; crop.onclick = () => snapCrop();
   const again = el("button", "rd-btn", "📷 Nytt foto"); again.type = "button"; again.onclick = () => showSnap();
   row.append(save, crop, again);
-  out.replaceChildren(fig(A, "Originalet", `Tryck på ett ord på ${lang}, eller markera text direkt i bilden`), fig(B, "På svenska", "Samma bild, översatt. Texten går att markera och kopiera"));
+  out.replaceChildren(fig(A, "Originalet", matchMedia("(any-pointer: coarse)").matches ? "Dra med fingret för att markera, tryck på ett ord för att slå upp det. Bläddra med två fingrar." : `Tryck på ett ord på ${lang}, eller markera text direkt i bilden`), fig(B, "På svenska", "Samma bild, översatt. Texten går att markera och kopiera"));
   if (r.cut) out.append(el("p", "sn-note", "Det var så mycket text att den sista delen inte kom med. Rama in en mindre del i taget."));
   // Det som inte går att lägga på bilden säkert visas som text i stället för att hamna ovanpå något annat
   const rest = [...blocks.filter(b => b.unsure).map(b => ({ t: b.lines.map(l => l.t).join(" "), sv: b.sv })), ...(r.extra || [])].filter(q => q.t);
@@ -712,7 +824,7 @@ function snapSwedish(layer, sure, blocks, W, H) {
   const m = Math.round(W * 0.012);
   for (const bl of sure) {
     if (!bl.sv) continue;
-    const [x1, y1, x2, y2] = bl.b, one = bl.rows.length === 1;
+    const x1 = bl.tx, [, y1, x2, y2] = bl.b, one = bl.rows.length === 1;
     // Ledig plats till höger och nedåt, fram till nästa textblock
     let maxR = W - m, maxB = H - m, minL = m;
     for (const o of blocks) {
@@ -725,13 +837,15 @@ function snapSwedish(layer, sure, blocks, W, H) {
       if (vx && o0.base > lz.base && snapY(o0.curve, xx) > snapY(lz.curve, xx) + bl.em * 0.4) maxB = Math.min(maxB, y1 + (snapY(o0.curve, xx) - o0.up) - (snapY(l0.curve, xx) - l0.up) - bl.em * 0.05);
     }
     const ls = bl.rows.map(q => q[0].x1), cs = bl.rows.map(q => (q[0].x1 + q[q.length - 1].x2) / 2), spread = a => Math.max(...a) - Math.min(...a);
-    const center = one ? Math.abs((x1 + x2) / 2 - W / 2) < W * 0.04 && x1 > W * 0.12 : spread(cs) < bl.em * 0.8 && spread(ls) > bl.em * 1.2;
-    const d = el("div", "sn-svb" + (center ? " mid" : ""), bl.sv);
+    const center = !bl.mark && !bl.col && (one ? Math.abs((x1 + x2) / 2 - W / 2) < W * 0.04 && x1 > W * 0.12 : spread(cs) < bl.em * 0.8 && spread(ls) > bl.em * 1.2);
+    const d = el("div", "sn-svb" + (center ? " mid" : ""), bl.txt);
     d.style.color = bl.color;
     let left = x1, width = x2 - x1;
     if (one) { if (center) { const half = Math.min(maxR - (x1 + x2) / 2, (x1 + x2) / 2 - minL); left = (x1 + x2) / 2 - half; width = half * 2; } else width = Math.max(width, maxR - x1); }
     else width = Math.max(width, Math.min(maxR - x1, width * 1.06));
     d.style.left = left + "px"; d.style.width = width + "px";
+    let mk = null;
+    if (bl.mark) { mk = el("div", "sn-svb", bl.mark + " "); mk._mark = true; mk.style.color = bl.color; mk.style.left = bl.mx + "px"; mk.style.whiteSpace = "pre"; mk.style.fontWeight = bl.bold ? 700 : 400; layer.append(mk); }
     layer.append(d);
     d.style.fontWeight = bl.bold ? 700 : 400;
     const ratio = Math.max(1.12, Math.min(1.7, bl.step / bl.em)), room = Math.max(bl.em * 1.15, Math.min(maxB - y1, one ? bl.em * 3 : (y2 - y1) * 1.2));
@@ -746,8 +860,19 @@ function snapSwedish(layer, sure, blocks, W, H) {
     while (size > low && !okBox()) { size *= 0.96; set(); }
     // Samma grundlinje som originalets första rad (Arial: 0,905 upp och 0,212 ner)
     const y0 = snapY(bl.rows[0][0].curve, bl.rows[0][0].x1);
-    if (Math.abs(bl.tilt) > 0.004) { d.style.transformOrigin = "0 0"; d.style.transform = `rotate(${bl.tilt}rad)`; }
-    d.style.top = y0 - (bl.em - size) * 0.4 - (size * ratio - size * 1.117) / 2 - size * 0.905 + "px";
+    bl.put = s => {
+      size = s; set();
+      for (const q of mk ? [d, mk] : [d]) {
+        q.style.fontSize = d.style.fontSize; q.style.lineHeight = d.style.lineHeight;
+        if (Math.abs(bl.tilt) > 0.004) { q.style.transformOrigin = "0 0"; q.style.transform = `rotate(${bl.tilt}rad)`; }
+        q.style.top = y0 - (bl.em - size) * 0.4 - (size * ratio - size * 1.117) / 2 - size * 0.905 + "px";
+      }
+    };
+    bl.size = size; bl.put(size);
+  }
+  // Punkterna i en lista får samma storlek
+  for (const c of new Set(sure.map(b => b.col).filter(Boolean))) {
+    const q = c.filter(b => b.put), s = Math.min(...q.map(b => b.size)); if (q.length > 1 && s > snapMid(q.map(b => b.size)) * 0.8) q.forEach(b => b.put(s));
   }
 }
 function snapSaveTapped() {
@@ -799,21 +924,120 @@ function snapFull(node, ratio) {
 function snapFullClose() { document.querySelector(".sn-full")?._close?.(); }
 
 // ---------- Markerad text: översätt, lyssna, kopiera, gör kort ----------
+// Med fingret markerar appen själv (mobilens egen markering kräver långtryck och hoppar lätt). Börja dra var som helst i bilden.
+let SNM = null;   // { layer, box (de blå fälten), text }
+let snapHad = false, snapEnd = 0;
+function snapUnmark() { if (!SNM) return; SNM.box.remove(); SNM = null; document.querySelector(".sn-sel")?.remove(); }
+function snapTouch(pic, layer) {
+  const pts = new Map(); let st = null, chars = null, run = 0, mid = null;
+  const scroller = () => {   // det som faktiskt bläddras runt bilden (helskärmen, appens sida eller hela dokumentet)
+    const pan = pic.closest(".sn-pan"); if (pan) return pan;
+    for (let e = pic.parentElement; e && e !== document.body; e = e.parentElement) if (e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY)) return e;
+    return document.scrollingElement;
+  };
+  // Alla bokstävers plats, i förhållande till bilden (räknas ut när man börjar dra)
+  const measure = () => {
+    const p = pic.getBoundingClientRect(), g = document.createRange(); chars = [];
+    for (const line of layer.querySelectorAll(".sn-line, .sn-svb")) {
+      const w = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+      for (let n = w.nextNode(); n; n = w.nextNode()) for (let i = 0; i < n.length; i++) {
+        if (n.data[i] === "\n") continue;
+        g.setStart(n, i); g.setEnd(n, i + 1); const q = g.getBoundingClientRect(); if (!q.width) continue;
+        chars.push({ line, ch: n.data[i], x1: (q.left - p.left) / p.width, x2: (q.right - p.left) / p.width, y1: (q.top - p.top) / p.width, y2: (q.bottom - p.top) / p.width });
+      }
+    }
+  };
+  // Närmaste bokstav: höjdled väger tyngst, så att man hamnar på raden man pekar på
+  const near = (x, y) => {
+    const p = pic.getBoundingClientRect(), u = (x - p.left) / p.width, v = (y - p.top) / p.width; let best = 0, bd = 1e9;
+    chars.forEach((c, i) => { const dx = Math.max(c.x1 - u, u - c.x2, 0), my = (c.y1 + c.y2) / 2, dy = Math.max(0, Math.abs(v - my) - (c.y2 - c.y1) * 0.3), d = dx + dy * 4; if (d < bd) { bd = d; best = i; } });
+    return best;
+  };
+  const show = () => {
+    run = 0; if (!st?.on || !chars.length) return;
+    let a = near(st.x0, st.y0), b = near(st.x, st.y); if (a > b) [a, b] = [b, a];
+    // Hela ord
+    const gap = i => !chars[i] || /\s/.test(chars[i].ch);
+    while (a > 0 && !gap(a - 1) && chars[a - 1].line === chars[a].line) a--;
+    while (b < chars.length - 1 && !gap(b + 1) && chars[b + 1].line === chars[b].line) b++;
+    const p = pic.clientWidth / pic.clientHeight, fields = []; let txt = "", f = null;
+    for (let i = a; i <= b; i++) {
+      const c = chars[i], prev = i > a ? chars[i - 1] : null;
+      if (prev && prev.line !== c.line) txt += prev.line._mark ? "" : "\n";
+      txt += c.ch;
+      if (f && prev.line === c.line && Math.abs(c.y1 - f.y1) < (c.y2 - c.y1) * 0.12 && c.x1 >= f.x1) { f.x2 = Math.max(f.x2, c.x2); } else fields.push(f = { x1: c.x1, x2: c.x2, y1: c.y1, y2: c.y2 });
+    }
+    if (!SNM) { SNM = { layer, box: el("div", "sn-marks") }; pic.append(SNM.box); }
+    SNM.text = txt;
+    SNM.box.replaceChildren(...fields.map(q => { const d = el("i"); d.style.left = q.x1 * 100 + "%"; d.style.width = (q.x2 - q.x1) * 100 + "%"; d.style.top = q.y1 * p * 100 + "%"; d.style.height = (q.y2 - q.y1) * p * 100 + "%"; return d; }));
+    // Nära skärmens kant: bläddra vidare medan man markerar
+    const s = scroller(), top = s.classList.contains("sn-pan") ? 30 : 96, low = innerHeight - 70, v = st.y < top ? -9 : st.y > low ? 9 : 0;
+    if (v) { const o = s.scrollTop; s.scrollTop += v; st.y0 -= s.scrollTop - o; if (s.scrollTop !== o) run = requestAnimationFrame(show); }
+  };
+  const center = () => { const v = [...pts.values()]; return { x: (v[0].x + v[1].x) / 2, y: (v[0].y + v[1].y) / 2 }; };
+  pic.addEventListener("pointerdown", e => {
+    pic.classList.toggle("fing", e.pointerType === "touch");
+    if (e.pointerType !== "touch") return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 1) st = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, on: false };
+    else { if (st?.on) snapUnmark(); st = null; if (pts.size === 2) mid = center(); }
+  });
+  const move = e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 2 && mid) { const c = center(), s = scroller(); s.scrollTop -= c.y - mid.y; s.scrollLeft -= c.x - mid.x; mid = c; return; }
+    if (!st || e.pointerId !== st.id) return;
+    st.x = e.clientX; st.y = e.clientY;
+    if (!st.on) {
+      if (Math.hypot(st.x - st.x0, st.y - st.y0) < 9) return;
+      st.on = true; snapUnmark(); getSelection().removeAllRanges(); rdClosePop(); measure();
+      try { pic.setPointerCapture(e.pointerId); } catch { /* fingret är redan släppt */ }
+    }
+    if (!run) run = requestAnimationFrame(show);
+  };
+  const up = e => {
+    if (!pts.delete(e.pointerId)) return;
+    if (pts.size < 2) mid = null;
+    if (!st || e.pointerId !== st.id) return;
+    if (st.on) { if (run) { cancelAnimationFrame(run); show(); cancelAnimationFrame(run); run = 0; } snapEnd = Date.now(); if (SNM) { const txt = snapClean(SNM.text); if (txt) snapSelBar(txt, layer.classList.contains("orig")); else snapUnmark(); } }
+    st = null;
+  };
+  pic.addEventListener("pointermove", move); pic.addEventListener("pointerup", up); pic.addEventListener("pointercancel", up);
+  pic.addEventListener("contextmenu", e => { if (pic.classList.contains("fing")) e.preventDefault(); });
+}
+// Är något markerat tar nästa tryck bara bort markeringen – det slår inte upp ett ord och öppnar inte bilden
+document.addEventListener("pointerdown", e => { snapHad = !!SNM || !!snapSelText(); }, true);
+document.addEventListener("click", e => {
+  if (e.target.closest?.(".sn-sel")) return;
+  const pic = e.target.closest?.(".sn-pic, .sn-pan"), just = Date.now() - snapEnd < 350;
+  if (just && SNM && pic) { e.stopPropagation(); e.preventDefault(); return; }
+  if (!snapHad) return;
+  snapHad = false;
+  if (!SNM && snapSelText()) return;          // musen har precis markerat något nytt
+  snapUnmark(); document.querySelector(".sn-sel")?.remove();
+  if (pic) { e.stopPropagation(); e.preventDefault(); }
+}, true);
+const snapClean = s => s.replace(/-\s*\n\s*/g, "").replace(/\s+/g, " ").trim();
 function snapSelText() {
   const s = getSelection();
   if (!s || s.isCollapsed || !s.rangeCount) return "";
   const n = s.anchorNode, e = n && (n.nodeType === 1 ? n : n.parentElement);
-  return e?.closest?.(".sn-layer") ? s.toString().replace(/-\s*\n\s*/g, "").replace(/\s+/g, " ").trim() : "";
+  return e?.closest?.(".sn-layer") ? snapClean(s.toString()) : "";
 }
 let snapSelT = 0;
 document.addEventListener("selectionchange", () => {
   clearTimeout(snapSelT);
   snapSelT = setTimeout(() => {
     const txt = snapSelText(), old = document.querySelector(".sn-sel");
+    if (SNM) { if (!txt) return; snapUnmark(); }
     if (!txt) { if (old && !old.matches(":hover, :focus-within")) old.remove(); return; }
     if (old?._txt === txt) return;
-    old?.remove();
-    const orig = !!getSelection().anchorNode.parentElement.closest(".sn-layer.orig");
+    snapSelBar(txt, !!getSelection().anchorNode.parentElement.closest(".sn-layer.orig"));
+  }, 250);
+});
+// Rutan längst ner med det man kan göra med markeringen
+function snapSelBar(txt, orig) {
+    document.querySelector(".sn-sel")?.remove();
     const bar = el("div", "sn-sel"); bar._txt = txt;
     const info = el("p", "", txt.length > 90 ? txt.slice(0, 88) + "…" : txt), row = el("div", "sn-sel-row");
     bar.onpointerdown = e => { if (e.target.closest("button")) e.preventDefault(); };   // behåll markeringen
@@ -830,16 +1054,15 @@ document.addEventListener("selectionchange", () => {
     }).className = "add";
     if (orig) btn("🔊", () => speak(txt.slice(0, 300), 0.9)).setAttribute("aria-label", "Lyssna");
     btn("📋 Kopiera", async () => { try { await navigator.clipboard.writeText(txt); toast("📋 Kopierat"); } catch { document.execCommand("copy"); } });
-    btn("✕", () => { getSelection().removeAllRanges(); bar.remove(); }).setAttribute("aria-label", "Stäng");
+    btn("✕", () => { getSelection().removeAllRanges(); snapUnmark(); bar.remove(); }).setAttribute("aria-label", "Stäng");
     bar.append(info, row); document.body.append(bar);
-  }, 250);
-});
+}
 (function snapHooks() {
   const prev = typeof klViewChange === "function" ? klViewChange : null;
   window.klViewChange = function (name) {
     if (prev) prev(name);
     if (name === "snap") return;
-    snapFullClose(); document.querySelector(".sn-sel")?.remove();
+    snapFullClose(); snapUnmark(); document.querySelector(".sn-sel")?.remove();
     if (SN?.url) URL.revokeObjectURL(SN.url);
     SN = null;
   };
