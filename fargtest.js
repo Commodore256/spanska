@@ -285,59 +285,85 @@ function tstLigaFavFix() {
   const f = tstRealFavs();
   if (f.some(x => x.id === "fn:liga")) save("app.favs", f.filter(x => x.id !== "fn:liga"));
 }
+// Nivåstigen (prototyp F): fyra nivåer på en slinga, din lyser och den gula linjen visar hur långt du har kommit
+const TST_PATH = ["M18 70 C70 70 70 22 122 22", "M122 22 C174 22 174 70 226 70", "M226 70 C278 70 278 22 336 22"];
+const TST_PATH_XY = [[18, 70], [122, 22], [226, 70], [336, 22]];
+function tstLevelPath(N) {
+  const from = Math.max(1, N.lvl - 2), at = N.lvl - from;   // nivå 1 och 2 ligger först, sedan är du alltid på tredje pricken
+  const box = el("div", "tst-stig");
+  const head = el("div", "tst-stig-h");
+  head.append(el("b", "", `Nivå ${N.lvl}`), el("small", "", `${N.left} XP till nivå ${N.lvl + 1}`));
+  const seg = TST_PATH.map((d, i) => {
+    const pct = i < at ? 100 : i === at ? N.pct : 0;
+    return pct ? `<path class="tst-stig-on" d="${d}" pathLength="100" stroke-dasharray="${pct} 200"/>` : "";
+  }).join("");
+  const dots = TST_PATH_XY.map(([x, y], i) => {
+    const n = from + i, cls = i < at ? "done" : i === at ? "now" : "next", r = i === at ? 20 : 14;
+    return `<g class="tst-stig-n ${cls}">${i === at ? `<circle class="tst-stig-glow" cx="${x}" cy="${y}" r="26"/>` : ""}<circle cx="${x}" cy="${y}" r="${r}"/><text x="${x}" y="${y}" dy=".36em" text-anchor="middle">${n}</text></g>`;
+  }).join("");
+  const map = el("div", "tst-stig-map");
+  map.innerHTML = `<svg viewBox="-10 -6 374 108" role="img" aria-label="Du är på nivå ${N.lvl} och har kommit ${N.pct} procent på väg mot nivå ${N.lvl + 1}">${TST_PATH.map(d => `<path class="tst-stig-bg" d="${d}"/>`).join("")}${seg}${dots}</svg>`;
+  box.append(head, map, el("small", "tst-stig-f", "Du är här. Rätt svar ger XP."));
+  return box;
+}
+// Framsteg-sidan (prototyp H): rutor i olika storlekar. Rutor med kant nertill går att trycka på, platta rutor visar bara siffror.
 function tstProgressPanel(wrap, home) {
   goBack = fgClose;
   const head = el("div", "fg-phead");
   const back = el("button", "fg-back", "‹ Tillbaka"); back.type = "button"; back.onclick = fgClose;
   head.append(back, el("h2", "", "📈 Framsteg"));
-  wrap.append(head);
   const N = tstNums(), t = typeof getTotals === "function" ? getTotals() : {};
-  // Det stora kortet: nivån och siffrorna
-  const big = el("div", "tst-pbig");
-  const ring = tstRing("tst-lvl lg", N.pct); ring.querySelector("b").textContent = N.lvl;
-  const tx = el("div", "tst-pbig-tx");
-  tx.append(el("b", "", `Nivå ${N.lvl}`), el("small", "", `${N.xp} XP · ${N.left} XP kvar till nivå ${N.lvl + 1}`));
-  const bar = el("div", "tst-pbar"), fill = el("i"); bar.append(fill); tx.append(bar);
-  requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = N.pct + "%"; }));
-  const tiles = el("div", "tst-ptiles");
-  [["📚", typeof studiedCount === "function" ? studiedCount() : 0, "kort övade"], ["🏆", typeof masteredCount === "function" ? masteredCount() : 0, "fullt inlärda"],
-   ["🔥", N.streak, "dagar i rad"], ["⭐", Math.max(t.bestStreak || 0, N.streak), "bästa streak"]].forEach(([ic, v, label], i) => {
-    const d = el("div", "tst-ptile"); d.style.setProperty("--i", i);
-    const num = el("b", "", "0");
-    d.append(el("span", "", ic), num, el("small", "", label));
-    tiles.append(d);
-    if (typeof countUp === "function") countUp(num, v); else num.textContent = v;
-  });
-  big.append(ring, tx, tiles);
-  wrap.append(big);
-  // Raderna
-  const list = el("div", "fg-list");
-  const unlocked = typeof unlockedAch === "function" ? Object.keys(unlockedAch()).length : 0;
-  const rows = [
-    { icon: "🎯", name: "Dagsmål", c: "#2f9e44", d: `${Math.min(N.n, N.goal)} av ${N.goal} kort idag – tryck för att ändra`, run: () => { view.querySelector("#btnGoal")?.click(); fgRender(); } },
-    typeof dailyOpen === "function" && { icon: "🔥", name: "Dagliga belöningar", c: "#e8590c", dot: N.claim,
-      d: N.claim ? `${N.streak} ${N.streak === 1 ? "dag" : "dagar"} i rad · en belöning väntar!` : `${N.streak} ${N.streak === 1 ? "dag" : "dagar"} i rad – öva varje dag för belöningar`, run: () => dailyOpen() },
-    { fn: "time", d: `${tstDur(N.sec)} idag – tryck för diagrammet` },
-    { fn: "ach", d: `${unlocked} av ${typeof ACHIEVEMENTS !== "undefined" ? ACHIEVEMENTS.length : "?"} märken · XP per dag` },
-  ].filter(Boolean);
-  rows.forEach((r, i) => {
-    const f = r.fn ? FG_FN[r.fn] : null;
-    if (r.fn && !fgFnOk(r.fn)) return;
-    const w = el("div", "fg-row-w");
-    const b = el("button", "fg-row"); b.type = "button";
-    fgPaint(b, r.fn ? "fn:" + r.fn : "tst:" + r.name, f ? f.c : r.c); b.style.setProperty("--i", i);
-    b.innerHTML = `<span class="fg-ic" aria-hidden="true"></span><span class="fg-tx"><b></b><small></small></span>`;
-    b.querySelector(".fg-ic").textContent = f ? f.icon : r.icon;
-    b.querySelector("b").textContent = f ? f.name : r.name;
-    b.querySelector("small").textContent = r.d || (f ? f.d() : "");
-    if (r.dot) b.append(el("span", "fg-dot"));
-    b.onclick = () => (f ? f.run() : r.run());
-    w.append(b);
-    if (f) w.append(fgStar({ id: "fn:" + r.fn, name: f.name, icon: f.icon }));
-    else b.classList.add("tst-nostar");
-    list.append(w);
-  });
-  wrap.append(list);
+  const grid = el("div", "tst-bento");
+  let k = 0;
+  const tile = (cls, run, label) => {
+    const b = el(run ? "button" : "div", "tst-b " + cls); b.style.setProperty("--i", k++);
+    if (run) { b.type = "button"; b.setAttribute("aria-label", label); b.onclick = () => { tstSfx("tap"); run(); }; }
+    grid.append(b);
+    return b;
+  };
+  const pair = (big, small) => { const s = el("span", "tst-b-tx"); s.append(el("b", "", big), el("small", "", small)); return s; };
+  // Nivån
+  tile("b-lvl").append(tstLevelPath(N));
+  // Streaken
+  const best = Math.max(t.bestStreak || 0, N.streak);
+  const fire = tile("b-fire" + (N.n ? "" : " cold"));
+  fire.innerHTML = TST_FLAME;
+  const num = el("b", "", "0");
+  fire.append(num, el("span", "", N.streak === 1 ? "dag i rad" : "dagar i rad"), el("small", "", N.n || !N.streak ? `bästa: ${best}` : "Öva idag för att behålla den"));
+  if (typeof countUp === "function") countUp(num, N.streak); else num.textContent = N.streak;
+  // Dagsmålet
+  const n = Math.min(N.n, N.goal), done = N.n >= N.goal;
+  const goal = tile("b-goal" + (done ? " is-full" : ""), () => { view.querySelector("#btnGoal")?.click(); fgRender(); }, `Dagsmål: ${n} av ${N.goal} kort idag. Tryck för att ändra målet`);
+  const gt = el("span", "tst-b-row"); gt.append(el("b", "", "Dagsmål"), el("b", "", `${n}/${N.goal}`));
+  const bar = el("span", "tst-b-bar"), fill = el("i"); bar.append(fill); fill.style.width = Math.round(100 * n / Math.max(1, N.goal)) + "%";
+  goal.append(gt, bar, el("small", "", done ? "Klart för idag!" : "tryck för att ändra"));
+  // Belöningen
+  if (typeof dailyOpen === "function") {
+    const g = tile("b-gift" + (N.claim ? " ready" : ""), () => dailyOpen(), N.claim ? "Belöning: öppna" : "Dagliga belöningar");
+    g.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="18" height="12" rx="2" class="gf"/><path d="M3 13h18M12 9v12"/><path d="M12 9c-2-4-6-4-6-1.5S10 9 12 9zm0 0c2-4 6-4 6-1.5S14 9 12 9z"/></svg>`;
+    g.append(pair("Belöning", N.claim ? "Öppna!" : N.n ? "Hämtad idag" : "Öva för att få den"));
+    if (N.claim) g.append(el("span", "fg-dot"));
+  }
+  // Plugg-tiden med de senaste sju dagarna
+  const days = getDays(), week = [];
+  for (let i = 6; i >= 0; i--) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - i); week.push({ l: "SMTOTFL"[d.getDay()], s: i ? (days[todayKey(d)]?.t || 0) : N.sec }); }
+  const max = Math.max(60, ...week.map(x => x.s));
+  const time = tile("b-time", () => (typeof studyTimeDialog === "function" ? studyTimeDialog() : fgOpen("time")), `Plugg-tid: ${tstDur(N.sec)} idag. Tryck för diagrammet`);
+  const bars = el("span", "tst-b-week"); bars.setAttribute("aria-hidden", "true");
+  week.forEach((x, i) => { const c = el("span", i === 6 ? "now" : ""), f = el("i"); f.style.height = (x.s ? Math.max(10, Math.round(100 * x.s / max)) : 0) + "%"; const h = el("span", "tst-b-col"); h.append(f); c.append(h, el("small", "", x.l)); bars.append(c); });
+  time.append(pair(tstDur(N.sec), "pluggat idag"), bars);
+  // Märkena
+  if (fgFnOk("ach")) {
+    const got = typeof unlockedAch === "function" ? Object.keys(unlockedAch()).length : 0, all = typeof ACHIEVEMENTS !== "undefined" ? ACHIEVEMENTS.length : 0;
+    const a = tile("b-ach", () => FG_FN.ach.run(), `Märken: ${got} av ${all}`);
+    a.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></svg>`;
+    a.append(pair(`${got} / ${all}`, "märken"));
+  }
+  // Korten
+  const c = tile("b-cards");
+  c.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>`;
+  c.append(pair(`${typeof studiedCount === "function" ? studiedCount() : 0} kort`, `övade · ${typeof masteredCount === "function" ? masteredCount() : 0} inlärda`));
+  wrap.append(head, grid);
 }
 
 // =====================================================================
