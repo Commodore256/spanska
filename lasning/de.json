@@ -1,0 +1,379 @@
+{
+  "lang": "de",
+  "texts": [
+    {
+      "id": "de-a1-1", "level": "A1", "title": "Ich heiße Jonas",
+      "text": "Hallo! Ich heiße Jonas und ich bin sechzehn Jahre alt. Ich wohne in München, im Süden von Deutschland. Ich wohne mit meiner Mutter und meiner Schwester Lea in einer Wohnung. Lea ist neun Jahre alt.\n\nIch gehe auf ein Gymnasium. Mein Lieblingsfach ist Sport, aber Chemie finde ich langweilig. Am Wochenende spiele ich Fußball in einem Verein. Ich esse sehr gern Pizza. Und du? Was machst du gern?",
+      "questions": [
+        { "q": "Var bor Jonas?", "options": ["I München i södra Tyskland", "I Berlin", "I norra Tyskland"], "answer": 0, "why": "Ich wohne in München, im Süden von Deutschland." },
+        { "q": "Hur gammal är Lea?", "options": ["Nio år", "Sexton år", "Tolv år"], "answer": 0, "why": "Lea ist neun Jahre alt." },
+        { "q": "Jonas tycker att kemi är roligt.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Chemie finde ich langweilig." },
+        { "q": "Vad gör Jonas på helgen?", "options": ["Spelar fotboll i en klubb", "Lagar pizza", "Pluggar kemi"], "answer": 0, "why": "Am Wochenende spiele ich Fußball in einem Verein." }
+      ],
+      "glossary": [
+        { "w": "heiße", "base": "heißen", "sv": "jag heter" },
+        { "w": "wohne", "base": "wohnen", "sv": "jag bor" },
+        { "w": "Süden", "base": "der Süden", "sv": "söder" },
+        { "w": "Schwester", "base": "die Schwester", "sv": "syster" },
+        { "w": "Wohnung", "base": "die Wohnung", "sv": "lägenhet" },
+        { "w": "Lieblingsfach", "base": "das Lieblingsfach", "sv": "favoritämne" },
+        { "w": "langweilig", "base": "langweilig", "sv": "tråkig" },
+        { "w": "Wochenende", "base": "das Wochenende", "sv": "helg" },
+        { "w": "Verein", "base": "der Verein", "sv": "förening, klubb" },
+        { "w": "gern", "base": "gern", "sv": "gärna (esse gern = tycker om att äta)" }
+      ]
+    },
+    {
+      "id": "de-a1-2", "level": "A1", "title": "Mein Tag",
+      "text": "Ich stehe jeden Tag um halb sieben auf. Zum Frühstück esse ich ein Brötchen mit Käse und trinke einen Kakao. Dann fahre ich mit dem Fahrrad zur Schule. Die Schule beginnt um acht Uhr.\n\nUm eins esse ich in der Mensa. Am Nachmittag mache ich meine Hausaufgaben. Dann treffe ich meine Freunde oder spiele Gitarre. Am Abend sehe ich fern. Um zehn Uhr gehe ich ins Bett.",
+      "questions": [
+        { "q": "Vad äter berättaren till frukost?", "options": ["Ett småbröd med ost", "Müsli", "Ingenting"], "answer": 0, "why": "Zum Frühstück esse ich ein Brötchen mit Käse." },
+        { "q": "Hur tar sig berättaren till skolan?", "options": ["Med cykel", "Med buss", "Med bil"], "answer": 0, "why": "Dann fahre ich mit dem Fahrrad zur Schule." },
+        { "q": "Berättaren äter lunch hemma.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Um eins esse ich in der Mensa." },
+        { "q": "När går berättaren och lägger sig?", "options": ["Klockan tio", "Klockan halv sju", "Klockan ett"], "answer": 0, "why": "Um zehn Uhr gehe ich ins Bett." }
+      ],
+      "glossary": [
+        { "w": "stehe", "base": "aufstehen", "sv": "(stehe auf) går upp" },
+        { "w": "halb", "base": "halb", "sv": "halv (halb sieben = halv sju)" },
+        { "w": "Frühstück", "base": "das Frühstück", "sv": "frukost" },
+        { "w": "Brötchen", "base": "das Brötchen", "sv": "småfranska, fralla" },
+        { "w": "Käse", "base": "der Käse", "sv": "ost" },
+        { "w": "Fahrrad", "base": "das Fahrrad", "sv": "cykel" },
+        { "w": "Mensa", "base": "die Mensa", "sv": "skolmatsal" },
+        { "w": "Hausaufgaben", "base": "die Hausaufgabe", "sv": "läxor" },
+        { "w": "treffe", "base": "treffen", "sv": "jag träffar" },
+        { "w": "sehe", "base": "fernsehen", "sv": "(sehe fern) tittar på tv" }
+      ]
+    },
+    {
+      "id": "de-a1-3", "level": "A1", "title": "Im Café",
+      "text": "Kellnerin: Guten Tag! Was möchtest du trinken?\nMia: Einen Orangensaft, bitte.\nKellnerin: Möchtest du auch etwas essen?\nMia: Ja, ein Stück Apfelkuchen, bitte.\nKellnerin: Mit Sahne?\nMia: Nein, ohne Sahne, danke.\nKellnerin: Und für deinen Freund?\nMia: Er nimmt einen Tee und ein Käsebrot.\nKellnerin: Das macht zusammen elf Euro zwanzig.\nMia: Hier, bitte. Stimmt so!",
+      "questions": [
+        { "q": "Vad dricker Mia?", "options": ["Apelsinjuice", "Te", "Kaffe"], "answer": 0, "why": "Einen Orangensaft, bitte." },
+        { "q": "Mia vill ha grädde på kakan.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Nein, ohne Sahne, danke." },
+        { "q": "Vad beställer kompisen?", "options": ["Te och en ostsmörgås", "Äppelkaka", "Apelsinjuice"], "answer": 0, "why": "Er nimmt einen Tee und ein Käsebrot." },
+        { "q": "Vad betyder 'Stimmt so!'?", "options": ["Behåll växeln", "Det stämmer inte", "Jag vill ha kvitto"], "answer": 0, "why": "Man säger Stimmt so! när servitrisen får behålla resten som dricks." }
+      ],
+      "glossary": [
+        { "w": "Kellnerin", "base": "die Kellnerin", "sv": "servitris" },
+        { "w": "möchtest", "base": "möchten", "sv": "skulle du vilja" },
+        { "w": "Stück", "base": "das Stück", "sv": "bit" },
+        { "w": "Apfelkuchen", "base": "der Apfelkuchen", "sv": "äppelkaka" },
+        { "w": "Sahne", "base": "die Sahne", "sv": "grädde" },
+        { "w": "ohne", "base": "ohne", "sv": "utan" },
+        { "w": "nimmt", "base": "nehmen", "sv": "tar" },
+        { "w": "zusammen", "base": "zusammen", "sv": "tillsammans" },
+        { "w": "Stimmt", "base": "stimmen", "sv": "(Stimmt so!) behåll växeln" }
+      ]
+    },
+    {
+      "id": "de-a2-1", "level": "A2", "title": "Mein letzter Urlaub",
+      "text": "Letzten Sommer bin ich mit meiner Familie nach Österreich gefahren. Wir haben zwei Wochen in einem kleinen Dorf in den Bergen gewohnt. Unser Hotel war alt, aber sehr gemütlich, und das Essen war super.\n\nJeden Tag sind wir gewandert. Einmal sind wir auf einen Berg gestiegen, der fast dreitausend Meter hoch war. Oben war es kalt und windig, aber die Aussicht war fantastisch. Mein kleiner Bruder hat die ganze Zeit gejammert, weil er müde war.\n\nAm letzten Tag hat es geregnet. Deshalb sind wir nach Innsbruck gefahren und haben ein Museum besucht. Ich habe Postkarten für meine Freunde gekauft. Nächstes Jahr möchte ich wieder in die Berge fahren.",
+      "questions": [
+        { "q": "Hur länge stannade familjen i Österrike?", "options": ["Två veckor", "En vecka", "Ett veckoslut"], "answer": 0, "why": "Wir haben zwei Wochen in einem kleinen Dorf in den Bergen gewohnt." },
+        { "q": "Hur var det uppe på berget?", "options": ["Kallt och blåsigt men utsikten var fantastisk", "Varmt och soligt", "Molnigt utan utsikt"], "answer": 0, "why": "Oben war es kalt und windig, aber die Aussicht war fantastisch." },
+        { "q": "Lillebrodern tyckte att vandringen var rolig.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Mein kleiner Bruder hat die ganze Zeit gejammert, weil er müde war." },
+        { "q": "Varför åkte de till Innsbruck?", "options": ["Det regnade", "De skulle handla", "Hotellet stängde"], "answer": 0, "why": "Am letzten Tag hat es geregnet. Deshalb sind wir nach Innsbruck gefahren." }
+      ],
+      "glossary": [
+        { "w": "Urlaub", "base": "der Urlaub", "sv": "semester" },
+        { "w": "Dorf", "base": "das Dorf", "sv": "by" },
+        { "w": "Bergen", "base": "der Berg", "sv": "berg" },
+        { "w": "gemütlich", "base": "gemütlich", "sv": "mysig" },
+        { "w": "gewandert", "base": "wandern", "sv": "vandrat" },
+        { "w": "gestiegen", "base": "steigen", "sv": "klättrat, stigit" },
+        { "w": "Aussicht", "base": "die Aussicht", "sv": "utsikt" },
+        { "w": "gejammert", "base": "jammern", "sv": "gnällt" },
+        { "w": "müde", "base": "müde", "sv": "trött" },
+        { "w": "geregnet", "base": "regnen", "sv": "regnat" },
+        { "w": "deshalb", "base": "deshalb", "sv": "därför" }
+      ]
+    },
+    {
+      "id": "de-a2-2", "level": "A2", "title": "Eine E-Mail an Tim",
+      "text": "Hallo Tim,\n\nwie geht es dir? Danke für deine E-Mail und die Fotos von deiner neuen Katze. Sie ist wirklich süß!\n\nIch habe tolle Neuigkeiten: Im Oktober mache ich einen Schüleraustausch und komme für drei Wochen nach Hamburg. Ich wohne bei einer Gastfamilie in der Nähe vom Hafen. Vielleicht können wir uns treffen? Hamburg ist ja nicht so weit von Lübeck.\n\nIch bin ein bisschen nervös, weil mein Deutsch noch nicht so gut ist. Aber ich freue mich sehr! Kannst du mir sagen, was man in Hamburg unbedingt sehen muss?\n\nViele Grüße\nSara",
+      "questions": [
+        { "q": "Vad skickade Tim till Sara?", "options": ["Bilder på sin nya katt", "En present", "Ett vykort från Hamburg"], "answer": 0, "why": "Danke für deine E-Mail und die Fotos von deiner neuen Katze." },
+        { "q": "Hur länge ska Sara vara i Hamburg?", "options": ["Tre veckor", "Tre dagar", "Ett år"], "answer": 0, "why": "Ich komme für drei Wochen nach Hamburg." },
+        { "q": "Sara ska bo på hotell.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Ich wohne bei einer Gastfamilie." },
+        { "q": "Vad vill Sara veta av Tim?", "options": ["Vad man måste se i Hamburg", "Hur katten mår", "Hur man åker till Lübeck"], "answer": 0, "why": "Kannst du mir sagen, was man in Hamburg unbedingt sehen muss?" }
+      ],
+      "glossary": [
+        { "w": "Katze", "base": "die Katze", "sv": "katt" },
+        { "w": "süß", "base": "süß", "sv": "söt" },
+        { "w": "Neuigkeiten", "base": "die Neuigkeit", "sv": "nyheter" },
+        { "w": "Schüleraustausch", "base": "der Schüleraustausch", "sv": "elevutbyte" },
+        { "w": "Gastfamilie", "base": "die Gastfamilie", "sv": "värdfamilj" },
+        { "w": "Nähe", "base": "die Nähe", "sv": "närhet (in der Nähe = i närheten)" },
+        { "w": "Hafen", "base": "der Hafen", "sv": "hamn" },
+        { "w": "weit", "base": "weit", "sv": "långt" },
+        { "w": "freue", "base": "sich freuen", "sv": "jag ser fram emot / är glad" },
+        { "w": "unbedingt", "base": "unbedingt", "sv": "absolut, verkligen" }
+      ]
+    },
+    {
+      "id": "de-a2-3", "level": "A2", "title": "Meine Stadt: Leipzig",
+      "text": "Ich wohne in Leipzig, einer Stadt im Osten von Deutschland. Leipzig hat ungefähr 600.000 Einwohner und ist bei jungen Leuten sehr beliebt, weil die Mieten nicht so teuer sind wie in München oder Hamburg.\n\nIn der Innenstadt gibt es viele Geschäfte, Cafés und einen großen Bahnhof. Im Sommer gehe ich gern mit meinen Freunden an einen der Seen in der Nähe. Dort kann man schwimmen und grillen.\n\nWas mir nicht so gut gefällt: Im Winter ist es oft grau und es gibt viel Verkehr. Aber die Straßenbahn fährt sehr oft, deshalb brauche ich kein Auto. Für mich ist Leipzig die beste Stadt in Deutschland.",
+      "questions": [
+        { "q": "Varför är Leipzig populärt bland unga?", "options": ["Hyrorna är inte så dyra", "Det finns många universitet", "Det ligger vid havet"], "answer": 0, "why": "Weil die Mieten nicht so teuer sind wie in München oder Hamburg." },
+        { "q": "Vad gör berättaren gärna på sommaren?", "options": ["Åker till en sjö och badar och grillar", "Shoppar i centrum", "Åker till München"], "answer": 0, "why": "Im Sommer gehe ich gern mit meinen Freunden an einen der Seen." },
+        { "q": "Berättaren behöver en bil.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Die Straßenbahn fährt sehr oft, deshalb brauche ich kein Auto." },
+        { "q": "Vad tycker berättaren inte om?", "options": ["Att det ofta är grått på vintern och mycket trafik", "Att det finns för få affärer", "Att sjöarna är kalla"], "answer": 0, "why": "Im Winter ist es oft grau und es gibt viel Verkehr." }
+      ],
+      "glossary": [
+        { "w": "Osten", "base": "der Osten", "sv": "öster" },
+        { "w": "ungefähr", "base": "ungefähr", "sv": "ungefär" },
+        { "w": "Einwohner", "base": "der Einwohner", "sv": "invånare" },
+        { "w": "beliebt", "base": "beliebt", "sv": "populär" },
+        { "w": "Mieten", "base": "die Miete", "sv": "hyror" },
+        { "w": "teuer", "base": "teuer", "sv": "dyr" },
+        { "w": "Geschäfte", "base": "das Geschäft", "sv": "affärer" },
+        { "w": "Seen", "base": "der See", "sv": "sjöar" },
+        { "w": "gefällt", "base": "gefallen", "sv": "tycker om" },
+        { "w": "Verkehr", "base": "der Verkehr", "sv": "trafik" },
+        { "w": "Straßenbahn", "base": "die Straßenbahn", "sv": "spårvagn" }
+      ]
+    },
+    {
+      "id": "de-b1-1", "level": "B1", "title": "Mein Praktikum in einer Bank",
+      "text": "Im letzten Frühling habe ich ein zweiwöchiges Praktikum in einer Bank in Frankfurt gemacht. Ich interessiere mich für Wirtschaft und wollte wissen, wie der Alltag in einer Bank wirklich aussieht.\n\nAm ersten Tag war ich ziemlich nervös. Alle trugen Anzüge, und ich hatte Angst, etwas Falsches zu sagen. Meine Betreuerin, Frau Becker, war aber sehr freundlich. Sie hat mir gezeigt, wie man Kundengespräche vorbereitet und wie die Bank Kredite prüft.\n\nDie meiste Zeit habe ich im Büro gearbeitet: Ich habe Tabellen in Excel erstellt, Unterlagen sortiert und an Besprechungen teilgenommen. Das war nicht immer spannend, aber ich habe viel gelernt. Besonders interessant fand ich, wie viele Fragen junge Kunden zum Thema Sparen und Aktien hatten.\n\nNach dem Praktikum bin ich mir sicherer, dass ich später Wirtschaft studieren möchte. Außerdem habe ich gemerkt, dass Pünktlichkeit und gute Organisation im Berufsleben sehr wichtig sind.",
+      "questions": [
+        { "q": "Varför ville berättaren praktisera på en bank?", "options": ["Hen är intresserad av ekonomi", "Föräldrarna jobbar där", "Det var obligatoriskt"], "answer": 0, "why": "Ich interessiere mich für Wirtschaft." },
+        { "q": "Varför var berättaren nervös första dagen?", "options": ["Hen var rädd att säga något fel", "Hen kom för sent", "Hen förstod inte tyska"], "answer": 0, "why": "Ich hatte Angst, etwas Falsches zu sagen." },
+        { "q": "Allt arbete på kontoret var spännande.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Das war nicht immer spannend." },
+        { "q": "Vad tyckte berättaren var särskilt intressant?", "options": ["Att unga kunder hade många frågor om sparande och aktier", "Att alla bar kostym", "Att göra tabeller i Excel"], "answer": 0, "why": "Wie viele Fragen junge Kunden zum Thema Sparen und Aktien hatten." }
+      ],
+      "glossary": [
+        { "w": "Praktikum", "base": "das Praktikum", "sv": "praktik" },
+        { "w": "Wirtschaft", "base": "die Wirtschaft", "sv": "ekonomi" },
+        { "w": "Alltag", "base": "der Alltag", "sv": "vardag" },
+        { "w": "Anzüge", "base": "der Anzug", "sv": "kostymer" },
+        { "w": "Angst", "base": "die Angst", "sv": "rädsla" },
+        { "w": "Betreuerin", "base": "die Betreuerin", "sv": "handledare" },
+        { "w": "Kredite", "base": "der Kredit", "sv": "lån, krediter" },
+        { "w": "prüft", "base": "prüfen", "sv": "granskar" },
+        { "w": "Unterlagen", "base": "die Unterlagen", "sv": "dokument, papper" },
+        { "w": "Besprechungen", "base": "die Besprechung", "sv": "möten" },
+        { "w": "spannend", "base": "spannend", "sv": "spännande" },
+        { "w": "Aktien", "base": "die Aktie", "sv": "aktier" },
+        { "w": "gemerkt", "base": "merken", "sv": "märkt" },
+        { "w": "Pünktlichkeit", "base": "die Pünktlichkeit", "sv": "punktlighet" }
+      ]
+    },
+    {
+      "id": "de-b1-2", "level": "B1", "title": "Ein Jahr ohne Auto",
+      "text": "Vor einem Jahr hat meine Familie beschlossen, unser Auto zu verkaufen. Mein Vater arbeitet nur drei Kilometer von unserem Haus entfernt, und wir haben gemerkt, dass wir das Auto fast nur aus Gewohnheit benutzt haben.\n\nAm Anfang war es nicht leicht. Für den Wocheneinkauf mussten wir einen Fahrradanhänger kaufen, und als meine Oma Geburtstag hatte, mussten wir zwei Stunden mit dem Zug fahren. Meine kleine Schwester hat sich oft beschwert, wenn es geregnet hat.\n\nInzwischen haben wir uns aber daran gewöhnt. Wir fahren fast überall mit dem Fahrrad, und für längere Strecken nehmen wir die Bahn oder leihen uns ein Carsharing-Auto. Wir sparen jeden Monat viel Geld, weil wir keine Versicherung, kein Benzin und keine Reparaturen mehr bezahlen müssen.\n\nIch finde, dass wir auch gesünder geworden sind. Natürlich funktioniert so ein Leben nicht überall. Auf dem Land, wo nur zweimal am Tag ein Bus fährt, braucht man wahrscheinlich ein Auto.",
+      "questions": [
+        { "q": "Varför sålde familjen bilen?", "options": ["De märkte att de mest använde den av vana", "Den var trasig", "De hade inte råd med den"], "answer": 0, "why": "Wir haben gemerkt, dass wir das Auto fast nur aus Gewohnheit benutzt haben." },
+        { "q": "Vad köpte de för veckohandlingen?", "options": ["En cykelkärra", "En ny bil", "En elsparkcykel"], "answer": 0, "why": "Für den Wocheneinkauf mussten wir einen Fahrradanhänger kaufen." },
+        { "q": "Familjen sparar pengar utan bil.", "options": ["Sant", "Falskt"], "answer": 0, "why": "Wir sparen jeden Monat viel Geld." },
+        { "q": "Var behöver man troligen en bil enligt berättaren?", "options": ["På landet där bussen sällan går", "I stora städer", "Överallt"], "answer": 0, "why": "Auf dem Land, wo nur zweimal am Tag ein Bus fährt, braucht man wahrscheinlich ein Auto." }
+      ],
+      "glossary": [
+        { "w": "beschlossen", "base": "beschließen", "sv": "bestämt" },
+        { "w": "verkaufen", "base": "verkaufen", "sv": "sälja" },
+        { "w": "entfernt", "base": "entfernt", "sv": "bort, ifrån" },
+        { "w": "Gewohnheit", "base": "die Gewohnheit", "sv": "vana" },
+        { "w": "Wocheneinkauf", "base": "der Wocheneinkauf", "sv": "veckohandling" },
+        { "w": "Fahrradanhänger", "base": "der Fahrradanhänger", "sv": "cykelkärra" },
+        { "w": "beschwert", "base": "sich beschweren", "sv": "klagat" },
+        { "w": "inzwischen", "base": "inzwischen", "sv": "numera, under tiden" },
+        { "w": "gewöhnt", "base": "sich gewöhnen an", "sv": "vant sig vid" },
+        { "w": "Strecken", "base": "die Strecke", "sv": "sträckor" },
+        { "w": "leihen", "base": "leihen", "sv": "låna, hyra" },
+        { "w": "Versicherung", "base": "die Versicherung", "sv": "försäkring" },
+        { "w": "gesünder", "base": "gesund", "sv": "friskare" },
+        { "w": "wahrscheinlich", "base": "wahrscheinlich", "sv": "troligen" }
+      ]
+    },
+    {
+      "id": "de-b1-3", "level": "B1", "title": "Ein Austauschjahr in Berlin",
+      "text": "Seit August lebe ich als Austauschschülerin in Berlin. Ich wohne bei einer Familie mit zwei Kindern in Kreuzberg und gehe in die elfte Klasse eines Gymnasiums.\n\nDie ersten Wochen waren anstrengend. Die Lehrer sprachen schnell, und im Unterricht musste ich mich sehr konzentrieren. Außerdem war ich überrascht, wie direkt viele Berliner sind. Wenn ihnen etwas nicht gefällt, sagen sie es sofort. Am Anfang fand ich das unhöflich, aber jetzt mag ich es sogar, weil man immer weiß, woran man ist.\n\nIn meiner Freizeit erkunde ich die Stadt. Berlin ist riesig und hat für jeden etwas: Museen, Parks, Flohmärkte und Clubs. Mein Lieblingsort ist das Tempelhofer Feld, ein alter Flughafen, wo man heute Fahrrad fahren und picknicken kann.\n\nAm meisten vermisse ich das schwedische Essen, vor allem Zimtschnecken. Deshalb habe ich letzte Woche für meine Gastfamilie gebacken. Sie waren begeistert und wollen jetzt das Rezept haben.",
+      "questions": [
+        { "q": "Vad var berättaren överraskad över?", "options": ["Att många berlinare är så raka och direkta", "Att skolan var lätt", "Att det var varmt i Berlin"], "answer": 0, "why": "Ich war überrascht, wie direkt viele Berliner sind." },
+        { "q": "Vad tycker berättaren om det nu?", "options": ["Hon gillar det, eftersom man alltid vet var man har folk", "Hon tycker fortfarande att det är oartigt", "Hon bryr sig inte"], "answer": 0, "why": "Jetzt mag ich es sogar, weil man immer weiß, woran man ist." },
+        { "q": "Tempelhofer Feld används fortfarande som flygplats.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Ein alter Flughafen, wo man heute Fahrrad fahren und picknicken kann." },
+        { "q": "Vad bakade berättaren?", "options": ["Kanelbullar", "En tårta", "Bröd"], "answer": 0, "why": "Vor allem Zimtschnecken. Deshalb habe ich … gebacken." }
+      ],
+      "glossary": [
+        { "w": "Austauschschülerin", "base": "die Austauschschülerin", "sv": "utbytesstudent (tjej)" },
+        { "w": "anstrengend", "base": "anstrengend", "sv": "jobbig, ansträngande" },
+        { "w": "Unterricht", "base": "der Unterricht", "sv": "undervisning, lektioner" },
+        { "w": "überrascht", "base": "überrascht", "sv": "överraskad" },
+        { "w": "unhöflich", "base": "unhöflich", "sv": "oartig" },
+        { "w": "sogar", "base": "sogar", "sv": "till och med" },
+        { "w": "erkunde", "base": "erkunden", "sv": "utforskar" },
+        { "w": "riesig", "base": "riesig", "sv": "jättestor" },
+        { "w": "Flohmärkte", "base": "der Flohmarkt", "sv": "loppmarknader" },
+        { "w": "Flughafen", "base": "der Flughafen", "sv": "flygplats" },
+        { "w": "vermisse", "base": "vermissen", "sv": "saknar" },
+        { "w": "Zimtschnecken", "base": "die Zimtschnecke", "sv": "kanelbullar" },
+        { "w": "begeistert", "base": "begeistert", "sv": "förtjusta" },
+        { "w": "Rezept", "base": "das Rezept", "sv": "recept" }
+      ]
+    },
+    {
+      "id": "de-b2-1", "level": "B2", "title": "Fast Fashion: Mode zum Wegwerfen",
+      "text": "Ein T-Shirt für fünf Euro, eine Jeans für fünfzehn: Noch nie war Kleidung so billig wie heute. Große Modeketten bringen inzwischen jede Woche neue Kollektionen in die Läden, und viele Kundinnen und Kunden kaufen Teile, die sie nur ein paar Mal tragen.\n\nDieses Geschäftsmodell, bekannt als Fast Fashion, hat jedoch einen hohen Preis. Für die Herstellung eines einzigen Baumwoll-T-Shirts werden rund 2.700 Liter Wasser benötigt. Außerdem werden viele Kleidungsstücke in Ländern produziert, in denen die Arbeiterinnen sehr niedrige Löhne erhalten und unter gefährlichen Bedingungen arbeiten.\n\nHinzu kommt das Problem der Entsorgung. In Deutschland landen jedes Jahr über eine Million Tonnen Altkleider in Containern. Ein großer Teil davon wird ins Ausland exportiert, wo er häufig auf Müllhalden endet.\n\nImmer mehr junge Menschen wollen deshalb bewusster konsumieren. Sie kaufen Secondhand, tauschen Kleidung mit Freunden oder reparieren kaputte Sachen selbst. Fachleute betonen allerdings, dass sich nur dann etwas ändern wird, wenn auch die Unternehmen und die Politik Verantwortung übernehmen.",
+      "questions": [
+        { "q": "Hur mycket vatten behövs för en t-shirt i bomull?", "options": ["Ungefär 2 700 liter", "Ungefär 27 liter", "Ungefär 270 liter"], "answer": 0, "why": "Für die Herstellung eines einzigen Baumwoll-T-Shirts werden rund 2.700 Liter Wasser benötigt." },
+        { "q": "Vad händer med en stor del av de gamla kläderna?", "options": ["De exporteras och hamnar ofta på soptippar", "De säljs igen i Tyskland", "De blir nya kläder"], "answer": 0, "why": "Ein großer Teil davon wird ins Ausland exportiert, wo er häufig auf Müllhalden endet." },
+        { "q": "Fler unga vill konsumera mer medvetet.", "options": ["Sant", "Falskt"], "answer": 0, "why": "Immer mehr junge Menschen wollen deshalb bewusster konsumieren." },
+        { "q": "Vad menar experterna?", "options": ["Även företagen och politiken måste ta ansvar", "Det räcker att köpa begagnat", "Kläderna borde bli ännu billigare"], "answer": 0, "why": "Wenn auch die Unternehmen und die Politik Verantwortung übernehmen." }
+      ],
+      "glossary": [
+        { "w": "Wegwerfen", "base": "wegwerfen", "sv": "slänga" },
+        { "w": "billig", "base": "billig", "sv": "billig" },
+        { "w": "Modeketten", "base": "die Modekette", "sv": "modekedjor" },
+        { "w": "Herstellung", "base": "die Herstellung", "sv": "tillverkning" },
+        { "w": "benötigt", "base": "benötigen", "sv": "behövs" },
+        { "w": "Löhne", "base": "der Lohn", "sv": "löner" },
+        { "w": "Bedingungen", "base": "die Bedingung", "sv": "villkor, förhållanden" },
+        { "w": "Entsorgung", "base": "die Entsorgung", "sv": "avfallshantering" },
+        { "w": "Altkleider", "base": "die Altkleider", "sv": "gamla kläder" },
+        { "w": "Müllhalden", "base": "die Müllhalde", "sv": "soptippar" },
+        { "w": "bewusster", "base": "bewusst", "sv": "mer medvetet" },
+        { "w": "tauschen", "base": "tauschen", "sv": "byta" },
+        { "w": "Fachleute", "base": "die Fachleute", "sv": "experter" },
+        { "w": "Verantwortung", "base": "die Verantwortung", "sv": "ansvar" }
+      ]
+    },
+    {
+      "id": "de-b2-2", "level": "B2", "title": "Die Vier-Tage-Woche",
+      "text": "Vier Tage arbeiten, drei Tage frei – und das bei gleichem Lohn. Was vor einigen Jahren noch utopisch klang, wird heute in vielen Unternehmen ausprobiert. Auch in Deutschland haben mehrere Dutzend Firmen an einem Pilotprojekt teilgenommen.\n\nDie Befürworter sind überzeugt, dass die Beschäftigten in kürzerer Zeit genauso viel schaffen können, wenn sie ausgeruhter und motivierter sind. Tatsächlich berichteten viele Teilnehmende in den Studien von weniger Stress und einer besseren Gesundheit. Einige Unternehmen stellten sogar fest, dass die Zahl der Krankmeldungen deutlich gesunken ist.\n\nAußerdem hoffen die Firmen, im Wettbewerb um Fachkräfte attraktiver zu werden. Gerade junge Bewerberinnen und Bewerber legen heute großen Wert auf Freizeit und Flexibilität.\n\nKritiker sehen das Modell jedoch skeptisch. In Branchen wie der Pflege, dem Handel oder der Gastronomie lässt sich die Arbeitszeit nicht einfach verkürzen, ohne zusätzliches Personal einzustellen. Und dieses Personal fehlt ohnehin. Zudem warnen manche Ökonomen, dass eine kürzere Arbeitswoche die Wirtschaftsleistung schwächen könnte. Ob sich die Vier-Tage-Woche durchsetzt, hängt daher stark von der jeweiligen Branche ab.",
+      "questions": [
+        { "q": "Vad innebär fyradagarsveckan i texten?", "options": ["Fyra dagars arbete med samma lön", "Fyra dagars arbete med lägre lön", "Längre arbetsdagar och kortare semester"], "answer": 0, "why": "Vier Tage arbeiten, drei Tage frei – und das bei gleichem Lohn." },
+        { "q": "Vad visade studierna?", "options": ["Mindre stress och bättre hälsa", "Att alla blev mindre produktiva", "Att företagen gick sämre"], "answer": 0, "why": "Viele Teilnehmende berichteten … von weniger Stress und einer besseren Gesundheit." },
+        { "q": "Modellen passar lika bra i alla branscher.", "options": ["Sant", "Falskt"], "answer": 1, "why": "In Branchen wie der Pflege, dem Handel oder der Gastronomie lässt sich die Arbeitszeit nicht einfach verkürzen." },
+        { "q": "Vad varnar vissa ekonomer för?", "options": ["Att ekonomins prestation kan försvagas", "Att lönerna stiger för mycket", "Att folk slutar jobba"], "answer": 0, "why": "Eine kürzere Arbeitswoche könnte die Wirtschaftsleistung schwächen." }
+      ],
+      "glossary": [
+        { "w": "ausprobiert", "base": "ausprobieren", "sv": "provas" },
+        { "w": "Befürworter", "base": "der Befürworter", "sv": "förespråkare" },
+        { "w": "überzeugt", "base": "überzeugt", "sv": "övertygade" },
+        { "w": "Beschäftigten", "base": "die Beschäftigten", "sv": "de anställda" },
+        { "w": "ausgeruhter", "base": "ausgeruht", "sv": "mer utvilad" },
+        { "w": "Krankmeldungen", "base": "die Krankmeldung", "sv": "sjukanmälningar" },
+        { "w": "gesunken", "base": "sinken", "sv": "sjunkit" },
+        { "w": "Wettbewerb", "base": "der Wettbewerb", "sv": "konkurrens" },
+        { "w": "Fachkräfte", "base": "die Fachkraft", "sv": "kvalificerad arbetskraft" },
+        { "w": "Wert", "base": "Wert legen auf", "sv": "lägga vikt vid" },
+        { "w": "Pflege", "base": "die Pflege", "sv": "vård" },
+        { "w": "verkürzen", "base": "verkürzen", "sv": "förkorta" },
+        { "w": "ohnehin", "base": "ohnehin", "sv": "ändå, redan" },
+        { "w": "Wirtschaftsleistung", "base": "die Wirtschaftsleistung", "sv": "ekonomisk prestation, BNP" },
+        { "w": "durchsetzt", "base": "sich durchsetzen", "sv": "slår igenom" }
+      ]
+    },
+    {
+      "id": "de-b2-3", "level": "B2", "title": "Plastik im Meer",
+      "text": "Jedes Jahr gelangen schätzungsweise mehrere Millionen Tonnen Plastik in die Ozeane. Ein Teil davon schwimmt an der Oberfläche, doch der größte Teil sinkt auf den Meeresboden oder zerfällt mit der Zeit in winzige Partikel, sogenanntes Mikroplastik.\n\nFür viele Tiere ist der Müll lebensgefährlich. Schildkröten verwechseln Plastiktüten mit Quallen, Seevögel füttern ihre Jungen mit bunten Plastikteilen, und Fische nehmen Mikroplastik mit der Nahrung auf. Über die Nahrungskette landet es schließlich auch auf unseren Tellern. Welche Folgen das für die menschliche Gesundheit hat, ist noch nicht ausreichend erforscht.\n\nUm das Problem zu bekämpfen, hat die Europäische Union bestimmte Einwegprodukte wie Strohhalme und Plastikbesteck verboten. Umweltorganisationen sammeln an Stränden Müll, und Ingenieure entwickeln Schiffe, die Plastik aus dem Wasser fischen sollen.\n\nExpertinnen sind sich jedoch einig, dass Aufräumen allein nicht ausreicht. Entscheidend sei, dass weniger Plastik produziert und mehr davon recycelt werde. Denn solange der Müll weiterhin ins Meer gelangt, gleicht das Aufräumen dem Versuch, eine Badewanne mit offenem Wasserhahn zu leeren.",
+      "questions": [
+        { "q": "Vad händer med det mesta av plasten i haven?", "options": ["Den sjunker till botten eller bryts ner till mikroplast", "Den flyter i land", "Den försvinner helt"], "answer": 0, "why": "Der größte Teil sinkt auf den Meeresboden oder zerfällt … in winzige Partikel." },
+        { "q": "Varför äter sköldpaddor plastpåsar?", "options": ["De tror att påsarna är maneter", "De är hungriga på vintern", "Påsarna luktar fisk"], "answer": 0, "why": "Schildkröten verwechseln Plastiktüten mit Quallen." },
+        { "q": "Man vet redan exakt hur mikroplast påverkar människors hälsa.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Welche Folgen das für die menschliche Gesundheit hat, ist noch nicht ausreichend erforscht." },
+        { "q": "Vad menar liknelsen med badkaret?", "options": ["Det räcker inte att städa om plasten fortsätter komma ut i havet", "Man borde bada mindre", "Vattnet i haven tar slut"], "answer": 0, "why": "Solange der Müll weiterhin ins Meer gelangt, gleicht das Aufräumen dem Versuch, eine Badewanne mit offenem Wasserhahn zu leeren." }
+      ],
+      "glossary": [
+        { "w": "gelangen", "base": "gelangen", "sv": "hamnar" },
+        { "w": "schätzungsweise", "base": "schätzungsweise", "sv": "uppskattningsvis" },
+        { "w": "Oberfläche", "base": "die Oberfläche", "sv": "yta" },
+        { "w": "zerfällt", "base": "zerfallen", "sv": "bryts ner, faller sönder" },
+        { "w": "winzige", "base": "winzig", "sv": "pyttesmå" },
+        { "w": "Schildkröten", "base": "die Schildkröte", "sv": "sköldpaddor" },
+        { "w": "verwechseln", "base": "verwechseln", "sv": "förväxlar" },
+        { "w": "Quallen", "base": "die Qualle", "sv": "maneter" },
+        { "w": "Nahrungskette", "base": "die Nahrungskette", "sv": "näringskedja" },
+        { "w": "erforscht", "base": "erforschen", "sv": "utforskat" },
+        { "w": "Einwegprodukte", "base": "das Einwegprodukt", "sv": "engångsprodukter" },
+        { "w": "Strohhalme", "base": "der Strohhalm", "sv": "sugrör" },
+        { "w": "verboten", "base": "verbieten", "sv": "förbjudit" },
+        { "w": "Wasserhahn", "base": "der Wasserhahn", "sv": "vattenkran" }
+      ]
+    },
+    {
+      "id": "de-c1-1", "level": "C1", "title": "Hat das Bargeld eine Zukunft?",
+      "text": "Kaum ein Land hängt so sehr am Bargeld wie Deutschland. Während man in Schweden selbst den Kaffee am Kiosk mit dem Handy bezahlt, zücken viele Deutsche nach wie vor das Portemonnaie. Doch auch hierzulande hat sich das Zahlungsverhalten in den letzten Jahren spürbar verändert: Inzwischen wird mehr als die Hälfte der Umsätze im Einzelhandel mit Karte beglichen.\n\nFür das digitale Bezahlen sprechen zahlreiche Argumente. Es ist bequem und schnell, und für Händler entfallen die Kosten für das Zählen, Lagern und Transportieren von Scheinen und Münzen. Befürworter verweisen zudem darauf, dass elektronische Zahlungen Schwarzarbeit und Steuerhinterziehung erschweren.\n\nKritiker halten dagegen, dass Bargeld ein Stück Freiheit bedeutet. Wer bar bezahlt, hinterlässt keine Datenspur, und gerade ältere Menschen oder Personen ohne Bankkonto wären ohne Bargeld vom alltäglichen Wirtschaftsleben weitgehend ausgeschlossen. Hinzu kommt die Frage der Ausfallsicherheit: Bei einem Stromausfall oder einem Cyberangriff funktionieren Kartenterminals nicht mehr.\n\nDie Europäische Zentralbank arbeitet derzeit an einem digitalen Euro, der das Bargeld ergänzen, nicht aber ersetzen soll. Ob die Bürgerinnen und Bürger diesem Angebot vertrauen werden, dürfte maßgeblich davon abhängen, wie überzeugend der Schutz ihrer Privatsphäre gewährleistet wird.",
+      "questions": [
+        { "q": "Hur betalas mer än hälften av köpen i detaljhandeln i Tyskland i dag?", "options": ["Med kort", "Kontant", "Med check"], "answer": 0, "why": "Inzwischen wird mehr als die Hälfte der Umsätze im Einzelhandel mit Karte beglichen." },
+        { "q": "Vilket argument för digital betalning nämns?", "options": ["Det försvårar svartarbete och skattefusk", "Det är bättre för äldre", "Det fungerar vid strömavbrott"], "answer": 0, "why": "Elektronische Zahlungen erschweren Schwarzarbeit und Steuerhinterziehung." },
+        { "q": "Den digitala euron ska ersätta kontanterna helt.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Ein digitaler Euro, der das Bargeld ergänzen, nicht aber ersetzen soll." },
+        { "q": "Vad avgör om medborgarna kommer att lita på den digitala euron?", "options": ["Hur väl deras integritet skyddas", "Hur billig den är", "Om butikerna tar emot den"], "answer": 0, "why": "Wie überzeugend der Schutz ihrer Privatsphäre gewährleistet wird." }
+      ],
+      "glossary": [
+        { "w": "Bargeld", "base": "das Bargeld", "sv": "kontanter" },
+        { "w": "zücken", "base": "zücken", "sv": "plockar fram" },
+        { "w": "Portemonnaie", "base": "das Portemonnaie", "sv": "plånbok" },
+        { "w": "Zahlungsverhalten", "base": "das Zahlungsverhalten", "sv": "betalningsvanor" },
+        { "w": "spürbar", "base": "spürbar", "sv": "märkbart" },
+        { "w": "Umsätze", "base": "der Umsatz", "sv": "omsättning, försäljning" },
+        { "w": "Einzelhandel", "base": "der Einzelhandel", "sv": "detaljhandel" },
+        { "w": "beglichen", "base": "begleichen", "sv": "betalas" },
+        { "w": "entfallen", "base": "entfallen", "sv": "försvinner, bortfaller" },
+        { "w": "Scheinen", "base": "der Schein", "sv": "sedlar" },
+        { "w": "Steuerhinterziehung", "base": "die Steuerhinterziehung", "sv": "skattefusk" },
+        { "w": "Datenspur", "base": "die Datenspur", "sv": "digitalt spår" },
+        { "w": "ausgeschlossen", "base": "ausschließen", "sv": "utestängda" },
+        { "w": "Ausfallsicherheit", "base": "die Ausfallsicherheit", "sv": "driftsäkerhet" },
+        { "w": "ergänzen", "base": "ergänzen", "sv": "komplettera" },
+        { "w": "Privatsphäre", "base": "die Privatsphäre", "sv": "privatliv, integritet" },
+        { "w": "gewährleistet", "base": "gewährleisten", "sv": "garanteras" }
+      ]
+    },
+    {
+      "id": "de-c1-2", "level": "C1", "title": "Künstliche Intelligenz im Klassenzimmer",
+      "text": "Als die ersten Chatbots auftauchten, die auf Knopfdruck ganze Aufsätze verfassen, reagierten viele Schulen mit Verboten. Inzwischen hat sich die Debatte jedoch verschoben: Statt die Technologie zu verbannen, fragen sich immer mehr Lehrkräfte, wie sie sinnvoll in den Unterricht integriert werden kann.\n\nDie Chancen liegen auf der Hand. Eine KI kann Schülerinnen und Schülern rund um die Uhr Fragen beantworten, Aufgaben an ihr individuelles Niveau anpassen und Lehrkräfte von Routinearbeiten wie dem Korrigieren einfacher Übungen entlasten. Gerade in überfüllten Klassen könnte das zu mehr Bildungsgerechtigkeit beitragen.\n\nGleichzeitig mehren sich die Bedenken. Wer jeden Text von einer Maschine schreiben lässt, lernt womöglich nie, eigene Gedanken zu strukturieren. Hinzu kommt, dass KI-Systeme bisweilen falsche Informationen mit großer Überzeugungskraft präsentieren. Ohne die Fähigkeit, Quellen kritisch zu prüfen, laufen Lernende Gefahr, diese Fehler ungefiltert zu übernehmen.\n\nViele Bildungsforscher plädieren daher für einen Mittelweg: Prüfungsformen sollten stärker auf mündliche Leistungen und auf den Arbeitsprozess statt nur auf das Endprodukt setzen. Und der kompetente Umgang mit KI müsse selbst zum Lerninhalt werden.",
+      "questions": [
+        { "q": "Hur reagerade många skolor först?", "options": ["Med förbud", "Genom att köpa AI till alla elever", "De brydde sig inte"], "answer": 0, "why": "Reagierten viele Schulen mit Verboten." },
+        { "q": "Vilken möjlighet med AI nämns?", "options": ["Den kan anpassa uppgifter efter varje elevs nivå", "Den kan ersätta lärarna helt", "Den gör proven lättare"], "answer": 0, "why": "Aufgaben an ihr individuelles Niveau anpassen." },
+        { "q": "AI-system ger alltid korrekt information.", "options": ["Sant", "Falskt"], "answer": 1, "why": "KI-Systeme präsentieren bisweilen falsche Informationen mit großer Überzeugungskraft." },
+        { "q": "Vad föreslår forskarna?", "options": ["Mer muntliga prov och fokus på arbetsprocessen", "Att förbjuda AI i skolan", "Att bara bedöma slutprodukten"], "answer": 0, "why": "Prüfungsformen sollten stärker auf mündliche Leistungen und auf den Arbeitsprozess … setzen." }
+      ],
+      "glossary": [
+        { "w": "auftauchten", "base": "auftauchen", "sv": "dök upp" },
+        { "w": "Knopfdruck", "base": "der Knopfdruck", "sv": "knapptryckning" },
+        { "w": "Aufsätze", "base": "der Aufsatz", "sv": "uppsatser" },
+        { "w": "verfassen", "base": "verfassen", "sv": "skriva, författa" },
+        { "w": "verbannen", "base": "verbannen", "sv": "bannlysa" },
+        { "w": "Lehrkräfte", "base": "die Lehrkraft", "sv": "lärare" },
+        { "w": "entlasten", "base": "entlasten", "sv": "avlasta" },
+        { "w": "überfüllten", "base": "überfüllt", "sv": "överfulla" },
+        { "w": "Bildungsgerechtigkeit", "base": "die Bildungsgerechtigkeit", "sv": "likvärdighet i skolan" },
+        { "w": "Bedenken", "base": "die Bedenken", "sv": "betänkligheter, oro" },
+        { "w": "womöglich", "base": "womöglich", "sv": "kanske, möjligen" },
+        { "w": "bisweilen", "base": "bisweilen", "sv": "ibland" },
+        { "w": "Überzeugungskraft", "base": "die Überzeugungskraft", "sv": "övertygelsekraft" },
+        { "w": "plädieren", "base": "plädieren für", "sv": "argumentera för" },
+        { "w": "mündliche", "base": "mündlich", "sv": "muntliga" }
+      ]
+    },
+    {
+      "id": "de-c1-3", "level": "C1", "title": "Der Fachkräftemangel",
+      "text": "In deutschen Krankenhäusern fehlen Pflegekräfte, auf Baustellen Handwerker und in Schulen Lehrerinnen und Lehrer. Der sogenannte Fachkräftemangel gilt mittlerweile als eine der größten Herausforderungen für die deutsche Wirtschaft. Nach Schätzungen von Arbeitsmarktforschern könnten bis 2035 mehrere Millionen Arbeitskräfte fehlen.\n\nDie Ursachen sind vielfältig. Die geburtenstarken Jahrgänge der sogenannten Babyboomer gehen nach und nach in Rente, während deutlich weniger junge Menschen nachrücken. Zudem entscheiden sich viele Schulabgänger lieber für ein Studium als für eine Ausbildung, sodass gerade im Handwerk der Nachwuchs fehlt.\n\nUm gegenzusteuern, setzt die Politik auf mehrere Maßnahmen. Ein neues Einwanderungsgesetz soll es qualifizierten Arbeitskräften aus Nicht-EU-Ländern erleichtern, in Deutschland zu arbeiten. Gleichzeitig sollen mehr Frauen, ältere Menschen und Menschen mit Behinderung in den Arbeitsmarkt einbezogen werden, etwa durch bessere Kinderbetreuung und flexiblere Arbeitszeitmodelle.\n\nÖkonomen betonen allerdings, dass auch die Unternehmen gefordert sind. Wer im Wettbewerb um knappe Talente bestehen will, muss attraktive Löhne zahlen, Weiterbildung ermöglichen und ein Arbeitsumfeld schaffen, in dem sich die Beschäftigten wertgeschätzt fühlen.",
+      "questions": [
+        { "q": "Vilken orsak till bristen nämns?", "options": ["Babyboomarna går i pension och färre unga kommer efter", "Lönerna är för höga", "Företagen anställer för många"], "answer": 0, "why": "Die … Babyboomer gehen nach und nach in Rente, während deutlich weniger junge Menschen nachrücken." },
+        { "q": "Varför saknas det unga inom hantverksyrken?", "options": ["Många väljer hellre att studera på högskola", "Utbildningarna är för dyra", "Det finns inga utbildningar"], "answer": 0, "why": "Viele Schulabgänger entscheiden sich lieber für ein Studium als für eine Ausbildung." },
+        { "q": "Den nya invandringslagen ska göra det svårare att arbeta i Tyskland.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Soll es qualifizierten Arbeitskräften … erleichtern, in Deutschland zu arbeiten." },
+        { "q": "Vad måste företagen göra enligt ekonomerna?", "options": ["Betala attraktiva löner och erbjuda fortbildning", "Anställa färre", "Flytta utomlands"], "answer": 0, "why": "Muss attraktive Löhne zahlen, Weiterbildung ermöglichen …" }
+      ],
+      "glossary": [
+        { "w": "Pflegekräfte", "base": "die Pflegekraft", "sv": "vårdpersonal" },
+        { "w": "Baustellen", "base": "die Baustelle", "sv": "byggarbetsplatser" },
+        { "w": "Handwerker", "base": "der Handwerker", "sv": "hantverkare" },
+        { "w": "Fachkräftemangel", "base": "der Fachkräftemangel", "sv": "brist på kvalificerad arbetskraft" },
+        { "w": "mittlerweile", "base": "mittlerweile", "sv": "numera" },
+        { "w": "Herausforderungen", "base": "die Herausforderung", "sv": "utmaningar" },
+        { "w": "Ursachen", "base": "die Ursache", "sv": "orsaker" },
+        { "w": "geburtenstarken", "base": "geburtenstark", "sv": "barnrika (stora) årskullar" },
+        { "w": "Rente", "base": "die Rente", "sv": "pension" },
+        { "w": "nachrücken", "base": "nachrücken", "sv": "komma efter" },
+        { "w": "Ausbildung", "base": "die Ausbildung", "sv": "yrkesutbildning" },
+        { "w": "Nachwuchs", "base": "der Nachwuchs", "sv": "återväxt, nya unga" },
+        { "w": "gegenzusteuern", "base": "gegensteuern", "sv": "motverka" },
+        { "w": "Einwanderungsgesetz", "base": "das Einwanderungsgesetz", "sv": "invandringslag" },
+        { "w": "knappe", "base": "knapp", "sv": "knappa, få" },
+        { "w": "wertgeschätzt", "base": "wertschätzen", "sv": "uppskattade" }
+      ]
+    }
+  ]
+}

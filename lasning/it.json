@@ -1,0 +1,375 @@
+{
+  "lang": "it",
+  "texts": [
+    {
+      "id": "it-a1-1", "level": "A1", "title": "Mi chiamo Giulia",
+      "text": "Ciao! Mi chiamo Giulia e ho sedici anni. Abito a Bologna, una città nel nord dell'Italia. Abito con mia madre, mio padre e mia sorella Sara. Sara ha otto anni ed è molto simpatica. Abbiamo anche un gatto nero.\n\nVado al liceo. La mia materia preferita è la storia, ma non mi piace la chimica. Il pomeriggio gioco a pallavolo con le mie amiche. La domenica mangio sempre la pasta della nonna!",
+      "questions": [
+        { "q": "Var bor Giulia?", "options": ["I Bologna i norra Italien", "I Rom", "I södra Italien"], "answer": 0, "why": "Abito a Bologna, una città nel nord dell'Italia." },
+        { "q": "Vilket djur har familjen?", "options": ["En svart katt", "En hund", "Inget djur"], "answer": 0, "why": "Abbiamo anche un gatto nero." },
+        { "q": "Giulia tycker om kemi.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Non mi piace la chimica." },
+        { "q": "Vad gör Giulia på eftermiddagarna?", "options": ["Spelar volleyboll med kompisarna", "Lagar pasta", "Läser historia"], "answer": 0, "why": "Il pomeriggio gioco a pallavolo con le mie amiche." }
+      ],
+      "glossary": [
+        { "w": "chiamo", "base": "chiamarsi", "sv": "heter" },
+        { "w": "abito", "base": "abitare", "sv": "bor" },
+        { "w": "sorella", "base": "la sorella", "sv": "syster" },
+        { "w": "gatto", "base": "il gatto", "sv": "katt" },
+        { "w": "liceo", "base": "il liceo", "sv": "gymnasium" },
+        { "w": "materia", "base": "la materia", "sv": "skolämne" },
+        { "w": "piace", "base": "piacere", "sv": "tycker om" },
+        { "w": "pomeriggio", "base": "il pomeriggio", "sv": "eftermiddag" },
+        { "w": "pallavolo", "base": "la pallavolo", "sv": "volleyboll" },
+        { "w": "nonna", "base": "la nonna", "sv": "mormor, farmor" }
+      ]
+    },
+    {
+      "id": "it-a1-2", "level": "A1", "title": "La mia giornata",
+      "text": "Mi sveglio alle sette meno un quarto. Faccio colazione con un cappuccino e un cornetto. Poi prendo l'autobus per andare a scuola. Le lezioni cominciano alle otto.\n\nTorno a casa all'una e mezza e pranzo con mio padre. Il pomeriggio studio e faccio i compiti. Alle sei vado in palestra. La sera ceno con la mia famiglia e guardo un film. Vado a letto alle undici.",
+      "questions": [
+        { "q": "Vad äter berättaren till frukost?", "options": ["En cappuccino och en croissant", "Ingenting", "Smörgåsar"], "answer": 0, "why": "Faccio colazione con un cappuccino e un cornetto." },
+        { "q": "Hur tar sig berättaren till skolan?", "options": ["Med buss", "Till fots", "Med cykel"], "answer": 0, "why": "Poi prendo l'autobus per andare a scuola." },
+        { "q": "Berättaren äter lunch i skolan.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Torno a casa all'una e mezza e pranzo con mio padre." },
+        { "q": "Vad gör berättaren klockan sex?", "options": ["Går till gymmet", "Gör läxorna", "Äter middag"], "answer": 0, "why": "Alle sei vado in palestra." }
+      ],
+      "glossary": [
+        { "w": "sveglio", "base": "svegliarsi", "sv": "vaknar" },
+        { "w": "quarto", "base": "il quarto", "sv": "kvart" },
+        { "w": "colazione", "base": "la colazione", "sv": "frukost" },
+        { "w": "cornetto", "base": "il cornetto", "sv": "croissant" },
+        { "w": "cominciano", "base": "cominciare", "sv": "börjar" },
+        { "w": "pranzo", "base": "pranzare", "sv": "äter lunch" },
+        { "w": "compiti", "base": "i compiti", "sv": "läxor" },
+        { "w": "palestra", "base": "la palestra", "sv": "gym" },
+        { "w": "ceno", "base": "cenare", "sv": "äter middag" },
+        { "w": "letto", "base": "il letto", "sv": "säng (andare a letto = gå och lägga sig)" }
+      ]
+    },
+    {
+      "id": "it-a1-3", "level": "A1", "title": "Al bar",
+      "text": "Barista: Buongiorno! Cosa prendi?\nLuca: Un caffè macchiato, per favore.\nBarista: Qualcos'altro?\nLuca: Sì, un cornetto alla crema.\nBarista: E per la tua amica?\nLuca: Lei prende una spremuta d'arancia e un tramezzino.\nBarista: Ecco. Sono sei euro e venti.\nLuca: Ecco a lei. Grazie!\nBarista: Grazie a voi, buona giornata!",
+      "questions": [
+        { "q": "Vad dricker Luca?", "options": ["En caffè macchiato", "Te", "Juice"], "answer": 0, "why": "Un caffè macchiato, per favore." },
+        { "q": "Vad tar kompisen att dricka?", "options": ["Färskpressad apelsinjuice", "Kaffe", "Vatten"], "answer": 0, "why": "Lei prende una spremuta d'arancia." },
+        { "q": "Luca beställer en croissant med choklad.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Un cornetto alla crema – med vaniljkräm, inte choklad." },
+        { "q": "Hur mycket kostar allt?", "options": ["6,20 euro", "6 euro", "16 euro"], "answer": 0, "why": "Sono sei euro e venti." }
+      ],
+      "glossary": [
+        { "w": "prendi", "base": "prendere", "sv": "tar du" },
+        { "w": "macchiato", "base": "il caffè macchiato", "sv": "espresso med en skvätt mjölk" },
+        { "w": "qualcos", "base": "qualcos'altro", "sv": "något annat, något mer" },
+        { "w": "crema", "base": "la crema", "sv": "vaniljkräm" },
+        { "w": "spremuta", "base": "la spremuta", "sv": "färskpressad juice" },
+        { "w": "arancia", "base": "l'arancia", "sv": "apelsin" },
+        { "w": "tramezzino", "base": "il tramezzino", "sv": "liten smörgås" },
+        { "w": "ecco", "base": "ecco", "sv": "här är, varsågod" }
+      ]
+    },
+    {
+      "id": "it-a2-1", "level": "A2", "title": "Una gita a Roma",
+      "text": "Il mese scorso sono andata a Roma con la mia classe. Siamo partiti da Firenze in treno alle otto di mattina e siamo arrivati a Roma dopo un'ora e mezza.\n\nLa mattina abbiamo visitato il Colosseo. Era enorme e c'erano tantissimi turisti. La guida ci ha raccontato la storia dei gladiatori. Poi abbiamo mangiato una pizza al taglio in una piccola pizzeria.\n\nIl pomeriggio siamo andati alla Fontana di Trevi. Secondo la tradizione, se butti una moneta nella fontana, un giorno tornerai a Roma. Io ho buttato una moneta, naturalmente! La sera eravamo stanchissimi, ma è stata una giornata bellissima.",
+      "questions": [
+        { "q": "Hur reste klassen till Rom?", "options": ["Med tåg", "Med buss", "Med flyg"], "answer": 0, "why": "Siamo partiti da Firenze in treno." },
+        { "q": "Vad berättade guiden om?", "options": ["Gladiatorernas historia", "Påven", "Italiensk mat"], "answer": 0, "why": "La guida ci ha raccontato la storia dei gladiatori." },
+        { "q": "Det var nästan inga turister vid Colosseum.", "options": ["Sant", "Falskt"], "answer": 1, "why": "C'erano tantissimi turisti." },
+        { "q": "Vad betyder det enligt traditionen om man kastar ett mynt i Fontana di Trevi?", "options": ["Att man en dag kommer tillbaka till Rom", "Att man blir rik", "Att man hittar kärleken"], "answer": 0, "why": "Se butti una moneta nella fontana, un giorno tornerai a Roma." }
+      ],
+      "glossary": [
+        { "w": "gita", "base": "la gita", "sv": "utflykt" },
+        { "w": "scorso", "base": "scorso", "sv": "förra" },
+        { "w": "partiti", "base": "partire", "sv": "åkte iväg" },
+        { "w": "arrivati", "base": "arrivare", "sv": "kom fram" },
+        { "w": "raccontato", "base": "raccontare", "sv": "berättat" },
+        { "w": "taglio", "base": "la pizza al taglio", "sv": "pizza i bitar" },
+        { "w": "secondo", "base": "secondo", "sv": "enligt" },
+        { "w": "butti", "base": "buttare", "sv": "kastar" },
+        { "w": "moneta", "base": "la moneta", "sv": "mynt" },
+        { "w": "tornerai", "base": "tornare", "sv": "kommer du tillbaka" },
+        { "w": "stanchissimi", "base": "stanco", "sv": "jättetrötta" }
+      ]
+    },
+    {
+      "id": "it-a2-2", "level": "A2", "title": "Un messaggio a Marco",
+      "text": "Ciao Marco!\n\nCome stai? Scusa se non ti ho risposto prima, ma ho avuto molti esami questa settimana.\n\nTi scrivo per invitarti alla mia festa di compleanno. Compio diciassette anni sabato prossimo! La festa è a casa mia alle otto di sera. Mio fratello fa il DJ e mia madre prepara le lasagne. Vengono anche Chiara e Davide.\n\nSe vuoi, puoi dormire da noi, perché l'ultimo autobus per il tuo paese parte alle undici. Fammi sapere se puoi venire!\n\nA presto,\nElena",
+      "questions": [
+        { "q": "Varför har Elena inte svarat tidigare?", "options": ["Hon har haft många prov", "Hon har varit sjuk", "Hon har varit bortrest"], "answer": 0, "why": "Ho avuto molti esami questa settimana." },
+        { "q": "Hur gammal fyller Elena?", "options": ["17 år", "16 år", "18 år"], "answer": 0, "why": "Compio diciassette anni sabato prossimo." },
+        { "q": "Festen är på en restaurang.", "options": ["Sant", "Falskt"], "answer": 1, "why": "La festa è a casa mia." },
+        { "q": "Varför kan Marco sova över?", "options": ["Sista bussen hem går klockan elva", "Han bor för långt bort", "Hans föräldrar är bortresta"], "answer": 0, "why": "L'ultimo autobus per il tuo paese parte alle undici." }
+      ],
+      "glossary": [
+        { "w": "scusa", "base": "scusare", "sv": "förlåt" },
+        { "w": "risposto", "base": "rispondere", "sv": "svarat" },
+        { "w": "esami", "base": "l'esame", "sv": "prov" },
+        { "w": "invitarti", "base": "invitare", "sv": "bjuda in dig" },
+        { "w": "compleanno", "base": "il compleanno", "sv": "födelsedag" },
+        { "w": "compio", "base": "compiere", "sv": "fyller (år)" },
+        { "w": "prossimo", "base": "prossimo", "sv": "nästa" },
+        { "w": "fratello", "base": "il fratello", "sv": "bror" },
+        { "w": "paese", "base": "il paese", "sv": "by, liten ort" },
+        { "w": "fammi", "base": "fammi sapere", "sv": "låt mig veta" }
+      ]
+    },
+    {
+      "id": "it-a2-3", "level": "A2", "title": "Il mio sport preferito",
+      "text": "Da quando avevo sei anni gioco a calcio. Adesso faccio parte della squadra femminile della mia città e mi alleno tre volte alla settimana: il lunedì, il mercoledì e il venerdì. La domenica giochiamo le partite.\n\nIl mio ruolo è il portiere. Molte persone pensano che sia un ruolo facile, ma non è vero: devi essere veloce, coraggiosa e concentrata per tutta la partita. Quando faccio una bella parata, i miei compagni mi abbracciano e mi sento felicissima.\n\nL'anno scorso la nostra squadra ha vinto il campionato regionale. È stato il giorno più bello della mia vita. Il mio sogno è giocare un giorno nella nazionale italiana.",
+      "questions": [
+        { "q": "Hur ofta tränar berättaren?", "options": ["Tre gånger i veckan", "Varje dag", "En gång i veckan"], "answer": 0, "why": "Mi alleno tre volte alla settimana." },
+        { "q": "Vilken position spelar berättaren?", "options": ["Målvakt", "Anfallare", "Mittfältare"], "answer": 0, "why": "Il mio ruolo è il portiere." },
+        { "q": "Berättaren tycker att det är lätt att vara målvakt.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Molte persone pensano che sia un ruolo facile, ma non è vero." },
+        { "q": "Vad vann laget förra året?", "options": ["Det regionala mästerskapet", "VM", "En turnering i Spanien"], "answer": 0, "why": "La nostra squadra ha vinto il campionato regionale." }
+      ],
+      "glossary": [
+        { "w": "calcio", "base": "il calcio", "sv": "fotboll" },
+        { "w": "squadra", "base": "la squadra", "sv": "lag" },
+        { "w": "alleno", "base": "allenarsi", "sv": "tränar" },
+        { "w": "partite", "base": "la partita", "sv": "matcher" },
+        { "w": "ruolo", "base": "il ruolo", "sv": "roll, position" },
+        { "w": "portiere", "base": "il portiere", "sv": "målvakt" },
+        { "w": "coraggiosa", "base": "coraggioso", "sv": "modig" },
+        { "w": "parata", "base": "la parata", "sv": "räddning" },
+        { "w": "abbracciano", "base": "abbracciare", "sv": "kramar" },
+        { "w": "campionato", "base": "il campionato", "sv": "mästerskap, serie" },
+        { "w": "sogno", "base": "il sogno", "sv": "dröm" }
+      ]
+    },
+    {
+      "id": "it-b1-1", "level": "B1", "title": "Cucinare con la nonna",
+      "text": "Ogni domenica vado a pranzo da mia nonna, che abita in un piccolo paese vicino a Napoli. Da qualche mese, però, non mi limito a mangiare: arrivo la mattina presto e cucino con lei.\n\nAll'inizio pensavo che fosse una cosa noiosa, ma mi sbagliavo. La nonna non usa mai ricette scritte. Tutto quello che sa l'ha imparato da sua madre, e quando le chiedo quanta farina ci vuole, risponde sempre: «Quanto basta». Per questo devo guardarla attentamente e prendere appunti.\n\nFinora mi ha insegnato a fare la pasta fresca, il ragù e la pastiera, un dolce tipico di Pasqua. Mentre cuciniamo, mi racconta storie della sua giovinezza, di quando la famiglia era povera e la carne si mangiava solo la domenica.\n\nQueste ore in cucina sono diventate il momento più bello della mia settimana. Ho capito che le ricette sono anche un modo per conservare la memoria di una famiglia. Un giorno vorrei scrivere un libro con tutte le ricette della nonna.",
+      "questions": [
+        { "q": "Var bor mormodern/farmodern?", "options": ["I en liten by nära Neapel", "I Rom", "I Milano"], "answer": 0, "why": "Abita in un piccolo paese vicino a Napoli." },
+        { "q": "Vad svarar farmor/mormor när man frågar hur mycket mjöl som behövs?", "options": ["Så mycket som behövs", "Ett kilo", "Hon vet inte"], "answer": 0, "why": "Risponde sempre: «Quanto basta»." },
+        { "q": "Berättaren tyckte från början att det skulle vara roligt att laga mat.", "options": ["Sant", "Falskt"], "answer": 1, "why": "All'inizio pensavo che fosse una cosa noiosa." },
+        { "q": "Vad vill berättaren göra en dag?", "options": ["Skriva en bok med farmors/mormors recept", "Öppna en restaurang", "Flytta till Neapel"], "answer": 0, "why": "Un giorno vorrei scrivere un libro con tutte le ricette della nonna." }
+      ],
+      "glossary": [
+        { "w": "però", "base": "però", "sv": "men, dock" },
+        { "w": "noiosa", "base": "noioso", "sv": "tråkig" },
+        { "w": "sbagliavo", "base": "sbagliarsi", "sv": "hade fel" },
+        { "w": "ricette", "base": "la ricetta", "sv": "recept" },
+        { "w": "farina", "base": "la farina", "sv": "mjöl" },
+        { "w": "basta", "base": "bastare", "sv": "räcker (quanto basta = så mycket som behövs)" },
+        { "w": "appunti", "base": "gli appunti", "sv": "anteckningar" },
+        { "w": "finora", "base": "finora", "sv": "hittills" },
+        { "w": "insegnato", "base": "insegnare", "sv": "lärt (ut)" },
+        { "w": "dolce", "base": "il dolce", "sv": "efterrätt, sötsak" },
+        { "w": "giovinezza", "base": "la giovinezza", "sv": "ungdom" },
+        { "w": "povera", "base": "povero", "sv": "fattig" },
+        { "w": "conservare", "base": "conservare", "sv": "bevara" }
+      ]
+    },
+    {
+      "id": "it-b1-2", "level": "B1", "title": "Lo smartphone a scuola",
+      "text": "Dallo scorso settembre, in Italia è vietato usare lo smartphone in classe, anche per attività didattiche. Gli studenti devono spegnere il telefono all'inizio delle lezioni e possono riaccenderlo solo durante l'intervallo o alla fine della giornata.\n\nSecondo il Ministero dell'Istruzione, la regola serve a migliorare la concentrazione e a ridurre le distrazioni. Molti insegnanti sono d'accordo: raccontano che prima gli studenti guardavano continuamente le notifiche e facevano fatica a seguire una spiegazione per più di dieci minuti.\n\nNon tutti, però, sono convinti. Alcuni professori sostengono che lo smartphone può essere uno strumento utile, per esempio per cercare informazioni, usare un dizionario o fare un quiz. Secondo loro, sarebbe meglio insegnare ai ragazzi a usarlo in modo responsabile invece di vietarlo.\n\nE gli studenti che cosa ne pensano? In un sondaggio della mia scuola, più della metà ha detto che, dopo qualche settimana, si è abituata alla nuova regola. Io personalmente sento meno stress, ma ammetto che a volte mi manca poter controllare i messaggi.",
+      "questions": [
+        { "q": "När får eleverna slå på mobilen igen?", "options": ["Under rasten eller när skoldagen är slut", "När läraren säger till", "Aldrig"], "answer": 0, "why": "Possono riaccenderlo solo durante l'intervallo o alla fine della giornata." },
+        { "q": "Vad berättar många lärare?", "options": ["Att eleverna förut tittade på notiser hela tiden", "Att eleverna aldrig hade mobilen med sig", "Att mobiler är nödvändiga"], "answer": 0, "why": "Prima gli studenti guardavano continuamente le notifiche." },
+        { "q": "Alla lärare håller med om förbudet.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Non tutti, però, sono convinti." },
+        { "q": "Vad visade enkäten på berättarens skola?", "options": ["Över hälften har vant sig vid regeln", "Alla vill ta bort regeln", "Ingen bryr sig"], "answer": 0, "why": "Più della metà ha detto che … si è abituata alla nuova regola." }
+      ],
+      "glossary": [
+        { "w": "vietato", "base": "vietare", "sv": "förbjudet" },
+        { "w": "didattiche", "base": "didattico", "sv": "undervisnings-" },
+        { "w": "spegnere", "base": "spegnere", "sv": "stänga av" },
+        { "w": "intervallo", "base": "l'intervallo", "sv": "rast" },
+        { "w": "Istruzione", "base": "l'istruzione", "sv": "utbildning" },
+        { "w": "ridurre", "base": "ridurre", "sv": "minska" },
+        { "w": "fatica", "base": "fare fatica a", "sv": "ha svårt att" },
+        { "w": "sostengono", "base": "sostenere", "sv": "hävdar" },
+        { "w": "strumento", "base": "lo strumento", "sv": "verktyg" },
+        { "w": "invece", "base": "invece di", "sv": "i stället för" },
+        { "w": "sondaggio", "base": "il sondaggio", "sv": "enkät" },
+        { "w": "abituata", "base": "abituarsi", "sv": "vant sig" },
+        { "w": "ammetto", "base": "ammettere", "sv": "erkänner" }
+      ]
+    },
+    {
+      "id": "it-b1-3", "level": "B1", "title": "Il mio anno all'estero",
+      "text": "Quando avevo quindici anni, ho deciso di passare un anno scolastico all'estero. Ho scelto la Svezia perché volevo vedere la neve e vivere in un paese molto diverso dall'Italia. Così sono partita per Umeå, una città nel nord del paese.\n\nI primi mesi sono stati difficili. In inverno faceva buio già alle due del pomeriggio e la temperatura scendeva sotto i venti gradi. Inoltre, gli svedesi mi sembravano un po' timidi: nessuno mi parlava sull'autobus e tutti rispettavano molto la distanza personale.\n\nCon il tempo, però, ho capito che era solo una questione di abitudini diverse. I miei compagni di classe erano gentilissimi, e la mia famiglia ospitante mi ha insegnato a sciare e a fare la fika, la pausa caffè con i dolci alla cannella.\n\nOggi parlo abbastanza bene lo svedese e ho amici in tutto il mondo. Quell'anno mi ha cambiata: sono diventata più indipendente e più aperta verso le altre culture.",
+      "questions": [
+        { "q": "Varför valde berättaren Sverige?", "options": ["Hon ville se snö och bo i ett annorlunda land", "Hennes familj kommer därifrån", "Det var billigast"], "answer": 0, "why": "Volevo vedere la neve e vivere in un paese molto diverso dall'Italia." },
+        { "q": "Vad tyckte hon om svenskarna i början?", "options": ["Att de verkade lite blyga", "Att de var otrevliga", "Att de pratade för mycket"], "answer": 0, "why": "Gli svedesi mi sembravano un po' timidi." },
+        { "q": "Värdfamiljen lärde henne att åka skidor.", "options": ["Sant", "Falskt"], "answer": 0, "why": "La mia famiglia ospitante mi ha insegnato a sciare." },
+        { "q": "Hur har året förändrat henne?", "options": ["Hon har blivit mer självständig och öppen", "Hon vill aldrig resa igen", "Hon har glömt italienska"], "answer": 0, "why": "Sono diventata più indipendente e più aperta verso le altre culture." }
+      ],
+      "glossary": [
+        { "w": "estero", "base": "l'estero", "sv": "utlandet" },
+        { "w": "scelto", "base": "scegliere", "sv": "valt" },
+        { "w": "neve", "base": "la neve", "sv": "snö" },
+        { "w": "buio", "base": "il buio", "sv": "mörker (faceva buio = det blev mörkt)" },
+        { "w": "scendeva", "base": "scendere", "sv": "sjönk" },
+        { "w": "timidi", "base": "timido", "sv": "blyga" },
+        { "w": "abitudini", "base": "l'abitudine", "sv": "vanor" },
+        { "w": "gentilissimi", "base": "gentile", "sv": "jättesnälla" },
+        { "w": "ospitante", "base": "la famiglia ospitante", "sv": "värdfamilj" },
+        { "w": "sciare", "base": "sciare", "sv": "åka skidor" },
+        { "w": "cannella", "base": "la cannella", "sv": "kanel" },
+        { "w": "aperta", "base": "aperto", "sv": "öppen" }
+      ]
+    },
+    {
+      "id": "it-b2-1", "level": "B2", "title": "Venezia e il turismo di massa",
+      "text": "Ogni anno Venezia accoglie milioni di visitatori, mentre il numero dei suoi abitanti continua a diminuire. Nel centro storico oggi vivono meno di cinquantamila persone, un terzo rispetto agli anni Cinquanta. Molti veneziani se ne vanno perché gli affitti sono diventati troppo cari e i negozi di quartiere sono stati sostituiti da bancarelle di souvenir.\n\nIl problema è particolarmente evidente nei giorni di punta, quando i turisti giornalieri, che arrivano la mattina e ripartono la sera, invadono le calli e i ponti. Spesso questi visitatori spendono poco in città, ma contribuiscono al sovraffollamento e all'usura dei monumenti.\n\nPer limitare il fenomeno, il Comune ha introdotto un ticket d'ingresso per i turisti giornalieri in alcuni giorni dell'anno. Inoltre, le grandi navi da crociera non possono più entrare nel bacino di San Marco, dopo anni di proteste degli abitanti e delle associazioni ambientaliste.\n\nLe opinioni su queste misure sono divise. C'è chi le considera un passo necessario per salvare la città e chi teme che Venezia diventi una sorta di parco a tema, accessibile solo a pagamento.",
+      "questions": [
+        { "q": "Varför flyttar många venetianare?", "options": ["Hyrorna har blivit för dyra och kvarterbutikerna har ersatts av souvenirstånd", "Det finns för få turister", "Staden har för många skolor"], "answer": 0, "why": "Gli affitti sono diventati troppo cari e i negozi di quartiere sono stati sostituiti da bancarelle di souvenir." },
+        { "q": "Vilket problem orsakar dagsturisterna?", "options": ["Trängsel och slitage på monumenten, fast de spenderar lite", "De stannar för länge", "De bor på stora hotell"], "answer": 0, "why": "Spendono poco in città, ma contribuiscono al sovraffollamento e all'usura dei monumenti." },
+        { "q": "Stora kryssningsfartyg får fortfarande åka in i San Marco-bassängen.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Le grandi navi da crociera non possono più entrare nel bacino di San Marco." },
+        { "q": "Vad oroar sig vissa för?", "options": ["Att Venedig blir en sorts nöjespark som man måste betala för", "Att turisterna slutar komma", "Att biljetten blir för billig"], "answer": 0, "why": "Chi teme che Venezia diventi una sorta di parco a tema, accessibile solo a pagamento." }
+      ],
+      "glossary": [
+        { "w": "accoglie", "base": "accogliere", "sv": "tar emot" },
+        { "w": "diminuire", "base": "diminuire", "sv": "minska" },
+        { "w": "affitti", "base": "l'affitto", "sv": "hyror" },
+        { "w": "bancarelle", "base": "la bancarella", "sv": "marknadsstånd" },
+        { "w": "punta", "base": "i giorni di punta", "sv": "de mest hektiska dagarna" },
+        { "w": "giornalieri", "base": "giornaliero", "sv": "dags-" },
+        { "w": "calli", "base": "la calle", "sv": "gränder (i Venedig)" },
+        { "w": "sovraffollamento", "base": "il sovraffollamento", "sv": "trängsel" },
+        { "w": "usura", "base": "l'usura", "sv": "slitage" },
+        { "w": "Comune", "base": "il Comune", "sv": "kommunen" },
+        { "w": "ingresso", "base": "l'ingresso", "sv": "inträde" },
+        { "w": "crociera", "base": "la nave da crociera", "sv": "kryssningsfartyg" },
+        { "w": "ambientaliste", "base": "ambientalista", "sv": "miljö-" },
+        { "w": "teme", "base": "temere", "sv": "fruktar" },
+        { "w": "sorta", "base": "una sorta di", "sv": "en sorts" }
+      ]
+    },
+    {
+      "id": "it-b2-2", "level": "B2", "title": "I giovani e il lavoro",
+      "text": "In Italia la disoccupazione giovanile resta tra le più alte d'Europa. Circa un giovane su cinque tra i quindici e i ventiquattro anni che cerca lavoro non riesce a trovarlo, e la percentuale è ancora più alta nel Sud del paese.\n\nLe cause sono diverse. Secondo molti esperti, il sistema scolastico non prepara abbastanza i ragazzi al mondo del lavoro: le scuole insegnano molta teoria, ma offrono poche esperienze pratiche. Inoltre, molte aziende propongono soprattutto contratti a tempo determinato o stage non retribuiti, che non permettono ai giovani di rendersi indipendenti.\n\nNon sorprende, quindi, che migliaia di laureati ogni anno decidano di trasferirsi all'estero, in paesi come la Germania, il Regno Unito o la Svezia, dove trovano stipendi più alti e maggiori opportunità di carriera. Si parla spesso di «fuga dei cervelli».\n\nPer invertire la tendenza, il governo ha introdotto incentivi per le imprese che assumono giovani e ha rafforzato i percorsi che alternano scuola e lavoro. Resta da vedere se queste misure basteranno a convincere i ragazzi a costruire il proprio futuro in Italia.",
+      "questions": [
+        { "q": "Hur många unga arbetssökande hittar inte jobb?", "options": ["Ungefär en av fem", "Ungefär en av femtio", "Hälften"], "answer": 0, "why": "Circa un giovane su cinque … non riesce a trovarlo." },
+        { "q": "Vilken kritik riktas mot skolsystemet?", "options": ["Det lär ut mycket teori men ger lite praktisk erfarenhet", "Det är för kort", "Det kostar för mycket"], "answer": 0, "why": "Le scuole insegnano molta teoria, ma offrono poche esperienze pratiche." },
+        { "q": "Arbetslösheten är lägre i södra Italien.", "options": ["Sant", "Falskt"], "answer": 1, "why": "La percentuale è ancora più alta nel Sud del paese." },
+        { "q": "Vad betyder 'fuga dei cervelli'?", "options": ["Att högutbildade flyttar utomlands", "Att unga slutar studera", "Att företag flyttar till Italien"], "answer": 0, "why": "Migliaia di laureati ogni anno decidono di trasferirsi all'estero." }
+      ],
+      "glossary": [
+        { "w": "disoccupazione", "base": "la disoccupazione", "sv": "arbetslöshet" },
+        { "w": "giovanile", "base": "giovanile", "sv": "ungdoms-" },
+        { "w": "riesce", "base": "riuscire", "sv": "lyckas" },
+        { "w": "aziende", "base": "l'azienda", "sv": "företag" },
+        { "w": "determinato", "base": "il contratto a tempo determinato", "sv": "visstidsanställning" },
+        { "w": "retribuiti", "base": "retribuito", "sv": "betalda" },
+        { "w": "laureati", "base": "il laureato", "sv": "personer med examen" },
+        { "w": "trasferirsi", "base": "trasferirsi", "sv": "flytta" },
+        { "w": "stipendi", "base": "lo stipendio", "sv": "löner" },
+        { "w": "cervelli", "base": "il cervello", "sv": "hjärnor" },
+        { "w": "invertire", "base": "invertire", "sv": "vända" },
+        { "w": "incentivi", "base": "l'incentivo", "sv": "stimulanser, bidrag" },
+        { "w": "assumono", "base": "assumere", "sv": "anställer" },
+        { "w": "percorsi", "base": "il percorso", "sv": "utbildningsvägar" }
+      ]
+    },
+    {
+      "id": "it-b2-3", "level": "B2", "title": "La dieta mediterranea",
+      "text": "Nel 2010 l'UNESCO ha riconosciuto la dieta mediterranea come patrimonio culturale immateriale dell'umanità. Non si tratta soltanto di un elenco di alimenti, ma di uno stile di vita che comprende il modo di cucinare, di condividere i pasti e perfino di coltivare la terra.\n\nAlla base di questa dieta ci sono frutta, verdura, cereali integrali, legumi e olio d'oliva, mentre la carne rossa e i dolci si consumano raramente. Numerosi studi scientifici hanno dimostrato che chi segue questo modello alimentare ha un rischio minore di malattie cardiovascolari e vive in media più a lungo.\n\nParadossalmente, però, proprio nei paesi mediterranei la dieta tradizionale sta perdendo terreno. Molti giovani italiani mangiano sempre più spesso cibi pronti, merendine confezionate e bevande zuccherate. Di conseguenza, l'Italia ha oggi una delle percentuali più alte d'Europa di bambini in sovrappeso.\n\nPer contrastare questa tendenza, alcune scuole hanno introdotto mense con prodotti locali e di stagione e lezioni di educazione alimentare. L'obiettivo è far riscoprire ai più giovani i sapori e i valori di una tradizione che il mondo intero ci invidia.",
+      "questions": [
+        { "q": "Vad erkände UNESCO år 2010?", "options": ["Medelhavskosten som immateriellt kulturarv", "Pizza som världens bästa mat", "Italienskt vin"], "answer": 0, "why": "L'UNESCO ha riconosciuto la dieta mediterranea come patrimonio culturale immateriale dell'umanità." },
+        { "q": "Vad äter man sällan i medelhavskosten?", "options": ["Rött kött och sötsaker", "Grönsaker", "Olivolja"], "answer": 0, "why": "La carne rossa e i dolci si consumano raramente." },
+        { "q": "Allt fler unga italienare följer den traditionella kosten.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Proprio nei paesi mediterranei la dieta tradizionale sta perdendo terreno." },
+        { "q": "Vad har vissa skolor infört?", "options": ["Skolmat med lokala råvaror och lektioner om kost", "Förbud mot godis", "Gratis frukost"], "answer": 0, "why": "Mense con prodotti locali e di stagione e lezioni di educazione alimentare." }
+      ],
+      "glossary": [
+        { "w": "riconosciuto", "base": "riconoscere", "sv": "erkänt" },
+        { "w": "patrimonio", "base": "il patrimonio", "sv": "arv" },
+        { "w": "elenco", "base": "l'elenco", "sv": "lista" },
+        { "w": "condividere", "base": "condividere", "sv": "dela" },
+        { "w": "perfino", "base": "perfino", "sv": "till och med" },
+        { "w": "integrali", "base": "integrale", "sv": "fullkorns-" },
+        { "w": "legumi", "base": "il legume", "sv": "baljväxter" },
+        { "w": "raramente", "base": "raramente", "sv": "sällan" },
+        { "w": "cardiovascolari", "base": "cardiovascolare", "sv": "hjärt- och kärl-" },
+        { "w": "terreno", "base": "perdere terreno", "sv": "tappa mark" },
+        { "w": "merendine", "base": "la merendina", "sv": "färdigförpackade mellanmål" },
+        { "w": "sovrappeso", "base": "il sovrappeso", "sv": "övervikt" },
+        { "w": "contrastare", "base": "contrastare", "sv": "motverka" },
+        { "w": "mense", "base": "la mensa", "sv": "skolmatsalar" },
+        { "w": "invidia", "base": "invidiare", "sv": "avundas" }
+      ]
+    },
+    {
+      "id": "it-c1-1", "level": "C1", "title": "La moda sostenibile",
+      "text": "L'industria della moda è una delle più inquinanti al mondo. Secondo le stime delle Nazioni Unite, è responsabile di una quota significativa delle emissioni globali di gas serra e consuma enormi quantità d'acqua, soprattutto per la coltivazione del cotone e la tintura dei tessuti. A ciò si aggiunge il problema delle microfibre sintetiche che, a ogni lavaggio, finiscono nei mari.\n\nNon stupisce, dunque, che la sostenibilità sia diventata una parola d'ordine anche per i grandi marchi. Collezioni realizzate con materiali riciclati, programmi di ritiro dei capi usati e campagne pubblicitarie dai toni verdi si moltiplicano. Tuttavia, non sempre alle parole corrispondono i fatti: le associazioni dei consumatori denunciano spesso casi di «greenwashing», ossia strategie di comunicazione che presentano come ecologici prodotti che in realtà non lo sono.\n\nIn Italia, patria del «made in Italy», alcune piccole imprese hanno scelto un'altra strada. Puntano su una produzione locale e trasparente, su tessuti di qualità e su capi pensati per durare anni. I prezzi sono inevitabilmente più alti, ma molti clienti sembrano disposti a pagare di più pur di sapere chi ha confezionato i loro vestiti e in quali condizioni.\n\nIn definitiva, la svolta sostenibile non potrà prescindere da un cambiamento delle abitudini: comprare meno, scegliere meglio e far durare più a lungo ciò che si possiede.",
+      "questions": [
+        { "q": "Varför förbrukar modeindustrin så mycket vatten?", "options": ["Främst för bomullsodling och färgning av tyger", "För att tvätta kläder i butikerna", "För att kyla fabrikerna"], "answer": 0, "why": "Soprattutto per la coltivazione del cotone e la tintura dei tessuti." },
+        { "q": "Vad är 'greenwashing'?", "options": ["Att framställa produkter som miljövänliga fast de inte är det", "Att tvätta kläder i kallt vatten", "Att återvinna gamla kläder"], "answer": 0, "why": "Strategie di comunicazione che presentano come ecologici prodotti che in realtà non lo sono." },
+        { "q": "De små italienska företagen säljer billigare kläder än de stora märkena.", "options": ["Sant", "Falskt"], "answer": 1, "why": "I prezzi sono inevitabilmente più alti." },
+        { "q": "Vad är textens slutsats?", "options": ["Vi måste köpa mindre, välja bättre och använda kläderna längre", "Bara företagen kan lösa problemet", "Syntetmaterial är bäst"], "answer": 0, "why": "Comprare meno, scegliere meglio e far durare più a lungo ciò che si possiede." }
+      ],
+      "glossary": [
+        { "w": "inquinanti", "base": "inquinante", "sv": "förorenande" },
+        { "w": "stime", "base": "la stima", "sv": "uppskattningar" },
+        { "w": "quota", "base": "la quota", "sv": "andel" },
+        { "w": "tintura", "base": "la tintura", "sv": "färgning" },
+        { "w": "tessuti", "base": "il tessuto", "sv": "tyger" },
+        { "w": "lavaggio", "base": "il lavaggio", "sv": "tvätt" },
+        { "w": "stupisce", "base": "stupire", "sv": "förvånar" },
+        { "w": "marchi", "base": "il marchio", "sv": "varumärken" },
+        { "w": "ritiro", "base": "il ritiro", "sv": "insamling, återtagande" },
+        { "w": "capi", "base": "il capo", "sv": "klädesplagg" },
+        { "w": "ossia", "base": "ossia", "sv": "det vill säga" },
+        { "w": "puntano", "base": "puntare su", "sv": "satsar på" },
+        { "w": "disposti", "base": "disposto a", "sv": "beredda att" },
+        { "w": "confezionato", "base": "confezionare", "sv": "sytt, tillverkat" },
+        { "w": "svolta", "base": "la svolta", "sv": "vändning" },
+        { "w": "prescindere", "base": "prescindere da", "sv": "bortse från, klara sig utan" }
+      ]
+    },
+    {
+      "id": "it-c1-2", "level": "C1", "title": "Un paese che invecchia",
+      "text": "L'Italia è uno dei paesi più longevi del mondo: l'aspettativa di vita supera gli ottantadue anni e il numero dei centenari cresce di anno in anno. Si tratta, senza dubbio, di un risultato straordinario, frutto dei progressi della medicina e di uno stile di vita relativamente sano. Eppure, dietro questo successo si nasconde una delle sfide più complesse per il futuro del paese.\n\nAlla crescente longevità si accompagna infatti un drastico calo delle nascite. Le donne italiane hanno in media poco più di un figlio ciascuna, ben al di sotto della soglia necessaria per mantenere stabile la popolazione. Le ragioni sono molteplici: la precarietà del lavoro, il costo elevato delle abitazioni e la carenza di asili nido inducono molte coppie a rimandare, o a rinunciare, alla decisione di avere figli.\n\nLe conseguenze economiche sono rilevanti. Con meno persone in età lavorativa e sempre più pensionati, il sistema previdenziale rischia di diventare insostenibile, mentre la spesa sanitaria è destinata ad aumentare.\n\nGli esperti indicano diverse possibili soluzioni: politiche a sostegno delle famiglie, una maggiore partecipazione femminile al mercato del lavoro e un'immigrazione gestita in modo efficace. Nessuna di queste misure, da sola, sarà sufficiente; ma rimandare ulteriormente le scelte potrebbe rivelarsi la soluzione più costosa di tutte.",
+      "questions": [
+        { "q": "Vilken förklaring ges till att italienare lever länge?", "options": ["Medicinska framsteg och en relativt sund livsstil", "Varmt klimat", "Låg skatt"], "answer": 0, "why": "Frutto dei progressi della medicina e di uno stile di vita relativamente sano." },
+        { "q": "Vilken orsak till de få födslarna nämns?", "options": ["Osäkra jobb, dyra bostäder och brist på förskolor", "Att folk gifter sig tidigt", "För många barnbidrag"], "answer": 0, "why": "La precarietà del lavoro, il costo elevato delle abitazioni e la carenza di asili nido." },
+        { "q": "Enligt texten kommer en enda åtgärd att räcka.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Nessuna di queste misure, da sola, sarà sufficiente." },
+        { "q": "Vad kan bli den dyraste lösningen?", "options": ["Att skjuta upp besluten ännu mer", "Att öka invandringen", "Att stödja familjer"], "answer": 0, "why": "Rimandare ulteriormente le scelte potrebbe rivelarsi la soluzione più costosa di tutte." }
+      ],
+      "glossary": [
+        { "w": "invecchia", "base": "invecchiare", "sv": "åldras" },
+        { "w": "longevi", "base": "longevo", "sv": "långlivade" },
+        { "w": "aspettativa", "base": "l'aspettativa di vita", "sv": "förväntad livslängd" },
+        { "w": "centenari", "base": "il centenario", "sv": "hundraåringar" },
+        { "w": "eppure", "base": "eppure", "sv": "och ändå" },
+        { "w": "sfide", "base": "la sfida", "sv": "utmaningar" },
+        { "w": "calo", "base": "il calo", "sv": "minskning" },
+        { "w": "soglia", "base": "la soglia", "sv": "tröskel, gräns" },
+        { "w": "precarietà", "base": "la precarietà", "sv": "osäkerhet" },
+        { "w": "carenza", "base": "la carenza", "sv": "brist" },
+        { "w": "asili", "base": "l'asilo nido", "sv": "förskolor" },
+        { "w": "rimandare", "base": "rimandare", "sv": "skjuta upp" },
+        { "w": "previdenziale", "base": "il sistema previdenziale", "sv": "pensionssystem" },
+        { "w": "sanitaria", "base": "la spesa sanitaria", "sv": "sjukvårdskostnader" },
+        { "w": "sostegno", "base": "il sostegno", "sv": "stöd" },
+        { "w": "ulteriormente", "base": "ulteriormente", "sv": "ytterligare" }
+      ]
+    },
+    {
+      "id": "it-c1-3", "level": "C1", "title": "Il valore del made in Italy",
+      "text": "Dalle automobili sportive ai macchinari industriali, dal cibo all'arredamento, il marchio «made in Italy» è sinonimo, in tutto il mondo, di qualità, stile e creatività. Secondo alcuni sondaggi internazionali, sarebbe addirittura tra i marchi più conosciuti del pianeta, al pari di colossi come Coca-Cola o Visa.\n\nA rendere unico il sistema produttivo italiano è soprattutto la sua struttura. A differenza di altri paesi, l'Italia non deve il suo successo a poche multinazionali, bensì a una fitta rete di piccole e medie imprese, spesso a conduzione familiare e concentrate in distretti specializzati: le piastrelle a Sassuolo, gli occhiali nel Bellunese, la seta a Como. Questa organizzazione favorisce lo scambio di competenze e l'innovazione artigianale.\n\nTuttavia, il modello presenta anche delle fragilità. Le imprese di piccole dimensioni faticano a investire in ricerca e a competere sui mercati globali, e il passaggio generazionale mette a rischio molte aziende di famiglia. A ciò si aggiunge il fenomeno della contraffazione: ogni anno prodotti falsi che imitano il made in Italy sottraggono miliardi di euro alle imprese autentiche.\n\nPer preservare questo patrimonio, sostengono gli economisti, occorre puntare sulla formazione tecnica, sulla digitalizzazione e sulla tutela legale dei marchi, senza rinunciare a quella cura artigianale che ne costituisce l'anima.",
+      "questions": [
+        { "q": "Vad är speciellt med den italienska industrins struktur?", "options": ["Ett tätt nätverk av små och medelstora, ofta familjeägda, företag", "Några få stora multinationella bolag", "Statligt ägda fabriker"], "answer": 0, "why": "Bensì a una fitta rete di piccole e medie imprese, spesso a conduzione familiare." },
+        { "q": "Vad tillverkas i Sassuolo enligt texten?", "options": ["Kakelplattor", "Glasögon", "Siden"], "answer": 0, "why": "Le piastrelle a Sassuolo." },
+        { "q": "Förfalskningar kostar de äkta företagen miljarder euro.", "options": ["Sant", "Falskt"], "answer": 0, "why": "Prodotti falsi … sottraggono miliardi di euro alle imprese autentiche." },
+        { "q": "Vad behövs enligt ekonomerna?", "options": ["Teknisk utbildning, digitalisering och juridiskt skydd av varumärken", "Att sluta med hantverk", "Att flytta produktionen utomlands"], "answer": 0, "why": "Occorre puntare sulla formazione tecnica, sulla digitalizzazione e sulla tutela legale dei marchi." }
+      ],
+      "glossary": [
+        { "w": "macchinari", "base": "il macchinario", "sv": "maskiner" },
+        { "w": "arredamento", "base": "l'arredamento", "sv": "inredning, möbler" },
+        { "w": "addirittura", "base": "addirittura", "sv": "till och med" },
+        { "w": "colossi", "base": "il colosso", "sv": "jättar" },
+        { "w": "bensì", "base": "bensì", "sv": "utan (snarare)" },
+        { "w": "fitta", "base": "fitto", "sv": "tät" },
+        { "w": "conduzione", "base": "a conduzione familiare", "sv": "familjedriven" },
+        { "w": "piastrelle", "base": "la piastrella", "sv": "kakelplattor" },
+        { "w": "occhiali", "base": "gli occhiali", "sv": "glasögon" },
+        { "w": "seta", "base": "la seta", "sv": "siden" },
+        { "w": "fragilità", "base": "la fragilità", "sv": "svagheter" },
+        { "w": "faticano", "base": "faticare a", "sv": "har svårt att" },
+        { "w": "contraffazione", "base": "la contraffazione", "sv": "förfalskning" },
+        { "w": "sottraggono", "base": "sottrarre", "sv": "tar ifrån" },
+        { "w": "occorre", "base": "occorrere", "sv": "det behövs" },
+        { "w": "tutela", "base": "la tutela", "sv": "skydd" }
+      ]
+    }
+  ]
+}

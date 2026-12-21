@@ -1,0 +1,377 @@
+{
+  "lang": "fr",
+  "texts": [
+    {
+      "id": "fr-a1-1", "level": "A1", "title": "Je m'appelle Chloé",
+      "text": "Bonjour ! Je m'appelle Chloé et j'ai quinze ans. J'habite à Lyon, une grande ville en France. J'habite avec mes parents et mon frère Hugo. Hugo a dix-huit ans et il adore les jeux vidéo.\n\nJe suis au lycée. Ma matière préférée, c'est l'art, mais je n'aime pas la physique. Le mercredi après-midi, je fais de la danse. Le week-end, je vais au cinéma avec mes copines. Et toi, qu'est-ce que tu aimes faire ?",
+      "questions": [
+        { "q": "Hur gammal är Chloé?", "options": ["15 år", "18 år", "10 år"], "answer": 0, "why": "J'ai quinze ans." },
+        { "q": "Vad gillar Hugo?", "options": ["Datorspel", "Dans", "Bio"], "answer": 0, "why": "Il adore les jeux vidéo." },
+        { "q": "Chloé tycker om fysik.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Je n'aime pas la physique." },
+        { "q": "Vad gör Chloé på onsdagseftermiddagar?", "options": ["Dansar", "Går på bio", "Spelar datorspel"], "answer": 0, "why": "Le mercredi après-midi, je fais de la danse." }
+      ],
+      "glossary": [
+        { "w": "appelle", "base": "s'appeler", "sv": "heter" },
+        { "w": "habite", "base": "habiter", "sv": "bor" },
+        { "w": "frère", "base": "le frère", "sv": "bror" },
+        { "w": "adore", "base": "adorer", "sv": "älskar" },
+        { "w": "lycée", "base": "le lycée", "sv": "gymnasium" },
+        { "w": "matière", "base": "la matière", "sv": "skolämne" },
+        { "w": "préférée", "base": "préféré", "sv": "favorit-" },
+        { "w": "mercredi", "base": "le mercredi", "sv": "onsdag" },
+        { "w": "copines", "base": "la copine", "sv": "kompisar (tjejer)" }
+      ]
+    },
+    {
+      "id": "fr-a1-2", "level": "A1", "title": "Ma journée",
+      "text": "Le matin, je me lève à sept heures. Je prends une douche et je mange des tartines avec de la confiture. Je bois un chocolat chaud. Ensuite, je vais au lycée à pied. C'est à dix minutes de chez moi.\n\nÀ midi, je mange à la cantine avec mes amis. Les cours finissent à cinq heures. Le soir, je fais mes devoirs et je regarde une série. Je me couche à dix heures et demie.",
+      "questions": [
+        { "q": "Vad dricker berättaren på morgonen?", "options": ["Varm choklad", "Kaffe", "Juice"], "answer": 0, "why": "Je bois un chocolat chaud." },
+        { "q": "Hur tar sig berättaren till skolan?", "options": ["Till fots", "Med buss", "Med cykel"], "answer": 0, "why": "Je vais au lycée à pied." },
+        { "q": "Berättaren äter lunch hemma.", "options": ["Sant", "Falskt"], "answer": 1, "why": "À midi, je mange à la cantine." },
+        { "q": "När slutar lektionerna?", "options": ["Klockan fem", "Klockan sju", "Klockan tolv"], "answer": 0, "why": "Les cours finissent à cinq heures." }
+      ],
+      "glossary": [
+        { "w": "lève", "base": "se lever", "sv": "går upp" },
+        { "w": "douche", "base": "la douche", "sv": "dusch" },
+        { "w": "tartines", "base": "la tartine", "sv": "smörgåsar" },
+        { "w": "confiture", "base": "la confiture", "sv": "sylt" },
+        { "w": "bois", "base": "boire", "sv": "dricker" },
+        { "w": "pied", "base": "à pied", "sv": "till fots" },
+        { "w": "cantine", "base": "la cantine", "sv": "skolmatsal" },
+        { "w": "devoirs", "base": "les devoirs", "sv": "läxor" },
+        { "w": "couche", "base": "se coucher", "sv": "lägger mig" }
+      ]
+    },
+    {
+      "id": "fr-a1-3", "level": "A1", "title": "À la boulangerie",
+      "text": "Boulangère : Bonjour ! Vous désirez ?\nThéo : Bonjour, madame. Une baguette, s'il vous plaît.\nBoulangère : Et avec ceci ?\nThéo : Deux croissants et un pain au chocolat.\nBoulangère : C'est tout ?\nThéo : Oui, c'est tout. Ça fait combien ?\nBoulangère : Quatre euros quarante, s'il vous plaît.\nThéo : Voilà. Merci, bonne journée !\nBoulangère : Merci, au revoir !",
+      "questions": [
+        { "q": "Var är Théo?", "options": ["På ett bageri", "På en restaurang", "I en klädbutik"], "answer": 0, "why": "Titeln: À la boulangerie, och han köper bröd." },
+        { "q": "Hur många croissanter köper Théo?", "options": ["Två", "En", "Fyra"], "answer": 0, "why": "Deux croissants et un pain au chocolat." },
+        { "q": "Théo köper också en tårta.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Oui, c'est tout. Han köper bara bröd och bakverk." },
+        { "q": "Hur mycket kostar det?", "options": ["4,40 euro", "4 euro", "14 euro"], "answer": 0, "why": "Quatre euros quarante." }
+      ],
+      "glossary": [
+        { "w": "boulangerie", "base": "la boulangerie", "sv": "bageri" },
+        { "w": "désirez", "base": "désirer", "sv": "önskar" },
+        { "w": "plaît", "base": "s'il vous plaît", "sv": "tack (när man ber om något)" },
+        { "w": "ceci", "base": "ceci", "sv": "detta (Et avec ceci ? = Något mer?)" },
+        { "w": "pain", "base": "le pain", "sv": "bröd" },
+        { "w": "tout", "base": "tout", "sv": "allt" },
+        { "w": "combien", "base": "combien", "sv": "hur mycket" },
+        { "w": "journée", "base": "la journée", "sv": "dag (bonne journée = ha en bra dag)" }
+      ]
+    },
+    {
+      "id": "fr-a2-1", "level": "A2", "title": "Mes vacances en Bretagne",
+      "text": "L'été dernier, je suis allée en Bretagne avec ma meilleure amie, Inès, et sa famille. Nous avons loué une petite maison près de la mer, à Saint-Malo.\n\nLe premier jour, il a fait très beau. Nous avons nagé et nous avons mangé des crêpes dans une crêperie du port. Le lendemain, nous avons visité la vieille ville et nous avons marché sur les remparts. La vue sur la mer était magnifique.\n\nMalheureusement, le troisième jour, il a plu toute la journée. Nous sommes restées à la maison et nous avons joué aux cartes. Le père d'Inès a préparé des moules-frites. C'était délicieux ! J'ai passé une semaine fantastique.",
+      "questions": [
+        { "q": "Med vem åkte berättaren till Bretagne?", "options": ["Med sin bästa kompis och hennes familj", "Med sin klass", "Med sina föräldrar"], "answer": 0, "why": "Avec ma meilleure amie, Inès, et sa famille." },
+        { "q": "Vad åt de första dagen?", "options": ["Crêpes", "Pizza", "Musslor"], "answer": 0, "why": "Nous avons mangé des crêpes dans une crêperie du port." },
+        { "q": "Det var soligt hela veckan.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Le troisième jour, il a plu toute la journée." },
+        { "q": "Vad gjorde de när det regnade?", "options": ["Spelade kort hemma", "Gick på museum", "Badade ändå"], "answer": 0, "why": "Nous sommes restées à la maison et nous avons joué aux cartes." }
+      ],
+      "glossary": [
+        { "w": "dernier", "base": "dernier", "sv": "förra, sista" },
+        { "w": "meilleure", "base": "meilleur", "sv": "bästa" },
+        { "w": "loué", "base": "louer", "sv": "hyrt" },
+        { "w": "mer", "base": "la mer", "sv": "hav" },
+        { "w": "nagé", "base": "nager", "sv": "simmat, badat" },
+        { "w": "lendemain", "base": "le lendemain", "sv": "dagen efter" },
+        { "w": "remparts", "base": "les remparts", "sv": "stadsmurar" },
+        { "w": "malheureusement", "base": "malheureusement", "sv": "tyvärr" },
+        { "w": "plu", "base": "pleuvoir", "sv": "regnat" },
+        { "w": "restées", "base": "rester", "sv": "stannade" },
+        { "w": "moules", "base": "la moule", "sv": "musslor" }
+      ]
+    },
+    {
+      "id": "fr-a2-2", "level": "A2", "title": "Un message de Léa",
+      "text": "Salut Maja !\n\nComment ça va ? Merci pour ta carte de Suède, elle est très jolie !\n\nJe t'écris parce que j'ai une bonne nouvelle : mes parents sont d'accord, tu peux venir chez nous à Paris pendant les vacances de février ! Tu peux rester une semaine. Tu vas dormir dans ma chambre, j'ai un lit en plus.\n\nOn peut visiter le musée d'Orsay, monter à Montmartre et faire du shopping. Le soir, ma mère va préparer une fondue. Il fait froid à Paris en février, mais pas autant qu'en Suède, je pense !\n\nRéponds-moi vite et dis-moi quand tu arrives.\n\nBises,\nLéa",
+      "questions": [
+        { "q": "Vad skickade Maja till Léa?", "options": ["Ett vykort från Sverige", "En present", "Ett paket med godis"], "answer": 0, "why": "Merci pour ta carte de Suède." },
+        { "q": "Hur länge kan Maja stanna i Paris?", "options": ["En vecka", "Två veckor", "En helg"], "answer": 0, "why": "Tu peux rester une semaine." },
+        { "q": "Maja ska bo på hotell.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Tu vas dormir dans ma chambre." },
+        { "q": "Vad ska Léas mamma laga?", "options": ["Fondue", "Crêpes", "Pizza"], "answer": 0, "why": "Ma mère va préparer une fondue." }
+      ],
+      "glossary": [
+        { "w": "jolie", "base": "joli", "sv": "fin, söt" },
+        { "w": "nouvelle", "base": "la nouvelle", "sv": "nyhet" },
+        { "w": "accord", "base": "d'accord", "sv": "överens, okej" },
+        { "w": "pendant", "base": "pendant", "sv": "under" },
+        { "w": "chambre", "base": "la chambre", "sv": "sovrum" },
+        { "w": "lit", "base": "le lit", "sv": "säng" },
+        { "w": "monter", "base": "monter", "sv": "gå upp" },
+        { "w": "froid", "base": "froid", "sv": "kallt" },
+        { "w": "autant", "base": "autant", "sv": "lika mycket" },
+        { "w": "vite", "base": "vite", "sv": "snabbt" },
+        { "w": "Bises", "base": "les bises", "sv": "kramar (pussar)" }
+      ]
+    },
+    {
+      "id": "fr-a2-3", "level": "A2", "title": "Mon quartier",
+      "text": "J'habite dans un quartier calme à Bordeaux, près du centre-ville. Dans ma rue, il y a une boulangerie, une pharmacie, un petit supermarché et un café où les gens du quartier se retrouvent le dimanche matin.\n\nCe que j'aime le plus, c'est le marché du samedi. On y trouve des fruits, des légumes, du fromage et du poisson frais. Ma grand-mère y va toutes les semaines et elle connaît tous les vendeurs.\n\nPar contre, il n'y a pas de parc pour faire du sport, et le soir, il n'y a pas beaucoup de bus. Quand je veux voir mes amis, je prends mon vélo. Plus tard, j'aimerais habiter à Paris, mais pour le moment, je suis bien ici.",
+      "questions": [
+        { "q": "Vad finns i berättarens gata?", "options": ["Ett bageri, ett apotek, en liten mataffär och ett café", "En stor park", "En biograf"], "answer": 0, "why": "Il y a une boulangerie, une pharmacie, un petit supermarché et un café." },
+        { "q": "Vad tycker berättaren bäst om?", "options": ["Lördagsmarknaden", "Caféet", "Bussarna"], "answer": 0, "why": "Ce que j'aime le plus, c'est le marché du samedi." },
+        { "q": "Det finns många bussar på kvällen.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Le soir, il n'y a pas beaucoup de bus." },
+        { "q": "Var vill berättaren bo senare?", "options": ["I Paris", "I Bordeaux", "På landet"], "answer": 0, "why": "Plus tard, j'aimerais habiter à Paris." }
+      ],
+      "glossary": [
+        { "w": "quartier", "base": "le quartier", "sv": "kvarter, stadsdel" },
+        { "w": "calme", "base": "calme", "sv": "lugn" },
+        { "w": "rue", "base": "la rue", "sv": "gata" },
+        { "w": "retrouvent", "base": "se retrouver", "sv": "träffas" },
+        { "w": "marché", "base": "le marché", "sv": "marknad, torg" },
+        { "w": "légumes", "base": "le légume", "sv": "grönsaker" },
+        { "w": "frais", "base": "frais", "sv": "färsk" },
+        { "w": "connaît", "base": "connaître", "sv": "känner" },
+        { "w": "vendeurs", "base": "le vendeur", "sv": "försäljare" },
+        { "w": "contre", "base": "par contre", "sv": "däremot" },
+        { "w": "vélo", "base": "le vélo", "sv": "cykel" }
+      ]
+    },
+    {
+      "id": "fr-b1-1", "level": "B1", "title": "Le bénévolat",
+      "text": "Depuis septembre, je fais du bénévolat dans une association qui aide les enfants à faire leurs devoirs. Deux fois par semaine, après les cours, je passe une heure et demie avec des élèves de primaire qui ont des difficultés à l'école.\n\nAu début, ce n'était pas facile. Certains enfants ne voulaient pas travailler et je ne savais pas comment les motiver. La responsable de l'association m'a donné quelques conseils : il faut être patient, féliciter les progrès, même petits, et transformer les exercices en jeux.\n\nAujourd'hui, je m'occupe surtout de Yanis, un garçon de neuf ans qui avait beaucoup de mal à lire. Nous lisons ensemble des bandes dessinées, et la semaine dernière, il a lu un livre entier tout seul. Il était tellement fier qu'il a voulu le montrer à toute sa famille.\n\nLe bénévolat me prend du temps, mais il m'apporte beaucoup. J'ai appris à expliquer les choses simplement, et je me sens utile. Je crois même que j'aimerais devenir professeure plus tard.",
+      "questions": [
+        { "q": "Vad gör föreningen?", "options": ["Hjälper barn med läxorna", "Samlar in pengar", "Ordnar idrott för barn"], "answer": 0, "why": "Une association qui aide les enfants à faire leurs devoirs." },
+        { "q": "Vilket råd fick berättaren?", "options": ["Att ha tålamod och berömma framsteg", "Att vara sträng", "Att ge mycket läxor"], "answer": 0, "why": "Il faut être patient, féliciter les progrès …" },
+        { "q": "Yanis har läst en hel bok själv.", "options": ["Sant", "Falskt"], "answer": 0, "why": "La semaine dernière, il a lu un livre entier tout seul." },
+        { "q": "Vad vill berättaren kanske bli?", "options": ["Lärare", "Läkare", "Författare"], "answer": 0, "why": "J'aimerais devenir professeure plus tard." }
+      ],
+      "glossary": [
+        { "w": "bénévolat", "base": "le bénévolat", "sv": "ideellt arbete" },
+        { "w": "association", "base": "l'association", "sv": "förening" },
+        { "w": "primaire", "base": "l'école primaire", "sv": "lågstadiet" },
+        { "w": "début", "base": "le début", "sv": "början" },
+        { "w": "voulaient", "base": "vouloir", "sv": "ville" },
+        { "w": "conseils", "base": "le conseil", "sv": "råd" },
+        { "w": "féliciter", "base": "féliciter", "sv": "berömma, gratulera" },
+        { "w": "occupe", "base": "s'occuper de", "sv": "tar hand om" },
+        { "w": "mal", "base": "avoir du mal à", "sv": "ha svårt att" },
+        { "w": "bandes", "base": "la bande dessinée", "sv": "serietidning" },
+        { "w": "fier", "base": "fier", "sv": "stolt" },
+        { "w": "apporte", "base": "apporter", "sv": "ger" },
+        { "w": "utile", "base": "utile", "sv": "nyttig, till nytta" }
+      ]
+    },
+    {
+      "id": "fr-b1-2", "level": "B1", "title": "Les jeux vidéo : passion ou problème ?",
+      "text": "En France, plus de la moitié des adolescents jouent aux jeux vidéo tous les jours. Pour beaucoup de parents, c'est une source d'inquiétude : ils ont peur que leurs enfants passent trop de temps devant les écrans et qu'ils négligent l'école.\n\nPourtant, les jeux vidéo n'ont pas que des inconvénients. Certains chercheurs ont montré qu'ils peuvent améliorer la concentration, la logique et la capacité à résoudre des problèmes. Les jeux en ligne permettent aussi de jouer en équipe et de rester en contact avec des amis qui habitent loin. Et dans certains jeux, on peut même apprendre l'anglais ou l'histoire.\n\nLe problème, c'est l'excès. Quand un jeune joue jusqu'à deux heures du matin, il dort mal et il est fatigué en classe. Certains jeux sont aussi conçus pour pousser les joueurs à dépenser de l'argent dans des achats intégrés.\n\nLa solution n'est donc pas d'interdire les jeux, mais de fixer des règles claires : des horaires, une limite de temps et un budget. Comme pour beaucoup de choses, tout est une question d'équilibre.",
+      "questions": [
+        { "q": "Hur stor del av de franska tonåringarna spelar varje dag?", "options": ["Mer än hälften", "En tiondel", "Nästan ingen"], "answer": 0, "why": "Plus de la moitié des adolescents jouent aux jeux vidéo tous les jours." },
+        { "q": "Vilken fördel med spel nämns?", "options": ["De kan förbättra koncentration och logik", "De gör att man sover bättre", "De är alltid gratis"], "answer": 0, "why": "Ils peuvent améliorer la concentration, la logique …" },
+        { "q": "Vissa spel är gjorda för att få spelare att lägga pengar.", "options": ["Sant", "Falskt"], "answer": 0, "why": "Conçus pour pousser les joueurs à dépenser de l'argent dans des achats intégrés." },
+        { "q": "Vad är lösningen enligt texten?", "options": ["Tydliga regler om tid och pengar", "Att förbjuda spel", "Att bara spela på helger"], "answer": 0, "why": "Fixer des règles claires : des horaires, une limite de temps et un budget." }
+      ],
+      "glossary": [
+        { "w": "moitié", "base": "la moitié", "sv": "hälften" },
+        { "w": "inquiétude", "base": "l'inquiétude", "sv": "oro" },
+        { "w": "écrans", "base": "l'écran", "sv": "skärmar" },
+        { "w": "négligent", "base": "négliger", "sv": "försummar" },
+        { "w": "pourtant", "base": "pourtant", "sv": "ändå, dock" },
+        { "w": "chercheurs", "base": "le chercheur", "sv": "forskare" },
+        { "w": "résoudre", "base": "résoudre", "sv": "lösa" },
+        { "w": "loin", "base": "loin", "sv": "långt bort" },
+        { "w": "excès", "base": "l'excès", "sv": "överdrift" },
+        { "w": "conçus", "base": "concevoir", "sv": "utformade" },
+        { "w": "dépenser", "base": "dépenser", "sv": "spendera" },
+        { "w": "achats", "base": "l'achat", "sv": "köp" },
+        { "w": "interdire", "base": "interdire", "sv": "förbjuda" },
+        { "w": "équilibre", "base": "l'équilibre", "sv": "balans" }
+      ]
+    },
+    {
+      "id": "fr-b1-3", "level": "B1", "title": "Un semestre à Montréal",
+      "text": "L'année dernière, j'ai passé un semestre au Québec, dans un lycée de Montréal. Je pensais que ce serait facile parce que je parle déjà bien français, mais j'ai vite compris que le français québécois est assez différent de celui qu'on apprend en Europe.\n\nLe premier jour, un camarade m'a demandé si je voulais aller au dépanneur avec lui. Je n'avais aucune idée de ce que c'était ! En fait, c'est une petite épicerie ouverte tard le soir. Les Québécois disent aussi « char » pour une voiture et « blonde » pour une petite amie, même si elle a les cheveux bruns.\n\nL'hiver a été le plus grand choc. En janvier, il faisait parfois moins trente degrés. Heureusement, une partie de la ville est reliée par des tunnels souterrains, avec des magasins et des restaurants, donc on peut se déplacer sans sortir dehors.\n\nCe séjour m'a rendue plus indépendante. J'ai dû m'organiser seule, me faire de nouveaux amis et m'adapter à une autre culture. Je recommande cette expérience à tout le monde.",
+      "questions": [
+        { "q": "Vad märkte berättaren snabbt?", "options": ["Att franskan i Québec skiljer sig från den i Europa", "Att alla pratade engelska", "Att skolan var mycket lätt"], "answer": 0, "why": "Le français québécois est assez différent de celui qu'on apprend en Europe." },
+        { "q": "Vad är en 'dépanneur'?", "options": ["En liten livsmedelsbutik som har öppet sent", "En bilverkstad", "En busshållplats"], "answer": 0, "why": "C'est une petite épicerie ouverte tard le soir." },
+        { "q": "I Québec betyder 'blonde' bara en tjej med ljust hår.", "options": ["Sant", "Falskt"], "answer": 1, "why": "« Blonde » pour une petite amie, même si elle a les cheveux bruns." },
+        { "q": "Hur kan man ta sig fram i Montréal utan att gå ut i kylan?", "options": ["Genom underjordiska tunnlar", "Med gratisbussar", "Med tunnelbanetaxi"], "answer": 0, "why": "Une partie de la ville est reliée par des tunnels souterrains." }
+      ],
+      "glossary": [
+        { "w": "semestre", "base": "le semestre", "sv": "termin" },
+        { "w": "vite", "base": "vite", "sv": "snabbt" },
+        { "w": "camarade", "base": "le camarade", "sv": "kamrat" },
+        { "w": "épicerie", "base": "l'épicerie", "sv": "livsmedelsbutik" },
+        { "w": "char", "base": "le char", "sv": "(i Québec) bil" },
+        { "w": "cheveux", "base": "les cheveux", "sv": "hår" },
+        { "w": "choc", "base": "le choc", "sv": "chock" },
+        { "w": "heureusement", "base": "heureusement", "sv": "lyckligtvis" },
+        { "w": "reliée", "base": "relier", "sv": "förbunden" },
+        { "w": "souterrains", "base": "souterrain", "sv": "underjordiska" },
+        { "w": "déplacer", "base": "se déplacer", "sv": "ta sig fram" },
+        { "w": "séjour", "base": "le séjour", "sv": "vistelse" },
+        { "w": "rendue", "base": "rendre", "sv": "gjort (mig)" }
+      ]
+    },
+    {
+      "id": "fr-b2-1", "level": "B2", "title": "Le gaspillage alimentaire",
+      "text": "En France, environ dix millions de tonnes de nourriture sont gaspillées chaque année, ce qui représente une perte de plusieurs milliards d'euros. Ce gaspillage a lieu à toutes les étapes : dans les champs, pendant le transport, dans les supermarchés, dans les restaurants et, surtout, dans nos propres cuisines.\n\nLes raisons sont multiples. Beaucoup de consommateurs achètent plus qu'ils ne peuvent manger, attirés par les promotions. D'autres jettent des produits encore bons parce qu'ils confondent la date limite de consommation avec la date de durabilité minimale. Enfin, les supermarchés refusent souvent les fruits et légumes qui ne sont pas parfaitement calibrés.\n\nDepuis 2016, une loi interdit aux grandes surfaces de jeter des invendus encore consommables : elles doivent les donner à des associations caritatives. Par ailleurs, des applications permettent désormais d'acheter à prix réduit les produits que les commerçants n'ont pas vendus dans la journée.\n\nCes initiatives vont dans le bon sens, mais les spécialistes rappellent que chacun peut agir : faire une liste de courses, conserver correctement les aliments et cuisiner les restes. Des gestes simples qui permettent à la fois de protéger la planète et de faire des économies.",
+      "questions": [
+        { "q": "Var slängs mest mat enligt texten?", "options": ["I våra egna kök", "I fälten", "I skolorna"], "answer": 0, "why": "À toutes les étapes … et, surtout, dans nos propres cuisines." },
+        { "q": "Varför slänger vissa mat som fortfarande är god?", "options": ["De blandar ihop olika datummärkningar", "Maten luktar konstigt", "De har inte plats i kylen"], "answer": 0, "why": "Ils confondent la date limite de consommation avec la date de durabilité minimale." },
+        { "q": "Sedan 2016 får stora butiker slänga osåld mat som de vill.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Une loi interdit aux grandes surfaces de jeter des invendus encore consommables." },
+        { "q": "Vad kan var och en göra?", "options": ["Skriva inköpslista och laga mat av rester", "Bara handla på marknader", "Sluta äta frukt"], "answer": 0, "why": "Faire une liste de courses, conserver correctement les aliments et cuisiner les restes." }
+      ],
+      "glossary": [
+        { "w": "gaspillage", "base": "le gaspillage", "sv": "slöseri" },
+        { "w": "nourriture", "base": "la nourriture", "sv": "mat" },
+        { "w": "perte", "base": "la perte", "sv": "förlust" },
+        { "w": "étapes", "base": "l'étape", "sv": "steg, led" },
+        { "w": "champs", "base": "le champ", "sv": "fält, åkrar" },
+        { "w": "attirés", "base": "attirer", "sv": "lockade" },
+        { "w": "jettent", "base": "jeter", "sv": "slänger" },
+        { "w": "confondent", "base": "confondre", "sv": "blandar ihop" },
+        { "w": "calibrés", "base": "calibré", "sv": "i rätt storlek, likformiga" },
+        { "w": "invendus", "base": "les invendus", "sv": "osålda varor" },
+        { "w": "caritatives", "base": "caritatif", "sv": "välgörenhets-" },
+        { "w": "désormais", "base": "désormais", "sv": "numera" },
+        { "w": "commerçants", "base": "le commerçant", "sv": "handlare" },
+        { "w": "restes", "base": "les restes", "sv": "rester" },
+        { "w": "économies", "base": "faire des économies", "sv": "spara pengar" }
+      ]
+    },
+    {
+      "id": "fr-b2-2", "level": "B2", "title": "Les trottinettes électriques",
+      "text": "Il y a quelques années, les trottinettes électriques en libre-service ont envahi les rues de nombreuses villes européennes. Il suffisait de télécharger une application, de scanner un code et de partir. Pour beaucoup de citadins, c'était la solution idéale pour les petits trajets.\n\nTrès vite, cependant, les critiques se sont multipliées. Des trottinettes étaient abandonnées n'importe où, bloquant les trottoirs et gênant les piétons, en particulier les personnes âgées et les personnes en fauteuil roulant. Le nombre d'accidents a également augmenté, car certains utilisateurs roulaient trop vite ou à deux sur le même engin.\n\nEn 2023, les habitants de Paris ont été invités à voter sur l'avenir de ces véhicules. Près de neuf votants sur dix se sont prononcés contre, et la capitale a interdit les trottinettes en libre-service quelques mois plus tard. D'autres villes, comme Lyon ou Bordeaux, ont préféré imposer des règles plus strictes : vitesse limitée, zones de stationnement obligatoires et amendes pour les mauvais comportements.\n\nCe débat illustre une question plus large : comment partager l'espace urbain entre voitures, vélos, piétons et nouveaux modes de transport ?",
+      "questions": [
+        { "q": "Varför var elsparkcyklarna populära i början?", "options": ["De var en smidig lösning för korta resor", "De var gratis", "De var snabbare än bilar"], "answer": 0, "why": "C'était la solution idéale pour les petits trajets." },
+        { "q": "Vilket problem nämns?", "options": ["Sparkcyklar lämnades överallt och blockerade trottoarerna", "De gick sönder hela tiden", "De var för dyra"], "answer": 0, "why": "Des trottinettes étaient abandonnées n'importe où, bloquant les trottoirs." },
+        { "q": "De flesta som röstade i Paris ville behålla hyrsparkcyklarna.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Près de neuf votants sur dix se sont prononcés contre." },
+        { "q": "Vad gjorde Lyon och Bordeaux?", "options": ["Införde striktare regler i stället för förbud", "Förbjöd dem också", "Gjorde dem gratis"], "answer": 0, "why": "Ont préféré imposer des règles plus strictes." }
+      ],
+      "glossary": [
+        { "w": "trottinettes", "base": "la trottinette", "sv": "sparkcyklar" },
+        { "w": "envahi", "base": "envahir", "sv": "invaderat" },
+        { "w": "suffisait", "base": "suffire", "sv": "räckte" },
+        { "w": "citadins", "base": "le citadin", "sv": "stadsbor" },
+        { "w": "trajets", "base": "le trajet", "sv": "resor, sträckor" },
+        { "w": "cependant", "base": "cependant", "sv": "dock" },
+        { "w": "trottoirs", "base": "le trottoir", "sv": "trottoarer" },
+        { "w": "gênant", "base": "gêner", "sv": "störde, hindrade" },
+        { "w": "piétons", "base": "le piéton", "sv": "fotgängare" },
+        { "w": "fauteuil", "base": "le fauteuil roulant", "sv": "rullstol" },
+        { "w": "engin", "base": "l'engin", "sv": "fordon, maskin" },
+        { "w": "prononcés", "base": "se prononcer", "sv": "uttalat sig" },
+        { "w": "stationnement", "base": "le stationnement", "sv": "parkering" },
+        { "w": "amendes", "base": "l'amende", "sv": "böter" }
+      ]
+    },
+    {
+      "id": "fr-b2-3", "level": "B2", "title": "Les petits commerces face au commerce en ligne",
+      "text": "Dans de nombreuses petites villes françaises, les rues commerçantes se vident. Les librairies, les magasins de vêtements et les quincailleries ferment les uns après les autres, remplacés par des vitrines vides. L'une des principales causes de ce phénomène est la montée en puissance du commerce en ligne.\n\nLes grandes plateformes offrent en effet un choix immense, des prix souvent plus bas et une livraison en vingt-quatre heures. Face à ces géants, les petits commerçants ont du mal à rivaliser : leurs loyers et leurs charges sont élevés, et ils ne peuvent pas acheter de grandes quantités pour négocier les prix.\n\nPourtant, certains résistent et même prospèrent. Leur secret ? Miser sur ce qu'Internet ne peut pas offrir : le conseil personnalisé, le contact humain et l'expérience en magasin. Une libraire qui connaît les goûts de ses clients, un fromager qui fait goûter ses produits ou un vélociste qui répare sur place créent une relation de confiance.\n\nDe plus en plus de communes soutiennent aussi leurs commerces de proximité, par exemple en réduisant certaines taxes ou en créant des cartes de fidélité valables dans toute la ville. Car un centre-ville vivant, c'est aussi du lien social.",
+      "questions": [
+        { "q": "Vad är en huvudorsak till att småbutiker stänger?", "options": ["E-handelns framväxt", "Att folk flyttar till landet", "Att butikerna är för stora"], "answer": 0, "why": "L'une des principales causes de ce phénomène est la montée en puissance du commerce en ligne." },
+        { "q": "Varför har småhandlare svårt att konkurrera?", "options": ["Höga hyror och kostnader, och de kan inte köpa in stora mängder", "De säljer för billigt", "De har för många kunder"], "answer": 0, "why": "Leurs loyers et leurs charges sont élevés, et ils ne peuvent pas acheter de grandes quantités." },
+        { "q": "Alla småbutiker går dåligt.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Certains résistent et même prospèrent." },
+        { "q": "Hur hjälper kommunerna?", "options": ["Sänker vissa skatter och skapar lojalitetskort för hela staden", "Förbjuder e-handel", "Betalar butikernas hyra"], "answer": 0, "why": "En réduisant certaines taxes ou en créant des cartes de fidélité valables dans toute la ville." }
+      ],
+      "glossary": [
+        { "w": "vident", "base": "se vider", "sv": "töms" },
+        { "w": "librairies", "base": "la librairie", "sv": "bokhandlar" },
+        { "w": "quincailleries", "base": "la quincaillerie", "sv": "järnaffärer" },
+        { "w": "vitrines", "base": "la vitrine", "sv": "skyltfönster" },
+        { "w": "montée", "base": "la montée en puissance", "sv": "framväxt, uppsving" },
+        { "w": "livraison", "base": "la livraison", "sv": "leverans" },
+        { "w": "rivaliser", "base": "rivaliser", "sv": "konkurrera" },
+        { "w": "loyers", "base": "le loyer", "sv": "hyror" },
+        { "w": "charges", "base": "les charges", "sv": "kostnader, avgifter" },
+        { "w": "prospèrent", "base": "prospérer", "sv": "blomstrar" },
+        { "w": "miser", "base": "miser sur", "sv": "satsa på" },
+        { "w": "goûts", "base": "le goût", "sv": "smak" },
+        { "w": "confiance", "base": "la confiance", "sv": "förtroende" },
+        { "w": "proximité", "base": "le commerce de proximité", "sv": "närbutik" },
+        { "w": "fidélité", "base": "la carte de fidélité", "sv": "stamkundskort" }
+      ]
+    },
+    {
+      "id": "fr-c1-1", "level": "C1", "title": "La sobriété numérique",
+      "text": "On a tendance à considérer le numérique comme immatériel : un courriel, une vidéo en streaming ou une photo stockée dans le « cloud » semblent n'avoir aucun poids. C'est pourtant une illusion. Le secteur numérique serait responsable d'environ quatre pour cent des émissions mondiales de gaz à effet de serre, soit davantage que le transport aérien civil, et sa part ne cesse de croître.\n\nContrairement à une idée reçue, ce ne sont pas tant nos usages quotidiens qui pèsent le plus lourd que la fabrication des appareils eux-mêmes. Produire un smartphone exige l'extraction de dizaines de métaux, dont certains proviennent de mines où les conditions de travail sont déplorables. Or, en Europe, on remplace son téléphone en moyenne tous les deux ou trois ans, alors qu'il pourrait fonctionner bien plus longtemps.\n\nC'est dans ce contexte qu'émerge la notion de sobriété numérique. Il ne s'agit pas de renoncer à la technologie, mais de l'utiliser de manière plus raisonnée : conserver ses appareils plus longtemps, privilégier le reconditionné, désactiver la lecture automatique des vidéos ou télécharger plutôt que de regarder plusieurs fois le même contenu en streaming.\n\nCertains objectent que ces efforts individuels restent dérisoires face à l'ampleur du problème. Sans doute la régulation, en imposant par exemple un indice de réparabilité, a-t-elle un rôle décisif à jouer. Mais elle ne dispensera pas chacun de s'interroger sur ses propres habitudes.",
+      "questions": [
+        { "q": "Hur stor del av världens växthusgasutsläpp står den digitala sektorn för enligt texten?", "options": ["Ungefär 4 %", "Ungefär 40 %", "Under 1 %"], "answer": 0, "why": "Environ quatre pour cent des émissions mondiales de gaz à effet de serre." },
+        { "q": "Vad väger tyngst i klimatpåverkan?", "options": ["Tillverkningen av själva apparaterna", "Att skicka mejl", "Att ladda mobilen"], "answer": 0, "why": "Ce ne sont pas tant nos usages quotidiens … que la fabrication des appareils eux-mêmes." },
+        { "q": "Digital återhållsamhet betyder att man ska sluta använda teknik.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Il ne s'agit pas de renoncer à la technologie, mais de l'utiliser de manière plus raisonnée." },
+        { "q": "Vilket exempel på reglering nämns?", "options": ["Ett index som visar hur lätt något är att reparera", "Förbud mot streaming", "Skatt på mejl"], "answer": 0, "why": "En imposant par exemple un indice de réparabilité." }
+      ],
+      "glossary": [
+        { "w": "sobriété", "base": "la sobriété", "sv": "återhållsamhet" },
+        { "w": "numérique", "base": "le numérique", "sv": "det digitala" },
+        { "w": "courriel", "base": "le courriel", "sv": "mejl" },
+        { "w": "poids", "base": "le poids", "sv": "vikt" },
+        { "w": "serre", "base": "l'effet de serre", "sv": "växthuseffekt" },
+        { "w": "davantage", "base": "davantage", "sv": "mer" },
+        { "w": "croître", "base": "croître", "sv": "växa" },
+        { "w": "reçue", "base": "une idée reçue", "sv": "en vanlig missuppfattning" },
+        { "w": "pèsent", "base": "peser", "sv": "väger" },
+        { "w": "déplorables", "base": "déplorable", "sv": "bedrövliga" },
+        { "w": "raisonnée", "base": "raisonné", "sv": "genomtänkt" },
+        { "w": "privilégier", "base": "privilégier", "sv": "prioritera" },
+        { "w": "reconditionné", "base": "le reconditionné", "sv": "renoverade (begagnade) produkter" },
+        { "w": "dérisoires", "base": "dérisoire", "sv": "obetydliga, löjligt små" },
+        { "w": "ampleur", "base": "l'ampleur", "sv": "omfattning" },
+        { "w": "réparabilité", "base": "la réparabilité", "sv": "reparerbarhet" },
+        { "w": "dispensera", "base": "dispenser de", "sv": "befria från" }
+      ]
+    },
+    {
+      "id": "fr-c1-2", "level": "C1", "title": "Faut-il bannir la voiture des centres-villes ?",
+      "text": "De Paris à Madrid en passant par Oslo, de nombreuses villes européennes cherchent à réduire la place de la voiture dans leurs centres. Zones piétonnes, péages urbains, suppression de places de stationnement : les mesures se multiplient, et elles suscitent des débats passionnés.\n\nLes partisans de ces politiques mettent en avant des arguments de santé publique. La pollution de l'air serait à l'origine de dizaines de milliers de décès prématurés chaque année en France, et le bruit routier nuit au sommeil comme à la concentration. Libérer l'espace occupé par les voitures permettrait en outre de planter des arbres, d'élargir les trottoirs et d'aménager des pistes cyclables, rendant la ville plus agréable à vivre.\n\nLes opposants, eux, dénoncent une mesure injuste socialement. Pour les habitants des banlieues ou des zones rurales, souvent mal desservies par les transports en commun, la voiture reste indispensable pour aller travailler. Les commerçants du centre craignent par ailleurs une baisse de leur chiffre d'affaires si les clients ne peuvent plus se garer à proximité.\n\nL'expérience de plusieurs villes montre toutefois que la fréquentation des commerces ne diminue pas forcément lorsque les rues deviennent piétonnes. Encore faut-il que la transition s'accompagne d'une offre de transports publics fiable et abordable, faute de quoi elle risque d'accroître les inégalités qu'elle prétend combattre.",
+      "questions": [
+        { "q": "Vilket hälsoargument använder förespråkarna?", "options": ["Luftföroreningar orsakar tiotusentals förtida dödsfall", "Bilar är för dyra", "Man rör sig för lite i bilen"], "answer": 0, "why": "La pollution de l'air serait à l'origine de dizaines de milliers de décès prématurés." },
+        { "q": "Varför tycker motståndarna att åtgärden är orättvis?", "options": ["Folk i förorter och på landet behöver bilen för att ta sig till jobbet", "Bilarna blir dyrare", "Det blir för många cyklar"], "answer": 0, "why": "Pour les habitants des banlieues ou des zones rurales … la voiture reste indispensable." },
+        { "q": "Erfarenheter visar att butikerna alltid förlorar kunder när gatorna blir gågator.", "options": ["Sant", "Falskt"], "answer": 1, "why": "La fréquentation des commerces ne diminue pas forcément." },
+        { "q": "Vad krävs för att övergången ska bli rättvis?", "options": ["Pålitlig och prisvärd kollektivtrafik", "Fler parkeringsplatser", "Lägre bensinpriser"], "answer": 0, "why": "Encore faut-il que la transition s'accompagne d'une offre de transports publics fiable et abordable." }
+      ],
+      "glossary": [
+        { "w": "bannir", "base": "bannir", "sv": "förbjuda, förvisa" },
+        { "w": "péages", "base": "le péage urbain", "sv": "trängselskatt" },
+        { "w": "suscitent", "base": "susciter", "sv": "väcker" },
+        { "w": "partisans", "base": "le partisan", "sv": "anhängare" },
+        { "w": "décès", "base": "le décès", "sv": "dödsfall" },
+        { "w": "prématurés", "base": "prématuré", "sv": "förtida" },
+        { "w": "nuit", "base": "nuire à", "sv": "skadar" },
+        { "w": "aménager", "base": "aménager", "sv": "anlägga, inrätta" },
+        { "w": "pistes", "base": "la piste cyclable", "sv": "cykelbana" },
+        { "w": "dénoncent", "base": "dénoncer", "sv": "kritiserar" },
+        { "w": "banlieues", "base": "la banlieue", "sv": "förorter" },
+        { "w": "desservies", "base": "desservir", "sv": "betjänade (av trafik)" },
+        { "w": "chiffre", "base": "le chiffre d'affaires", "sv": "omsättning" },
+        { "w": "fréquentation", "base": "la fréquentation", "sv": "besöksantal" },
+        { "w": "abordable", "base": "abordable", "sv": "prisvärd" },
+        { "w": "accroître", "base": "accroître", "sv": "öka" }
+      ]
+    },
+    {
+      "id": "fr-c1-3", "level": "C1", "title": "L'économie du partage",
+      "text": "Louer l'appartement d'un inconnu pour un week-end, partager un trajet en voiture avec des personnes rencontrées sur Internet, emprunter la perceuse du voisin grâce à une application : il y a vingt ans, ces pratiques auraient paru étranges. Elles font aujourd'hui partie du quotidien de millions de personnes et constituent ce qu'on appelle l'économie du partage.\n\nÀ ses débuts, ce modèle suscitait de grands espoirs. En favorisant l'usage plutôt que la propriété, il promettait de réduire le gaspillage des ressources, de créer du lien entre les gens et de permettre à chacun d'arrondir ses fins de mois. Le covoiturage a ainsi rendu les longs trajets plus abordables tout en limitant le nombre de voitures sur les routes.\n\nAvec le temps, le tableau s'est toutefois nuancé. Certaines plateformes sont devenues des multinationales cotées en Bourse, et le partage occasionnel a parfois laissé place à une activité commerciale à grande échelle. Dans les centres historiques, la multiplication des locations touristiques de courte durée a fait grimper les loyers et chassé une partie des habitants.\n\nFaut-il pour autant condamner l'économie du partage ? Pas nécessairement. Beaucoup d'observateurs estiment qu'elle peut tenir ses promesses à condition d'être encadrée : limiter le nombre de nuits de location, garantir les droits des travailleurs et veiller à ce que les plateformes paient leurs impôts là où elles réalisent leurs bénéfices.",
+      "questions": [
+        { "q": "Vad lovade delningsekonomin från början?", "options": ["Mindre slöseri, mer gemenskap och extrainkomster", "Gratis resor för alla", "Fler fasta jobb"], "answer": 0, "why": "Réduire le gaspillage des ressources, de créer du lien … et de permettre à chacun d'arrondir ses fins de mois." },
+        { "q": "Vad har korttidsuthyrning lett till i historiska stadskärnor?", "options": ["Högre hyror och att invånare har trängts ut", "Lägre hyror", "Fler parker"], "answer": 0, "why": "A fait grimper les loyers et chassé une partie des habitants." },
+        { "q": "Texten menar att man helt borde förbjuda delningsekonomin.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Faut-il pour autant condamner l'économie du partage ? Pas nécessairement." },
+        { "q": "Vilket villkor nämns för att modellen ska fungera?", "options": ["Att plattformarna betalar skatt där de gör vinst", "Att all uthyrning blir gratis", "Att bara privatpersoner får hyra ut"], "answer": 0, "why": "Veiller à ce que les plateformes paient leurs impôts là où elles réalisent leurs bénéfices." }
+      ],
+      "glossary": [
+        { "w": "inconnu", "base": "l'inconnu", "sv": "främling" },
+        { "w": "emprunter", "base": "emprunter", "sv": "låna" },
+        { "w": "perceuse", "base": "la perceuse", "sv": "borrmaskin" },
+        { "w": "paru", "base": "paraître", "sv": "verkat" },
+        { "w": "espoirs", "base": "l'espoir", "sv": "förhoppningar" },
+        { "w": "propriété", "base": "la propriété", "sv": "ägande" },
+        { "w": "arrondir", "base": "arrondir ses fins de mois", "sv": "dryga ut sin inkomst" },
+        { "w": "covoiturage", "base": "le covoiturage", "sv": "samåkning" },
+        { "w": "nuancé", "base": "se nuancer", "sv": "blivit mer nyanserad" },
+        { "w": "cotées", "base": "coté en Bourse", "sv": "börsnoterade" },
+        { "w": "échelle", "base": "à grande échelle", "sv": "i stor skala" },
+        { "w": "grimper", "base": "grimper", "sv": "klättra, stiga" },
+        { "w": "chassé", "base": "chasser", "sv": "jagat bort" },
+        { "w": "encadrée", "base": "encadrer", "sv": "reglerad" },
+        { "w": "impôts", "base": "l'impôt", "sv": "skatter" },
+        { "w": "bénéfices", "base": "le bénéfice", "sv": "vinster" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,376 @@
+{
+  "lang": "pt",
+  "texts": [
+    {
+      "id": "pt-a1-1", "level": "A1", "title": "Chamo-me Inês",
+      "text": "Olá! Chamo-me Inês e tenho quinze anos. Moro em Lisboa, a capital de Portugal, com os meus pais e o meu irmão Tiago. O Tiago tem doze anos e gosta muito de futebol.\n\nAndo numa escola secundária perto de casa. A minha disciplina preferida é a biologia, mas não gosto de matemática. À tarde, vou à praia com as minhas amigas. Ao fim de semana, como bacalhau em casa da minha avó. E tu, de que gostas?",
+      "questions": [
+        { "q": "Var bor Inês?", "options": ["I Lissabon", "I Porto", "I Brasilien"], "answer": 0, "why": "Moro em Lisboa, a capital de Portugal." },
+        { "q": "Vad tycker Tiago mycket om?", "options": ["Fotboll", "Biologi", "Stranden"], "answer": 0, "why": "O Tiago … gosta muito de futebol." },
+        { "q": "Inês tycker om matematik.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Não gosto de matemática." },
+        { "q": "Vad äter Inês hos sin mormor/farmor på helgen?", "options": ["Torsk (bacalhau)", "Pizza", "Kyckling"], "answer": 0, "why": "Ao fim de semana, como bacalhau em casa da minha avó." }
+      ],
+      "glossary": [
+        { "w": "chamo", "base": "chamar-se", "sv": "heter" },
+        { "w": "moro", "base": "morar", "sv": "bor" },
+        { "w": "irmão", "base": "o irmão", "sv": "bror" },
+        { "w": "gosta", "base": "gostar de", "sv": "tycker om" },
+        { "w": "ando", "base": "andar", "sv": "går (i skolan)" },
+        { "w": "secundária", "base": "a escola secundária", "sv": "gymnasieskola" },
+        { "w": "disciplina", "base": "a disciplina", "sv": "skolämne" },
+        { "w": "praia", "base": "a praia", "sv": "strand" },
+        { "w": "bacalhau", "base": "o bacalhau", "sv": "torsk (saltad)" },
+        { "w": "avó", "base": "a avó", "sv": "mormor, farmor" }
+      ]
+    },
+    {
+      "id": "pt-a1-2", "level": "A1", "title": "O meu dia",
+      "text": "Acordo às sete horas. Tomo o pequeno-almoço com a minha mãe: pão com queijo e um copo de leite. Depois, apanho o autocarro para a escola. As aulas começam às oito e meia.\n\nAlmoço na cantina com os meus colegas. À tarde, tenho aulas até às cinco. Depois, faço os trabalhos de casa e vejo uma série. Janto com a minha família às oito e deito-me às onze.",
+      "questions": [
+        { "q": "Vad äter berättaren till frukost?", "options": ["Bröd med ost och ett glas mjölk", "Ingenting", "Flingor"], "answer": 0, "why": "Pão com queijo e um copo de leite." },
+        { "q": "Hur tar sig berättaren till skolan?", "options": ["Med buss", "Med tåg", "Till fots"], "answer": 0, "why": "Apanho o autocarro para a escola." },
+        { "q": "Berättaren äter lunch hemma.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Almoço na cantina com os meus colegas." },
+        { "q": "När äter familjen middag?", "options": ["Klockan åtta", "Klockan fem", "Klockan elva"], "answer": 0, "why": "Janto com a minha família às oito." }
+      ],
+      "glossary": [
+        { "w": "acordo", "base": "acordar", "sv": "vaknar" },
+        { "w": "pequeno", "base": "o pequeno-almoço", "sv": "frukost" },
+        { "w": "queijo", "base": "o queijo", "sv": "ost" },
+        { "w": "copo", "base": "o copo", "sv": "glas" },
+        { "w": "apanho", "base": "apanhar", "sv": "tar (buss, tåg)" },
+        { "w": "autocarro", "base": "o autocarro", "sv": "buss" },
+        { "w": "almoço", "base": "almoçar", "sv": "äter lunch" },
+        { "w": "trabalhos", "base": "os trabalhos de casa", "sv": "läxor" },
+        { "w": "janto", "base": "jantar", "sv": "äter middag" },
+        { "w": "deito", "base": "deitar-se", "sv": "lägger mig" }
+      ]
+    },
+    {
+      "id": "pt-a1-3", "level": "A1", "title": "Na pastelaria",
+      "text": "Empregado: Bom dia! O que deseja?\nMarta: Bom dia. Um galão e um pastel de nata, por favor.\nEmpregado: Mais alguma coisa?\nMarta: Sim, uma água sem gás.\nEmpregado: E para o seu amigo?\nMarta: Ele quer uma bica e uma torrada.\nEmpregado: Muito bem. São cinco euros e trinta.\nMarta: Aqui tem. Obrigada!\nEmpregado: Obrigado eu. Bom dia!",
+      "questions": [
+        { "q": "Vilket bakverk beställer Marta?", "options": ["En pastel de nata", "En croissant", "En tårta"], "answer": 0, "why": "Um galão e um pastel de nata, por favor." },
+        { "q": "Marta vill ha vatten med kolsyra.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Uma água sem gás – utan kolsyra." },
+        { "q": "Vad tar kompisen?", "options": ["En espresso (bica) och rostat bröd", "En galão", "Vatten"], "answer": 0, "why": "Ele quer uma bica e uma torrada." },
+        { "q": "Hur mycket kostar allt?", "options": ["5,30 euro", "5 euro", "13 euro"], "answer": 0, "why": "São cinco euros e trinta." }
+      ],
+      "glossary": [
+        { "w": "pastelaria", "base": "a pastelaria", "sv": "konditori" },
+        { "w": "empregado", "base": "o empregado", "sv": "servitör" },
+        { "w": "deseja", "base": "desejar", "sv": "önskar" },
+        { "w": "galão", "base": "o galão", "sv": "kaffe med mycket mjölk i glas" },
+        { "w": "nata", "base": "o pastel de nata", "sv": "portugisisk vaniljbakelse" },
+        { "w": "alguma", "base": "mais alguma coisa", "sv": "något mer" },
+        { "w": "gás", "base": "sem gás", "sv": "utan kolsyra" },
+        { "w": "bica", "base": "a bica", "sv": "espresso (i Lissabon)" },
+        { "w": "torrada", "base": "a torrada", "sv": "rostat bröd" }
+      ]
+    },
+    {
+      "id": "pt-a2-1", "level": "A2", "title": "Um fim de semana no Porto",
+      "text": "No mês passado, fui ao Porto com a minha turma. Apanhámos o comboio em Lisboa às oito da manhã e chegámos ao Porto três horas depois.\n\nNo primeiro dia, visitámos a Livraria Lello, uma livraria muito antiga e bonita. Havia uma fila enorme à porta, por isso esperámos quase uma hora. À tarde, passeámos junto ao rio Douro e atravessámos a ponte D. Luís a pé. A vista era fantástica.\n\nAo jantar, comemos uma francesinha, uma sanduíche enorme com molho picante. Eu adorei, mas o meu amigo Rui achou muito pesada. No domingo choveu muito e voltámos para Lisboa mais cedo. Mesmo assim, foi uma viagem divertida.",
+      "questions": [
+        { "q": "Hur reste klassen till Porto?", "options": ["Med tåg", "Med flyg", "Med buss"], "answer": 0, "why": "Apanhámos o comboio em Lisboa." },
+        { "q": "Varför fick de vänta nästan en timme?", "options": ["Det var en lång kö utanför bokhandeln", "Tåget var försenat", "Bron var stängd"], "answer": 0, "why": "Havia uma fila enorme à porta, por isso esperámos quase uma hora." },
+        { "q": "Rui tyckte mycket om francesinhan.", "options": ["Sant", "Falskt"], "answer": 1, "why": "O meu amigo Rui achou muito pesada." },
+        { "q": "Varför åkte de hem tidigare?", "options": ["Det regnade mycket", "Någon blev sjuk", "Pengarna tog slut"], "answer": 0, "why": "No domingo choveu muito e voltámos para Lisboa mais cedo." }
+      ],
+      "glossary": [
+        { "w": "turma", "base": "a turma", "sv": "klass" },
+        { "w": "comboio", "base": "o comboio", "sv": "tåg" },
+        { "w": "chegámos", "base": "chegar", "sv": "kom fram" },
+        { "w": "livraria", "base": "a livraria", "sv": "bokhandel" },
+        { "w": "fila", "base": "a fila", "sv": "kö" },
+        { "w": "esperámos", "base": "esperar", "sv": "väntade" },
+        { "w": "atravessámos", "base": "atravessar", "sv": "gick över" },
+        { "w": "ponte", "base": "a ponte", "sv": "bro" },
+        { "w": "molho", "base": "o molho", "sv": "sås" },
+        { "w": "pesada", "base": "pesado", "sv": "tung, mäktig" },
+        { "w": "choveu", "base": "chover", "sv": "regnade" },
+        { "w": "cedo", "base": "cedo", "sv": "tidigt" }
+      ]
+    },
+    {
+      "id": "pt-a2-2", "level": "A2", "title": "Uma mensagem do Miguel",
+      "text": "Olá, Erik!\n\nTudo bem? Obrigado pelas fotografias de Estocolmo. A cidade parece muito bonita, mas que frio!\n\nTenho uma ótima notícia: os meus pais disseram que podes passar duas semanas connosco no Algarve em agosto! Temos uma casa pequena perto da praia de Lagos. Podes dormir no meu quarto.\n\nNo verão faz muito calor no Algarve. Podemos fazer surf, andar de caiaque e comer sardinhas assadas. O meu pai tem um barco e quer levar-nos às grutas de Benagil.\n\nO que achas? Responde-me depressa!\n\nUm abraço,\nMiguel",
+      "questions": [
+        { "q": "Vad skickade Erik till Miguel?", "options": ["Bilder från Stockholm", "En present", "Ett brev"], "answer": 0, "why": "Obrigado pelas fotografias de Estocolmo." },
+        { "q": "Hur länge kan Erik stanna i Algarve?", "options": ["Två veckor", "En vecka", "En månad"], "answer": 0, "why": "Podes passar duas semanas connosco." },
+        { "q": "Familjen har ett hus långt från stranden.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Temos uma casa pequena perto da praia de Lagos." },
+        { "q": "Vart vill Miguels pappa ta dem med båten?", "options": ["Till grottorna i Benagil", "Till Lissabon", "Till Spanien"], "answer": 0, "why": "Quer levar-nos às grutas de Benagil." }
+      ],
+      "glossary": [
+        { "w": "frio", "base": "o frio", "sv": "kyla (que frio! = vad kallt!)" },
+        { "w": "notícia", "base": "a notícia", "sv": "nyhet" },
+        { "w": "connosco", "base": "connosco", "sv": "med oss" },
+        { "w": "quarto", "base": "o quarto", "sv": "sovrum" },
+        { "w": "calor", "base": "o calor", "sv": "värme" },
+        { "w": "assadas", "base": "assado", "sv": "grillade" },
+        { "w": "barco", "base": "o barco", "sv": "båt" },
+        { "w": "grutas", "base": "a gruta", "sv": "grottor" },
+        { "w": "achas", "base": "achar", "sv": "tycker du" },
+        { "w": "depressa", "base": "depressa", "sv": "snabbt" },
+        { "w": "abraço", "base": "o abraço", "sv": "kram" }
+      ]
+    },
+    {
+      "id": "pt-a2-3", "level": "A2", "title": "A minha cidade: Coimbra",
+      "text": "Moro em Coimbra, uma cidade no centro de Portugal. Coimbra é famosa pela sua universidade, uma das mais antigas da Europa. Por isso, a cidade está sempre cheia de estudantes de todo o mundo.\n\nO que eu mais gosto é a zona histórica, com ruas estreitas e muitos cafés. Às sextas-feiras à noite, vou com os meus amigos ouvir fado de Coimbra, que é diferente do fado de Lisboa: aqui é cantado por homens, muitas vezes estudantes.\n\nO que eu menos gosto é que há muitas subidas. Para ir à escola, tenho de subir uma rua muito íngreme todos os dias. Mas os meus pais dizem que é bom para a saúde!",
+      "questions": [
+        { "q": "Varför finns det många studenter i Coimbra?", "options": ["Staden har ett av Europas äldsta universitet", "Det är billigt att bo där", "Det ligger vid havet"], "answer": 0, "why": "Coimbra é famosa pela sua universidade, uma das mais antigas da Europa." },
+        { "q": "Vad gör berättaren på fredagskvällar?", "options": ["Lyssnar på fado med kompisar", "Pluggar", "Går på bio"], "answer": 0, "why": "Às sextas-feiras à noite, vou com os meus amigos ouvir fado." },
+        { "q": "Fado i Coimbra sjungs mest av kvinnor.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Aqui é cantado por homens." },
+        { "q": "Vad tycker berättaren minst om?", "options": ["Alla backar", "Turisterna", "Kaféerna"], "answer": 0, "why": "O que eu menos gosto é que há muitas subidas." }
+      ],
+      "glossary": [
+        { "w": "famosa", "base": "famoso", "sv": "känd" },
+        { "w": "antigas", "base": "antigo", "sv": "gamla" },
+        { "w": "cheia", "base": "cheio", "sv": "full" },
+        { "w": "estreitas", "base": "estreito", "sv": "smala" },
+        { "w": "ouvir", "base": "ouvir", "sv": "lyssna på, höra" },
+        { "w": "fado", "base": "o fado", "sv": "fado (portugisisk sångtradition)" },
+        { "w": "cantado", "base": "cantar", "sv": "sjungen" },
+        { "w": "subidas", "base": "a subida", "sv": "uppförsbackar" },
+        { "w": "íngreme", "base": "íngreme", "sv": "brant" },
+        { "w": "saúde", "base": "a saúde", "sv": "hälsa" }
+      ]
+    },
+    {
+      "id": "pt-b1-1", "level": "B1", "title": "O meu primeiro trabalho",
+      "text": "No verão passado, trabalhei pela primeira vez num parque de campismo no Algarve. Recebia os turistas na receção, explicava as regras do parque e ajudava as famílias a encontrar o seu lugar.\n\nNo início, estava muito nervosa, porque tinha de falar inglês, espanhol e às vezes francês com os clientes. Lembro-me de que, no primeiro dia, dei a chave errada a um casal alemão, que ficou meia hora à espera debaixo do sol. Felizmente, o meu chefe não ficou zangado e explicou-me como organizar melhor as reservas.\n\nTrabalhava seis horas por dia, cinco dias por semana. O trabalho era cansativo, sobretudo aos sábados, quando chegavam dezenas de carros ao mesmo tempo. Mas também havia momentos muito bons: à noite, os colegas e eu íamos à praia e conversávamos até tarde.\n\nCom o dinheiro que ganhei, comprei uma bicicleta nova. Mais importante do que isso, ganhei confiança para falar línguas estrangeiras. Este ano quero voltar.",
+      "questions": [
+        { "q": "Var jobbade berättaren?", "options": ["På en campingplats i Algarve", "På ett hotell i Lissabon", "I en affär"], "answer": 0, "why": "Trabalhei pela primeira vez num parque de campismo no Algarve." },
+        { "q": "Vad gick fel första dagen?", "options": ["Hon gav fel nyckel till ett tyskt par", "Hon kom för sent", "Hon tappade pengar"], "answer": 0, "why": "Dei a chave errada a um casal alemão." },
+        { "q": "Chefen blev arg.", "options": ["Sant", "Falskt"], "answer": 1, "why": "O meu chefe não ficou zangado." },
+        { "q": "Vad fick berättaren mest ut av jobbet?", "options": ["Självförtroende att prata främmande språk", "En ny cykel", "Ett fast jobb"], "answer": 0, "why": "Mais importante do que isso, ganhei confiança para falar línguas estrangeiras." }
+      ],
+      "glossary": [
+        { "w": "campismo", "base": "o parque de campismo", "sv": "campingplats" },
+        { "w": "receção", "base": "a receção", "sv": "reception" },
+        { "w": "regras", "base": "a regra", "sv": "regler" },
+        { "w": "início", "base": "o início", "sv": "början" },
+        { "w": "chave", "base": "a chave", "sv": "nyckel" },
+        { "w": "casal", "base": "o casal", "sv": "par" },
+        { "w": "felizmente", "base": "felizmente", "sv": "lyckligtvis" },
+        { "w": "zangado", "base": "zangado", "sv": "arg" },
+        { "w": "reservas", "base": "a reserva", "sv": "bokningar" },
+        { "w": "cansativo", "base": "cansativo", "sv": "tröttsamt" },
+        { "w": "dezenas", "base": "a dezena", "sv": "dussintals" },
+        { "w": "ganhei", "base": "ganhar", "sv": "tjänade, fick" },
+        { "w": "confiança", "base": "a confiança", "sv": "självförtroende" }
+      ]
+    },
+    {
+      "id": "pt-b1-2", "level": "B1", "title": "Viver sem telemóvel durante uma semana",
+      "text": "Na semana passada, o nosso professor de Português propôs um desafio à turma: passar sete dias sem telemóvel. Quem conseguisse, teria um ponto extra no teste. Eu aceitei, apesar de achar que seria impossível.\n\nO primeiro dia foi o pior. Acordei atrasada porque usava sempre o telemóvel como despertador, e no autocarro não sabia o que fazer com as mãos. Senti-me desligada do mundo, sobretudo quando percebi que os meus amigos estavam a combinar coisas num grupo de mensagens.\n\nA partir do terceiro dia, porém, as coisas começaram a mudar. Comprei um despertador antigo, voltei a ler livros no autocarro e liguei aos meus amigos do telefone fixo de casa, o que os deixou muito surpreendidos. Também notei que me concentrava muito melhor nos trabalhos de casa.\n\nNo fim da semana, recuperei o telemóvel com alegria, mas decidi mudar alguns hábitos. Agora desligo as notificações à noite e deixo o telemóvel fora do quarto.",
+      "questions": [
+        { "q": "Vad fick man om man klarade utmaningen?", "options": ["En extrapoäng på provet", "En ny mobil", "Ledigt en dag"], "answer": 0, "why": "Quem conseguisse, teria um ponto extra no teste." },
+        { "q": "Varför försov sig berättaren första dagen?", "options": ["Hon brukade använda mobilen som väckarklocka", "Hon var sjuk", "Bussen var sen"], "answer": 0, "why": "Usava sempre o telemóvel como despertador." },
+        { "q": "Kompisarna blev förvånade när hon ringde från den fasta telefonen.", "options": ["Sant", "Falskt"], "answer": 0, "why": "Liguei aos meus amigos do telefone fixo de casa, o que os deixou muito surpreendidos." },
+        { "q": "Vilken vana har hon ändrat?", "options": ["Hon stänger av notiser på kvällen och har mobilen utanför sovrummet", "Hon har slutat använda mobil", "Hon har köpt en ny mobil"], "answer": 0, "why": "Desligo as notificações à noite e deixo o telemóvel fora do quarto." }
+      ],
+      "glossary": [
+        { "w": "telemóvel", "base": "o telemóvel", "sv": "mobiltelefon" },
+        { "w": "propôs", "base": "propor", "sv": "föreslog" },
+        { "w": "desafio", "base": "o desafio", "sv": "utmaning" },
+        { "w": "conseguisse", "base": "conseguir", "sv": "klarade (det)" },
+        { "w": "apesar", "base": "apesar de", "sv": "trots att" },
+        { "w": "atrasada", "base": "atrasado", "sv": "sen, försenad" },
+        { "w": "despertador", "base": "o despertador", "sv": "väckarklocka" },
+        { "w": "desligada", "base": "desligado", "sv": "avstängd, bortkopplad" },
+        { "w": "combinar", "base": "combinar", "sv": "bestämma, planera" },
+        { "w": "porém", "base": "porém", "sv": "dock" },
+        { "w": "fixo", "base": "o telefone fixo", "sv": "fast telefon" },
+        { "w": "surpreendidos", "base": "surpreendido", "sv": "förvånade" },
+        { "w": "recuperei", "base": "recuperar", "sv": "fick tillbaka" },
+        { "w": "hábitos", "base": "o hábito", "sv": "vanor" }
+      ]
+    },
+    {
+      "id": "pt-b1-3", "level": "B1", "title": "Um intercâmbio nos Açores",
+      "text": "Em março, participei num intercâmbio escolar e passei duas semanas na ilha de São Miguel, nos Açores. Fiquei em casa de uma família com dois filhos, a Beatriz e o Duarte, que andam numa escola em Ponta Delgada.\n\nA primeira coisa que me impressionou foi a natureza. A ilha é muito verde, com lagoas dentro de antigos vulcões, campos cheios de vacas e plantações de chá, as únicas da Europa. Num dos dias, fomos a Furnas, onde se cozinha um prato chamado cozido debaixo da terra, aproveitando o calor do vulcão.\n\nNa escola, assisti às aulas com a Beatriz. Os alunos eram muito simpáticos e faziam-me imensas perguntas sobre a Suécia, sobretudo sobre a neve e o inverno escuro. Eu, por minha vez, aprendi muitas expressões açorianas.\n\nNo último dia, fizemos uma viagem de barco para ver baleias. Vimos um grupo de golfinhos e, ao longe, um cachalote. Foi um momento inesquecível. Espero que a Beatriz possa visitar-me na Suécia no próximo ano.",
+      "questions": [
+        { "q": "Vad är speciellt med teodlingarna på São Miguel?", "options": ["De är de enda i Europa", "De är de största i världen", "De är nya"], "answer": 0, "why": "Plantações de chá, as únicas da Europa." },
+        { "q": "Hur lagas rätten cozido i Furnas?", "options": ["Under marken med värme från vulkanen", "På grill vid stranden", "I en vanlig ugn"], "answer": 0, "why": "Se cozinha um prato chamado cozido debaixo da terra, aproveitando o calor do vulcão." },
+        { "q": "Eleverna i skolan var inte intresserade av Sverige.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Faziam-me imensas perguntas sobre a Suécia." },
+        { "q": "Vad såg de på båtturen?", "options": ["Delfiner och en kaskelot", "Bara fåglar", "Hajar"], "answer": 0, "why": "Vimos um grupo de golfinhos e, ao longe, um cachalote." }
+      ],
+      "glossary": [
+        { "w": "intercâmbio", "base": "o intercâmbio", "sv": "utbyte" },
+        { "w": "ilha", "base": "a ilha", "sv": "ö" },
+        { "w": "lagoas", "base": "a lagoa", "sv": "sjöar, laguner" },
+        { "w": "vulcões", "base": "o vulcão", "sv": "vulkaner" },
+        { "w": "vacas", "base": "a vaca", "sv": "kor" },
+        { "w": "chá", "base": "o chá", "sv": "te" },
+        { "w": "aproveitando", "base": "aproveitar", "sv": "utnyttja" },
+        { "w": "assisti", "base": "assistir a", "sv": "var med på, deltog i" },
+        { "w": "imensas", "base": "imenso", "sv": "massor av" },
+        { "w": "baleias", "base": "a baleia", "sv": "valar" },
+        { "w": "golfinhos", "base": "o golfinho", "sv": "delfiner" },
+        { "w": "cachalote", "base": "o cachalote", "sv": "kaskelot" },
+        { "w": "inesquecível", "base": "inesquecível", "sv": "oförglömlig" }
+      ]
+    },
+    {
+      "id": "pt-b2-1", "level": "B2", "title": "Os incêndios florestais",
+      "text": "Todos os verões, Portugal enfrenta o mesmo pesadelo: os incêndios florestais. Em 2017, os fogos de Pedrógão Grande causaram a morte de mais de sessenta pessoas e destruíram milhares de casas, tornando-se uma das maiores tragédias da história recente do país.\n\nAs causas são várias. As alterações climáticas trouxeram verões mais quentes e secos, o que facilita a propagação das chamas. Além disso, o êxodo rural deixou muitas aldeias quase desertas, e os terrenos abandonados enchem-se de mato que funciona como combustível. A grande quantidade de eucaliptos, uma árvore muito inflamável plantada sobretudo pela indústria do papel, agrava ainda mais o problema.\n\nDepois de 2017, o governo reforçou a prevenção. Os proprietários são agora obrigados a limpar o mato à volta das casas, foram contratados mais bombeiros profissionais e criou-se um sistema de alerta por mensagem de telemóvel.\n\nOs especialistas defendem, no entanto, que é preciso ir mais longe: incentivar o regresso de pessoas ao interior, voltar a plantar espécies autóctones, como o carvalho e o sobreiro, e transformar a floresta numa fonte de rendimento sustentável.",
+      "questions": [
+        { "q": "Vad hände i Pedrógão Grande 2017?", "options": ["Bränder dödade över sextio personer", "En jordbävning", "En översvämning"], "answer": 0, "why": "Os fogos de Pedrógão Grande causaram a morte de mais de sessenta pessoas." },
+        { "q": "Varför förvärrar eukalyptusträden problemet?", "options": ["De brinner mycket lätt", "De dricker allt vatten", "De växer långsamt"], "answer": 0, "why": "Uma árvore muito inflamável." },
+        { "q": "Efter 2017 behöver husägare inte längre röja runt sina hus.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Os proprietários são agora obrigados a limpar o mato à volta das casas." },
+        { "q": "Vad föreslår experterna?", "options": ["Att plantera inhemska trädslag och locka folk tillbaka till landsbygden", "Att plantera mer eukalyptus", "Att förbjuda turism"], "answer": 0, "why": "Incentivar o regresso de pessoas ao interior, voltar a plantar espécies autóctones." }
+      ],
+      "glossary": [
+        { "w": "incêndios", "base": "o incêndio", "sv": "bränder" },
+        { "w": "florestais", "base": "florestal", "sv": "skogs-" },
+        { "w": "enfrenta", "base": "enfrentar", "sv": "möter, står inför" },
+        { "w": "pesadelo", "base": "o pesadelo", "sv": "mardröm" },
+        { "w": "propagação", "base": "a propagação", "sv": "spridning" },
+        { "w": "chamas", "base": "a chama", "sv": "lågor" },
+        { "w": "êxodo", "base": "o êxodo rural", "sv": "landsbygdsflykt" },
+        { "w": "aldeias", "base": "a aldeia", "sv": "byar" },
+        { "w": "mato", "base": "o mato", "sv": "sly, buskvegetation" },
+        { "w": "inflamável", "base": "inflamável", "sv": "lättantändlig" },
+        { "w": "agrava", "base": "agravar", "sv": "förvärrar" },
+        { "w": "bombeiros", "base": "o bombeiro", "sv": "brandmän" },
+        { "w": "autóctones", "base": "autóctone", "sv": "inhemska" },
+        { "w": "sobreiro", "base": "o sobreiro", "sv": "korkek" },
+        { "w": "rendimento", "base": "o rendimento", "sv": "inkomst" }
+      ]
+    },
+    {
+      "id": "pt-b2-2", "level": "B2", "title": "Os nómadas digitais em Lisboa",
+      "text": "Nos últimos anos, Lisboa tornou-se um dos destinos preferidos dos chamados nómadas digitais: profissionais que trabalham pela internet e podem viver em qualquer parte do mundo. Atraídos pelo clima ameno, pela segurança e pelo custo de vida mais baixo do que noutras capitais europeias, milhares de programadores, designers e consultores instalaram-se na cidade.\n\nPara a economia local, a chegada destes trabalhadores trouxe benefícios evidentes. Abriram novos espaços de trabalho partilhado, cafés e restaurantes, e o setor tecnológico ganhou dinamismo. Portugal chegou mesmo a criar um visto específico para atrair este tipo de profissionais.\n\nContudo, nem todos estão satisfeitos. Muitos lisboetas queixam-se de que as rendas das casas subiram de forma drástica, em parte porque os estrangeiros, que recebem salários de países mais ricos, podem pagar muito mais. Num país onde o salário médio continua a ser um dos mais baixos da Europa Ocidental, muitos jovens portugueses já não conseguem viver no centro da cidade onde cresceram.\n\nO debate mostra que a globalização pode trazer oportunidades, mas também aumentar as desigualdades, se não for acompanhada de políticas de habitação adequadas.",
+      "questions": [
+        { "q": "Vad lockar digitala nomader till Lissabon?", "options": ["Milt klimat, säkerhet och lägre levnadskostnader", "Höga löner", "Billiga flyg till Asien"], "answer": 0, "why": "Atraídos pelo clima ameno, pela segurança e pelo custo de vida mais baixo." },
+        { "q": "Vad har Portugal skapat för att locka dem?", "options": ["Ett särskilt visum", "Gratis bostäder", "Lägre skatt för alla"], "answer": 0, "why": "Portugal chegou mesmo a criar um visto específico." },
+        { "q": "Hyrorna i Lissabon har sjunkit.", "options": ["Sant", "Falskt"], "answer": 1, "why": "As rendas das casas subiram de forma drástica." },
+        { "q": "Vad visar debatten enligt texten?", "options": ["Globalisering kan öka ojämlikheten utan bra bostadspolitik", "Att alla tjänar på digitala nomader", "Att turism är dåligt"], "answer": 0, "why": "Pode trazer oportunidades, mas também aumentar as desigualdades, se não for acompanhada de políticas de habitação adequadas." }
+      ],
+      "glossary": [
+        { "w": "nómadas", "base": "o nómada", "sv": "nomader" },
+        { "w": "ameno", "base": "ameno", "sv": "mild, behaglig" },
+        { "w": "programadores", "base": "o programador", "sv": "programmerare" },
+        { "w": "instalaram", "base": "instalar-se", "sv": "slog sig ner" },
+        { "w": "partilhado", "base": "partilhado", "sv": "delat" },
+        { "w": "visto", "base": "o visto", "sv": "visum" },
+        { "w": "contudo", "base": "contudo", "sv": "dock" },
+        { "w": "lisboetas", "base": "o lisboeta", "sv": "lissabonbor" },
+        { "w": "queixam", "base": "queixar-se", "sv": "klagar" },
+        { "w": "rendas", "base": "a renda", "sv": "hyror" },
+        { "w": "salário", "base": "o salário", "sv": "lön" },
+        { "w": "desigualdades", "base": "a desigualdade", "sv": "ojämlikhet" },
+        { "w": "habitação", "base": "a habitação", "sv": "bostäder" }
+      ]
+    },
+    {
+      "id": "pt-b2-3", "level": "B2", "title": "O regresso da cortiça",
+      "text": "Portugal é o maior produtor de cortiça do mundo, responsável por cerca de metade da produção mundial. A cortiça é a casca do sobreiro, uma árvore típica do Alentejo, e tem uma característica extraordinária: pode ser retirada sem cortar a árvore. A primeira extração só acontece quando o sobreiro tem cerca de vinte e cinco anos, e depois repete-se de nove em nove anos.\n\nDurante muito tempo, a cortiça foi usada quase exclusivamente para fazer rolhas de garrafas de vinho. Quando as rolhas de plástico e as tampas de rosca se tornaram populares, muitos previram o fim do setor. Mas a indústria soube reinventar-se.\n\nHoje, a cortiça é utilizada em pavimentos, isolamento de edifícios, calçado, malas e até em componentes de foguetões espaciais, graças à sua leveza e à sua resistência ao calor. Além disso, os montados de sobro, as florestas onde crescem estas árvores, armazenam grandes quantidades de dióxido de carbono e abrigam espécies ameaçadas, como o lince-ibérico.\n\nPor tudo isto, a cortiça tornou-se um símbolo da economia sustentável portuguesa: um produto natural, renovável e com elevado valor acrescentado.",
+      "questions": [
+        { "q": "Vad är speciellt med hur kork skördas?", "options": ["Man kan ta barken utan att fälla trädet", "Man måste fälla trädet", "Det görs varje år"], "answer": 0, "why": "Pode ser retirada sem cortar a árvore." },
+        { "q": "Hur ofta skördas korken efter första gången?", "options": ["Vart nionde år", "Varje år", "Vart tjugofemte år"], "answer": 0, "why": "Depois repete-se de nove em nove anos." },
+        { "q": "Korkindustrin gick under när skruvkorkar blev populära.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Mas a indústria soube reinventar-se." },
+        { "q": "Varför används kork i rymdraketer?", "options": ["Den är lätt och tål värme", "Den är billig", "Den är vacker"], "answer": 0, "why": "Graças à sua leveza e à sua resistência ao calor." }
+      ],
+      "glossary": [
+        { "w": "cortiça", "base": "a cortiça", "sv": "kork" },
+        { "w": "casca", "base": "a casca", "sv": "bark, skal" },
+        { "w": "retirada", "base": "retirar", "sv": "tas bort" },
+        { "w": "cortar", "base": "cortar", "sv": "hugga, skära" },
+        { "w": "rolhas", "base": "a rolha", "sv": "korkar (proppar)" },
+        { "w": "garrafas", "base": "a garrafa", "sv": "flaskor" },
+        { "w": "tampas", "base": "a tampa de rosca", "sv": "skruvkork" },
+        { "w": "previram", "base": "prever", "sv": "förutspådde" },
+        { "w": "pavimentos", "base": "o pavimento", "sv": "golv" },
+        { "w": "isolamento", "base": "o isolamento", "sv": "isolering" },
+        { "w": "foguetões", "base": "o foguetão", "sv": "raketer" },
+        { "w": "leveza", "base": "a leveza", "sv": "lätthet" },
+        { "w": "abrigam", "base": "abrigar", "sv": "ger skydd åt" },
+        { "w": "ameaçadas", "base": "ameaçado", "sv": "hotade" },
+        { "w": "acrescentado", "base": "o valor acrescentado", "sv": "förädlingsvärde" }
+      ]
+    },
+    {
+      "id": "pt-c1-1", "level": "C1", "title": "A emigração dos jovens qualificados",
+      "text": "Portugal tem hoje a geração mais qualificada da sua história. Nunca tantos jovens concluíram o ensino superior, e as universidades portuguesas figuram com frequência nos rankings internacionais. Paradoxalmente, muitos desses diplomados acabam por construir a sua carreira longe do país que os formou.\n\nAs razões desta saída são sobretudo económicas. Um engenheiro recém-licenciado ganha em Portugal, frequentemente, menos de metade do que receberia na Alemanha, nos Países Baixos ou na Suíça. A isto junta-se o aumento vertiginoso do preço da habitação, que torna a independência financeira uma miragem para muitos jovens, obrigados a viver com os pais até depois dos trinta anos.\n\nPara o país, as consequências são preocupantes. O Estado investe recursos consideráveis na formação de médicos, enfermeiros e engenheiros que depois contribuem para a economia de outros países. Além disso, a emigração agrava o envelhecimento da população e priva o mercado de trabalho de competências essenciais.\n\nNos últimos anos, o governo lançou programas destinados a incentivar o regresso dos emigrantes, oferecendo benefícios fiscais a quem volte a residir em Portugal. Os resultados, porém, têm sido modestos. Muitos analistas consideram que só um aumento sustentado dos salários e uma política de habitação eficaz poderão inverter, de forma duradoura, esta tendência.",
+      "questions": [
+        { "q": "Vad är paradoxen i texten?", "options": ["Portugal har sin mest utbildade generation, men många flyttar utomlands", "Universiteten är dåliga men populära", "Lönerna är höga men folk är fattiga"], "answer": 0, "why": "Muitos desses diplomados acabam por construir a sua carreira longe do país que os formou." },
+        { "q": "Vilken ekonomisk orsak nämns?", "options": ["En nyexaminerad ingenjör tjänar ofta mindre än hälften jämfört med i Tyskland", "Skatterna är för låga", "Det finns för många jobb"], "answer": 0, "why": "Ganha em Portugal, frequentemente, menos de metade do que receberia na Alemanha." },
+        { "q": "Programmen för att locka hem emigranter har varit mycket framgångsrika.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Os resultados, porém, têm sido modestos." },
+        { "q": "Vad tror analytikerna krävs?", "options": ["Varaktigt högre löner och en effektiv bostadspolitik", "Fler universitet", "Lägre skatter för företag"], "answer": 0, "why": "Só um aumento sustentado dos salários e uma política de habitação eficaz poderão inverter … esta tendência." }
+      ],
+      "glossary": [
+        { "w": "qualificada", "base": "qualificado", "sv": "utbildad, kvalificerad" },
+        { "w": "concluíram", "base": "concluir", "sv": "slutförde" },
+        { "w": "superior", "base": "o ensino superior", "sv": "högre utbildning" },
+        { "w": "diplomados", "base": "o diplomado", "sv": "examinerade" },
+        { "w": "recém", "base": "recém-licenciado", "sv": "nyutexaminerad" },
+        { "w": "vertiginoso", "base": "vertiginoso", "sv": "svindlande snabb" },
+        { "w": "miragem", "base": "a miragem", "sv": "hägring" },
+        { "w": "preocupantes", "base": "preocupante", "sv": "oroande" },
+        { "w": "enfermeiros", "base": "o enfermeiro", "sv": "sjuksköterskor" },
+        { "w": "envelhecimento", "base": "o envelhecimento", "sv": "åldrande" },
+        { "w": "priva", "base": "privar de", "sv": "berövar" },
+        { "w": "lançou", "base": "lançar", "sv": "lanserade" },
+        { "w": "fiscais", "base": "fiscal", "sv": "skatte-" },
+        { "w": "sustentado", "base": "sustentado", "sv": "varaktig" },
+        { "w": "duradoura", "base": "duradouro", "sv": "bestående" }
+      ]
+    },
+    {
+      "id": "pt-c1-2", "level": "C1", "title": "O turismo e a identidade das cidades",
+      "text": "Há pouco mais de uma década, Lisboa e o Porto eram destinos relativamente discretos no mapa do turismo europeu. Hoje, recebem milhões de visitantes por ano e figuram regularmente nas listas das cidades mais desejadas do mundo. O sucesso é inegável: o turismo tornou-se um dos motores da economia portuguesa e contribuiu de forma decisiva para a recuperação do país após a crise financeira.\n\nNo entanto, este crescimento acelerado tem um reverso. Nos bairros históricos, como Alfama ou a Ribeira, muitos edifícios foram convertidos em alojamento local, e os moradores de longa data, muitas vezes idosos com rendimentos modestos, viram-se forçados a sair. As tascas tradicionais deram lugar a lojas de recordações e a restaurantes com menus traduzidos em cinco línguas.\n\nPara alguns urbanistas, corre-se o risco de transformar os centros históricos em cenários, bonitos mas sem vida própria, onde a autenticidade que atraiu os turistas acaba por desaparecer. Outros lembram, contudo, que antes do boom turístico muitos destes edifícios estavam degradados ou mesmo abandonados, e que a reabilitação urbana trouxe melhorias reais.\n\nO desafio consiste, portanto, em conciliar a receita económica do turismo com a preservação da vida de bairro: limitar o alojamento local nas zonas mais pressionadas, proteger o comércio tradicional e garantir habitação acessível a quem lá vive.",
+      "questions": [
+        { "q": "Hur har turismen hjälpt Portugal?", "options": ["Den bidrog till återhämtningen efter finanskrisen", "Den har sänkt hyrorna", "Den har skapat fler bönder"], "answer": 0, "why": "Contribuiu de forma decisiva para a recuperação do país após a crise financeira." },
+        { "q": "Vad har hänt med många gamla invånare i Alfama?", "options": ["De har tvingats flytta", "De har blivit rika", "De har öppnat restauranger"], "answer": 0, "why": "Os moradores de longa data … viram-se forçados a sair." },
+        { "q": "Alla stadsplanerare tycker att turismen bara har varit negativ.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Outros lembram … que a reabilitação urbana trouxe melhorias reais." },
+        { "q": "Vad är utmaningen enligt texten?", "options": ["Att förena turismens intäkter med att bevara livet i kvarteren", "Att stoppa all turism", "Att bygga fler hotell"], "answer": 0, "why": "Conciliar a receita económica do turismo com a preservação da vida de bairro." }
+      ],
+      "glossary": [
+        { "w": "década", "base": "a década", "sv": "årtionde" },
+        { "w": "inegável", "base": "inegável", "sv": "obestridlig" },
+        { "w": "motores", "base": "o motor", "sv": "drivkrafter" },
+        { "w": "reverso", "base": "o reverso", "sv": "baksida" },
+        { "w": "alojamento", "base": "o alojamento local", "sv": "korttidsuthyrning" },
+        { "w": "moradores", "base": "o morador", "sv": "invånare" },
+        { "w": "idosos", "base": "o idoso", "sv": "äldre personer" },
+        { "w": "tascas", "base": "a tasca", "sv": "enkla krogar" },
+        { "w": "recordações", "base": "a recordação", "sv": "souvenirer" },
+        { "w": "urbanistas", "base": "o urbanista", "sv": "stadsplanerare" },
+        { "w": "cenários", "base": "o cenário", "sv": "kulisser" },
+        { "w": "degradados", "base": "degradado", "sv": "förfallna" },
+        { "w": "reabilitação", "base": "a reabilitação", "sv": "renovering" },
+        { "w": "conciliar", "base": "conciliar", "sv": "förena" },
+        { "w": "receita", "base": "a receita", "sv": "intäkt" },
+        { "w": "acessível", "base": "acessível", "sv": "prisvärd, tillgänglig" }
+      ]
+    },
+    {
+      "id": "pt-c1-3", "level": "C1", "title": "A transição energética portuguesa",
+      "text": "Em poucos anos, Portugal passou a ser apontado como um exemplo na transição para as energias renováveis. Em determinados períodos, o país conseguiu abastecer-se durante vários dias seguidos exclusivamente com eletricidade produzida a partir do vento, da água e do sol. Em 2021, encerrou a sua última central a carvão, antecipando em vários anos as metas inicialmente previstas.\n\nEste resultado deve-se, em boa medida, às condições naturais do país: um litoral extenso e ventoso, rios aproveitados para a produção hidroelétrica e uma das maiores taxas de exposição solar da Europa. Mas foi igualmente fruto de decisões políticas tomadas há mais de duas décadas, quando o Estado ofereceu condições favoráveis aos investidores em parques eólicos.\n\nA transição não está, porém, isenta de controvérsia. A instalação de grandes centrais solares em zonas rurais tem suscitado protestos de populações locais, que se queixam do impacto na paisagem e na agricultura. Paralelamente, a exploração de lítio, essencial para as baterias, divide opiniões: para uns, representa uma oportunidade económica única; para outros, uma ameaça ao ambiente e ao modo de vida das aldeias do interior.\n\nO caso português ilustra, assim, um dilema comum a muitos países: como acelerar a descarbonização sem repetir os erros do passado, em que o desenvolvimento económico se fez à custa das comunidades e dos ecossistemas.",
+      "questions": [
+        { "q": "Vad gjorde Portugal år 2021?", "options": ["Stängde sitt sista kolkraftverk", "Byggde ett kärnkraftverk", "Förbjöd bilar"], "answer": 0, "why": "Em 2021, encerrou a sua última central a carvão." },
+        { "q": "Vilken förklaring ges till framgången?", "options": ["Naturliga förutsättningar och politiska beslut för över tjugo år sedan", "Att Portugal köper el från Spanien", "Att folk använder mindre el"], "answer": 0, "why": "Deve-se … às condições naturais do país … Mas foi igualmente fruto de decisões políticas." },
+        { "q": "Alla på landsbygden är positiva till de stora solkraftverken.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Tem suscitado protestos de populações locais." },
+        { "q": "Varför delar litiumbrytningen åsikterna?", "options": ["Den är en ekonomisk möjlighet men hotar miljön och byarnas livsstil", "Den är för dyr", "Den behövs inte för batterier"], "answer": 0, "why": "Para uns, representa uma oportunidade económica única; para outros, uma ameaça ao ambiente." }
+      ],
+      "glossary": [
+        { "w": "apontado", "base": "apontar", "sv": "utpekad" },
+        { "w": "abastecer", "base": "abastecer-se", "sv": "försörja sig" },
+        { "w": "encerrou", "base": "encerrar", "sv": "stängde" },
+        { "w": "carvão", "base": "o carvão", "sv": "kol" },
+        { "w": "metas", "base": "a meta", "sv": "mål" },
+        { "w": "litoral", "base": "o litoral", "sv": "kust" },
+        { "w": "ventoso", "base": "ventoso", "sv": "blåsig" },
+        { "w": "taxas", "base": "a taxa", "sv": "nivåer, andelar" },
+        { "w": "eólicos", "base": "o parque eólico", "sv": "vindkraftpark" },
+        { "w": "isenta", "base": "isento de", "sv": "fri från" },
+        { "w": "suscitado", "base": "suscitar", "sv": "väckt" },
+        { "w": "paisagem", "base": "a paisagem", "sv": "landskap" },
+        { "w": "lítio", "base": "o lítio", "sv": "litium" },
+        { "w": "descarbonização", "base": "a descarbonização", "sv": "avkarbonisering" },
+        { "w": "custa", "base": "à custa de", "sv": "på bekostnad av" }
+      ]
+    }
+  ]
+}

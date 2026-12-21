@@ -1,0 +1,351 @@
+{
+  "lang": "en",
+  "texts": [
+    {
+      "id": "en-a1-1", "level": "A1", "title": "Hi, I'm Tom",
+      "text": "Hi! My name is Tom and I am fifteen years old. I live in Leeds, a big city in the north of England. I live with my mum, my dad and my sister, Amy. Amy is twelve. We have a dog called Biscuit.\n\nI go to Park Lane School. My favourite subject is history, but I don't like science. After school I play football with my friends. On Saturdays I help my grandad in his garden.",
+      "questions": [
+        { "q": "Hur gammal är Tom?", "options": ["15 år", "12 år", "16 år"], "answer": 0, "why": "I am fifteen years old." },
+        { "q": "Var ligger Leeds?", "options": ["I norra England", "I södra England", "I Skottland"], "answer": 0, "why": "A big city in the north of England." },
+        { "q": "Tom tycker om naturvetenskap.", "options": ["Sant", "Falskt"], "answer": 1, "why": "I don't like science." },
+        { "q": "Vad gör Tom på lördagar?", "options": ["Hjälper sin morfar/farfar i trädgården", "Spelar fotboll", "Går till skolan"], "answer": 0, "why": "On Saturdays I help my grandad in his garden." }
+      ],
+      "glossary": [
+        { "w": "north", "base": "the north", "sv": "norr" },
+        { "w": "called", "base": "be called", "sv": "som heter" },
+        { "w": "favourite", "base": "favourite", "sv": "favorit-" },
+        { "w": "subject", "base": "a subject", "sv": "skolämne" },
+        { "w": "science", "base": "science", "sv": "naturvetenskap" },
+        { "w": "grandad", "base": "a grandad", "sv": "morfar / farfar" },
+        { "w": "garden", "base": "a garden", "sv": "trädgård" }
+      ]
+    },
+    {
+      "id": "en-a1-2", "level": "A1", "title": "My morning",
+      "text": "I get up at half past six every morning. First I have a shower. Then I have breakfast with my brother. We usually eat toast and drink orange juice. My mum drinks coffee, but I don't like it.\n\nAt half past seven I walk to the bus stop. The bus is often late, so I sometimes run to school. School starts at eight o'clock. My first lesson on Monday is English. It is my favourite day.",
+      "questions": [
+        { "q": "Vad gör berättaren först på morgonen?", "options": ["Duschar", "Äter frukost", "Dricker kaffe"], "answer": 0, "why": "First I have a shower." },
+        { "q": "Vad dricker berättaren till frukost?", "options": ["Apelsinjuice", "Kaffe", "Mjölk"], "answer": 0, "why": "We usually eat toast and drink orange juice." },
+        { "q": "Bussen kommer alltid i tid.", "options": ["Sant", "Falskt"], "answer": 1, "why": "The bus is often late." },
+        { "q": "När börjar skolan?", "options": ["Klockan åtta", "Klockan halv sju", "Klockan halv åtta"], "answer": 0, "why": "School starts at eight o'clock." }
+      ],
+      "glossary": [
+        { "w": "half", "base": "half past", "sv": "halv (half past six = halv sju)" },
+        { "w": "shower", "base": "a shower", "sv": "dusch" },
+        { "w": "usually", "base": "usually", "sv": "brukar, vanligtvis" },
+        { "w": "toast", "base": "toast", "sv": "rostat bröd" },
+        { "w": "stop", "base": "a bus stop", "sv": "hållplats" },
+        { "w": "late", "base": "late", "sv": "sen, försenad" },
+        { "w": "lesson", "base": "a lesson", "sv": "lektion" }
+      ]
+    },
+    {
+      "id": "en-a1-3", "level": "A1", "title": "At the shop",
+      "text": "Shop assistant: Hello, can I help you?\nLisa: Yes, please. I'm looking for a T-shirt.\nShop assistant: What colour would you like?\nLisa: Blue, please. In size medium.\nShop assistant: Here you are. This one is twelve pounds.\nLisa: Can I try it on?\nShop assistant: Of course. The changing rooms are over there.\nLisa: It's perfect. I'll take it.\nShop assistant: Great. Card or cash?\nLisa: Card, please.",
+      "questions": [
+        { "q": "Vad letar Lisa efter?", "options": ["En t-shirt", "Ett par byxor", "En jacka"], "answer": 0, "why": "I'm looking for a T-shirt." },
+        { "q": "Vilken färg vill Lisa ha?", "options": ["Blå", "Röd", "Svart"], "answer": 0, "why": "Blue, please." },
+        { "q": "Lisa provar tröjan innan hon köper den.", "options": ["Sant", "Falskt"], "answer": 0, "why": "Can I try it on? … It's perfect." },
+        { "q": "Hur betalar Lisa?", "options": ["Med kort", "Kontant", "Med mobilen"], "answer": 0, "why": "Card, please." }
+      ],
+      "glossary": [
+        { "w": "assistant", "base": "a shop assistant", "sv": "expedit" },
+        { "w": "looking", "base": "look for", "sv": "leta efter" },
+        { "w": "colour", "base": "a colour", "sv": "färg" },
+        { "w": "size", "base": "a size", "sv": "storlek" },
+        { "w": "pounds", "base": "a pound", "sv": "pund (pengar)" },
+        { "w": "try", "base": "try on", "sv": "prova (kläder)" },
+        { "w": "changing", "base": "a changing room", "sv": "provrum" },
+        { "w": "cash", "base": "cash", "sv": "kontanter" }
+      ]
+    },
+    {
+      "id": "en-a2-1", "level": "A2", "title": "A weekend in London",
+      "text": "Last month I went to London with my parents for a long weekend. We took an early flight from Stockholm and arrived at Heathrow at ten o'clock. Then we took the Tube to our hotel near King's Cross.\n\nOn the first day we visited the British Museum. It was free, but it was very crowded. In the afternoon we walked along the River Thames and saw Big Ben and the London Eye. My dad wanted to go on the London Eye, but the tickets were too expensive.\n\nOn Saturday it rained all day, so we went shopping on Oxford Street. I bought a jumper and some books. On Sunday evening we flew home. I was tired, but I want to go back next year.",
+      "questions": [
+        { "q": "Hur tog de sig till hotellet från flygplatsen?", "options": ["Med tunnelbanan", "Med taxi", "Med buss"], "answer": 0, "why": "Then we took the Tube to our hotel." },
+        { "q": "Vad var dåligt med British Museum?", "options": ["Det var mycket folk där", "Det var dyrt", "Det var stängt"], "answer": 0, "why": "It was free, but it was very crowded." },
+        { "q": "De åkte London Eye.", "options": ["Sant", "Falskt"], "answer": 1, "why": "My dad wanted to go on the London Eye, but the tickets were too expensive." },
+        { "q": "Varför shoppade de på lördagen?", "options": ["Det regnade hela dagen", "Det var rea", "Pappan ville det"], "answer": 0, "why": "On Saturday it rained all day, so we went shopping." }
+      ],
+      "glossary": [
+        { "w": "flight", "base": "a flight", "sv": "flyg, flygresa" },
+        { "w": "arrived", "base": "arrive", "sv": "kom fram" },
+        { "w": "Tube", "base": "the Tube", "sv": "Londons tunnelbana" },
+        { "w": "crowded", "base": "crowded", "sv": "full av folk" },
+        { "w": "along", "base": "along", "sv": "längs" },
+        { "w": "expensive", "base": "expensive", "sv": "dyr" },
+        { "w": "jumper", "base": "a jumper", "sv": "tröja" },
+        { "w": "flew", "base": "fly", "sv": "flög" },
+        { "w": "tired", "base": "tired", "sv": "trött" }
+      ]
+    },
+    {
+      "id": "en-a2-2", "level": "A2", "title": "A message to a new friend",
+      "text": "Hi Jake,\n\nThanks for your message! It was great to hear from you. I'm writing to tell you a bit about myself, because we're going to be pen pals in our English project.\n\nI'm sixteen and I live in a small town near Gothenburg in Sweden. In winter it gets dark at four o'clock, which I really hate, but in summer it's light almost all night. I love swimming in the lake near our house.\n\nAt the moment I'm studying economics at upper secondary school. In my free time I work in a supermarket on Saturdays and I play the guitar in a band. We're not very good yet!\n\nWhat about you? What do you do at the weekends? Write soon!\n\nBest wishes,\nElin",
+      "questions": [
+        { "q": "Varför skriver Elin till Jake?", "options": ["De ska vara brevvänner i ett engelskaprojekt", "Hon vill hälsa på honom", "Han har frågat om jobb"], "answer": 0, "why": "We're going to be pen pals in our English project." },
+        { "q": "Vad tycker Elin inte om?", "options": ["Att det blir mörkt klockan fyra på vintern", "Att bada i sjön", "Sin skola"], "answer": 0, "why": "In winter it gets dark at four o'clock, which I really hate." },
+        { "q": "Var jobbar Elin på lördagar?", "options": ["I en mataffär", "På ett café", "I en klädbutik"], "answer": 0, "why": "I work in a supermarket on Saturdays." },
+        { "q": "Elins band är redan väldigt bra.", "options": ["Sant", "Falskt"], "answer": 1, "why": "We're not very good yet!" }
+      ],
+      "glossary": [
+        { "w": "pen", "base": "a pen pal", "sv": "brevvän" },
+        { "w": "town", "base": "a town", "sv": "liten stad" },
+        { "w": "dark", "base": "dark", "sv": "mörk" },
+        { "w": "hate", "base": "hate", "sv": "hata, avsky" },
+        { "w": "lake", "base": "a lake", "sv": "sjö" },
+        { "w": "economics", "base": "economics", "sv": "ekonomi (ämnet)" },
+        { "w": "secondary", "base": "upper secondary school", "sv": "gymnasiet" },
+        { "w": "yet", "base": "yet", "sv": "än, ännu" },
+        { "w": "wishes", "base": "best wishes", "sv": "hälsningar" }
+      ]
+    },
+    {
+      "id": "en-a2-3", "level": "A2", "title": "Why I love climbing",
+      "text": "Two years ago my cousin took me to a climbing centre for the first time. I was scared at the beginning, because the walls were very high. But the instructor explained everything, and I wore a harness and a helmet, so it was safe.\n\nNow I go climbing twice a week with a group from my school. Climbing is good for your body, but it is also good for your brain. You have to think carefully about where to put your hands and feet.\n\nThe best thing about climbing is the people. Everyone helps each other and nobody laughs when you fall. Last summer we climbed outside in the mountains in Norway. It was hard, but the view from the top was amazing.",
+      "questions": [
+        { "q": "Vem tog med berättaren till klätterhallen första gången?", "options": ["Kusinen", "En lärare", "Pappan"], "answer": 0, "why": "My cousin took me to a climbing centre for the first time." },
+        { "q": "Hur ofta klättrar berättaren nu?", "options": ["Två gånger i veckan", "En gång i månaden", "Varje dag"], "answer": 0, "why": "Now I go climbing twice a week." },
+        { "q": "Klättring är bara bra för kroppen, inte för hjärnan.", "options": ["Sant", "Falskt"], "answer": 1, "why": "It is also good for your brain." },
+        { "q": "Var klättrade de förra sommaren?", "options": ["I bergen i Norge", "I en hall i skolan", "I Alperna"], "answer": 0, "why": "Last summer we climbed outside in the mountains in Norway." }
+      ],
+      "glossary": [
+        { "w": "climbing", "base": "climb", "sv": "klättring" },
+        { "w": "scared", "base": "scared", "sv": "rädd" },
+        { "w": "walls", "base": "a wall", "sv": "väggar" },
+        { "w": "wore", "base": "wear", "sv": "hade på mig" },
+        { "w": "harness", "base": "a harness", "sv": "sele (klättersele)" },
+        { "w": "helmet", "base": "a helmet", "sv": "hjälm" },
+        { "w": "safe", "base": "safe", "sv": "säker" },
+        { "w": "carefully", "base": "carefully", "sv": "noga, försiktigt" },
+        { "w": "laughs", "base": "laugh", "sv": "skrattar" },
+        { "w": "view", "base": "a view", "sv": "utsikt" },
+        { "w": "amazing", "base": "amazing", "sv": "fantastisk" }
+      ]
+    },
+    {
+      "id": "en-b1-1", "level": "B1", "title": "My part-time job",
+      "text": "Last autumn I got my first part-time job at a café in the city centre. I had applied for lots of jobs before, but nobody had answered, so I was really happy when the manager called me for an interview.\n\nAt first everything felt difficult. I had to learn how to use the coffee machine, remember dozens of different orders and be polite even when customers were rude. During my first week I dropped a tray of cups, and I was sure I would lose the job. Luckily, my boss just laughed and told me that it happens to everyone.\n\nNow I work every Saturday and two evenings a week. It isn't always easy to combine work and school, especially before exams, so I've learnt to plan my time much better than before.\n\nThe job has taught me a lot. I'm more confident when I talk to strangers, and I understand how a small business works: how much everything costs, why the prices are what they are, and how hard the owners work. I'm saving most of my wages for a trip to Spain next summer.",
+      "questions": [
+        { "q": "Hur fick berättaren jobbet?", "options": ["Chefen ringde och kallade till intervju", "En kompis jobbade där", "Föräldrarna äger caféet"], "answer": 0, "why": "I was really happy when the manager called me for an interview." },
+        { "q": "Vad hände den första veckan?", "options": ["Berättaren tappade en bricka med koppar", "En kund klagade på kaffet", "Kaffemaskinen gick sönder"], "answer": 0, "why": "During my first week I dropped a tray of cups." },
+        { "q": "Chefen blev arg efter olyckan.", "options": ["Sant", "Falskt"], "answer": 1, "why": "My boss just laughed and told me that it happens to everyone." },
+        { "q": "Vad sparar berättaren pengarna till?", "options": ["En resa till Spanien", "En ny dator", "Körkort"], "answer": 0, "why": "I'm saving most of my wages for a trip to Spain next summer." }
+      ],
+      "glossary": [
+        { "w": "applied", "base": "apply for", "sv": "sökte (jobb)" },
+        { "w": "interview", "base": "an interview", "sv": "intervju" },
+        { "w": "dozens", "base": "dozens of", "sv": "dussintals" },
+        { "w": "polite", "base": "polite", "sv": "artig" },
+        { "w": "rude", "base": "rude", "sv": "oförskämd" },
+        { "w": "tray", "base": "a tray", "sv": "bricka" },
+        { "w": "luckily", "base": "luckily", "sv": "som tur var" },
+        { "w": "combine", "base": "combine", "sv": "kombinera" },
+        { "w": "confident", "base": "confident", "sv": "självsäker" },
+        { "w": "strangers", "base": "a stranger", "sv": "främlingar" },
+        { "w": "owners", "base": "an owner", "sv": "ägare" },
+        { "w": "wages", "base": "wages", "sv": "lön" }
+      ]
+    },
+    {
+      "id": "en-b1-2", "level": "B1", "title": "Should phones be banned in school?",
+      "text": "This year our school decided to ban mobile phones during lessons. Every morning we have to put our phones in a box by the classroom door, and we get them back at lunch. At first, almost everyone in my class was angry about the new rule.\n\nThe teachers say that phones distract students and make it harder to concentrate. They also believe that the ban reduces cyberbullying, because students can't take photos of each other in class.\n\nAfter a few months, I have to admit that some things have improved. The lessons are calmer, and people actually talk to each other during the breaks instead of staring at their screens. My marks in maths have gone up as well.\n\nHowever, the ban also causes problems. Sometimes we need our phones to look something up or to use a learning app, and then we have to borrow a school laptop, which can be very slow. Some parents are also worried that they can't contact their children in an emergency.\n\nIn my opinion, the ban is a good idea, but the rule should be more flexible.",
+      "questions": [
+        { "q": "När får eleverna tillbaka sina mobiler?", "options": ["Vid lunch", "När skolan slutar", "På fredagar"], "answer": 0, "why": "We get them back at lunch." },
+        { "q": "Vilket argument har lärarna?", "options": ["Mobiler stör och gör det svårt att koncentrera sig", "Mobiler är för dyra", "Eleverna glömmer dem ofta"], "answer": 0, "why": "Phones distract students and make it harder to concentrate." },
+        { "q": "Berättarens mattebetyg har blivit sämre.", "options": ["Sant", "Falskt"], "answer": 1, "why": "My marks in maths have gone up as well." },
+        { "q": "Vad tycker berättaren till slut?", "options": ["Förbudet är bra men borde vara mer flexibelt", "Förbudet borde tas bort", "Mobiler borde förbjudas hela dagen"], "answer": 0, "why": "The ban is a good idea, but the rule should be more flexible." }
+      ],
+      "glossary": [
+        { "w": "ban", "base": "ban", "sv": "förbjuda / förbud" },
+        { "w": "rule", "base": "a rule", "sv": "regel" },
+        { "w": "distract", "base": "distract", "sv": "distrahera, störa" },
+        { "w": "reduces", "base": "reduce", "sv": "minskar" },
+        { "w": "admit", "base": "admit", "sv": "erkänna" },
+        { "w": "improved", "base": "improve", "sv": "blivit bättre" },
+        { "w": "calmer", "base": "calm", "sv": "lugnare" },
+        { "w": "staring", "base": "stare at", "sv": "stirra på" },
+        { "w": "marks", "base": "a mark", "sv": "betyg, poäng" },
+        { "w": "borrow", "base": "borrow", "sv": "låna" },
+        { "w": "emergency", "base": "an emergency", "sv": "nödsituation" }
+      ]
+    },
+    {
+      "id": "en-b1-3", "level": "B1", "title": "Starting again in a new country",
+      "text": "When I was thirteen, my family moved from Syria to a small town in the north of Sweden. I remember the first winter very clearly. I had never seen so much snow, and it was dark when I went to school and dark when I came home.\n\nThe hardest thing was the language. In the beginning I couldn't understand my classmates, and I felt lonely during the breaks. My teacher gave me extra lessons in Swedish, and a girl in my class, Maja, helped me with my homework every Wednesday. We are still best friends.\n\nAfter a year I could follow the lessons, and after two years I started to dream in Swedish. I also learnt English at school, so now I speak three languages.\n\nToday I'm in my last year of upper secondary school and I want to study medicine. I still miss my grandparents and the food in Damascus, but Sweden feels like home now. If I could give one piece of advice to someone who has just arrived in a new country, it would be: be patient and don't be afraid to make mistakes.",
+      "questions": [
+        { "q": "Vad var svårast för berättaren i början?", "options": ["Språket", "Maten", "Skolarbetet i matte"], "answer": 0, "why": "The hardest thing was the language." },
+        { "q": "Hur hjälpte Maja till?", "options": ["Hon hjälpte till med läxorna varje onsdag", "Hon översatte på lektionerna", "Hon lånade ut böcker"], "answer": 0, "why": "A girl in my class, Maja, helped me with my homework every Wednesday." },
+        { "q": "Berättaren talar tre språk i dag.", "options": ["Sant", "Falskt"], "answer": 0, "why": "So now I speak three languages." },
+        { "q": "Vilket råd ger berättaren?", "options": ["Ha tålamod och var inte rädd för att göra fel", "Lär dig engelska först", "Flytta till en stor stad"], "answer": 0, "why": "Be patient and don't be afraid to make mistakes." }
+      ],
+      "glossary": [
+        { "w": "clearly", "base": "clearly", "sv": "tydligt" },
+        { "w": "lonely", "base": "lonely", "sv": "ensam" },
+        { "w": "breaks", "base": "a break", "sv": "raster" },
+        { "w": "follow", "base": "follow", "sv": "följa (med i)" },
+        { "w": "medicine", "base": "medicine", "sv": "medicin (läkarutbildning)" },
+        { "w": "miss", "base": "miss", "sv": "sakna" },
+        { "w": "advice", "base": "advice", "sv": "råd" },
+        { "w": "patient", "base": "patient", "sv": "tålmodig" },
+        { "w": "afraid", "base": "afraid", "sv": "rädd" },
+        { "w": "mistakes", "base": "a mistake", "sv": "misstag" }
+      ]
+    },
+    {
+      "id": "en-b2-1", "level": "B2", "title": "The rise of second-hand fashion",
+      "text": "Not long ago, buying second-hand clothes was something many teenagers would have been embarrassed to admit. Today, it has become a trend. Apps such as Vinted and Depop have made it easy to sell the jeans you no longer wear and to find a vintage jacket for a fraction of its original price.\n\nThe reasons behind this shift are both economic and environmental. With rising living costs, many young people simply cannot afford to buy new clothes every season. At the same time, there is growing awareness of the damage caused by fast fashion. The textile industry is responsible for a significant share of global carbon emissions, and millions of tonnes of clothing end up in landfill every year.\n\nRetailers have noticed the change. Several large chains now run their own resale platforms or offer discounts to customers who return old garments for recycling.\n\nCritics, however, warn that the second-hand boom is not as green as it seems. Some users buy far more than they need simply because it is cheap, and parcels are often sent back and forth across the country. In the end, they argue, the most sustainable piece of clothing is the one that is already hanging in your wardrobe.",
+      "questions": [
+        { "q": "Vad har apparna Vinted och Depop gjort?", "options": ["Gjort det lätt att köpa och sälja begagnade kläder", "Gjort nya kläder billigare", "Startat egna klädkedjor"], "answer": 0, "why": "Apps such as Vinted and Depop have made it easy to sell … and to find a vintage jacket." },
+        { "q": "Vilken ekonomisk orsak nämns till trenden?", "options": ["Stigande levnadskostnader", "Lägre löner för vuxna", "Högre skatter på kläder"], "answer": 0, "why": "With rising living costs, many young people simply cannot afford to buy new clothes." },
+        { "q": "Några stora kedjor ger rabatt om man lämnar in gamla kläder.", "options": ["Sant", "Falskt"], "answer": 0, "why": "Offer discounts to customers who return old garments for recycling." },
+        { "q": "Vad menar kritikerna?", "options": ["Det mest hållbara plagget är det man redan har", "Begagnade kläder är alltid dåliga", "Paket borde vara gratis"], "answer": 0, "why": "The most sustainable piece of clothing is the one that is already hanging in your wardrobe." }
+      ],
+      "glossary": [
+        { "w": "embarrassed", "base": "embarrassed", "sv": "generad" },
+        { "w": "fraction", "base": "a fraction", "sv": "bråkdel" },
+        { "w": "shift", "base": "a shift", "sv": "förändring, skifte" },
+        { "w": "afford", "base": "afford", "sv": "ha råd med" },
+        { "w": "awareness", "base": "awareness", "sv": "medvetenhet" },
+        { "w": "share", "base": "a share", "sv": "andel" },
+        { "w": "emissions", "base": "an emission", "sv": "utsläpp" },
+        { "w": "landfill", "base": "landfill", "sv": "soptipp, deponi" },
+        { "w": "retailers", "base": "a retailer", "sv": "återförsäljare, handlare" },
+        { "w": "resale", "base": "resale", "sv": "återförsäljning" },
+        { "w": "garments", "base": "a garment", "sv": "klädesplagg" },
+        { "w": "parcels", "base": "a parcel", "sv": "paket" },
+        { "w": "sustainable", "base": "sustainable", "sv": "hållbar" },
+        { "w": "wardrobe", "base": "a wardrobe", "sv": "garderob" }
+      ]
+    },
+    {
+      "id": "en-b2-2", "level": "B2", "title": "Why you should start saving now",
+      "text": "When you are sixteen, retirement feels like a distant planet. Yet financial experts agree that the teenage years are the perfect time to start saving, even if you can only put aside a small amount each month.\n\nThe main reason is something called compound interest. When you save money, it earns interest, and the following year you earn interest not only on your original savings but also on the interest you have already received. Over decades, this snowball effect can be enormous. Someone who saves 500 kronor a month from the age of sixteen will usually end up with far more than someone who saves twice as much but starts at thirty-five.\n\nSaving also gives you freedom. A small buffer means that an unexpected bill, such as a broken phone, does not have to become a crisis, and you avoid expensive loans.\n\nOf course, it is not always easy. Social media constantly encourages young people to spend money on the latest trainers or gadgets. A useful strategy is to pay yourself first: as soon as you receive your wages or allowance, transfer a fixed amount to a savings account before you have the chance to spend it.",
+      "questions": [
+        { "q": "Vad är ränta-på-ränta enligt texten?", "options": ["Man får ränta både på sparpengarna och på räntan man redan fått", "En avgift som banken tar", "En sorts lån"], "answer": 0, "why": "You earn interest not only on your original savings but also on the interest you have already received." },
+        { "q": "Vem får troligen mest pengar enligt exemplet?", "options": ["Den som sparar 500 kr i månaden från 16 års ålder", "Den som sparar dubbelt så mycket från 35 års ålder", "De får lika mycket"], "answer": 0, "why": "Will usually end up with far more than someone who saves twice as much but starts at thirty-five." },
+        { "q": "En buffert gör att en oväntad räkning inte behöver bli en kris.", "options": ["Sant", "Falskt"], "answer": 0, "why": "A small buffer means that an unexpected bill … does not have to become a crisis." },
+        { "q": "Vad betyder 'pay yourself first'?", "options": ["Flytta en fast summa till sparkontot direkt när du får pengar", "Köp något till dig själv först", "Betala alla räkningar sist"], "answer": 0, "why": "Transfer a fixed amount to a savings account before you have the chance to spend it." }
+      ],
+      "glossary": [
+        { "w": "retirement", "base": "retirement", "sv": "pension(ering)" },
+        { "w": "distant", "base": "distant", "sv": "avlägsen" },
+        { "w": "aside", "base": "put aside", "sv": "lägga undan" },
+        { "w": "compound", "base": "compound interest", "sv": "ränta-på-ränta" },
+        { "w": "interest", "base": "interest", "sv": "ränta" },
+        { "w": "savings", "base": "savings", "sv": "sparpengar, besparingar" },
+        { "w": "decades", "base": "a decade", "sv": "årtionden" },
+        { "w": "buffer", "base": "a buffer", "sv": "buffert" },
+        { "w": "unexpected", "base": "unexpected", "sv": "oväntad" },
+        { "w": "loans", "base": "a loan", "sv": "lån" },
+        { "w": "encourages", "base": "encourage", "sv": "uppmuntrar" },
+        { "w": "trainers", "base": "trainers", "sv": "sneakers, gympaskor" },
+        { "w": "allowance", "base": "an allowance", "sv": "veckopeng / månadspeng" },
+        { "w": "transfer", "base": "transfer", "sv": "föra över" }
+      ]
+    },
+    {
+      "id": "en-b2-3", "level": "B2", "title": "Teenagers and sleep",
+      "text": "If you find it impossible to fall asleep before midnight and even harder to get up for an eight o'clock lesson, you are not simply lazy. According to sleep researchers, your body clock is to blame.\n\nDuring puberty, the brain starts releasing melatonin, the hormone that makes us feel sleepy, about two hours later than in childhood. As a result, teenagers naturally want to go to bed and wake up later. Unfortunately, school timetables rarely take this into account, which means that many students are chronically short of sleep.\n\nThe consequences are serious. Lack of sleep affects memory, concentration and mood, and it has been linked to poorer exam results and a higher risk of depression. Screens make the problem worse, as the blue light from phones and laptops delays the release of melatonin even further.\n\nSome schools have experimented with later start times. In one American study, moving the first lesson from 7.50 to 8.45 led to better attendance and higher grades. Critics point out that a later start can be difficult for parents and for students with after-school jobs, but the evidence suggests that the benefits outweigh the costs.",
+      "questions": [
+        { "q": "Varför vill tonåringar gå och lägga sig senare?", "options": ["Hjärnan börjar utsöndra melatonin ungefär två timmar senare", "De är lata", "De dricker för mycket kaffe"], "answer": 0, "why": "The brain starts releasing melatonin … about two hours later than in childhood." },
+        { "q": "Hur påverkar skärmar sömnen?", "options": ["Det blå ljuset fördröjer melatoninet ännu mer", "De gör att man somnar snabbare", "De påverkar inte sömnen alls"], "answer": 0, "why": "The blue light from phones and laptops delays the release of melatonin even further." },
+        { "q": "I den amerikanska studien blev närvaron sämre med senare skolstart.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Moving the first lesson … led to better attendance and higher grades." },
+        { "q": "Vad är textens slutsats?", "options": ["Fördelarna med senare skolstart väger tyngre än nackdelarna", "Skolan borde börja tidigare", "Föräldrarna bestämmer bäst"], "answer": 0, "why": "The evidence suggests that the benefits outweigh the costs." }
+      ],
+      "glossary": [
+        { "w": "lazy", "base": "lazy", "sv": "lat" },
+        { "w": "blame", "base": "be to blame", "sv": "vara skyldig" },
+        { "w": "puberty", "base": "puberty", "sv": "puberteten" },
+        { "w": "releasing", "base": "release", "sv": "utsöndra, släppa ut" },
+        { "w": "timetables", "base": "a timetable", "sv": "scheman" },
+        { "w": "chronically", "base": "chronically", "sv": "ständigt, kroniskt" },
+        { "w": "mood", "base": "a mood", "sv": "humör" },
+        { "w": "delays", "base": "delay", "sv": "fördröjer" },
+        { "w": "attendance", "base": "attendance", "sv": "närvaro" },
+        { "w": "evidence", "base": "evidence", "sv": "bevis, belägg" },
+        { "w": "outweigh", "base": "outweigh", "sv": "väga tyngre än" }
+      ]
+    },
+    {
+      "id": "en-c1-1", "level": "C1", "title": "The gig economy",
+      "text": "Food couriers weaving through traffic, drivers waiting for the next notification, freelancers bidding for small tasks on online platforms: these are the faces of the so-called gig economy. Instead of a permanent contract with a fixed salary, gig workers are paid per task, and they are usually classified as self-employed rather than as employees.\n\nSupporters of the model emphasise its flexibility. Students can work around their lectures, parents can choose hours that fit their childcare, and people between jobs can earn money almost immediately. For companies, the advantages are equally obvious: they can scale their workforce up or down in response to demand without bearing the costs of sick pay, pensions or holiday entitlement.\n\nIt is precisely this last point that troubles critics. Because gig workers are not formally employed, they often lack the social protection that previous generations fought hard to obtain. Income can fluctuate wildly from week to week, and the algorithms that distribute tasks are frequently opaque, leaving workers unsure why their earnings suddenly drop.\n\nIn recent years, courts in several European countries have ruled that some platform workers should in fact be treated as employees, and the European Union has adopted rules aimed at improving their conditions. Whether such legislation will strike the right balance between flexibility and security remains to be seen.",
+      "questions": [
+        { "q": "Hur får gig-arbetare oftast betalt?", "options": ["Per uppdrag", "Med en fast månadslön", "Per timme med fast kontrakt"], "answer": 0, "why": "Gig workers are paid per task." },
+        { "q": "Vilken fördel har företagen enligt texten?", "options": ["De kan anpassa antalet arbetare efter efterfrågan utan kostnader för sjuklön och pension", "De får högre priser", "De slipper betala skatt"], "answer": 0, "why": "They can scale their workforce up or down … without bearing the costs of sick pay, pensions or holiday entitlement." },
+        { "q": "Algoritmerna som fördelar uppdragen är alltid lätta att förstå.", "options": ["Sant", "Falskt"], "answer": 1, "why": "The algorithms that distribute tasks are frequently opaque." },
+        { "q": "Vad har domstolar i flera europeiska länder slagit fast?", "options": ["Att vissa plattformsarbetare bör räknas som anställda", "Att gig-ekonomin ska förbjudas", "Att alla måste ha fast lön"], "answer": 0, "why": "Courts … have ruled that some platform workers should in fact be treated as employees." }
+      ],
+      "glossary": [
+        { "w": "couriers", "base": "a courier", "sv": "bud" },
+        { "w": "weaving", "base": "weave", "sv": "slingra sig fram" },
+        { "w": "bidding", "base": "bid for", "sv": "lägga bud på" },
+        { "w": "permanent", "base": "permanent", "sv": "fast" },
+        { "w": "salary", "base": "a salary", "sv": "månadslön" },
+        { "w": "self", "base": "self-employed", "sv": "egenföretagare" },
+        { "w": "emphasise", "base": "emphasise", "sv": "betona" },
+        { "w": "childcare", "base": "childcare", "sv": "barnomsorg" },
+        { "w": "workforce", "base": "a workforce", "sv": "arbetsstyrka" },
+        { "w": "demand", "base": "demand", "sv": "efterfrågan" },
+        { "w": "entitlement", "base": "holiday entitlement", "sv": "rätt till semester" },
+        { "w": "troubles", "base": "trouble", "sv": "oroar" },
+        { "w": "fluctuate", "base": "fluctuate", "sv": "svänga, variera" },
+        { "w": "opaque", "base": "opaque", "sv": "ogenomskinlig, svår att förstå" },
+        { "w": "ruled", "base": "rule", "sv": "slagit fast (domstol)" },
+        { "w": "legislation", "base": "legislation", "sv": "lagstiftning" }
+      ]
+    },
+    {
+      "id": "en-c1-2", "level": "C1", "title": "Fake news and the attention economy",
+      "text": "False information is nothing new. Rumours, propaganda and outright lies have circulated for as long as humans have communicated. What has changed is the speed and scale at which misinformation can now spread. A fabricated story can reach millions of people within hours, long before any fact-checker has had time to respond.\n\nTo understand why, it helps to look at the business model behind social media. Most platforms are free to use because they earn money from advertising, and advertisers pay for attention. Algorithms are therefore designed to show us content that keeps us scrolling, and research suggests that posts which provoke anger or surprise tend to be shared far more than calm, balanced reporting. In other words, the system often rewards exactly the kind of content that is most likely to be misleading.\n\nThe consequences can be severe. Misinformation has undermined public health campaigns, fuelled conspiracy theories and, in some cases, influenced elections.\n\nThere is no single solution. Platforms have introduced warning labels and reduced the visibility of dubious sources, while some governments are considering stricter regulation. Many experts, however, argue that the most effective defence is education. Teaching young people to check sources, to notice emotional manipulation and to pause before sharing may ultimately do more than any law.",
+      "questions": [
+        { "q": "Vad är nytt med desinformation i dag enligt texten?", "options": ["Hastigheten och omfattningen", "Att lögner finns överhuvudtaget", "Att den bara finns i tidningar"], "answer": 0, "why": "What has changed is the speed and scale at which misinformation can now spread." },
+        { "q": "Varför sprids arga eller överraskande inlägg mer?", "options": ["Algoritmerna belönar innehåll som håller kvar vår uppmärksamhet", "De är alltid sanna", "Reklamköparna skriver dem"], "answer": 0, "why": "Algorithms are therefore designed to show us content that keeps us scrolling." },
+        { "q": "Texten säger att det finns en enkel lösning på problemet.", "options": ["Sant", "Falskt"], "answer": 1, "why": "There is no single solution." },
+        { "q": "Vad tror många experter är det bästa försvaret?", "options": ["Utbildning i källkritik", "Att stänga sociala medier", "Hårdare straff"], "answer": 0, "why": "The most effective defence is education." }
+      ],
+      "glossary": [
+        { "w": "rumours", "base": "a rumour", "sv": "rykten" },
+        { "w": "outright", "base": "outright", "sv": "ren, direkt" },
+        { "w": "fabricated", "base": "fabricated", "sv": "påhittad" },
+        { "w": "advertising", "base": "advertising", "sv": "reklam" },
+        { "w": "provoke", "base": "provoke", "sv": "framkalla, väcka" },
+        { "w": "rewards", "base": "reward", "sv": "belönar" },
+        { "w": "misleading", "base": "misleading", "sv": "vilseledande" },
+        { "w": "undermined", "base": "undermine", "sv": "undergrävt" },
+        { "w": "fuelled", "base": "fuel", "sv": "eldat på" },
+        { "w": "conspiracy", "base": "a conspiracy theory", "sv": "konspirationsteori" },
+        { "w": "dubious", "base": "dubious", "sv": "tvivelaktig" },
+        { "w": "regulation", "base": "regulation", "sv": "reglering" },
+        { "w": "ultimately", "base": "ultimately", "sv": "i slutändan" }
+      ]
+    },
+    {
+      "id": "en-c1-3", "level": "C1", "title": "Universal basic income",
+      "text": "Imagine receiving a fixed sum of money from the state every month, regardless of whether you work, how much you earn or how you choose to spend it. This is the idea behind universal basic income, a proposal that has moved from the fringes of political debate to the centre of serious discussion.\n\nAdvocates claim that such a scheme would eliminate extreme poverty at a stroke and simplify welfare systems that are often bureaucratic and stigmatising. They also argue that it would give people the security to retrain, start a business or care for relatives. As automation threatens to replace an increasing number of jobs, some see a basic income as a necessary safety net for the future.\n\nOpponents raise two main objections. The first is cost: paying every adult a meaningful amount would require substantial tax increases or cuts to other public services. The second is behavioural: critics fear that unconditional payments would discourage people from working, although most pilot studies have found only a modest reduction in working hours.\n\nFinland's experiment between 2017 and 2018, in which 2,000 unemployed people received 560 euros a month, offers a mixed picture. Participants reported less stress and greater trust in institutions, yet their employment rates improved only slightly. The debate, it seems, is far from settled.",
+      "questions": [
+        { "q": "Vad är medborgarlön (universal basic income)?", "options": ["En fast summa från staten varje månad, oavsett om man jobbar", "Ett bidrag bara för arbetslösa", "En högre minimilön"], "answer": 0, "why": "A fixed sum of money from the state every month, regardless of whether you work." },
+        { "q": "Vilken invändning handlar om beteende?", "options": ["Att folk skulle sluta jobba", "Att det blir för dyrt", "Att staten får för mycket makt"], "answer": 0, "why": "Critics fear that unconditional payments would discourage people from working." },
+        { "q": "De flesta försök har visat att folk slutar jobba helt.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Most pilot studies have found only a modest reduction in working hours." },
+        { "q": "Vad visade försöket i Finland?", "options": ["Mindre stress, men sysselsättningen ökade bara lite", "Alla deltagare fick jobb", "Deltagarna blev mer stressade"], "answer": 0, "why": "Participants reported less stress … yet their employment rates improved only slightly." }
+      ],
+      "glossary": [
+        { "w": "regardless", "base": "regardless of", "sv": "oavsett" },
+        { "w": "proposal", "base": "a proposal", "sv": "förslag" },
+        { "w": "fringes", "base": "the fringes", "sv": "utkanten, marginalen" },
+        { "w": "advocates", "base": "an advocate", "sv": "förespråkare" },
+        { "w": "scheme", "base": "a scheme", "sv": "system, program" },
+        { "w": "stroke", "base": "at a stroke", "sv": "i ett slag" },
+        { "w": "welfare", "base": "welfare", "sv": "välfärd" },
+        { "w": "retrain", "base": "retrain", "sv": "omskola sig" },
+        { "w": "opponents", "base": "an opponent", "sv": "motståndare" },
+        { "w": "substantial", "base": "substantial", "sv": "betydande" },
+        { "w": "unconditional", "base": "unconditional", "sv": "villkorslös" },
+        { "w": "discourage", "base": "discourage", "sv": "avskräcka" },
+        { "w": "modest", "base": "modest", "sv": "måttlig, liten" },
+        { "w": "settled", "base": "settled", "sv": "avgjord" }
+      ]
+    }
+  ]
+}

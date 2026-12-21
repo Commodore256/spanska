@@ -69,7 +69,17 @@ function advDone(st, n) { return !!(st[n.id]?.done || (n.legacy && st[n.legacy]?
 function advExtras() { const a = load(lsKey("advExtra"), []); return Array.isArray(a) ? a.filter(p => p && Array.isArray(p.chapters)) : []; }
 function advExtrasSave(a) { save(lsKey("advExtra"), a); }
 // Svårighetssteg för nästa AI-plattform: ett steg upp för varje plattform som redan finns (jämn kurva)
-function advNextStep() { return advExtras().filter(p => p.kind !== "hard").length + (hasBuiltinDecks() ? 3 : 0); }
+function advNextStep() { return advExtras().filter(p => p.kind !== "hard" && p.kind !== "grammar").length + (hasBuiltinDecks() ? 3 : 0); }
+// 🔤 Grammatik-plattformar: moment man kan välja (per språk). Plattformen tar med de vanligaste oregelbundna.
+const ADV_GRAMMAR = {
+  es: ["Presens – regelbundna verb", "Presens – oregelbundna verb", "Ser och estar", "Gustar och liknande verb", "Reflexiva verb", "Preteritum", "Imperfekt", "Preteritum eller imperfekt", "Perfekt", "Futurum", "Konditionalis", "Imperativ", "Presens konjunktiv", "Objektspronomen", "Por och para", "Adjektiv – genus och plural", "Jämförelser"],
+  en: ["Present simple och continuous", "Past simple – med oregelbundna verb", "Present perfect", "Past perfect", "Will och going to", "If-satser (conditionals)", "Passiv form", "Modala hjälpverb", "Indirekt tal", "Relativa pronomen", "Adjektiv och adverb", "A, an och the", "Prepositioner"],
+  de: ["Presens – med starka verb", "Perfekt med haben och sein", "Preteritum (Präteritum)", "Modala hjälpverb", "Ackusativ och dativ", "Prepositioner med ackusativ och dativ", "Adjektivböjning", "Bisatser och ordföljd", "Separabla verb", "Reflexiva verb", "Futurum", "Konjunktiv II", "Passiv"],
+  fr: ["Presens – med oregelbundna verb", "Passé composé med avoir och être", "Imperfekt (imparfait)", "Passé composé eller imparfait", "Futur simple", "Futur proche", "Konditionalis", "Subjonctif", "Negation", "Objektspronomen", "Adjektiv – genus och plural", "Reflexiva verb", "Partitiv (du, de la, des)"],
+  it: ["Presens – med oregelbundna verb", "Passato prossimo med avere och essere", "Imperfekt (imperfetto)", "Futuro semplice", "Konditionalis", "Imperativ", "Congiuntivo presente", "Objektspronomen", "Bestämd och obestämd artikel", "Prepositioner med artikel", "Reflexiva verb"],
+  pt: ["Presens – med oregelbundna verb", "Pretérito perfeito", "Pretérito imperfeito", "Ser och estar", "Futurum", "Konditionalis", "Imperativ", "Presente do conjuntivo", "Pronomen", "Prepositioner med artikel"]
+};
+function advGrammarList() { return isLanguage() ? (ADV_GRAMMAR[cfg().lang] || ADV_GRAMMAR.es) : []; }
 const ADV_STEP_NAMES = ["A1", "A1", "A1+", "A2", "A2", "A2+", "B1", "B1", "B1+", "B2", "B2+", "C1"];
 function advStepName(step) {
   return isLanguage() ? "nivå " + ADV_STEP_NAMES[Math.min(step, ADV_STEP_NAMES.length - 1)] : `steg ${step + 1}`;
@@ -87,7 +97,7 @@ function advLevelLabel(p) {
   if (p.level) return isLanguage() ? p.level : p.level === "Grund" ? "Grundnivå" : p.level + "-nivå";
   return advStepName(p.step || 0);
 }
-async function advCreatePlatform(theme = "", level = "") {
+async function advCreatePlatform(theme = "", level = "", grammar = "") {
   const ai = aiConfig();
   if (!aiEnabled()) throw new Error("AI är inte inkopplad");
   const lang = isLanguage(), chosen = advLevels().find(([l]) => l === level);
@@ -97,15 +107,22 @@ async function advCreatePlatform(theme = "", level = "") {
   const titles = advUnits().map(u => u.title);
   const r = await fetchJson(ai.url.replace(/\/+$/, ""), {
     method: "POST", headers: aiHeaders(ai),
-    body: JSON.stringify({ mode: "advGen", step, level: chosen ? chosen[0] : "", theme: String(theme || "").slice(0, 80), titles, known, cfg: aiCfgPayload() })
+    // Grammatik: nya workern gör en grammatikplattform (regel + tabell per kapitel). En äldre worker läser
+    // bara "theme", så grammatiken står där också – då blir det en ordplattform om grammatiken.
+    body: JSON.stringify({ mode: "advGen", step, level: chosen ? chosen[0] : "", titles, known, cfg: aiCfgPayload(),
+      theme: grammar ? `${grammar} (grammatik – med de vanligaste oregelbundna formerna)`.slice(0, 80) : String(theme || "").slice(0, 80),
+      ...(grammar ? { grammar: String(grammar).slice(0, 100) } : {}) })
   }, 90000);
   if (r.error) throw new Error(r.error);
   const chapters = (Array.isArray(r.chapters) ? r.chapters : [])
-    .map(c => ({ label: String(c.label || "Kapitel").slice(0, 60), words: (c.words || []).filter(w => w && w.sv && w.es).map(w => ({ sv: String(w.sv), es: String(w.es) })) }))
+    .map(c => ({ label: String(c.label || "Kapitel").slice(0, 60), words: (c.words || []).filter(w => w && w.sv && w.es).map(w => ({ sv: String(w.sv), es: String(w.es) })),
+      ...(c.rule ? { rule: String(c.rule).slice(0, 600) } : {}),
+      ...(Array.isArray(c.table) && c.table.length ? { table: c.table.filter(r => Array.isArray(r)).slice(0, 10).map(r => [String(r[0] || "").slice(0, 60), String(r[1] || "").slice(0, 80)]) } : {}) }))
     .filter(c => c.words.length);
   if (!chapters.length) throw new Error("AI:n gav inga ord – försök igen");
   const p = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: String(r.title || "Ny plattform").slice(0, 60),
-    desc: String(r.desc || "").slice(0, 80), step, level: chosen ? chosen[0] : "", theme: String(theme || "").slice(0, 80), chapters, ts: Date.now() };
+    desc: String(r.desc || "").slice(0, 80), step, level: chosen ? chosen[0] : "", theme: grammar ? "" : String(theme || "").slice(0, 80), chapters, ts: Date.now(),
+    ...(grammar ? { kind: "grammar", grammar: String(grammar).slice(0, 100) } : {}) };
   advExtrasSave([...advExtras(), p]);
   return p;
 }
@@ -117,12 +134,12 @@ function advUnits() {
       mascot: ADV_MASCOTS[units.length % ADV_MASCOTS.length], nodes: [], extra };
     let lessons = 0;
     for (const g of groups) {
-      u.nodes.push({ type: "label", text: g.label, words: g.items, idBase: g.idBase, catId: g.catId || null });
+      u.nodes.push({ type: "label", text: g.label, words: g.items, idBase: g.idBase, catId: g.catId || null, rule: g.rule || null, table: g.table || null });
       if (!g.items.length) { u.nodes.push({ type: "empty", id: g.idBase + ":empty", group: g }); continue; }
       const ls = advLessons(g.items);
       ls.forEach((l, j) => {
         u.nodes.push({ type: "lesson", id: `${g.idBase}:${l.id}`, legacy: l.legacy ? `${g.idBase}:${l.legacy}` : null,
-          words: l.words, title: g.label, no: j + 1, of: ls.length });
+          words: l.words, title: g.label, no: j + 1, of: ls.length, rule: g.rule || null, table: g.table || null });
         // Kistorna ligger kvar där de låg förut (efter var tredje gammal lektion)
         if (l.last && ++lessons % 3 === 0) u.nodes.push({ type: "chest", id: `${g.idBase}:C${l.k + 1}` });
       });
@@ -160,7 +177,7 @@ function advUnits() {
     if (p.kind === "hard") { hardPs.push(p); continue; }
     make("x:" + p.id, p.title, p.desc || "Skapad av AI", p.chapters.map((c, ci) => {
       const deck = { id: `x:${p.id}:${ci}`, name: c.label, words: c.words.map(w => [w.es, w.sv]) };
-      return { label: c.label, items: builtinDeck(deck).items, idBase: deck.id };
+      return { label: c.label, items: builtinDeck(deck).items, idBase: deck.id, rule: c.rule || null, table: c.table || null };
     }), p);
   }
   // Plattformar av dina svåraste ord: samma kort som på de andra plattformarna, så att progressen följer med.
@@ -250,7 +267,7 @@ function showAdventure(opts = {}) {
     // Banner för delen
     const ban = el("div", "adv-banner");
     const bt = el("div", "adv-banner-text");
-    bt.append(el("small", "", `DEL ${u.idx + 1}` + (advOwnPath(u) ? " · 🔁 SVÅRA ORD · ALLTID ÖPPEN" : u.extra ? ` · ✨ AI · ${advLevelLabel(u.extra)}${u.extra.theme ? " · " + u.extra.theme : ""}` : "")), el("b", "", u.title), el("span", "", u.desc));
+    bt.append(el("small", "", `DEL ${u.idx + 1}` + (advOwnPath(u) ? " · 🔁 SVÅRA ORD · ALLTID ÖPPEN" : u.extra ? ` · ${u.extra.kind === "grammar" ? "🔤 GRAMMATIK" : "✨ AI"} · ${advLevelLabel(u.extra)}${u.extra.theme ? " · " + u.extra.theme : ""}` : "")), el("b", "", u.title), el("span", "", u.desc));
     ban.append(bt);
     if (u.extra) {
       const del = el("button", "adv-plat-del", "🗑");
@@ -285,6 +302,12 @@ function showAdventure(opts = {}) {
         const lab = el("button", "adv-label" + (started ? " can-repeat" : ""));
         lab.append(el("span", "", n.text));
         if (started) lab.append(el("span", "adv-label-rep", "🔁 Repetera"));
+        if (n.rule) {
+          const rb = el("span", "adv-label-rule", "📘 Regeln"); rb.setAttribute("role", "button"); rb.tabIndex = 0; rb.title = "Visa regeln för kapitlet";
+          rb.onclick = e => { e.stopPropagation(); advRuleShow(n); };
+          rb.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); advRuleShow(n); } };
+          lab.append(rb);
+        }
         lab.title = started ? `Repetera alla ${n.words.length} begrepp i ${n.text}` : "Klara minst en lektion i kapitlet för att kunna repetera det";
         lab.onclick = e => {
           e.stopPropagation();
@@ -364,7 +387,46 @@ function advAddPlatformCard(units = null) {
     return box;
   }
   const lang = isLanguage();
-  box.append(el("p", "", `Dina egna kort blir plattformar av sig själva. När de inte räcker skapar AI en ny plattform med 20 nya ${lang ? "ord" : "begrepp"} – välj nivå och skriv vilket område du vill öva på.`));
+  const intro = el("p", "", `Dina egna kort blir plattformar av sig själva. När de inte räcker skapar AI en ny plattform med 20 nya ${lang ? "ord" : "begrepp"} – välj nivå och skriv vilket område du vill öva på.`);
+  box.append(intro);
+  // Språk: ord (som förut) eller 🔤 grammatik – t.ex. preteritum med de vanligaste oregelbundna verben
+  let kind = "words", grammar = "";
+  const kinds = el("div", "adv-kinds");
+  const gramBox = el("div", "adv-gram hidden");
+  if (lang) {
+    const mk = (id, ic, name, sub) => {
+      const b = el("button", "adv-kind" + (id === kind ? " on" : "")); b.type = "button"; b.dataset.k = id;
+      b.append(el("span", "adv-kind-ic", ic), el("b", "", name), el("small", "", sub));
+      b.onclick = () => {
+        kind = id;
+        kinds.querySelectorAll(".adv-kind").forEach(x => x.classList.toggle("on", x === b));
+        gramBox.classList.toggle("hidden", id !== "grammar");
+        inp.placeholder = id === "grammar" ? "…eller skriv ett eget moment, t.ex. por och para" : "Skriv vad du vill, t.ex. verb, oregelbundna verb i dåtid, mat";
+        intro.textContent = id === "grammar"
+          ? "AI:n gör en plattform om ett grammatikmoment på din nivå: regeln förklarad, de vanligaste oregelbundna formerna och övningar i meningar."
+          : `Dina egna kort blir plattformar av sig själva. När de inte räcker skapar AI en ny plattform med 20 nya ord – välj nivå och skriv vilket område du vill öva på.`;
+        btn.textContent = id === "grammar" ? "＋ SKAPA GRAMMATIKPLATTFORM" : "＋ SKAPA NY PLATTFORM";
+        areaLbl.textContent = id === "grammar" ? "Eget moment (valfritt)" : "Område";
+        hint.textContent = id === "grammar" ? "Både grammatiken och nivån räknas in: A1 blir korta former, B1 och uppåt längre meningar." : "Tomt område: AI:n väljer ett nytt område åt dig.";
+        playClass(b, "pop"); sfx("select");
+      };
+      return b;
+    };
+    kinds.append(mk("words", "📚", "Ord och fraser", "Som förut"), mk("grammar", "🔤", "Grammatik", "Nytt"));
+    const gl = el("div", "adv-gram-list");
+    advGrammarList().forEach((g, i) => {
+      const c = el("button", "adv-gram-chip", g); c.type = "button"; c.style.setProperty("--i", i);
+      c.onclick = () => {
+        grammar = grammar === g ? "" : g;
+        gl.querySelectorAll(".adv-gram-chip").forEach(x => x.classList.toggle("on", x.textContent === grammar));
+        if (grammar) inp.value = "";
+        playClass(c, "pop");
+      };
+      gl.append(c);
+    });
+    gramBox.append(el("small", "adv-addplat-lbl", "Grammatik"), gl);
+    box.append(kinds, gramBox);
+  }
   // Nivå: förvald till nästa steg i den jämna kurvan
   let level = advDefaultLevel(step);
   const lv = el("div", "adv-addplat-levels");
@@ -380,30 +442,35 @@ function advAddPlatformCard(units = null) {
     };
     lv.append(c);
   }
-  box.append(el("small", "adv-addplat-lbl", "Nivå"), lv, el("small", "adv-addplat-lbl", "Område"));
+  const areaLbl = el("small", "adv-addplat-lbl", "Område");
+  box.append(el("small", "adv-addplat-lbl", "Nivå"), lv, areaLbl);
   const inp = el("input", "adv-addplat-theme");
   inp.type = "text"; inp.maxLength = 80;
   inp.placeholder = lang ? "Skriv vad du vill, t.ex. verb, oregelbundna verb i dåtid, mat" : "Skriv vad du vill, t.ex. bolagsformer, budget, kalkyler";
   inp.setAttribute("aria-label", "Område (valfritt)");
   const btn = el("button", "adv-btn", "＋ SKAPA NY PLATTFORM");
   btn.type = "button";
+  inp.oninput = () => { if (kind === "grammar" && inp.value.trim() && grammar) { grammar = ""; gramBox.querySelectorAll(".adv-gram-chip").forEach(x => x.classList.remove("on")); } };
   btn.onclick = async () => {
+    const g = kind === "grammar" ? (grammar || inp.value.trim()) : "";
+    if (kind === "grammar" && !g) { toast("Välj ett grammatikmoment – eller skriv ett eget"); playClass(gramBox, "shake"); return; }
     btn.disabled = true; inp.disabled = true; btn.textContent = "SKAPAR…"; box.classList.add("busy");
     lv.querySelectorAll("button").forEach(x => { x.disabled = true; });
     try {
-      const p = await advCreatePlatform(inp.value.trim(), level);
+      const p = await advCreatePlatform(kind === "grammar" ? "" : inp.value.trim(), level, g);
       toast(`✨ Ny plattform: ${p.title}`);
       sfx("unlock");
       if (!document.body.contains(box)) return;   // har gått vidare under tiden
       advShowNewUnit(p);
     } catch (e) {
       toast("Kunde inte skapa plattformen: " + (e.message || e));
-      btn.disabled = false; inp.disabled = false; btn.textContent = "＋ SKAPA NY PLATTFORM"; box.classList.remove("busy");
+      btn.disabled = false; inp.disabled = false; btn.textContent = kind === "grammar" ? "＋ SKAPA GRAMMATIKPLATTFORM" : "＋ SKAPA NY PLATTFORM"; box.classList.remove("busy");
       lv.querySelectorAll("button").forEach(x => { x.disabled = false; });
     }
   };
   inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); btn.click(); } };
-  box.append(inp, el("small", "adv-addplat-hint", "Tomt område: AI:n väljer ett nytt område åt dig."), btn);
+  const hint = el("small", "adv-addplat-hint", "Tomt område: AI:n väljer ett nytt område åt dig.");
+  box.append(inp, hint, btn);
   box.append(advHardSection(units));
   return box;
 }
@@ -513,8 +580,9 @@ function openNodePop(wrap, n, u, units) {
       pop.append(b, r);
     } else {
       const b = el("button", "adv-btn", done ? "REPETERA +XP" : n.type === "check" ? "STARTA TESTET" : "STARTA +10 XP");
-      b.onclick = e => { e.stopPropagation(); runAdvLesson(n, u); };
+      b.onclick = e => { e.stopPropagation(); if (n.rule && n.no === 1 && !done) advRuleShow(n, () => runAdvLesson(n, u)); else runAdvLesson(n, u); };
       pop.append(b);
+      if (n.rule) { const rl = el("button", "adv-pop-restart", "📘 Se regeln"); rl.type = "button"; rl.onclick = e => { e.stopPropagation(); advRuleShow(n); }; pop.append(rl); }
     }
   }
   wrap.append(pop);
@@ -1747,4 +1815,40 @@ function srsNextText() {
   const i = info.fore.findIndex((c, j) => j > 0 && c > 0);
   if (i > 0) return `Nästa repetition: ${srsDayName(i).toLowerCase()} (${info.fore[i]} kort)`;
   return info.later ? `Nästa repetition om mer än en vecka` : "Allt är repeterat!";
+}
+
+// ---------- 📘 Regeln för ett grammatikkapitel ----------
+// Visas före första lektionen i kapitlet (onGo = starta lektionen) och när man trycker på "📘 Regeln".
+function advRuleShow(n, onGo = null) {
+  document.querySelectorAll(".adv-rule-bg").forEach(x => x.remove());
+  const bg = el("div", "cdlg-bg adv-rule-bg"), box = el("div", "cdlg adv-rule");
+  box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true");
+  box.append(el("div", "adv-rule-ic", "📘"), el("h3", "", n.title || n.text || "Regeln"));
+  box.append(el("p", "adv-rule-tx", n.rule));
+  if (Array.isArray(n.table) && n.table.length) {
+    const t = el("div", "adv-rule-tbl");
+    n.table.forEach((r, i) => {
+      const row = el("div", "adv-rule-row"); row.style.setProperty("--i", i);
+      const a = el("span", "", r[0] || ""), b = el("b", "", r[1] || "");
+      b.onclick = () => { if (typeof speak === "function") speak(r[1], .8); };
+      row.append(a, b); t.append(row);
+    });
+    box.append(t);
+  }
+  const row = el("div", "cdlg-row");
+  const close = () => { bg.classList.remove("show"); document.removeEventListener("keydown", key); setTimeout(() => bg.remove(), 200); };
+  const key = e => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", key);
+  if (onGo) {
+    const later = el("button", "btn secondary", "Inte nu"); later.onclick = close;
+    const go = el("button", "btn good", "Jag fattar – kör!"); go.onclick = () => { close(); onGo(); };
+    row.append(later, go);
+  } else {
+    const ok = el("button", "btn good", "Stäng"); ok.onclick = close; row.append(ok);
+  }
+  box.append(row);
+  bg.append(box); document.body.append(bg);
+  bg.onclick = e => { if (e.target === bg) close(); };
+  requestAnimationFrame(() => bg.classList.add("show"));
+  sfx("popup");
 }

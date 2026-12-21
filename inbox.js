@@ -1175,7 +1175,7 @@ function ibHomeIcon() {
   const home = view.querySelector("section.home");
   if (!home) return;
   home.querySelector("#ibHome")?.remove();
-  if (!ibOn()) return;
+  if (!ibOn()) { if (typeof snapHomeBtn === "function") snapHomeBtn(home); return; }
   const b = el("button", "ib-home"); b.id = "ibHome"; b.type = "button";
   b.append(ibPortalEl("ib-portal xs"));
   const sub = el("small", "", "Lägg in allt – appen gör resten");
@@ -1183,6 +1183,7 @@ function ibHomeIcon() {
   b.append(tx, el("span", "ib-beta", "Beta"));
   b.onclick = () => { playClass(b, "pop"); showInbox(); };
   home.append(b);
+  if (typeof snapHomeBtn === "function") snapHomeBtn(home);   // 📷 Fota och översätt (beta) direkt under
   // Har du saker i korgen (sparade sedan förra gången) syns det här
   ibKorgLoad().then(() => {
     if (!b.isConnected) return;

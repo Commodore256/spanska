@@ -1689,7 +1689,7 @@ function tchLobbyDraw(active = tchPageActive(), force = false) {
   if (!ex && !ctx.plan) {
     tchBoard(S, ["# Klassrummet", `Inga prov i ${cfg().name} i kalendern.`, "Lägg in ett prov – då gör jag en plan", "som ser till att du klarar det.", { text: "Eller så pluggar vi ändå!", cls: "yel" }]);
     tchSay(S, "Hej! Inget prov i sikte – men vi kan alltid lära oss något. Vill du att jag gör en plan för det du har i dina kortlekar?", "wave");
-    parts.push(tchHwPin(), typeof grLobbyRow === "function" ? grLobbyRow() : null, tchRow(tchBtn("▶ Gör en plan", () => tchLobbyPlan(null), "go"), tchBtn("📅 Lägg in ett prov", () => showCalendar())), tchWishForm(ex));
+    parts.push(tchHwPin(), typeof grLobbyRow === "function" ? grLobbyRow() : null, typeof tkLobbyRow === "function" ? tkLobbyRow() : null, tchRow(tchBtn("▶ Gör en plan", () => tchLobbyPlan(null), "go"), tchBtn("📅 Lägg in ett prov", () => showCalendar())), tchWishForm(ex));
     tchDesk(S, parts);
     return;
   }
@@ -1739,6 +1739,7 @@ function tchLobbyDraw(active = tchPageActive(), force = false) {
   else main.push(tchBtn("🔁 Slutrepetition", () => tchStartLesson(ex, tchAddLesson(ex, "review").id), "go"), tchBtn("🚀 Utmaning", () => tchStartLesson(ex, tchAddLesson(ex, "challenge").id)));
   parts.push(tchRow(...main));
   if (typeof grLobbyRow === "function") parts.push(grLobbyRow());
+  if (typeof tkLobbyRow === "function") parts.push(tkLobbyRow());   // 🗣️ Prata med läraren (beta, talk.js)
   parts.push(tchWishForm(ex));
   const small = tchRow(tchBtn("↻ Gör om planen", () => tchLobbyPlan(ex, "Okej! Jag gör en ny plan utifrån hur det har gått hittills."), "small"),
     tchBtn("📅 Kalendern", () => showCalendar(ex?.date), "small"));

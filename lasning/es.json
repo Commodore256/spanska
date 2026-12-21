@@ -1,0 +1,402 @@
+{
+  "lang": "es",
+  "texts": [
+    {
+      "id": "es-a1-1", "level": "A1", "title": "Me llamo Lucía",
+      "text": "¡Hola! Me llamo Lucía y tengo dieciséis años. Vivo en Sevilla, en el sur de España, con mis padres y mi hermano pequeño, Pablo. Pablo tiene diez años y es muy simpático.\n\nEstudio en un instituto cerca de mi casa. Mi asignatura favorita es el inglés, pero no me gustan las matemáticas. Por la tarde juego al baloncesto con mis amigas. También me gusta mucho la música. ¿Y tú? ¿Qué te gusta hacer?",
+      "questions": [
+        { "q": "Hur gammal är Lucía?", "options": ["16 år", "14 år", "10 år"], "answer": 0, "why": "Hon skriver: tengo dieciséis años." },
+        { "q": "Var bor Lucía?", "options": ["I Sevilla, i södra Spanien", "I Madrid", "I norra Spanien"], "answer": 0, "why": "Vivo en Sevilla, en el sur de España." },
+        { "q": "Lucía tycker om matematik.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Hon skriver: no me gustan las matemáticas." },
+        { "q": "Vad gör Lucía på eftermiddagarna?", "options": ["Spelar basket med sina kompisar", "Läser engelska", "Spelar fotboll med sin bror"], "answer": 0, "why": "Por la tarde juego al baloncesto con mis amigas." }
+      ],
+      "glossary": [
+        { "w": "tengo", "base": "tener", "sv": "jag har" },
+        { "w": "años", "base": "el año", "sv": "år" },
+        { "w": "vivo", "base": "vivir", "sv": "jag bor" },
+        { "w": "sur", "base": "el sur", "sv": "söder" },
+        { "w": "hermano", "base": "el hermano", "sv": "bror" },
+        { "w": "simpático", "base": "simpático", "sv": "trevlig" },
+        { "w": "instituto", "base": "el instituto", "sv": "gymnasieskola" },
+        { "w": "asignatura", "base": "la asignatura", "sv": "skolämne" },
+        { "w": "baloncesto", "base": "el baloncesto", "sv": "basket" },
+        { "w": "amigas", "base": "la amiga", "sv": "kompis (tjej)" }
+      ]
+    },
+    {
+      "id": "es-a1-2", "level": "A1", "title": "Un día normal",
+      "text": "Me llamo Carlos y soy de Madrid. Todos los días me levanto a las siete. Desayuno pan con tomate y un vaso de leche. Después voy al instituto en autobús.\n\nLas clases empiezan a las ocho y media. A las dos como en casa con mi familia. Por la tarde hago los deberes y luego veo la tele o salgo con mis amigos. Me acuesto a las once.",
+      "questions": [
+        { "q": "När går Carlos upp på morgonen?", "options": ["Klockan sju", "Klockan halv nio", "Klockan elva"], "answer": 0, "why": "Me levanto a las siete." },
+        { "q": "Hur tar sig Carlos till skolan?", "options": ["Med buss", "Med cykel", "Till fots"], "answer": 0, "why": "Voy al instituto en autobús." },
+        { "q": "Carlos äter lunch i skolan.", "options": ["Sant", "Falskt"], "answer": 1, "why": "A las dos como en casa con mi familia." },
+        { "q": "Vad gör Carlos först på eftermiddagen?", "options": ["Gör läxorna", "Tittar på tv", "Går och lägger sig"], "answer": 0, "why": "Por la tarde hago los deberes." }
+      ],
+      "glossary": [
+        { "w": "levanto", "base": "levantarse", "sv": "går upp (stiger upp)" },
+        { "w": "desayuno", "base": "desayunar", "sv": "jag äter frukost" },
+        { "w": "vaso", "base": "el vaso", "sv": "glas" },
+        { "w": "leche", "base": "la leche", "sv": "mjölk" },
+        { "w": "empiezan", "base": "empezar", "sv": "börjar" },
+        { "w": "como", "base": "comer", "sv": "jag äter" },
+        { "w": "deberes", "base": "los deberes", "sv": "läxor" },
+        { "w": "veo", "base": "ver", "sv": "jag ser / tittar på" },
+        { "w": "salgo", "base": "salir", "sv": "jag går ut" },
+        { "w": "acuesto", "base": "acostarse", "sv": "lägger mig" }
+      ]
+    },
+    {
+      "id": "es-a1-3", "level": "A1", "title": "En la cafetería",
+      "text": "Camarero: Buenos días. ¿Qué quieres tomar?\nMarta: Hola. Un café con leche, por favor.\nCamarero: ¿Algo más?\nMarta: Sí, una tostada con aceite y un zumo de naranja.\nCamarero: Muy bien. ¿Y para tu amigo?\nMarta: Él quiere un chocolate caliente y un cruasán.\nCamarero: Perfecto. Son ocho euros con cincuenta.\nMarta: Aquí tiene. Gracias.\nCamarero: ¡A vosotros!",
+      "questions": [
+        { "q": "Vad dricker Marta?", "options": ["Kaffe med mjölk", "Te", "Varm choklad"], "answer": 0, "why": "Un café con leche, por favor." },
+        { "q": "Marta beställer också apelsinjuice.", "options": ["Sant", "Falskt"], "answer": 0, "why": "Un zumo de naranja." },
+        { "q": "Vad vill kompisen äta?", "options": ["En croissant", "Rostat bröd med olja", "Ingenting"], "answer": 0, "why": "Él quiere un chocolate caliente y un cruasán." },
+        { "q": "Hur mycket kostar allt?", "options": ["8,50 euro", "8 euro", "18 euro"], "answer": 0, "why": "Son ocho euros con cincuenta." }
+      ],
+      "glossary": [
+        { "w": "camarero", "base": "el camarero", "sv": "servitör" },
+        { "w": "quieres", "base": "querer", "sv": "du vill" },
+        { "w": "tomar", "base": "tomar", "sv": "ta, dricka" },
+        { "w": "algo", "base": "algo", "sv": "något" },
+        { "w": "tostada", "base": "la tostada", "sv": "rostat bröd" },
+        { "w": "aceite", "base": "el aceite", "sv": "olja" },
+        { "w": "zumo", "base": "el zumo", "sv": "juice" },
+        { "w": "naranja", "base": "la naranja", "sv": "apelsin" },
+        { "w": "caliente", "base": "caliente", "sv": "varm" },
+        { "w": "tiene", "base": "tener", "sv": "(aquí tiene) varsågod" }
+      ]
+    },
+    {
+      "id": "es-a2-1", "level": "A2", "title": "El fin de semana pasado",
+      "text": "El sábado pasado fui con mi prima Elena a la playa. Salimos de casa muy temprano y tomamos el tren a las nueve. Hacía mucho calor, así que pasamos toda la mañana en el agua.\n\nA mediodía comimos una paella en un restaurante pequeño al lado del mar. Estaba buenísima, pero un poco cara. Por la tarde jugamos al voleibol con unos chicos de Valencia y Elena perdió sus gafas de sol en la arena.\n\nVolvimos a casa a las ocho, muy cansadas pero contentas. El domingo no hice nada: dormí hasta las once y vi una película.",
+      "questions": [
+        { "q": "Hur åkte Elena och berättaren till stranden?", "options": ["Med tåg", "Med bil", "Med buss"], "answer": 0, "why": "Tomamos el tren a las nueve." },
+        { "q": "Vad åt de till lunch?", "options": ["Paella", "Pizza", "Smörgåsar"], "answer": 0, "why": "A mediodía comimos una paella." },
+        { "q": "Vad hände med Elenas solglasögon?", "options": ["Hon tappade bort dem i sanden", "De gick sönder", "Hon glömde dem hemma"], "answer": 0, "why": "Elena perdió sus gafas de sol en la arena." },
+        { "q": "Berättaren gjorde mycket på söndagen.", "options": ["Sant", "Falskt"], "answer": 1, "why": "El domingo no hice nada." }
+      ],
+      "glossary": [
+        { "w": "fui", "base": "ir", "sv": "jag åkte / gick" },
+        { "w": "prima", "base": "la prima", "sv": "kusin (tjej)" },
+        { "w": "playa", "base": "la playa", "sv": "strand" },
+        { "w": "salimos", "base": "salir", "sv": "vi gick hemifrån" },
+        { "w": "temprano", "base": "temprano", "sv": "tidigt" },
+        { "w": "calor", "base": "el calor", "sv": "värme (hacía calor = det var varmt)" },
+        { "w": "mediodía", "base": "el mediodía", "sv": "mitt på dagen" },
+        { "w": "cara", "base": "caro", "sv": "dyr" },
+        { "w": "perdió", "base": "perder", "sv": "tappade bort" },
+        { "w": "gafas", "base": "las gafas", "sv": "glasögon" },
+        { "w": "arena", "base": "la arena", "sv": "sand" },
+        { "w": "volvimos", "base": "volver", "sv": "vi åkte tillbaka" },
+        { "w": "cansadas", "base": "cansado", "sv": "trött" }
+      ]
+    },
+    {
+      "id": "es-a2-2", "level": "A2", "title": "Un correo de Sofía",
+      "text": "¡Hola, Emma!\n\n¿Qué tal estás? Te escribo porque tengo una noticia: ¡mis padres dicen que puedes venir a Málaga en julio! Puedes quedarte en mi casa dos semanas. Mi habitación es grande y tengo una cama extra.\n\nEn julio hace mucho sol y la ciudad está llena de turistas. Podemos ir a la playa, visitar el museo Picasso y comer helado en el centro. Mi hermano mayor tiene coche, así que un día podemos ir a Granada para ver la Alhambra.\n\n¿Qué te parece? Escríbeme pronto y dime qué días te vienen bien.\n\nUn abrazo,\nSofía",
+      "questions": [
+        { "q": "Varför skriver Sofía till Emma?", "options": ["För att bjuda in henne till Málaga", "För att berätta om en resa till Sverige", "För att tacka för en present"], "answer": 0, "why": "Mis padres dicen que puedes venir a Málaga en julio." },
+        { "q": "Hur länge kan Emma bo hos Sofía?", "options": ["Två veckor", "En vecka", "En månad"], "answer": 0, "why": "Puedes quedarte en mi casa dos semanas." },
+        { "q": "Vem har en bil?", "options": ["Sofías storebror", "Sofías föräldrar", "Emma"], "answer": 0, "why": "Mi hermano mayor tiene coche." },
+        { "q": "Det är få turister i Málaga i juli.", "options": ["Sant", "Falskt"], "answer": 1, "why": "La ciudad está llena de turistas." }
+      ],
+      "glossary": [
+        { "w": "noticia", "base": "la noticia", "sv": "nyhet" },
+        { "w": "quedarte", "base": "quedarse", "sv": "stanna, bo" },
+        { "w": "habitación", "base": "la habitación", "sv": "rum" },
+        { "w": "cama", "base": "la cama", "sv": "säng" },
+        { "w": "llena", "base": "lleno", "sv": "full" },
+        { "w": "helado", "base": "el helado", "sv": "glass" },
+        { "w": "mayor", "base": "mayor", "sv": "äldre (hermano mayor = storebror)" },
+        { "w": "coche", "base": "el coche", "sv": "bil" },
+        { "w": "parece", "base": "parecer", "sv": "verka (¿Qué te parece? = Vad tycker du?)" },
+        { "w": "pronto", "base": "pronto", "sv": "snart" },
+        { "w": "abrazo", "base": "el abrazo", "sv": "kram" }
+      ]
+    },
+    {
+      "id": "es-a2-3", "level": "A2", "title": "Mi ciudad: Toledo",
+      "text": "Vivo en Toledo, una ciudad pequeña a setenta kilómetros de Madrid. Toledo es muy antigua y tiene calles estrechas, iglesias, una catedral enorme y muchas tiendas de recuerdos. Por eso siempre hay muchos turistas, sobre todo en primavera y en verano.\n\nLo que más me gusta de mi ciudad es el río Tajo. Por las tardes paseo por el río con mi perro. Lo que menos me gusta es que no hay muchas cosas para los jóvenes: hay solo un cine y no hay discotecas. Cuando quiero ir a un concierto, tengo que ir a Madrid en tren. El viaje dura solo media hora.",
+      "questions": [
+        { "q": "Hur långt är det från Toledo till Madrid?", "options": ["70 km", "7 km", "700 km"], "answer": 0, "why": "A setenta kilómetros de Madrid." },
+        { "q": "Vad tycker berättaren bäst om i staden?", "options": ["Floden Tajo", "Katedralen", "Affärerna"], "answer": 0, "why": "Lo que más me gusta de mi ciudad es el río Tajo." },
+        { "q": "Det finns mycket att göra för unga i Toledo.", "options": ["Sant", "Falskt"], "answer": 1, "why": "No hay muchas cosas para los jóvenes." },
+        { "q": "Hur lång tid tar tågresan till Madrid?", "options": ["En halvtimme", "En timme", "Två timmar"], "answer": 0, "why": "El viaje dura solo media hora." }
+      ],
+      "glossary": [
+        { "w": "antigua", "base": "antiguo", "sv": "gammal, historisk" },
+        { "w": "calles", "base": "la calle", "sv": "gata" },
+        { "w": "estrechas", "base": "estrecho", "sv": "smal, trång" },
+        { "w": "iglesias", "base": "la iglesia", "sv": "kyrka" },
+        { "w": "recuerdos", "base": "el recuerdo", "sv": "souvenir, minne" },
+        { "w": "primavera", "base": "la primavera", "sv": "vår" },
+        { "w": "río", "base": "el río", "sv": "flod" },
+        { "w": "paseo", "base": "pasear", "sv": "jag promenerar" },
+        { "w": "perro", "base": "el perro", "sv": "hund" },
+        { "w": "jóvenes", "base": "el joven", "sv": "ungdomar" },
+        { "w": "dura", "base": "durar", "sv": "varar, tar (tid)" }
+      ]
+    },
+    {
+      "id": "es-b1-1", "level": "B1", "title": "Mi primer trabajo de verano",
+      "text": "El verano pasado trabajé por primera vez. Encontré trabajo en una heladería del puerto, cerca de mi casa. Al principio estaba muy nervioso, porque nunca había trabajado con clientes y tenía miedo de equivocarme con el dinero.\n\nMi jefa, Carmen, era muy paciente. Me enseñó a preparar los helados, a limpiar las máquinas y a usar la caja. Los primeros días cometí algunos errores, pero ella siempre me decía que era normal y que aprendería pronto.\n\nTrabajaba cinco horas al día, de jueves a lunes. Lo peor eran los domingos por la tarde, cuando había colas larguísimas y hacía un calor horrible. Lo mejor era el ambiente: mis compañeros eran simpáticos y nos reíamos mucho.\n\nCon el dinero que gané me compré un portátil para el instituto. Además, aprendí a ser más responsable y a hablar con gente desconocida. Creo que este verano volveré a trabajar allí.",
+      "questions": [
+        { "q": "Var jobbade berättaren?", "options": ["På en glassbar vid hamnen", "På en restaurang", "I en affär i centrum"], "answer": 0, "why": "Encontré trabajo en una heladería del puerto." },
+        { "q": "Varför var berättaren nervös i början?", "options": ["Hen var rädd att göra fel med pengarna", "Chefen var sträng", "Hen kunde inte göra glass"], "answer": 0, "why": "Tenía miedo de equivocarme con el dinero." },
+        { "q": "Vad var jobbigast?", "options": ["Söndagseftermiddagarna med långa köer", "Måndagsmorgnarna", "Att städa maskinerna"], "answer": 0, "why": "Lo peor eran los domingos por la tarde, cuando había colas larguísimas." },
+        { "q": "Berättaren köpte en dator för pengarna.", "options": ["Sant", "Falskt"], "answer": 0, "why": "Me compré un portátil para el instituto." }
+      ],
+      "glossary": [
+        { "w": "heladería", "base": "la heladería", "sv": "glassbar" },
+        { "w": "puerto", "base": "el puerto", "sv": "hamn" },
+        { "w": "principio", "base": "el principio", "sv": "början (al principio = i början)" },
+        { "w": "había", "base": "haber", "sv": "hade (había trabajado = hade jobbat)" },
+        { "w": "miedo", "base": "el miedo", "sv": "rädsla" },
+        { "w": "equivocarme", "base": "equivocarse", "sv": "göra fel" },
+        { "w": "jefa", "base": "la jefa", "sv": "chef (kvinna)" },
+        { "w": "enseñó", "base": "enseñar", "sv": "lärde (ut)" },
+        { "w": "caja", "base": "la caja", "sv": "kassa" },
+        { "w": "cometí", "base": "cometer", "sv": "jag gjorde (ett fel)" },
+        { "w": "colas", "base": "la cola", "sv": "kö" },
+        { "w": "ambiente", "base": "el ambiente", "sv": "stämning" },
+        { "w": "reíamos", "base": "reírse", "sv": "vi skrattade" },
+        { "w": "gané", "base": "ganar", "sv": "jag tjänade" },
+        { "w": "portátil", "base": "el portátil", "sv": "bärbar dator" },
+        { "w": "desconocida", "base": "desconocido", "sv": "okänd, främmande" },
+        { "w": "volveré", "base": "volver", "sv": "jag kommer tillbaka" }
+      ]
+    },
+    {
+      "id": "es-b1-2", "level": "B1", "title": "Las redes sociales y yo",
+      "text": "Hace un año me di cuenta de que pasaba casi cinco horas al día con el móvil. Por la mañana, lo primero que hacía era mirar Instagram y TikTok, y por la noche me dormía con el teléfono en la mano. Mis notas empezaron a bajar y siempre estaba cansada.\n\nEntonces decidí hacer un experimento: un mes sin redes sociales. Los primeros días fueron difíciles. Sentía que me estaba perdiendo algo importante y tenía ganas de abrir las aplicaciones todo el rato. Pero poco a poco me acostumbré.\n\nEmpecé a leer otra vez, a salir a correr y a quedar con mis amigas en persona en lugar de mandarles mensajes. Dormía mejor y tenía más tiempo para estudiar.\n\nDespués del experimento volví a usar las redes, pero de otra manera. Ahora solo las miro media hora al día y nunca en la cama. No creo que las redes sociales sean malas, pero hay que saber usarlas.",
+      "questions": [
+        { "q": "Hur mycket tid lade berättaren på mobilen för ett år sedan?", "options": ["Nästan fem timmar om dagen", "En halvtimme om dagen", "Fem timmar i veckan"], "answer": 0, "why": "Pasaba casi cinco horas al día con el móvil." },
+        { "q": "Vad gick experimentet ut på?", "options": ["En månad utan sociala medier", "En vecka utan mobil", "Att bara använda TikTok"], "answer": 0, "why": "Un mes sin redes sociales." },
+        { "q": "De första dagarna var lätta.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Los primeros días fueron difíciles." },
+        { "q": "Vad tycker berättaren om sociala medier nu?", "options": ["De är inte dåliga, men man måste kunna använda dem", "De är farliga och borde förbjudas", "Hon använder dem aldrig mer"], "answer": 0, "why": "No creo que las redes sociales sean malas, pero hay que saber usarlas." }
+      ],
+      "glossary": [
+        { "w": "cuenta", "base": "darse cuenta", "sv": "inse, märka" },
+        { "w": "móvil", "base": "el móvil", "sv": "mobil" },
+        { "w": "notas", "base": "la nota", "sv": "betyg" },
+        { "w": "bajar", "base": "bajar", "sv": "sjunka, gå ner" },
+        { "w": "perdiendo", "base": "perderse algo", "sv": "missa något" },
+        { "w": "ganas", "base": "las ganas", "sv": "lust (tener ganas de = vilja)" },
+        { "w": "rato", "base": "el rato", "sv": "stund (todo el rato = hela tiden)" },
+        { "w": "acostumbré", "base": "acostumbrarse", "sv": "jag vande mig" },
+        { "w": "quedar", "base": "quedar con", "sv": "träffa (bestämma träff)" },
+        { "w": "lugar", "base": "en lugar de", "sv": "i stället för" },
+        { "w": "mandarles", "base": "mandar", "sv": "skicka (till dem)" },
+        { "w": "manera", "base": "la manera", "sv": "sätt" },
+        { "w": "sean", "base": "ser", "sv": "är (konjunktiv)" }
+      ]
+    },
+    {
+      "id": "es-b1-3", "level": "B1", "title": "Un viaje a Granada",
+      "text": "En Semana Santa fui con mi clase de español a Granada. Viajamos en avión desde Estocolmo hasta Málaga y luego en autobús hasta Granada. Nos alojamos en un albergue juvenil en el barrio del Albaicín, con unas vistas increíbles de la Alhambra.\n\nEl segundo día visitamos la Alhambra con una guía que nos explicó la historia de los reyes árabes que vivieron allí hasta 1492. Me impresionaron los jardines y las fuentes, aunque había demasiada gente para hacer buenas fotos.\n\nPor las tardes teníamos tiempo libre. Probamos las tapas: en muchos bares de Granada, si pides una bebida, te dan una tapa gratis. Mi favorita fue la tortilla de patatas.\n\nEl último día subimos al mirador de San Nicolás para ver la puesta de sol. Un chico tocaba la guitarra y todos estábamos un poco tristes porque teníamos que volver. Fue el mejor viaje de mi vida.",
+      "questions": [
+        { "q": "Hur reste klassen från Stockholm?", "options": ["Med flyg till Málaga och buss till Granada", "Med tåg hela vägen", "Med buss hela vägen"], "answer": 0, "why": "Viajamos en avión desde Estocolmo hasta Málaga y luego en autobús hasta Granada." },
+        { "q": "Var bodde de?", "options": ["På ett vandrarhem i Albaicín", "På ett hotell i centrum", "Hos spanska familjer"], "answer": 0, "why": "Nos alojamos en un albergue juvenil en el barrio del Albaicín." },
+        { "q": "Vad är speciellt med många barer i Granada?", "options": ["Man får en gratis tapa när man beställer en dryck", "Dryckerna är gratis", "De är öppna hela natten"], "answer": 0, "why": "Si pides una bebida, te dan una tapa gratis." },
+        { "q": "Det var lätt att ta bra bilder i Alhambra.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Había demasiada gente para hacer buenas fotos." }
+      ],
+      "glossary": [
+        { "w": "Semana", "base": "la Semana Santa", "sv": "påskveckan" },
+        { "w": "alojamos", "base": "alojarse", "sv": "bo, övernatta" },
+        { "w": "albergue", "base": "el albergue juvenil", "sv": "vandrarhem" },
+        { "w": "barrio", "base": "el barrio", "sv": "stadsdel" },
+        { "w": "vistas", "base": "la vista", "sv": "utsikt" },
+        { "w": "reyes", "base": "el rey", "sv": "kungar" },
+        { "w": "impresionaron", "base": "impresionar", "sv": "imponerade på" },
+        { "w": "fuentes", "base": "la fuente", "sv": "fontäner" },
+        { "w": "aunque", "base": "aunque", "sv": "fast, även om" },
+        { "w": "demasiada", "base": "demasiado", "sv": "för mycket" },
+        { "w": "libre", "base": "libre", "sv": "fri, ledig" },
+        { "w": "mirador", "base": "el mirador", "sv": "utsiktsplats" },
+        { "w": "puesta", "base": "la puesta de sol", "sv": "solnedgång" },
+        { "w": "tristes", "base": "triste", "sv": "ledsna" }
+      ]
+    },
+    {
+      "id": "es-b2-1", "level": "B2", "title": "La comida rápida y la salud",
+      "text": "En las últimas décadas, la comida rápida se ha convertido en parte de la rutina de millones de jóvenes españoles. Es barata, se sirve en pocos minutos y está en todas partes: en los centros comerciales, en las estaciones e incluso cerca de los institutos. Sin embargo, los médicos advierten de que su consumo frecuente puede tener consecuencias graves para la salud.\n\nSegún un estudio reciente, uno de cada tres adolescentes come comida rápida al menos dos veces por semana. Estos menús suelen contener mucha sal, azúcar y grasas, y muy pocas verduras. A largo plazo, una dieta así aumenta el riesgo de obesidad, diabetes y enfermedades del corazón.\n\nAlgunos expertos creen que la solución no es prohibir las hamburguesas, sino enseñar a los jóvenes a cocinar y a planificar sus comidas. Varios ayuntamientos ya han organizado talleres de cocina gratuitos en los institutos, con resultados prometedores.\n\nLas propias cadenas de comida rápida también han empezado a cambiar: ahora ofrecen ensaladas, fruta y bebidas sin azúcar. No obstante, los críticos señalan que estas opciones siguen siendo minoritarias y que la publicidad dirigida a los niños continúa siendo un problema.",
+      "questions": [
+        { "q": "Hur många tonåringar äter snabbmat minst två gånger i veckan enligt studien?", "options": ["En av tre", "En av tio", "Hälften"], "answer": 0, "why": "Uno de cada tres adolescentes come comida rápida al menos dos veces por semana." },
+        { "q": "Vad tycker vissa experter är lösningen?", "options": ["Att lära unga att laga mat och planera måltider", "Att förbjuda hamburgare", "Att höja priserna på snabbmat"], "answer": 0, "why": "La solución no es prohibir las hamburguesas, sino enseñar a los jóvenes a cocinar." },
+        { "q": "Snabbmatskedjorna erbjuder nu också sallader och frukt.", "options": ["Sant", "Falskt"], "answer": 0, "why": "Ahora ofrecen ensaladas, fruta y bebidas sin azúcar." },
+        { "q": "Vad tycker kritikerna fortfarande är ett problem?", "options": ["Reklamen som riktar sig till barn", "Att restaurangerna är för få", "Att maten är för dyr"], "answer": 0, "why": "La publicidad dirigida a los niños continúa siendo un problema." }
+      ],
+      "glossary": [
+        { "w": "décadas", "base": "la década", "sv": "årtionden" },
+        { "w": "convertido", "base": "convertirse en", "sv": "bli" },
+        { "w": "barata", "base": "barato", "sv": "billig" },
+        { "w": "advierten", "base": "advertir", "sv": "varnar" },
+        { "w": "consumo", "base": "el consumo", "sv": "konsumtion" },
+        { "w": "graves", "base": "grave", "sv": "allvarliga" },
+        { "w": "suelen", "base": "soler", "sv": "brukar" },
+        { "w": "azúcar", "base": "el azúcar", "sv": "socker" },
+        { "w": "grasas", "base": "la grasa", "sv": "fett" },
+        { "w": "plazo", "base": "a largo plazo", "sv": "på lång sikt" },
+        { "w": "riesgo", "base": "el riesgo", "sv": "risk" },
+        { "w": "ayuntamientos", "base": "el ayuntamiento", "sv": "kommuner" },
+        { "w": "talleres", "base": "el taller", "sv": "kurser, workshoppar" },
+        { "w": "prometedores", "base": "prometedor", "sv": "lovande" },
+        { "w": "cadenas", "base": "la cadena", "sv": "kedjor" },
+        { "w": "señalan", "base": "señalar", "sv": "påpekar" },
+        { "w": "publicidad", "base": "la publicidad", "sv": "reklam" }
+      ]
+    },
+    {
+      "id": "es-b2-2", "level": "B2", "title": "Trabajar desde casa",
+      "text": "Desde la pandemia, el teletrabajo ha dejado de ser una excepción para convertirse en una opción habitual en muchas empresas. Según los datos más recientes, casi el quince por ciento de los trabajadores españoles trabaja desde casa al menos un día a la semana.\n\nPara muchos empleados, las ventajas son evidentes. Se ahorran el tiempo y el dinero de los desplazamientos, pueden organizar mejor su jornada y les resulta más fácil conciliar el trabajo con la vida familiar. Algunas empresas, por su parte, han reducido gastos al necesitar oficinas más pequeñas.\n\nNo obstante, el teletrabajo también tiene inconvenientes. Muchas personas se sienten aisladas y echan de menos el contacto con sus compañeros. Otras tienen dificultades para desconectar, porque la frontera entre el trabajo y el tiempo libre se vuelve borrosa. Además, no todo el mundo dispone de un espacio tranquilo en casa.\n\nPor eso, cada vez más empresas apuestan por un modelo híbrido: unos días en la oficina y otros en casa. Los expertos coinciden en que la clave está en encontrar el equilibrio adecuado para cada puesto de trabajo.",
+      "questions": [
+        { "q": "Hur stor del av de spanska arbetarna jobbar hemifrån minst en dag i veckan?", "options": ["Nästan 15 %", "Nästan 50 %", "Ungefär 5 %"], "answer": 0, "why": "Casi el quince por ciento de los trabajadores españoles trabaja desde casa al menos un día a la semana." },
+        { "q": "Vilken fördel nämns för företagen?", "options": ["De har minskat kostnaderna eftersom de behöver mindre kontor", "De får fler kunder", "Personalen jobbar längre dagar"], "answer": 0, "why": "Han reducido gastos al necesitar oficinas más pequeñas." },
+        { "q": "Varför har vissa svårt att koppla av?", "options": ["Gränsen mellan jobb och fritid blir otydlig", "De har för lite att göra", "Chefen ringer hela tiden"], "answer": 0, "why": "La frontera entre el trabajo y el tiempo libre se vuelve borrosa." },
+        { "q": "Fler och fler företag väljer en blandning av kontor och hemarbete.", "options": ["Sant", "Falskt"], "answer": 0, "why": "Cada vez más empresas apuestan por un modelo híbrido." }
+      ],
+      "glossary": [
+        { "w": "teletrabajo", "base": "el teletrabajo", "sv": "distansarbete" },
+        { "w": "dejado", "base": "dejar de", "sv": "sluta (vara)" },
+        { "w": "habitual", "base": "habitual", "sv": "vanlig" },
+        { "w": "ahorran", "base": "ahorrarse", "sv": "spara in" },
+        { "w": "desplazamientos", "base": "el desplazamiento", "sv": "resor, pendling" },
+        { "w": "jornada", "base": "la jornada", "sv": "arbetsdag" },
+        { "w": "conciliar", "base": "conciliar", "sv": "få ihop, kombinera" },
+        { "w": "gastos", "base": "el gasto", "sv": "kostnader" },
+        { "w": "inconvenientes", "base": "el inconveniente", "sv": "nackdelar" },
+        { "w": "aisladas", "base": "aislado", "sv": "isolerade" },
+        { "w": "echan", "base": "echar de menos", "sv": "sakna" },
+        { "w": "desconectar", "base": "desconectar", "sv": "koppla av" },
+        { "w": "frontera", "base": "la frontera", "sv": "gräns" },
+        { "w": "borrosa", "base": "borroso", "sv": "suddig, otydlig" },
+        { "w": "dispone", "base": "disponer de", "sv": "har tillgång till" },
+        { "w": "apuestan", "base": "apostar por", "sv": "satsar på" },
+        { "w": "clave", "base": "la clave", "sv": "nyckel" },
+        { "w": "equilibrio", "base": "el equilibrio", "sv": "balans" }
+      ]
+    },
+    {
+      "id": "es-b2-3", "level": "B2", "title": "Barcelona y el turismo",
+      "text": "Barcelona recibe cada año más de diez millones de turistas, que llegan atraídos por la arquitectura de Gaudí, sus playas y su animada vida cultural. El turismo genera miles de empleos y representa una parte importante de la economía de la ciudad. Sin embargo, en los últimos años muchos vecinos han empezado a protestar.\n\nUna de las principales quejas está relacionada con la vivienda. Muchos propietarios prefieren alquilar sus pisos a turistas, porque así ganan más dinero que con un alquiler normal. Como consecuencia, los precios han subido tanto que numerosos jóvenes no pueden permitirse vivir en el barrio donde crecieron.\n\nLos vecinos también se quejan del ruido, de la suciedad y de las calles abarrotadas, especialmente en el centro histórico. Algunos dicen sentirse extranjeros en su propia ciudad.\n\nEl ayuntamiento ha respondido con varias medidas: ha limitado las nuevas licencias de pisos turísticos, ha subido la tasa turística y ha intentado repartir a los visitantes por otros barrios. Encontrar un equilibrio entre los beneficios económicos y la calidad de vida de los residentes sigue siendo uno de los grandes retos de la ciudad.",
+      "questions": [
+        { "q": "Varför har bostadspriserna stigit?", "options": ["Många ägare hyr ut till turister i stället", "Det byggs för få hus", "Räntorna har höjts"], "answer": 0, "why": "Muchos propietarios prefieren alquilar sus pisos a turistas." },
+        { "q": "Vad klagar invånarna också på?", "options": ["Buller, smuts och trånga gator", "Dåliga stränder", "För få restauranger"], "answer": 0, "why": "Se quejan del ruido, de la suciedad y de las calles abarrotadas." },
+        { "q": "Staden har förbjudit all uthyrning till turister.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Ha limitado las nuevas licencias de pisos turísticos – inte förbjudit allt." },
+        { "q": "Vad är stadens stora utmaning enligt texten?", "options": ["Att hitta balans mellan ekonomin och invånarnas livskvalitet", "Att locka fler turister", "Att bygga fler hotell"], "answer": 0, "why": "Encontrar un equilibrio entre los beneficios económicos y la calidad de vida de los residentes." }
+      ],
+      "glossary": [
+        { "w": "atraídos", "base": "atraer", "sv": "lockade" },
+        { "w": "animada", "base": "animado", "sv": "livlig" },
+        { "w": "empleos", "base": "el empleo", "sv": "jobb" },
+        { "w": "vecinos", "base": "el vecino", "sv": "invånare, grannar" },
+        { "w": "quejas", "base": "la queja", "sv": "klagomål" },
+        { "w": "vivienda", "base": "la vivienda", "sv": "bostad" },
+        { "w": "propietarios", "base": "el propietario", "sv": "ägare" },
+        { "w": "alquilar", "base": "alquilar", "sv": "hyra ut" },
+        { "w": "alquiler", "base": "el alquiler", "sv": "hyra" },
+        { "w": "permitirse", "base": "permitirse", "sv": "ha råd med" },
+        { "w": "crecieron", "base": "crecer", "sv": "växte upp" },
+        { "w": "ruido", "base": "el ruido", "sv": "buller" },
+        { "w": "suciedad", "base": "la suciedad", "sv": "smuts" },
+        { "w": "abarrotadas", "base": "abarrotado", "sv": "proppfulla" },
+        { "w": "medidas", "base": "la medida", "sv": "åtgärder" },
+        { "w": "tasa", "base": "la tasa", "sv": "avgift, skatt" },
+        { "w": "repartir", "base": "repartir", "sv": "sprida ut, fördela" },
+        { "w": "retos", "base": "el reto", "sv": "utmaningar" }
+      ]
+    },
+    {
+      "id": "es-c1-1", "level": "C1", "title": "La economía circular",
+      "text": "Durante más de un siglo, la economía mundial ha funcionado según un modelo lineal: extraemos materias primas, fabricamos productos, los consumimos y, finalmente, los tiramos. Este sistema ha generado una prosperidad sin precedentes, pero también ha provocado un agotamiento alarmante de los recursos naturales y montañas de residuos que el planeta difícilmente puede absorber.\n\nFrente a este modelo surge la economía circular, cuyo objetivo es mantener los productos y materiales en uso durante el mayor tiempo posible. En lugar de desechar un teléfono estropeado, se repara; en lugar de comprar una taladradora que se utilizará diez minutos al año, se alquila o se comparte con los vecinos. Los residuos de una empresa pueden convertirse, además, en la materia prima de otra.\n\nLas ventajas no son solo medioambientales. Según varios informes, la transición hacia una economía circular podría crear cientos de miles de empleos en Europa, sobre todo en la reparación, el reciclaje y el diseño de productos duraderos. Asimismo, reduciría la dependencia de las importaciones de materias primas, cuyo precio fluctúa a menudo de forma imprevisible.\n\nCon todo, el cambio no está exento de obstáculos. Reparar sigue siendo, en muchos casos, más caro que comprar un aparato nuevo, y numerosos fabricantes diseñan productos difíciles de desmontar. Por ello, la Unión Europea ha aprobado normas que obligan a las empresas a ofrecer piezas de recambio durante varios años. Los expertos insisten, no obstante, en que ninguna ley será suficiente si los consumidores no modifican también sus hábitos.",
+      "questions": [
+        { "q": "Hur beskrivs den linjära modellen?", "options": ["Man utvinner råvaror, tillverkar, konsumerar och slänger", "Man återvinner allt man köper", "Man hyr i stället för att äga"], "answer": 0, "why": "Extraemos materias primas, fabricamos productos, los consumimos y, finalmente, los tiramos." },
+        { "q": "Vilket exempel på cirkulär ekonomi nämns?", "options": ["Att hyra eller dela en borrmaskin med grannarna", "Att köpa en ny telefon varje år", "Att exportera avfall"], "answer": 0, "why": "Se alquila o se comparte con los vecinos." },
+        { "q": "Enligt texten är det alltid billigare att reparera än att köpa nytt.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Reparar sigue siendo, en muchos casos, más caro que comprar un aparato nuevo." },
+        { "q": "Vad kräver EU:s nya regler?", "options": ["Att företagen erbjuder reservdelar i flera år", "Att all reparation ska vara gratis", "Att import av råvaror förbjuds"], "answer": 0, "why": "Normas que obligan a las empresas a ofrecer piezas de recambio durante varios años." }
+      ],
+      "glossary": [
+        { "w": "siglo", "base": "el siglo", "sv": "sekel, århundrade" },
+        { "w": "extraemos", "base": "extraer", "sv": "vi utvinner" },
+        { "w": "materias", "base": "las materias primas", "sv": "råvaror" },
+        { "w": "tiramos", "base": "tirar", "sv": "vi slänger" },
+        { "w": "agotamiento", "base": "el agotamiento", "sv": "uttömning" },
+        { "w": "residuos", "base": "el residuo", "sv": "avfall" },
+        { "w": "cuyo", "base": "cuyo", "sv": "vars" },
+        { "w": "desechar", "base": "desechar", "sv": "kassera, slänga" },
+        { "w": "estropeado", "base": "estropeado", "sv": "trasig" },
+        { "w": "taladradora", "base": "la taladradora", "sv": "borrmaskin" },
+        { "w": "medioambientales", "base": "medioambiental", "sv": "miljö-" },
+        { "w": "informes", "base": "el informe", "sv": "rapporter" },
+        { "w": "duraderos", "base": "duradero", "sv": "hållbara, långlivade" },
+        { "w": "asimismo", "base": "asimismo", "sv": "likaså" },
+        { "w": "fluctúa", "base": "fluctuar", "sv": "varierar" },
+        { "w": "imprevisible", "base": "imprevisible", "sv": "oförutsägbar" },
+        { "w": "exento", "base": "exento de", "sv": "fri från" },
+        { "w": "desmontar", "base": "desmontar", "sv": "ta isär" },
+        { "w": "recambio", "base": "la pieza de recambio", "sv": "reservdel" },
+        { "w": "hábitos", "base": "el hábito", "sv": "vanor" }
+      ]
+    },
+    {
+      "id": "es-c1-2", "level": "C1", "title": "¿Nos quitará el trabajo la inteligencia artificial?",
+      "text": "Cada vez que surge una tecnología revolucionaria, reaparece el mismo temor: que las máquinas acaben sustituyendo a los trabajadores. Ocurrió con los telares mecánicos en el siglo XIX, con la automatización de las fábricas en el XX y ocurre hoy con la inteligencia artificial, capaz de redactar textos, traducir documentos o analizar radiografías en cuestión de segundos.\n\nLos más pesimistas sostienen que, esta vez, la amenaza es distinta. A diferencia de las máquinas del pasado, que sustituían sobre todo el trabajo físico, la inteligencia artificial afecta a tareas intelectuales que se consideraban exclusivamente humanas. Profesiones como la de traductor, contable o administrativo podrían verse profundamente transformadas en la próxima década.\n\nLos optimistas, en cambio, recuerdan que la historia demuestra lo contrario: la tecnología destruye empleos, pero crea otros nuevos, muchas veces mejor remunerados. Hace treinta años nadie habría imaginado que existiría la profesión de desarrollador de aplicaciones o de experto en ciberseguridad.\n\nProbablemente, la respuesta se encuentre en un punto intermedio. Más que hacer desaparecer profesiones enteras, la inteligencia artificial está cambiando la manera de desempeñarlas. Quienes sepan aprovechar estas herramientas tendrán ventaja, mientras que quienes se nieguen a adaptarse correrán el riesgo de quedarse atrás. De ahí que la formación continua se haya convertido en una necesidad más que en una opción.",
+      "questions": [
+        { "q": "Vad skiljer AI från tidigare maskiner enligt pessimisterna?", "options": ["AI påverkar intellektuella uppgifter, inte bara fysiskt arbete", "AI är billigare", "AI kan bara användas i fabriker"], "answer": 0, "why": "La inteligencia artificial afecta a tareas intelectuales que se consideraban exclusivamente humanas." },
+        { "q": "Vad menar optimisterna?", "options": ["Tekniken förstör jobb men skapar nya, ofta bättre betalda", "AI kommer aldrig att påverka arbetsmarknaden", "Alla yrken kommer att försvinna"], "answer": 0, "why": "La tecnología destruye empleos, pero crea otros nuevos, muchas veces mejor remunerados." },
+        { "q": "Enligt texten kommer AI troligen att få hela yrken att försvinna.", "options": ["Sant", "Falskt"], "answer": 1, "why": "Más que hacer desaparecer profesiones enteras, está cambiando la manera de desempeñarlas." },
+        { "q": "Vad har blivit en nödvändighet enligt slutet av texten?", "options": ["Fortbildning genom hela livet", "Att förbjuda AI", "Att byta yrke ofta"], "answer": 0, "why": "La formación continua se ha convertido en una necesidad." }
+      ],
+      "glossary": [
+        { "w": "surge", "base": "surgir", "sv": "dyker upp" },
+        { "w": "temor", "base": "el temor", "sv": "rädsla, oro" },
+        { "w": "sustituyendo", "base": "sustituir", "sv": "ersätta" },
+        { "w": "telares", "base": "el telar", "sv": "vävstolar" },
+        { "w": "redactar", "base": "redactar", "sv": "skriva, formulera" },
+        { "w": "radiografías", "base": "la radiografía", "sv": "röntgenbilder" },
+        { "w": "sostienen", "base": "sostener", "sv": "hävdar" },
+        { "w": "amenaza", "base": "la amenaza", "sv": "hot" },
+        { "w": "contable", "base": "el contable", "sv": "redovisningsekonom" },
+        { "w": "remunerados", "base": "remunerado", "sv": "betalda" },
+        { "w": "desarrollador", "base": "el desarrollador", "sv": "utvecklare" },
+        { "w": "ciberseguridad", "base": "la ciberseguridad", "sv": "it-säkerhet" },
+        { "w": "desempeñarlas", "base": "desempeñar", "sv": "utöva (ett yrke)" },
+        { "w": "aprovechar", "base": "aprovechar", "sv": "utnyttja, dra nytta av" },
+        { "w": "herramientas", "base": "la herramienta", "sv": "verktyg" },
+        { "w": "nieguen", "base": "negarse a", "sv": "vägrar" },
+        { "w": "formación", "base": "la formación continua", "sv": "fortbildning" }
+      ]
+    },
+    {
+      "id": "es-c1-3", "level": "C1", "title": "Aprender idiomas en la era de los traductores",
+      "text": "Con un teléfono en el bolsillo podemos traducir al instante un menú en japonés o mantener una conversación sencilla con alguien que habla árabe. Ante esta realidad, no son pocos los que se preguntan si todavía merece la pena dedicar años a aprender un idioma extranjero.\n\nLos defensores del aprendizaje de lenguas responden con varios argumentos. El primero es práctico: los traductores automáticos han mejorado de forma espectacular, pero siguen cometiendo errores con los matices, el humor y las expresiones coloquiales. En una negociación comercial o en una relación personal, un malentendido puede salir caro.\n\nEl segundo argumento es cultural. Hablar una lengua no consiste únicamente en conocer palabras, sino en comprender una manera de ver el mundo. Quien aprende español descubre, por ejemplo, que en muchos países hispanohablantes la puntualidad se entiende de forma más flexible, o que la sobremesa, la charla que se alarga después de comer, es casi una institución.\n\nPor último, numerosas investigaciones indican que aprender idiomas ejercita la memoria y la capacidad de concentración, e incluso podría retrasar la aparición de enfermedades como el alzhéimer.\n\nAsí pues, lejos de volver inútil el estudio de las lenguas, la tecnología quizá esté cambiando sus objetivos: ya no se trata tanto de sobrevivir en un aeropuerto como de comunicarse con profundidad y entender de verdad al otro.",
+      "questions": [
+        { "q": "Vilken svaghet har automatiska översättare enligt texten?", "options": ["De gör fel med nyanser, humor och vardagliga uttryck", "De är för långsamma", "De fungerar bara på engelska"], "answer": 0, "why": "Siguen cometiendo errores con los matices, el humor y las expresiones coloquiales." },
+        { "q": "Vad är la sobremesa?", "options": ["Samtalet som fortsätter efter maten", "En efterrätt", "Ett bord på restaurangen"], "answer": 0, "why": "La sobremesa, la charla que se alarga después de comer." },
+        { "q": "Enligt forskning kan språkinlärning träna minnet.", "options": ["Sant", "Falskt"], "answer": 0, "why": "Aprender idiomas ejercita la memoria y la capacidad de concentración." },
+        { "q": "Vad är textens slutsats?", "options": ["Tekniken ändrar målen med språkstudier men gör dem inte onödiga", "Det är inte längre värt att lära sig språk", "Man behöver bara kunna språk på flygplatser"], "answer": 0, "why": "Lejos de volver inútil el estudio de las lenguas, la tecnología quizá esté cambiando sus objetivos." }
+      ],
+      "glossary": [
+        { "w": "bolsillo", "base": "el bolsillo", "sv": "ficka" },
+        { "w": "merece", "base": "merecer la pena", "sv": "vara värt" },
+        { "w": "dedicar", "base": "dedicar", "sv": "ägna" },
+        { "w": "defensores", "base": "el defensor", "sv": "förespråkare" },
+        { "w": "matices", "base": "el matiz", "sv": "nyanser" },
+        { "w": "coloquiales", "base": "coloquial", "sv": "vardagliga" },
+        { "w": "negociación", "base": "la negociación", "sv": "förhandling" },
+        { "w": "malentendido", "base": "el malentendido", "sv": "missförstånd" },
+        { "w": "únicamente", "base": "únicamente", "sv": "enbart" },
+        { "w": "hispanohablantes", "base": "hispanohablante", "sv": "spansktalande" },
+        { "w": "puntualidad", "base": "la puntualidad", "sv": "punktlighet" },
+        { "w": "sobremesa", "base": "la sobremesa", "sv": "samvaro efter maten" },
+        { "w": "charla", "base": "la charla", "sv": "prat" },
+        { "w": "investigaciones", "base": "la investigación", "sv": "forskning, studier" },
+        { "w": "retrasar", "base": "retrasar", "sv": "fördröja" },
+        { "w": "inútil", "base": "inútil", "sv": "onödig, meningslös" },
+        { "w": "sobrevivir", "base": "sobrevivir", "sv": "överleva, klara sig" },
+        { "w": "profundidad", "base": "la profundidad", "sv": "djup" }
+      ]
+    }
+  ]
+}
