@@ -52,7 +52,7 @@ Object.assign(FG_FN, {
 const TST_FN_ADD = { words: ["tsmart"] };
 const TST_FN_DROP = { words: ["book"], other: ["ach", "time"] };
 const TST_GROUP_D = { words: "Lägg in material, Mina kort och kortlekar", other: "Prylar, ämne, tema och inställningar" };
-const TST_GROUP_HIDE = ["exam", "play"];
+const TST_GROUP_HIDE = ["exam", "play", "other"];   // "Andra funktioner": prylar, byt ämne, tema, inställningar och uppdatera har egna vägar (☰, ⚙, garderoben)
 function tstFns(id, fns) {
   const add = TST_FN_ADD[id] || [], drop = TST_FN_DROP[id] || [];
   return [...add, ...fns.filter(f => !drop.includes(f) && !add.includes(f))];
@@ -137,7 +137,7 @@ const TST_NEWS = [
   ["7", "📷", "Fota och översätt i Smart import", "Knappen på startsidan är borta – den finns som en ruta i Smart import.", () => { if (typeof showInbox === "function") showInbox(true); }],
   ["8", "⋯", "Verktygen i Mina kort", "Markera, dubletter, städa, provkoll och papperskorgen ligger under ⋯ bredvid sökrutan.", () => showMyCards()],
   ["9", "📈", "Framsteg", "Nivå, dagsmål, streak, plugg-tid, märken och ligan i ett kort överst.", () => fgOpen("tprogress")],
-  ["✂️", "🧭", "Inga dubbla genvägar", "Varje sak finns på ett ställe: Öva, Kalender (med provplaneringen), Lägga till ord, Framsteg och Andra funktioner. Provläge, Svåra ord och spelen finns i Öva.", () => showHome()],
+  ["✂️", "🧭", "Inga dubbla genvägar", "Startsidan har bara Framsteg, Öva, Lägga till ord och Kalender (med provplaneringen). Provläge, Svåra ord och spelen finns i Öva; inställningar, tema och byt ämne nås från ⚙ och ☰.", () => showHome()],
   ["11", "⚙️", "Inställningar på övningen", "Tryck ⚙ på Flashcards, Flerval, Skrivförhör eller Memory i Öva. De är borta från Inställningar.", tstOpenPractice]
 ];
 function tstWhatsNew() {
