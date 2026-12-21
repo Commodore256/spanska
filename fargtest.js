@@ -194,11 +194,6 @@ function tstProgressCard() {
   const N = tstNums();
   const b = el("button", "tst-prog"); b.type = "button";
   b.setAttribute("aria-label", `Framsteg: nivå ${N.lvl}, dagsmål ${N.G.text}, ${N.streak} dagar i rad`);
-  const top = el("span", "tst-prog-top");
-  const ring = tstRing("tst-lvl", N.pct); ring.querySelector("b").textContent = N.lvl;
-  const tx = el("span", "tst-prog-tx");
-  tx.append(el("b", "", "📈 Framsteg"), el("small", "", `Nivå ${N.lvl} · ${N.left} XP kvar till nivå ${N.lvl + 1}`));
-  top.append(ring, tx, el("span", "tst-prog-go", "›"));
   const stats = el("span", "tst-prog-stats");
   // Tre små rutor: ikon till vänster, siffran och en rad text under
   const pill = (cls, icon, val, label) => {
@@ -212,7 +207,7 @@ function tstProgressCard() {
     pill("tps-goal" + (N.G.done ? " done" : ""), N.G.done ? "✅" : "🎯", N.G.text.replace(" min", ""), `${N.G.word} idag`),
     pill("tps-fire" + (N.n ? "" : " cold"), TST_FLAME, String(N.streak), N.streak === 1 ? "dag i rad" : "dagar i rad"),
     pill("tps-time", "⏱️", tstDur(N.sec), "idag"));
-  b.append(top, stats);
+  b.append(tstLevelPath(N, true), stats);
   if (N.claim) { b.append(el("span", "fg-dot tst-prog-dot")); b.title = "Det finns en daglig belöning att hämta"; }
   b.onclick = () => { tstSfx("tap"); fgOpen("tprogress"); };
   return b;
@@ -288,21 +283,25 @@ function tstLigaFavFix() {
 // Nivåstigen (prototyp F): fyra nivåer på en slinga, din lyser och den gula linjen visar hur långt du har kommit
 const TST_PATH = ["M18 70 C70 70 70 22 122 22", "M122 22 C174 22 174 70 226 70", "M226 70 C278 70 278 22 336 22"];
 const TST_PATH_XY = [[18, 70], [122, 22], [226, 70], [336, 22]];
-function tstLevelPath(N) {
+function tstLevelPath(N, small) {
   const from = Math.max(1, N.lvl - 2), at = N.lvl - from;   // nivå 1 och 2 ligger först, sedan är du alltid på tredje pricken
   const box = el("div", "tst-stig");
+  // Lilla stigen (kortet på startsidan) är plattare
+  const Y = y => small ? (y > 40 ? 48 : 18) : y;
+  const PATH = TST_PATH.map(d => d.replace(/(\d+) (\d+)/g, (_, x, y) => `${x} ${Y(+y)}`)), XY = TST_PATH_XY.map(([x, y]) => [x, Y(y)]);
   const head = el("div", "tst-stig-h");
   head.append(el("b", "", `Nivå ${N.lvl}`), el("small", "", `${N.left} XP till nivå ${N.lvl + 1}`));
-  const seg = TST_PATH.map((d, i) => {
+  const seg = PATH.map((d, i) => {
     const pct = i < at ? 100 : i === at ? N.pct : 0;
     return pct ? `<path class="tst-stig-on" d="${d}" pathLength="100" stroke-dasharray="${pct} 200"/>` : "";
   }).join("");
-  const dots = TST_PATH_XY.map(([x, y], i) => {
+  const dots = XY.map(([x, y], i) => {
     const n = from + i, cls = i < at ? "done" : i === at ? "now" : "next", r = i === at ? 20 : 14;
     return `<g class="tst-stig-n ${cls}">${i === at ? `<circle class="tst-stig-glow" cx="${x}" cy="${y}" r="26"/>` : ""}<circle cx="${x}" cy="${y}" r="${r}"/><text x="${x}" y="${y}" dy=".36em" text-anchor="middle">${n}</text></g>`;
   }).join("");
   const map = el("div", "tst-stig-map");
-  map.innerHTML = `<svg viewBox="-10 -6 374 108" role="img" aria-label="Du är på nivå ${N.lvl} och har kommit ${N.pct} procent på väg mot nivå ${N.lvl + 1}">${TST_PATH.map(d => `<path class="tst-stig-bg" d="${d}"/>`).join("")}${seg}${dots}</svg>`;
+  map.innerHTML = `<svg viewBox="${small ? "-10 -9 374 84" : "-10 -6 374 108"}" role="img" aria-label="Du är på nivå ${N.lvl} och har kommit ${N.pct} procent på väg mot nivå ${N.lvl + 1}">${PATH.map(d => `<path class="tst-stig-bg" d="${d}"/>`).join("")}${seg}${dots}</svg>`;
+  if (small) { box.append(head, map); return box; }
   const foot = el("div", "tst-stig-f"); foot.append(el("span", "", "Rätt svar ger XP"), el("span", "tst-stig-go", "XP-graf ›"));
   box.append(head, map, foot);
   return box;
@@ -423,7 +422,7 @@ function tstProgressPanel(wrap, home) {
   }
   // Plugg-tiden med de senaste sju dagarna
   const days = getDays(), week = [];
-  for (let i = 6; i >= 0; i--) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - i); week.push({ l: "SMTOTFL"[d.getDay()], s: i ? (days[todayKey(d)]?.t || 0) : N.sec }); }
+  for (let i = 6; i >= 0; i--) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - i); week.push({ l: ["S", "M", "Ti", "O", "To", "F", "L"][d.getDay()], s: i ? (days[todayKey(d)]?.t || 0) : N.sec }); }
   const max = Math.max(60, ...week.map(x => x.s));
   const time = tile("b-time", () => (typeof studyTimeDialog === "function" ? studyTimeDialog() : fgOpen("time")), `Plugg-tid: ${tstDur(N.sec)} idag. Tryck för diagrammet`);
   const bars = el("span", "tst-b-week"); bars.setAttribute("aria-hidden", "true");

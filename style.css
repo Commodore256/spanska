@@ -9452,7 +9452,7 @@ button.tst-b:focus-visible { outline: 3px solid #4c3fd1; outline-offset: 3px; }
 .tst-b-tx b { font-size: 1.05rem; font-weight: 900; }
 .tst-b-tx small { font-size: .76rem; font-weight: 800; }
 .tst-b > svg { flex: none; width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
-.b-lvl { --e: #2b2694; grid-column: span 2; padding: 16px; border-radius: 26px; color: #fff; background: linear-gradient(160deg, #5f3dc4, #4c3fd1 60%, #364fc7); }
+.b-lvl { --e: #17191d; grid-column: span 2; padding: 16px; border-radius: 26px; color: #fff; background: var(--stig-bg); }
 .tst-stig-h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 .tst-stig-h b { font-size: 1.5rem; font-weight: 900; }
 .tst-stig-h small, .tst-stig-f { font-size: .84rem; font-weight: 800; }
@@ -9464,8 +9464,8 @@ button.tst-b:focus-visible { outline: 3px solid #4c3fd1; outline-offset: 3px; }
 .tst-stig-on { stroke: #ffd43b; }
 .tst-stig-n text { font-weight: 900; font-size: 13px; fill: #5c3a00; }
 .tst-stig-n circle { fill: #ffd43b; }
-.tst-stig-n.now circle { fill: #fff; } .tst-stig-n.now text { fill: #4c3fd1; font-size: 18px; }
-.tst-stig-n.next circle { fill: #7c74e0; } .tst-stig-n.next text { fill: #fff; }
+.tst-stig-n.now circle { fill: #fff; } .tst-stig-n.now text { fill: #2b2e35; font-size: 18px; }
+.tst-stig-n.next circle { fill: #666c78; } .tst-stig-n.next text { fill: #fff; }
 .tst-stig-n.now .tst-stig-glow { fill: rgba(255,212,59,.4); transform-box: fill-box; transform-origin: center; animation: tstGlow 2s ease-in-out infinite; }
 @keyframes tstGlow { 50% { transform: scale(1.22); opacity: .45; } }
 .b-fire { grid-row: span 2; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #fff; background: linear-gradient(180deg, #e8590c, #c92a2a); }
@@ -9750,3 +9750,12 @@ html[data-home-test] .fg-choice, html[data-home-test] .fg-row { padding-right: 1
 .tst-achhead { position: sticky; top: 0; z-index: 5; padding: 8px 0; background: var(--bg); box-shadow: 0 -20px 0 var(--bg); }
 .tst-achhead .fg-back { flex: none; }
 html[data-theme="dark"] .tst-achhead .fg-back { color: #c5bdff; }
+/* Kortet på startsidan (prototyp L): mini-stigen på mörkgrått, samma bakgrund som nivårutan inne i Framsteg */
+:root { --stig-bg: linear-gradient(160deg, #46484d, #2d2e32 75%); }
+html[data-theme="dark"] { --stig-bg: linear-gradient(160deg, #52545a, #3a3b40 75%); }
+.tst-prog { padding: 14px 16px 16px; border-radius: 24px; color: #fff; background: var(--stig-bg); box-shadow: 0 6px 0 #17191d; }
+.tst-prog:active { box-shadow: 0 2px 0 #17191d; }
+.tst-prog .tst-ps { min-height: 44px; border-radius: 999px; background: rgba(0,0,0,.28); color: #fff; }
+.tst-prog .tst-ps.tps-fire.cold { background: rgba(0,0,0,.28); color: #d5d7dc; }
+.tst-prog .tst-ps.done { background: #2b8a3e; }
+.tst-prog .tst-stig-map svg { margin: 0; }
