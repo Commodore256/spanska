@@ -649,7 +649,10 @@ function gxCreate(ctx0, mode0, opts = {}) {
   hudTR.append(modes, fsBtn);
   const bar = el("span", "gx-grad");
   hudBL.append(el("span", "", "kan inte än"), bar, el("span", "", "sitter"));
-  stage.append(cv, hudTL, hudTR, hudBL, aiChip);
+  // Inzoomad på en region: en knapp tillbaka till hela kartan
+  const backBtn = el("button", "gx-back hidden", "← Hela kartan"); backBtn.type = "button";
+  backBtn.onclick = e => { e.stopPropagation(); setFocus(-1); };
+  stage.append(cv, hudTL, hudTR, hudBL, aiChip, backBtn);
   const catsEl = el("div", "gx-cats"), info = el("div", "gx-info");
   root.append(stage, catsEl, info);
 
@@ -774,8 +777,13 @@ function gxCreate(ctx0, mode0, opts = {}) {
   }
   function camTarget(extra = {}) {
     const base = focus >= 0 && centers[focus]
-      ? { tx: centers[focus].x, ty: centers[focus].y, tz: centers[focus].z, dist: Math.max(fitDist * 0.5, centers[focus].r * 3.4 + 0.7) }
+      ? { tx: centers[focus].x, ty: centers[focus].y, tz: centers[focus].z, dist: Math.max(fitDist * 0.42, centers[focus].r * 3 + 0.6) }
       : { tx: 0, ty: L?.cam?.ty || 0, tz: 0, dist: fitDist };
+    // Inzoomad region: vänd kartan så att regionen ligger framåt, mot dig (kortaste vägen runt)
+    if (focus >= 0 && centers[focus]) {
+      const c = centers[focus], r = Math.hypot(c.x, c.z);
+      if (r > 0.05) { const want = Math.atan2(c.x, -c.z); let d = (want - cam.yaw) % 6.2832; if (d > 3.1416) d -= 6.2832; if (d < -3.1416) d += 6.2832; base.yaw = cam.yaw + d; }
+    }
     return { pitch: L?.cam?.pitch ?? cam.pitch, ...base, ...extra };
   }
   function flyTo(t, dur = 1000) {
@@ -1111,7 +1119,12 @@ function gxCreate(ctx0, mode0, opts = {}) {
       busy = true;
     }
     if (!dragging && Math.abs(yawVel) > 0.0005) { cam.yaw += yawVel * dt * 60; yawVel *= Math.pow(0.9, dt * 60); busy = true; }
-    if (anim() && !dragging && now - idleT > 3000) { cam.yaw += dt * (focus >= 0 ? 0.05 : 0.085); busy = true; }
+    // Snurrar sakta när du inte rör den – då syns djupet. Stannar direkt när du trycker,
+    // och står still när en region eller ett ord är valt (så att det stannar framför dig)
+    if (anim() && !dragging && !camTo && focus < 0 && sel < 0 && now - idleT > 1500) {
+      const ramp = Math.min(1, (now - idleT - 1500) / 1500);
+      cam.yaw += dt * (mode === "hjarna" ? 0.2 : 0.14) * ramp; busy = true;
+    }
     if (introT >= 0 && now - introT > 3200) introT = -1;
     const t0 = performance.now();
     render(now);
@@ -1186,8 +1199,11 @@ function gxCreate(ctx0, mode0, opts = {}) {
     drawInfo(); kick();
   }
   function setFocus(ci) {
-    focus = ci; sel = -1; selSet = null;
-    flyTo(camTarget(), 1100);
+    focus = ci; sel = -1; selSet = null; yawVel = 0;
+    idleT = performance.now();
+    flyTo(camTarget(), 1300);
+    backBtn.classList.toggle("hidden", ci < 0);
+    backBtn.textContent = mode === "hjarna" ? "← Hela hjärnan" : mode === "galax" ? "← Hela galaxen" : "← Hela molnet";
     drawCats(); drawInfo();
     if (ci >= 0 && typeof sfx === "function") sfx("select");
   }

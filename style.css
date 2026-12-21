@@ -9095,3 +9095,7 @@ html.lite.calm .chat-fab, html.lite.calm .chat-fab *, html.lite.calm .notes-fab,
 .ib-math-secs { display: flex; flex-direction: column; gap: 6px; width: 100%; margin: 10px 0; }
 .ib-math-sec { display: flex; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: 14px; background: var(--bg); text-align: left; animation: ob-pop-in .35s calc(.3s + var(--i) * .07s) both; }
 .ib-math-sec small { opacity: .65; font-weight: 700; white-space: nowrap; }
+/* Kunskapsgalaxen: tillbaka från en inzoomad region */
+.gx-back { position: absolute; left: 50%; top: 40px; transform: translateX(-50%); z-index: 3; border: 1px solid #ffffff2a; border-radius: 999px; padding: 7px 14px;
+  background: rgba(12,16,40,.78); color: #e6ebff; font: 800 .8rem/1 inherit; font-family: inherit; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.35); animation: ob-pop-in .35s both; }
+.gx-back:active { transform: translateX(-50%) scale(.95); }
