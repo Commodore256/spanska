@@ -534,6 +534,23 @@ function snapLines(P, M) {
     q.curve = Math.abs(q.curve.k[2]) < 0.5 ? { k: [ok[1], (ok[2] - ok[1]), 0], mx: (q.x1 + q.x2) / 2, r: w / 2 } : q.curve;
     q.b = [q.x1, Math.min(q.b[1], m.b[1]), q.x2, Math.max(q.b[3], m.b[3])]; out.splice(out.indexOf(m), 1);
   }
+  // En rad som delats vid ett tankstreck ("hund – perro") eller ett lite större mellanrum: sätt ihop bitarna
+  for (let again = true; again;) {
+    again = false;
+    for (const a of out) {
+      const h = a.h, b = out.filter(l => l !== a && l.val === a.val && l.x1 >= a.x2 - h * 0.3 && l.x1 - a.x2 < h * 4 && Math.min(l.h, h) > Math.max(l.h, h) * 0.6).sort((p, q) => p.x1 - q.x1).find(l => Math.abs(snapY(a.curve, a.x2) - snapY(l.curve, l.x1)) < Math.max(h, l.h) * 0.3);
+      if (!b) continue;
+      const gap = b.x1 - a.x2, y0 = snapY(a.curve, a.x2), hh = Math.max(h, b.h); let cols = 0;
+      for (let x = a.x2 + 1; x < b.x1 - 1; x++) for (let y = Math.max(0, Math.round(y0 - hh * 0.8)); y < y0 - hh * 0.15; y++) if (M[y * W + x] === a.val) { cols++; break; }
+      if (!(gap < hh * 1.6 || cols > hh * 0.25 && cols < gap * 0.9)) continue;
+      const pts = [a, b].flatMap(l => [0, 0.5, 1].map(u => { const x = l.x1 + (l.x2 - l.x1) * u; return [x, snapY(l.curve, x)]; }));
+      const mx = (a.x1 + b.x2) / 2, rr = (b.x2 - a.x1) / 2, ax = pts.reduce((s, q) => s + q[0], 0) / 6, ay = pts.reduce((s, q) => s + q[1], 0) / 6;
+      const k = pts.reduce((s, q) => s + (q[0] - ax) * (q[1] - ay), 0) / pts.reduce((s, q) => s + (q[0] - ax) ** 2, 0);
+      a.curve = { k: [ay + k * (mx - ax), k * rr, 0], mx, r: rr };
+      a.bits.push(...b.bits); a.x2 = b.x2; a.up = Math.max(a.up, b.up); a.dn = Math.max(a.dn, b.dn); a.b = [a.x1, Math.min(a.b[1], b.b[1]), a.x2, Math.max(a.b[3], b.b[3])];
+      out.splice(out.indexOf(b), 1); again = true; break;
+    }
+  }
   // Skräp: är det väldigt många rader behålls de som liknar text mest (AI:n sorterar bort resten)
   return snapOrder(out.slice(0, 200));
 }
@@ -607,6 +624,15 @@ function snapLayout(lines, blocks, skip, M, W) {
     const m = snapMetric(l.t), plain = snapMetric(l.t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/i/g, "ı").replace(/j/g, "ȷ")), top = Math.max(...l.bits.filter(b => b[3] - b[1] >= l.h * 0.5).map(b => snapY(l.curve, (b[0] + b[2]) / 2) - b[1]), l.h * 0.5);
     l.em = Math.max(6, Math.min(l.up / m.up, top / plain.up * 1.03, (l.up + l.dn) / (m.up + m.dn) * 1.15)); l.base = snapY(l.curve, (l.x1 + l.x2) / 2);
     l.heavy = snapStroke(M, W, l);
+  }
+  // Två bitar av samma rad som fick samma översättning är ett stycke: skriv svenskan en gång
+  const same = s => String(s || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  for (let i = 0; i < out.length; i++) for (let j = out.length - 1; j >= 0; j--) {
+    const a = out[i], b = out[j]; if (a === b || !a) continue;
+    const p = same(a.sv), q = same(b.sv); if (!p || !q || !(p === q || q.length > 5 && p.includes(q))) continue;
+    if (!b.lines.every(l => a.lines.some(k => Math.abs(k.base - l.base) < Math.max(k.h, l.h) * 0.6 && Math.max(l.x1 - k.x2, k.x1 - l.x2) < k.em * 2.6))) continue;
+    for (const l of b.lines) for (const k of a.lines) if (Math.abs(k.base - l.base) < l.h * 0.6) { const [u, v] = k.x1 < l.x1 ? [k, l] : [l, k]; u.ex = v.x1; }   // strecket mellan bitarna målas också över
+    a.lines.push(...b.lines); out.splice(j, 1); if (j < i) i--;
   }
   for (let i = 0; i < out.length; i++) { snapRows(out[i]); const parts = snapItems(out[i]); if (parts) { out.splice(i, 1, ...parts); i--; } }
   const heavy = all.length ? snapMid(all.map(l => l.heavy)) : 1, unread = lines.filter(l => !used.has(l.n) && !skip.has(l.n));
@@ -709,7 +735,7 @@ function snapErase(cv, P, M, blocks) {
   for (const bl of blocks) {
     const sum = [0, 0, 0]; let sn = 0, bgL = 0;
     for (const l of bl.lines) {
-      const r = Math.max(3, Math.round(l.h * 0.2)), pad = Math.max(3, Math.round(l.h * 0.18)), X1 = Math.max(0, l.x1 - pad - r), X2 = Math.min(W, l.x2 + pad + r), Y1 = Math.max(0, l.b[1] - pad - r * 2), Y2 = Math.min(H, l.b[3] + pad + r * 2), w = X2 - X1, h = Y2 - Y1;
+      const r = Math.max(3, Math.round(l.h * 0.2)), pad = Math.max(3, Math.round(l.h * 0.18)), X1 = Math.max(0, l.x1 - pad - r), X2 = Math.min(W, Math.max(l.x2, l.ex || 0) + pad + r), Y1 = Math.max(0, l.b[1] - pad - r * 2), Y2 = Math.min(H, l.b[3] + pad + r * 2), w = X2 - X1, h = Y2 - Y1;
       if (w < 2 || h < 2) continue;
       const ink = new Uint8Array(w * h), a = new Uint8Array(w * h), far = new Uint8Array(w * h);
       for (let x = 0; x < w; x++) {
@@ -853,17 +879,23 @@ function snapSwedish(layer, sure, blocks, W, H) {
     const x1 = bl.tx, [, y1, x2, y2] = bl.b, one = bl.rows.length === 1;
     // Ledig plats till höger och nedåt, fram till nästa textblock
     let maxR = W - m, maxB = H - m, minL = m;
+    let beside = false;   // något annat på samma rad? Då är texten inte centrerad
     for (const o of blocks) {
       if (o === bl) continue;
-      const vy = Math.min(o.b[3], y2) - Math.max(o.b[1], y1) > 0, vx = Math.min(o.b[2], x2) - Math.max(o.b[0], x1) > 0;
+      const vy = Math.min(o.b[3], y2) - Math.max(o.b[1], y1) > Math.min(o.b[3] - o.b[1], y2 - y1) * 0.35; if (!vy) continue;
+      beside = true;
       if (vy && o.b[0] >= x2 - 2) maxR = Math.min(maxR, o.b[0] - bl.em * 0.5);
       if (vy && o.b[2] <= x1 + 2) minL = Math.max(minL, o.b[2] + bl.em * 0.5);
+    }
+    for (const o of blocks) {
+      if (o === bl) continue;
+      const vx = Math.min(o.b[2], one ? Math.max(x2, maxR) : x2) - Math.max(o.b[0], x1) > 0;
       // Nedåt: mät längs grundlinjerna, så att det stämmer även på en böjd sida
       const l0 = bl.rows[0][0], lz = bl.rows[bl.rows.length - 1][0], o0 = o.rows[0][0], xx = Math.max(l0.x1, o0.x1);
       if (vx && o0.base > lz.base && snapY(o0.curve, xx) > snapY(lz.curve, xx) + bl.em * 0.4) maxB = Math.min(maxB, y1 + (snapY(o0.curve, xx) - o0.up) - (snapY(l0.curve, xx) - l0.up) - bl.em * 0.05);
     }
     const ls = bl.rows.map(q => q[0].x1), cs = bl.rows.map(q => (q[0].x1 + q[q.length - 1].x2) / 2), spread = a => Math.max(...a) - Math.min(...a);
-    const center = !bl.mark && !bl.col && (one ? Math.abs((x1 + x2) / 2 - W / 2) < W * 0.04 && x1 > W * 0.12 : spread(cs) < bl.em * 0.8 && spread(ls) > bl.em * 1.2);
+    const center = !bl.mark && !bl.col && !(one && beside) && (one ? Math.abs((x1 + x2) / 2 - W / 2) < W * 0.04 && x1 > W * 0.12 : spread(cs) < bl.em * 0.8 && spread(ls) > bl.em * 1.2);
     const d = el("div", "sn-svb" + (center ? " mid" : ""), bl.txt);
     d.style.color = bl.color;
     let left = x1, width = x2 - x1;
@@ -883,6 +915,8 @@ function snapSwedish(layer, sure, blocks, W, H) {
     set();
     // Först på en rad (om originalet var en rad), annars krymp tills rutan räcker
     if (one) while (size > bl.em * 0.72 && !okOne()) { size *= 0.96; set(); }
+    // Ryms inte två rader under varandra stannar texten på en rad, lite mindre – aldrig ovanpå raden under
+    if (one && !okOne() && room < bl.em * 2.2) { d.style.whiteSpace = "nowrap"; while (size > low && d.scrollWidth > width + 1) { size *= 0.96; set(); } }
     while (size > low && !okBox()) { size *= 0.96; set(); }
     // Samma grundlinje som originalets första rad (Arial: 0,905 upp och 0,212 ner)
     const y0 = snapY(bl.rows[0][0].curve, bl.rows[0][0].x1);
