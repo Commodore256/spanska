@@ -9654,3 +9654,6 @@ html[data-theme="dark"] .tst-more { color: #c5bdff; }
 }
 html.lite .tsh-pulse, html.lite .tst-imp-ic svg, html.lite .tst-banner-ic { animation: none; }
 .fg-wrap .lg-home.tst-liga { margin: 0; animation: popIn .3s .08s both; }
+/* 🧪 Testet: inga stjärnor (favoriter) */
+html[data-home-test] .fg-star { display: none !important; }
+html[data-home-test] .fg-choice, html[data-home-test] .fg-row { padding-right: 16px; }

@@ -98,6 +98,8 @@ fgDrawMain = function (wrap) {
     card.append(b, fgStar(item, () => fgRender()));
     words.after(card);
   }
+  // Inga stjärnor/favoriter i testet (favoriterna sparas ändå och syns i vanliga Färgglad)
+  wrap.querySelectorAll(".fg-favs, .fg-tip").forEach(x => x.remove());
   wrap.prepend(tstBanner());
 };
 const tstRealPanel = fgDrawPanel;
@@ -142,6 +144,7 @@ const TST_NEWS = [
   ["8", "⋯", "Verktygen i Mina kort", "Markera, dubletter, städa, provkoll och papperskorgen ligger under ⋯ bredvid sökrutan.", () => showMyCards()],
   ["9", "📈", "Framsteg", "Nivå, dagsmål, streak, plugg-tid och märken i ett kort överst. Veckoligan har en egen knapp under Öva.", () => fgOpen("tprogress")],
   ["✂️", "🧭", "Inga dubbla genvägar", "Startsidan har bara Framsteg, Öva, Lägga till ord och Kalender (med provplaneringen). Provläge, Svåra ord och spelen finns i Öva; inställningar, tema och byt ämne nås från ⚙ och ☰.", () => showHome()],
+  ["⭐", "🚫", "Inga stjärnor", "Stjärnmarkeringarna och Dina favoriter är borta i testet. Dina favoriter finns kvar i vanliga Färgglad.", () => showHome()],
   ["11", "⚙️", "Inställningar på övningen", "Tryck ⚙ på Flashcards, Flerval, Skrivförhör eller Memory i Öva. De är borta från Inställningar.", tstOpenPractice]
 ];
 function tstWhatsNew() {
