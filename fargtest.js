@@ -127,15 +127,16 @@ function tstOpenPractice() {
   view.querySelector("#btnHomePractice")?.click();
 }
 const TST_NEWS = [
-  ["1", "📥", "Alla importer → Smart import", "Mina kort och kortlekarna har en knapp: Lägg in material. Foto, PDF, text, boken och Topp 1000 finns där.", () => showMyCards()],
-  ["2", "🗂️", "Kategorier → kortlekar", "Kategorierna blir kortlekar med ett tryck under Kortlekar – med säkerhetskopia först, och det går att ångra.", () => showKortlekar(showHome)],
+  ["🆕", "🗂️", "Alla mina kort och Smart import", "”Lägga till ord” har blivit två knappar. Alla mina kort har Mina ord överst och kortlekarna under – korten blandas aldrig, och sökrutan letar i allt.", () => showKortlekar(showHome)],
+  ["1", "📥", "Alla importer → Smart import", "Mina ord och kortlekarna har en knapp: Lägg in material. Foto, PDF, text, boken och Topp 1000 finns där.", () => showMyCards()],
+  ["2", "🗂️", "Kategorier → kortlekar", "Kategorierna blir kortlekar med ett tryck under Alla mina kort – med säkerhetskopia först, och det går att ångra.", () => showKortlekar(showHome)],
   ["3", "🧩", "Öva i fyra grupper", "Kort, Skriva, Prata och lyssna, Läsa. Svårt läge är ett val i Flashcards och Lyssna ett val i Skrivförhör.", tstOpenPractice],
   ["4", "🎤", "Ett Uttal", "Bara Uttalsträning finns kvar – den gamla Uttal-övningen var redan ersatt, nu säger märket det också.", tstOpenPractice],
   ["6", "🔴", "Svåra ord", "Överst i Öva: snabbrunda, öva alla, gör en kortlek eller se listan – allt om dina svåraste ord på ett ställe.", tstOpenPractice],
   ["7", "📷", "Fota och översätt i Smart import", "Knappen på startsidan är borta – den finns som en ruta i Smart import.", () => { if (typeof showInbox === "function") showInbox(true); }],
-  ["8", "⋯", "Verktygen i Mina kort", "Markera, dubletter, städa, provkoll och papperskorgen ligger under ⋯ bredvid sökrutan.", () => showMyCards()],
+  ["8", "⋯", "Verktygen i Mina ord", "Markera, dubletter, städa, provkoll och papperskorgen ligger under ⋯ bredvid sökrutan.", () => showMyCards()],
   ["9", "📈", "Framsteg", "Nivå, dagsmål, streak, plugg-tid och märken i ett kort överst. Veckoligan har en egen knapp under Öva.", () => fgOpen("tprogress")],
-  ["✂️", "🧭", "Inga dubbla genvägar", "Startsidan har bara Framsteg, Öva, Lägga till ord och Kalender (med provplaneringen). Provläge, Svåra ord och spelen finns i Öva; inställningar, tema och byt ämne nås från ⚙ och ☰.", () => showHome()],
+  ["✂️", "🧭", "Inga dubbla genvägar", "Startsidan har bara Framsteg, Öva, Alla mina kort, Smart import och Kalender (med provplaneringen). Provläge, Svåra ord och spelen finns i Öva; inställningar, tema och byt ämne nås från ⚙ och ☰.", () => showHome()],
   ["⭐", "🚫", "Inga stjärnor", "Stjärnmarkeringarna och Dina favoriter är borta i testet. Dina favoriter finns kvar i vanliga Färgglad.", () => showHome()],
   ["11", "⚙️", "Inställningar på övningen", "Tryck ⚙ på Flashcards, Flerval, Skrivförhör eller Memory i Öva. De är borta från Inställningar.", tstOpenPractice]
 ];
@@ -228,9 +229,9 @@ function tstTiles() {
   top.append(el("b", "", last ? last.es : (isLanguage() ? "hola" : "Begrepp")), el("span", "tst-fan-line"), el("small", "", last ? last.sv : (isLanguage() ? "hej" : "förklaring")));
   fan.append(top);
   const plus = el("span", "tst-plus", "+"); plus.setAttribute("aria-hidden", "true");
-  w.append(fan, plus, el("b", "tst-tile-n", "Lägga till ord"),
+  w.append(fan, plus, el("b", "tst-tile-n", tstLive() ? "Alla mina kort" : "Lägga till ord"),
     el("small", "tst-tile-s", `${cards.length} kort` + (nDecks ? ` · ${nDecks} ${nDecks === 1 ? "kortlek" : "kortlekar"}` : "")));
-  w.onclick = () => { tstSfx("tap"); fgOpen("words"); };
+  w.onclick = () => { tstSfx("tap"); if (tstLive()) showKortlekar(showHome); else fgOpen("words"); };
   // Kalendern: en rivkalender med dagens datum och nästa prov
   const k = el("button", "tst-tile tst-cal"); k.type = "button";
   const now = new Date();
@@ -244,7 +245,19 @@ function tstTiles() {
   k.append(pad, chip, el("b", "tst-tile-n", "Kalender"));
   k.setAttribute("aria-label", `Kalender – ${chip.textContent}`);
   k.onclick = () => { tstSfx("tap"); if (typeof showCalendar === "function") showCalendar(); };
-  grid.append(w, k);
+  if (!tstLive() || typeof showInbox !== "function") { grid.append(w, k); return grid; }
+  // Alla mina kort + Smart import, och kalendern som en bred rad under
+  plus.remove();
+  const s = el("button", "tst-tile tst-smart"); s.type = "button";
+  const orb = el("span", "tst-orb"); orb.setAttribute("aria-hidden", "true");
+  orb.append(ibPortalEl("ib-portal sm"), ...["📷", "📄", "🔗", "✍️"].map((x, i) => el("i", "o" + (i + 1), x)));
+  const wait = el("small", "tst-tile-s", "Foto, PDF, text, länk eller skriv själv");
+  s.append(orb, el("b", "tst-tile-n", "Smart import"), wait);
+  s.onclick = () => { tstSfx("tap"); tstOpenInbox(showHome); };
+  if (typeof ibKorgLoad === "function") ibKorgLoad().then(() => { const n = IB.items.length; if (n && wait.isConnected) wait.textContent = `🧺 ${n} ${n === 1 ? "sak" : "saker"} väntar i korgen`; }).catch(() => {});
+  k.classList.add("wide");
+  const kt = el("span", "tst-cal-tx"); kt.append(k.querySelector(".tst-tile-n"), chip); k.append(kt, el("span", "tst-cal-go", "›"));
+  grid.append(w, s, k);
   return grid;
 }
 // Veckoligan som en knapp på startsidan (samma utseende som på klassiska startsidan)
@@ -950,9 +963,137 @@ function tstConvertAsk(plan) {
     body.append(row);
   } });
 }
+// =====================================================================
+//  Alla mina kort: Mina ord överst (allt du lagt in), kortlekarna under. Korten blandas aldrig:
+//  kort som bara finns i en lek syns inte i Mina ord, och ord som också ligger i en lek får lekens färg.
+// =====================================================================
+const tstReady = c => c.sv && c.es, tstKey = c => `${c.sv}|${c.es}`.toLowerCase().replace(/\s+/g, " ").trim();
+// Kort som bara finns i en kortlek (inte i Mina ord)
+function tstOnlyInDecks() {
+  const ids = new Set(cards.map(c => c.id)), texts = new Set(cards.map(tstKey));
+  return klCards().filter(k => !(k.src && ids.has(k.src)) && !texts.has(tstKey(k)));
+}
+function tstGoAll() { showKortlekar(showHome); }
+function tstAllPage() {
+  const sec = view.querySelector("section.kl"), hero = view.querySelector("#klHero"), grid = view.querySelector("#klGrid");
+  if (!sec || !hero || sec.classList.contains("tst-all")) return;
+  sec.classList.add("tst-all");
+  titleEl.textContent = "Alla mina kort"; goBack = showHome;
+  // Sökning i allt
+  const box = el("label", "search-box tst-allsearch"); box.append(el("span", "", "🔍"));
+  const inp = el("input"); inp.type = "search"; inp.placeholder = "Sök i Mina ord och alla kortlekar…"; inp.autocomplete = "off"; inp.spellcheck = false; inp.setAttribute("aria-label", "Sök i alla kort");
+  box.append(inp);
+  const hits = el("div", "tst-hits"), body = el("div", "tst-allbody");
+  // Mina ord: den stora leken överst
+  const usable = cards.filter(tstReady), done = usable.filter(c => (c.box || 0) >= MAX_BOX).length, known = usable.filter(c => (c.box || 0) >= KNOWN_BOX).length;
+  const mine = klPaint(el("div", "tst-mine"), cfgColor(cfg()));
+  const open = el("button", "tst-mine-open"); open.type = "button";
+  const tx = el("span", "tst-mine-tx");
+  tx.append(el("small", "tst-mine-lab", "ALLT DU LAGT IN"), el("b", "", "Mina ord"), el("small", "", cards.length ? `${cards.length} kort · ${known} kan du` : "Inga kort än – tryck för att skriva in det första"));
+  open.append(el("span", "tst-mine-stack"), tx, klRing(usable.length ? Math.round(100 * done / usable.length) : 0, "big"));
+  open.setAttribute("aria-label", `Öppna Mina ord, ${cards.length} kort`);
+  open.onclick = () => { tstSfx("tap"); showMyCards(); };
+  const acts = el("div", "tst-mine-acts");
+  const act = (ic, txt, fn) => { const b = el("button", ""); b.type = "button"; b.append(klIconEl(ic), el("span", "", txt)); b.onclick = () => { tstSfx("tap"); fn(); }; acts.append(b); return b; };
+  act("play", "Öva", () => { if (!usable.length) { toast("Lägg till kort först"); showMyCards(); return; } showPracticeMenu({ ...myCardsDeck(usable), back: tstGoAll }); });
+  act("plus", "Nytt kort", () => { showMyCards(); setTimeout(() => view.querySelector("#inSv")?.focus(), 60); });
+  mine.append(open, acts);
+  const head = el("div", "tst-allhead"), nD = klDecks().filter(d => !d.parent).length;
+  head.append(el("h3", "", "🗂️ Kortlekar"), el("small", "", nD ? `${nD} ${nD === 1 ? "lek" : "lekar"} · egna kort, skilda från Mina ord` : "Samla kort till ett kapitel eller ett prov"));
+  hero.replaceWith(box); box.after(hits, mine, head);
+  // Sökträffarna delas upp efter var kortet ligger
+  const others = () => [...sec.children].filter(x => x !== box && x !== hits);
+  const draw = () => {
+    const q = searchNorm(inp.value); others().forEach(x => x.classList.toggle("tst-off", !!q)); hits.replaceChildren();
+    if (!q) return;
+    const hit = c => searchNorm(`${c.sv || ""} ${c.es || ""}`).includes(q);
+    const group = (name, color, list, go) => {
+      if (!list.length) return 0;
+      const g = klPaint(el("section", "tst-hitg"), color), h = el("button", "tst-hitg-h"); h.type = "button";
+      h.append(el("i"), el("b", "", name), el("small", "", `${list.length} ${list.length === 1 ? "träff" : "träffar"}`), el("span", "", "Öppna ›")); h.onclick = () => go(null); g.append(h);
+      list.slice(0, 8).forEach(c => { const b = el("button", "tst-hit"); b.type = "button"; const s1 = el("span", "sv", c.sv || "—"), s2 = el("span", "es", c.es || "—"); b.append(s1, s2); try { markMatches(s1, q); markMatches(s2, q); } catch { /* bara utseende */ } b.onclick = () => go(c); g.append(b); });
+      if (list.length > 8) g.append(el("small", "tst-hit-more", `+ ${list.length - 8} till`));
+      hits.append(g); return list.length;
+    };
+    const word = inp.value.trim();
+    let n = group("I Mina ord", cfgColor(cfg()), cards.filter(hit), () => { listSearch = word; listFilter = "all"; showMyCards(); });
+    const kl = klCards();
+    for (const d of klDecks()) n += group(`I ${d.name}`, d.color, kl.filter(k => k.deck === d.id && hit(k)), c => { showKortlek(d.id); if (c) setTimeout(() => { const li = view.querySelector(`.kd-card[data-kid="${c.id}"]`); if (li) { li.scrollIntoView({ block: "center" }); playClass(li, "tst-found"); } }, 80); });
+    if (!n) hits.append(el("p", "tst-nohit", `Inga kort innehåller ”${word}” – varken i Mina ord eller i en kortlek.`));
+  };
+  inp.oninput = draw;
+}
+// Mina ord: tillbaka till Alla mina kort, prickar i lekarnas färger och en rad om korten som bara finns i lekar
+function tstMineView() {
+  if (klPick) return;
+  if (titleEl.textContent !== "Mina ord") titleEl.textContent = "Mina ord";
+  goBack = tstGoAll;
+  const sec = view.querySelector("section.mycards");
+  if (!sec || sec.querySelector(".tst-crumb")) return;
+  const b = el("button", "tst-crumb", "‹ Alla mina kort"); b.type = "button"; b.onclick = () => { tstSfx("tap"); tstGoAll(); };
+  sec.prepend(b); tstMineMarks();
+}
+function tstMineMarks() {
+  const ul = view.querySelector("section.mycards #cardList");
+  if (!ul || !tstLive()) return;
+  const by = new Map(), decks = new Map(klDecks().map(d => [d.id, d]));
+  for (const k of klCards()) { const d = decks.get(k.deck); if (!k.src || !d) continue; if (!by.has(k.src)) by.set(k.src, new Map()); by.get(k.src).set(d.id, d); }
+  const list = filteredCards();
+  [...ul.children].forEach((li, i) => {
+    const c = list[i], ds = c && by.get(c.id); if (!ds || li.querySelector(".tst-dots")) return;
+    const s = el("span", "tst-dots"), names = [...ds.values()].map(d => d.name).join(", "); s.title = "Finns också i " + names; s.setAttribute("aria-label", s.title);
+    [...ds.values()].slice(0, 4).forEach(d => { const q = el("i"); q.style.background = d.color; s.append(q); });
+    (li.querySelector(".cols") || li).append(s);
+  });
+  ul.parentElement.querySelector(".tst-onlydecks")?.remove();
+  const n = tstOnlyInDecks().length;
+  if (n && !klPick) { const b = el("button", "tst-onlydecks", `+ ${n} ${n === 1 ? "kort finns" : "kort finns"} bara i dina kortlekar ›`); b.type = "button"; b.onclick = tstGoAll; ul.after(b); }
+}
+{
+  const real = renderCardList;
+  renderCardList = function () { const x = real.apply(this, arguments); if (tstLive()) tstMineMarks(); return x; };
+  // Ta bort ur en lek: bara därifrån eller överallt?
+  const realList = drawKlCardList;
+  drawKlCardList = function (id) {
+    const x = realList.apply(this, arguments); if (!tstLive()) return x;
+    const own = klDeckCards(id, false).sort((a, b) => (b.added || 0) - (a.added || 0));
+    view.querySelectorAll("#kdCards .kd-card").forEach((li, i) => {
+      const c = own[i]; if (!c) return; li.dataset.kid = c.id;
+      const mine = c.src && cards.find(q => q.id === c.src), del = li.querySelector(".kd-del"); if (!mine || !del) return;
+      const only = del.onclick; del.title = "Ta bort kortet";
+      del.onclick = () => tstSheet({ icon: "🗑", title: `Ta bort ”${c.sv || c.es}”?`, cls: "tst-delsheet", done: null, build: (body, close) => {
+        const others = klCards().filter(k => k.src === c.src).length - 1;
+        const opt = (cls, name, sub, fn) => { const b = el("button", "tst-delopt " + cls); b.type = "button"; b.append(el("b", "", name), el("small", "", sub)); b.onclick = () => { close(); fn(); }; body.append(b); };
+        opt("", "Bara ur den här leken", "Kortet finns kvar i Mina ord", () => only());
+        opt("all", "Överallt", `Tas bort ur Mina ord${others > 0 ? ` och ${others + 1} kortlekar` : " och leken"}. Hamnar i papperskorgen.`, () => {
+          const kl = klCards(), gone = kl.filter(k => k.src === c.src), redraw = () => { if (currentView === "kl-deck") { drawKlCardList(id); refreshKlHero(id); } };
+          saveKlCards(kl.filter(k => k.src !== c.src)); trashCards([mine]); redraw();
+          undoSnack(`🗑 ”${c.sv || c.es}” är borttaget överallt`, () => { restoreFromTrash([mine.id]); const now = klCards(), have = new Set(now.map(k => k.id)); saveKlCards([...now, ...gone.filter(k => !have.has(k.id))]); redraw(); });
+        });
+      } });
+    });
+    return x;
+  };
+}
+// I testet heter samlingen Mina ord (sidan heter Alla mina kort) – byt namnet även i övriga texter
+{
+  const fix = s => (typeof s === "string" && s.includes("Mina kort") && tstLive() ? s.replaceAll("Mina kort", "Mina ord") : s);
+  const realEl = el, realToast = toast;
+  el = function (tag, cls, text) { return text === undefined ? realEl(tag, cls) : realEl(tag, cls, fix(text)); };
+  toast = function (text, ...a) { return realToast(fix(text), ...a); };
+}
+function tstNames() {
+  if (!tstLive()) return;
+  if (titleEl.textContent.includes("Mina kort")) titleEl.textContent = titleEl.textContent.replaceAll("Mina kort", "Mina ord");
+  const w = document.createTreeWalker(view, NodeFilter.SHOW_TEXT);
+  for (let n = w.nextNode(); n; n = w.nextNode()) if (n.data.includes("Mina kort")) n.data = n.data.replaceAll("Mina kort", "Mina ord");
+}
+function tstKlDeckView() { view.querySelectorAll("#kdCrumbs button:first-child span:last-child").forEach(s => { if (s.textContent === "Kortlekar") s.textContent = "Alla mina kort"; }); }
+
 function tstKortlekar() {
   if (!tstLive()) return;
-  const sec = view.querySelector("section.kl"), hero = view.querySelector("#klHero");
+  tstAllPage();
+  const sec = view.querySelector("section.kl"), hero = view.querySelector(".tst-allhead");
   if (!sec || !hero || sec.querySelector(".tst-conv")) return;
   const plan = tstCatPlan(), rec = tstConv();
   if (!plan.list.length && !rec) return;
@@ -975,7 +1116,7 @@ function tstKortlekar() {
   if (rec) {
     const undo = el("button", "tst-conv-undo", "↩️ Ångra"); undo.type = "button";
     undo.onclick = async () => {
-      const ok = await confirmDialog({ icon: "↩️", title: "Ångra kortlekarna från kategorierna?", text: "Korten som kopierades tas bort ur kortlekarna. Kategorierna och Mina kort är kvar som förut.", ok: "Ångra", cancel: "Behåll" });
+      const ok = await confirmDialog({ icon: "↩️", title: "Ångra kortlekarna från kategorierna?", text: "Korten som kopierades tas bort ur kortlekarna. Kategorierna och Mina ord är kvar som förut.", ok: "Ångra", cancel: "Behåll" });
       if (!ok) return;
       const r = tstUndoConvert();
       toast(r.kept ? `↩️ Ångrat – ${r.kept} ${r.kept === 1 ? "kortlek finns" : "kortlekar finns"} kvar eftersom du har lagt in egna kort` : "↩️ Ångrat – kortlekarna från kategorierna är borttagna");
@@ -998,6 +1139,7 @@ function tstMyCards() {
   const sec = view.querySelector("section.mycards");
   if (!sec || sec.classList.contains("tst-on")) return;
   sec.classList.add("tst-on");
+  tstMineView();
   // 2: inga kategorier här – alla kort visas, och nya kort hamnar utan kategori
   if (listCat !== "all") { listCat = "all"; renderCardList(); }
   const plan = tstCatPlan();
@@ -1006,7 +1148,7 @@ function tstMyCards() {
     const t = el("span", "tst-cathint-tx");
     t.append(el("b", "", "📁 Kategorierna blir kortlekar"), el("small", "", `${plan.todo} kort i ${plan.list.length} ${plan.list.length === 1 ? "kategori" : "kategorier"} – tryck för att göra om dem`));
     h.append(t, el("span", "tst-cathint-go", "›"));
-    h.onclick = () => showKortlekar(showMyCards);
+    h.onclick = tstGoAll;
     (sec.querySelector(".cat-bar") || sec.firstChild)?.before(h);
   }
   // 1: en knapp för allt material (Foto, Läroboken och Importera text göms)
@@ -1189,9 +1331,12 @@ function tstSheet({ icon, title, cls = "", build, done = "Klar", onClose }) {
     if (name !== "inbox" && name !== "snap") { tstIbDeck = null; tstIbBack = null; }
     if (name !== "kl-import") tstKlId = null;
     tstMoreClose();
+    titleEl.classList.toggle("tst-longt", name === "kl" && tstLive());
     if (!tstOn()) return;
     if (name === "mycards") setTimeout(tstMyCards, 0);
     if (name === "kl") setTimeout(tstKortlekar, 0);
+    if (name === "kl-deck") setTimeout(tstKlDeckView, 0);
+    setTimeout(tstNames, 0);
     if (name === "kl-import") setTimeout(tstKlImport, 0);
     if (name === "settings") setTimeout(tstSettings, 0);
     if (name === "inbox") setTimeout(tstInbox, 0);
