@@ -1185,10 +1185,10 @@ function gxCreate(ctx0, mode0, opts = {}) {
     } else if (down) {
       const dx = e.clientX - down.x, dy = e.clientY - down.y;
       if (Math.hypot(dx, dy) > 6) down.moved = true;
-      cam.yaw = down.yaw + dx * 0.0085;
-      if (root.classList.contains("fs") || e.pointerType === "mouse") cam.pitch = gxClamp(down.pitch + dy * 0.0065, -1.4, 1.4);
+      cam.yaw = down.yaw - dx * 0.0085;   // kartan följer fingret/musen
+      if (root.classList.contains("fs") || e.pointerType === "mouse") cam.pitch = gxClamp(down.pitch - dy * 0.0065, -1.4, 1.4);
       const now = performance.now();
-      if (now - down.lt > 0) { yawVel = (e.clientX - down.lx) * 0.0085 / Math.max(1, (now - down.lt) / 16.7); down.lx = e.clientX; down.lt = now; }
+      if (now - down.lt > 0) { yawVel = -(e.clientX - down.lx) * 0.0085 / Math.max(1, (now - down.lt) / 16.7); down.lx = e.clientX; down.lt = now; }
     }
     kick();
   });
