@@ -9653,3 +9653,4 @@ html[data-theme="dark"] .tst-more { color: #c5bdff; }
   .tst-banner-ic, .tsh-pulse, .tst-imp-ic svg, .tst-pmg, .tst-news-row, .tsh-w, .tsh-act, .tst-ptile, .tst-menu-it { animation: none !important; }
 }
 html.lite .tsh-pulse, html.lite .tst-imp-ic svg, html.lite .tst-banner-ic { animation: none; }
+.fg-wrap .lg-home.tst-liga { margin: 0; animation: popIn .3s .08s both; }

@@ -67,6 +67,7 @@ fgFavs = function () {
 
 const tstRealMain = fgDrawMain;
 fgDrawMain = function (wrap) {
+  tstLigaFavFix();
   tstFavHide = !tstOn();
   try { tstRealMain(wrap); } finally { tstFavHide = false; }
   const home = view.querySelector("section.home");
@@ -75,6 +76,9 @@ fgDrawMain = function (wrap) {
   // 9: ett Framsteg-kort i stället för etiketterna Nivå, Dagsmål och Dagar i rad
   const chips = wrap.querySelector(".fg-chips"), card = tstProgressCard();
   if (chips) chips.replaceWith(card); else wrap.prepend(card);
+  // Veckoligan: en egen knapp under Öva (tills vi vet var den ska vara)
+  const liga = tstLigaBtn();
+  if (liga) wrap.querySelector(".fg-ova")?.after(liga);
   // Valen: Lägga till ord, Kalender och Andra funktioner (inga dubbletter)
   let words = null;
   wrap.querySelectorAll(".fg-choice").forEach(b => {
@@ -136,7 +140,7 @@ const TST_NEWS = [
   ["6", "🔴", "Svåra ord", "Överst i Öva: snabbrunda, öva alla, gör en kortlek eller se listan – allt om dina svåraste ord på ett ställe.", tstOpenPractice],
   ["7", "📷", "Fota och översätt i Smart import", "Knappen på startsidan är borta – den finns som en ruta i Smart import.", () => { if (typeof showInbox === "function") showInbox(true); }],
   ["8", "⋯", "Verktygen i Mina kort", "Markera, dubletter, städa, provkoll och papperskorgen ligger under ⋯ bredvid sökrutan.", () => showMyCards()],
-  ["9", "📈", "Framsteg", "Nivå, dagsmål, streak, plugg-tid, märken och ligan i ett kort överst.", () => fgOpen("tprogress")],
+  ["9", "📈", "Framsteg", "Nivå, dagsmål, streak, plugg-tid och märken i ett kort överst. Veckoligan har en egen knapp under Öva.", () => fgOpen("tprogress")],
   ["✂️", "🧭", "Inga dubbla genvägar", "Startsidan har bara Framsteg, Öva, Lägga till ord och Kalender (med provplaneringen). Provläge, Svåra ord och spelen finns i Öva; inställningar, tema och byt ämne nås från ⚙ och ☰.", () => showHome()],
   ["11", "⚙️", "Inställningar på övningen", "Tryck ⚙ på Flashcards, Flerval, Skrivförhör eller Memory i Öva. De är borta från Inställningar.", tstOpenPractice]
 ];
@@ -218,6 +222,39 @@ function tstProgressCard() {
   b.onclick = () => { tstSfx("tap"); fgOpen("tprogress"); };
   return b;
 }
+// Veckoligan som en knapp på startsidan (samma utseende som på klassiska startsidan)
+function tstLigaBtn() {
+  if (typeof lgState !== "function" || typeof showLeague !== "function") return null;
+  try {
+    const st = lgState(), tb = lgTable(st), d = LG_DIVS[st.div], z = lgZone(tb.rank, st.div);
+    const b = el("button", "lg-home tst-liga" + (z ? " z-" + z : "") + (st.div === LG_LAST ? " cosmic" : ""));
+    b.type = "button";
+    b.style.setProperty("--c1", d.c1); b.style.setProperty("--c2", d.c2);
+    b.innerHTML = `<span class="lg-home-emb">${lgEmblem(st.div)}</span>
+      <span class="lg-home-tx"><b>${d.league}</b><small>${lgOrd(tb.rank)} plats · ${tb.me.xp} XP · ${lgLeftShort(st.week)} kvar</small></span>
+      ${z === "up" ? `<span class="lg-chip up">Upp!</span>` : z === "down" ? `<span class="lg-chip down">Farozon</span>` : ""}
+      ${st.seen ? "" : `<span class="lg-chip new">NY</span>`}<span class="lg-home-go" aria-hidden="true">›</span>`;
+    b.onclick = () => { tstSfx("tap"); showLeague(showHome); };
+    return b;
+  } catch (e) { console.warn("Veckoligan:", e); return null; }
+}
+// Ligans egen lgHome() tar bort första .lg-home på startsidan – låt den vara i fred och rita om vår knapp
+if (typeof lgHome === "function") {
+  const tstRealLgHome = lgHome;
+  lgHome = function () {
+    const mine = view.querySelector(".fg-wrap .tst-liga");
+    if (mine) mine.classList.remove("lg-home");
+    try { return tstRealLgHome.apply(this, arguments); }
+    finally { if (mine) { mine.classList.add("lg-home"); const fresh = tstOn() ? tstLigaBtn() : null; if (fresh && mine.isConnected) { fresh.style.animation = "none"; mine.replaceWith(fresh); } } }
+  };
+}
+// Veckoligan tas bort ur favoriterna en gång (den har en egen knapp i testet)
+function tstLigaFavFix() {
+  if (!tstOn() || load("app.tstLigaFav", 0)) return;
+  save("app.tstLigaFav", 1);
+  const f = tstRealFavs();
+  if (f.some(x => x.id === "fn:liga")) save("app.favs", f.filter(x => x.id !== "fn:liga"));
+}
 function tstProgressPanel(wrap, home) {
   goBack = fgClose;
   const head = el("div", "fg-phead");
@@ -246,15 +283,12 @@ function tstProgressPanel(wrap, home) {
   // Raderna
   const list = el("div", "fg-list");
   const unlocked = typeof unlockedAch === "function" ? Object.keys(unlockedAch()).length : 0;
-  let league = "";
-  try { if (typeof lgState === "function") { const st = lgState(), tb = lgTable(st); league = `${LG_DIVS[st.div].league} · ${lgOrd(tb.rank)} plats · ${tb.me.xp} XP`; } } catch { /* ligan finns inte */ }
   const rows = [
     { icon: "🎯", name: "Dagsmål", c: "#2f9e44", d: `${Math.min(N.n, N.goal)} av ${N.goal} kort idag – tryck för att ändra`, run: () => { view.querySelector("#btnGoal")?.click(); fgRender(); } },
     typeof dailyOpen === "function" && { icon: "🔥", name: "Dagliga belöningar", c: "#e8590c", dot: N.claim,
       d: N.claim ? `${N.streak} ${N.streak === 1 ? "dag" : "dagar"} i rad · en belöning väntar!` : `${N.streak} ${N.streak === 1 ? "dag" : "dagar"} i rad – öva varje dag för belöningar`, run: () => dailyOpen() },
     { fn: "time", d: `${tstDur(N.sec)} idag – tryck för diagrammet` },
     { fn: "ach", d: `${unlocked} av ${typeof ACHIEVEMENTS !== "undefined" ? ACHIEVEMENTS.length : "?"} märken · XP per dag` },
-    { fn: "liga", d: league || null }
   ].filter(Boolean);
   rows.forEach((r, i) => {
     const f = r.fn ? FG_FN[r.fn] : null;
