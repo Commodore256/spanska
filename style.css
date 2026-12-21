@@ -9594,7 +9594,7 @@ html[data-theme="dark"] .tst-news-go { color: #c5bdff; }
 .mycards.tst-on .cat-bar, .mycards.tst-on #catHint, .mycards.tst-on .cat-tag, .mycards.tst-on .edit-cat,
 .mycards.tst-on #btnPhoto, .mycards.tst-on #btnBook, .mycards.tst-on #btnImport,
 .mycards.tst-on #btnDupes, .mycards.tst-on #btnClean, .mycards.tst-on .pk-mini, .mycards.tst-on .sel-tools,
-.mycards.tst-on .sel-pick[aria-label^="Flytta"], .kli.tst-on #kliText, .kli.tst-on #kliPhoto, .home.tst-on #snapHome { display: none !important; }
+.mycards.tst-on .sel-pick[aria-label^="Flytta"], .mycards.tst-on .kl-hard, .home.tst-on .ib-home, .kli.tst-on #kliText, .kli.tst-on #kliPhoto, .home.tst-on #snapHome { display: none !important; }
 .home.tst-on .ib-home:has(+ .sn-home) { margin-bottom: 70px; }
 .kd-btn.tst-imp { width: 100%; margin: 0 0 12px; background: linear-gradient(115deg, #7048e8, #845ef7 45%, #12b886); box-shadow: 0 6px 0 #4c2fb0, 0 12px 22px rgba(112,72,232,.28); }
 .kli .kd-btn.tst-imp { margin: 0; }

@@ -46,9 +46,13 @@ Object.assign(FG_FN, {
   tprogress: { tst: true, name: "Framsteg", icon: "📈", c: "#0ca678", d: () => "Nivå, dagsmål, streak, plugg-tid, märken och ligan", show: () => tstOn(), run: () => fgOpen("tprogress") }
 });
 // Vad som flyttas mellan Färgglads fyra val i testet
-const TST_FN_ADD = { words: ["tsmart"], exam: ["thard"], other: ["tprogress"] };
-const TST_FN_DROP = { words: ["book"], play: ["chest"], other: ["ach", "time"] };   // boken → Smart import; kistor, märken och plugg-tid → Framsteg
-const TST_GROUP_D = { words: "Lägg in material, Mina kort och kortlekar", exam: "Svåra ord, kalender, provplan och provläge", other: "Framsteg, prylar, tema och inställningar" };
+// Inga genvägar till sådant som redan har en egen meny: Provläge, Svåra ord, Äventyr, Memory och Kasinot finns i Öva,
+// Provplaneringen i Kalendern, Provkoll i Mina kort (⋯) och Provläget, märken/plugg-tid/ligan i Framsteg, boken i Smart import.
+// "Plugga till prov" blir bara Kalender och "Spela och tävla" försvinner (allt i den fanns redan på andra ställen).
+const TST_FN_ADD = { words: ["tsmart"] };
+const TST_FN_DROP = { words: ["book"], other: ["ach", "time"] };
+const TST_GROUP_D = { words: "Lägg in material, Mina kort och kortlekar", other: "Prylar, ämne, tema och inställningar" };
+const TST_GROUP_HIDE = ["exam", "play"];
 function tstFns(id, fns) {
   const add = TST_FN_ADD[id] || [], drop = TST_FN_DROP[id] || [];
   return [...add, ...fns.filter(f => !drop.includes(f) && !add.includes(f))];
@@ -71,14 +75,25 @@ fgDrawMain = function (wrap) {
   // 9: ett Framsteg-kort i stället för etiketterna Nivå, Dagsmål och Dagar i rad
   const chips = wrap.querySelector(".fg-chips"), card = tstProgressCard();
   if (chips) chips.replaceWith(card); else wrap.prepend(card);
-  // 6: Svåra ord direkt under Öva
-  const hard = tstHardRow();
-  if (hard) wrap.querySelector(".fg-ova")?.after(hard);
-  // De fyra valen har delvis nytt innehåll
+  // Valen: Lägga till ord, Kalender och Andra funktioner (inga dubbletter)
+  let words = null;
   wrap.querySelectorAll(".fg-choice").forEach(b => {
     const g = FG_GROUPS.find(x => x.name === b.querySelector("b")?.textContent);
-    if (g && TST_GROUP_D[g.id]) b.querySelector("small").textContent = TST_GROUP_D[g.id];
+    if (!g) return;
+    if (TST_GROUP_HIDE.includes(g.id)) { b.closest(".fg-choice-w")?.remove(); return; }
+    if (TST_GROUP_D[g.id]) b.querySelector("small").textContent = TST_GROUP_D[g.id];
+    if (g.id === "words") words = b.closest(".fg-choice-w");
   });
+  if (words && typeof showCalendar === "function") {
+    const item = { id: "fn:kalender", name: "Kalender", icon: "📅" };
+    const card = el("div", "fg-choice-w");
+    const b = el("button", "fg-choice"); b.type = "button";
+    b.style.setProperty("--fc", "#f76707"); b.style.setProperty("--fs", "#b9470a"); b.style.setProperty("--i", 1);
+    b.innerHTML = `<span class="fg-ic" aria-hidden="true">📅</span><span class="fg-tx"><b>Kalender</b><small>Prov, uppgifter och provplanering</small></span>`;
+    b.onclick = () => showCalendar();
+    card.append(b, fgStar(item, () => fgRender()));
+    words.after(card);
+  }
   wrap.prepend(tstBanner());
 };
 const tstRealPanel = fgDrawPanel;
@@ -118,10 +133,11 @@ const TST_NEWS = [
   ["2", "🗂️", "Kategorier → kortlekar", "Kategorierna blir kortlekar med ett tryck under Kortlekar – med säkerhetskopia först, och det går att ångra.", () => showKortlekar(showHome)],
   ["3", "🧩", "Öva i fyra grupper", "Kort, Skriva, Prata och lyssna, Läsa. Svårt läge är ett val i Flashcards och Lyssna ett val i Skrivförhör.", tstOpenPractice],
   ["4", "🎤", "Ett Uttal", "Bara Uttalsträning finns kvar – den gamla Uttal-övningen var redan ersatt, nu säger märket det också.", tstOpenPractice],
-  ["6", "🔴", "Svåra ord", "Snabbrunda, öva alla, gör en kortlek eller se listan – allt om dina svåraste ord på ett ställe.", () => showTstHard(showHome)],
+  ["6", "🔴", "Svåra ord", "Överst i Öva: snabbrunda, öva alla, gör en kortlek eller se listan – allt om dina svåraste ord på ett ställe.", tstOpenPractice],
   ["7", "📷", "Fota och översätt i Smart import", "Knappen på startsidan är borta – den finns som en ruta i Smart import.", () => { if (typeof showInbox === "function") showInbox(true); }],
   ["8", "⋯", "Verktygen i Mina kort", "Markera, dubletter, städa, provkoll och papperskorgen ligger under ⋯ bredvid sökrutan.", () => showMyCards()],
-  ["9", "📈", "Framsteg", "Nivå, dagsmål, streak, plugg-tid, märken, ligan och kistor i ett kort överst.", () => fgOpen("tprogress")],
+  ["9", "📈", "Framsteg", "Nivå, dagsmål, streak, plugg-tid, märken och ligan i ett kort överst.", () => fgOpen("tprogress")],
+  ["✂️", "🧭", "Inga dubbla genvägar", "Varje sak finns på ett ställe: Öva, Kalender (med provplaneringen), Lägga till ord, Framsteg och Andra funktioner. Provläge, Svåra ord och spelen finns i Öva.", () => showHome()],
   ["11", "⚙️", "Inställningar på övningen", "Tryck ⚙ på Flashcards, Flerval, Skrivförhör eller Memory i Öva. De är borta från Inställningar.", tstOpenPractice]
 ];
 function tstWhatsNew() {
@@ -238,8 +254,7 @@ function tstProgressPanel(wrap, home) {
       d: N.claim ? `${N.streak} ${N.streak === 1 ? "dag" : "dagar"} i rad · en belöning väntar!` : `${N.streak} ${N.streak === 1 ? "dag" : "dagar"} i rad – öva varje dag för belöningar`, run: () => dailyOpen() },
     { fn: "time", d: `${tstDur(N.sec)} idag – tryck för diagrammet` },
     { fn: "ach", d: `${unlocked} av ${typeof ACHIEVEMENTS !== "undefined" ? ACHIEVEMENTS.length : "?"} märken · XP per dag` },
-    { fn: "liga", d: league || null },
-    { fn: "chest" }
+    { fn: "liga", d: league || null }
   ].filter(Boolean);
   rows.forEach((r, i) => {
     const f = r.fn ? FG_FN[r.fn] : null;
@@ -277,16 +292,6 @@ function tstHardDeck(list, name, back, extra = {}) {
   const ids = new Set(list.map(c => c.id));
   const mk = () => ({ ...myCardsDeck(cards.filter(c => ids.has(c.id) && c.sv && c.es)), name, back, refresh: mk, all: true, ...extra });
   return mk();
-}
-function tstHardRow() {
-  const n = tstHardCards().length;
-  if (!n) return null;
-  const b = el("button", "tst-hardrow"); b.type = "button";
-  const ic = el("span", "tst-hardrow-ic"); ic.innerHTML = TST_HARD_SVG;
-  const tx = el("span", "tst-hardrow-tx"); tx.append(el("b", "", "Svåra ord"), el("small", "", tstHardText(n)));
-  b.append(ic, tx, el("span", "tst-hardrow-n", String(n)));
-  b.onclick = () => { tstSfx("tap"); showTstHard(showHome); };
-  return b;
 }
 function showTstHard(back) {
   back = back || showHome;
@@ -843,17 +848,6 @@ function tstMyCards() {
   if (form && typeof showInbox === "function") {
     form.after(tstImportButton(FG_FN.tsmart.d(), () => tstOpenInbox(showMyCards)));
   }
-  // 6: "Svåraste orden"-knappen leder till Svåra ord
-  const n = tstHardCards().length;
-  const link = el("button", "kl-hard tst-hardlink" + (n ? "" : " empty")); link.type = "button";
-  link.append(el("span", "kl-hard-ic", "🔴"));
-  const lt = el("span", "kl-hard-tx");
-  lt.append(el("b", "", "Svåra ord"), el("small", "", n ? `${tstHardText(n)} – snabbrunda, öva eller gör en kortlek` : "Inga än – öva lite först, så samlas de svåra orden här"));
-  link.append(lt);
-  link.disabled = !n;
-  link.onclick = () => showTstHard(showMyCards);
-  const old = sec.querySelector(".kl-hard:not(.tst-hardlink)");
-  if (old) old.replaceWith(link); else sec.querySelector("#practiceInfo")?.after(link);
   // 8: verktygen under ⋯
   tstMore(sec);
 }
