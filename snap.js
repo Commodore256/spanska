@@ -1,6 +1,6 @@
 "use strict";
 // =====================================================================
-//  📷 Fota och översätt (beta) – en knapp längst ner på startsidan, under Smart import (bara språk)
+//  📷 Fota och översätt (beta) – en ruta i Smart import (bara språk)
 // =====================================================================
 // 1. Välj bild → hela bilden visas och de fyra vita kanterna dras in (snapCrop). Bara det innanför skickas till AI:n.
 // 2. Appen hittar textraderna själv i bilden (snapLines) och klipper ut dem som numrerade remsor. Workern (läget "snapLines")
@@ -11,21 +11,6 @@
 // Har workern inte läget "snapLines" används det gamla ("ocr" + snapShow: texten i en ruta).
 // =====================================================================
 let SN = null;   // { img (originalbilden), url, crop: {l,t,r,b} i andelar 0–1 }
-
-// Knappen på startsidan (läggs efter Smart import-knappen, se ibHomeIcon i inbox.js)
-function snapHomeBtn(home) {
-  home.querySelector("#snapHome")?.remove();
-  if (!isLanguage()) return;
-  const b = el("button", "ib-home sn-home"); b.id = "snapHome"; b.type = "button";
-  const ic = el("span", "sn-home-ic");
-  ic.innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>`;
-  const tx = el("span", "ib-home-tx");
-  tx.append(el("b", "", "Fota och översätt"), el("small", "", "Ta ett foto och tryck på orden"));
-  b.append(ic, tx, el("span", "ib-beta", "Beta"));
-  b.onclick = () => { playClass(b, "pop"); showSnap(); };
-  const after = home.querySelector("#ibHome");
-  if (after) after.after(b); else home.append(b);
-}
 
 function showSnap() {
   if (!isLanguage()) { toast("Fota och översätt finns för språk"); return; }

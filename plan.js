@@ -278,7 +278,7 @@ function showCalendar(selectKey) {
   $("#calNext").onclick = () => { calMonth.setMonth(calMonth.getMonth() + 1); drawMonth(1); };
   $("#calToday").onclick = () => { selected = todayKey(); calMonth = new Date(); calMonth.setDate(1); drawMonth(); drawDay(true); };
 
-  // Dagen du tryckt på: proven, uppgifterna och anteckningen den dagen
+  // Dagen du tryckt på: anteckningen (direkt under månaden), proven och uppgifterna den dagen
   let examOpen = false;
   function drawDay(scroll = false, editId = null) {
     const box = $("#calDay");
@@ -341,7 +341,9 @@ function showCalendar(selectKey) {
     const nsec = el("div", "cal-sec nt-day");
     const nhead = el("div", "cal-sec-head");
     const nstat = el("small", "cal-note-stat", "");
-    nhead.append(el("b", "cal-sec-h", "📝 Anteckning"), nstat);
+    const nd = keyToDate(selected), nh = el("b", "cal-sec-h", "📝 Anteckning");
+    nh.append(el("small", "cal-note-day", n === 0 ? "idag" : `${nd.getDate()} ${MONTHS_FULL[nd.getMonth()].toLowerCase()}`));
+    nhead.append(nh, nstat);
     const ta = el("textarea", "cal-note"); ta.maxLength = 4000; ta.rows = 3;
     ta.placeholder = "Skriv något om dagen… t.ex. vad läraren sa, vad du ska ta med eller hur det gick.";
     ta.value = calNoteGet(selected);
@@ -352,7 +354,7 @@ function showCalendar(selectKey) {
     ta.onblur = () => { if (nt) saveNote(); };
     ta.onkeydown = e => e.stopPropagation();
     nsec.append(nhead, ta);
-    box.append(nsec);
+    $("#calNote").replaceChildren(nsec);   // direkt under månaden
     setTimeout(grow, 0);
 
     // Lägg in ett prov (fälls ut när du trycker)
@@ -365,7 +367,7 @@ function showCalendar(selectKey) {
       openBtn.onclick = () => { examOpen = true; openBtn.classList.add("hidden"); form.classList.remove("hidden"); playClass(form, "pop-in"); form.querySelector("input")?.focus(); };
       box.append(openBtn, form);
     }
-    if (scroll) setTimeout(() => box.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+    if (scroll) setTimeout(() => $("#calNote")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
   }
 
   function examForm(ex) {

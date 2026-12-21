@@ -569,6 +569,7 @@ function ibDrawGrid() {
     b.style.setProperty("--a", s.a); b.style.setProperty("--b", s.b); b.style.setProperty("--sh", s.sh); b.style.setProperty("--i", i);
     const n = IB.items.filter(it => it.src === s.id).length;
     b.append(el("span", "ib-src-ic", s.icon), el("b", "", s.name), el("small", "", s.desc));
+    if (s.beta) b.append(el("span", "ib-src-beta", "BETA"));
     if (n) b.append(el("span", "ib-src-n", String(n)));
     // Utan AI går det inte alls. Offline (med AI) går det bra – det väntar i korgen tills du är online.
     const locked = s.ai && !aiEnabled(), wait = s.ai && !locked && !navigator.onLine;
@@ -1175,7 +1176,7 @@ function ibHomeIcon() {
   const home = view.querySelector("section.home");
   if (!home) return;
   home.querySelector("#ibHome")?.remove();
-  if (!ibOn()) { if (typeof snapHomeBtn === "function") snapHomeBtn(home); return; }
+  if (!ibOn()) return;
   const b = el("button", "ib-home"); b.id = "ibHome"; b.type = "button";
   b.append(ibPortalEl("ib-portal xs"));
   const sub = el("small", "", "Lägg in allt – appen gör resten");
@@ -1183,7 +1184,6 @@ function ibHomeIcon() {
   b.append(tx, el("span", "ib-beta", "Beta"));
   b.onclick = () => { playClass(b, "pop"); showInbox(); };
   home.append(b);
-  if (typeof snapHomeBtn === "function") snapHomeBtn(home);   // 📷 Fota och översätt (beta) direkt under
   // Har du saker i korgen (sparade sedan förra gången) syns det här
   ibKorgLoad().then(() => {
     if (!b.isConnected) return;

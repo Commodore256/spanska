@@ -821,8 +821,8 @@ if (typeof ibGuessName === "function") {
 // 7: Fota och översätt som en ruta i Smart import (i stället för en egen knapp på startsidan)
 if (typeof IB_SRC !== "undefined" && typeof IB_SHEET !== "undefined" && typeof showSnap === "function") {
   const at = IB_SRC.findIndex(s => s.id === "foto");
-  IB_SRC.splice(at + 1, 0, { id: "snap", icon: "🔎", name: "Fota och översätt", desc: "Tryck på ett ord i bilden och se vad det betyder", ai: true,
-    a: "#ffc078", b: "#fd7e14", sh: "#c2570c", show: () => tstOn() && isLanguage() });
+  IB_SRC.splice(at + 1, 0, { id: "snap", icon: "🔎", name: "Fota och översätt", desc: "Tryck på ett ord i bilden och se vad det betyder", ai: true, beta: true,
+    a: "#ffc078", b: "#fd7e14", sh: "#c2570c", show: () => isLanguage() });   // i alla teman
   IB_SHEET.snap = () => { showSnap(); goBack = () => showInbox(true); };
 }
 if (typeof showKlImport === "function") {
