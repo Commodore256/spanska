@@ -286,6 +286,16 @@ function confirmDialog({ title, text, ok = "Ja", cancel = "Avbryt", danger = fal
   });
 }
 function getGoal() { return Math.max(1, Math.min(500, Number(load("app.goal", 20)) || 20)); }
+// Dagsmålet är antingen kort ELLER minuter ("app.goalUnit"), aldrig båda
+function goalUnit() { return load("app.goalUnit", "kort") === "min" ? "min" : "kort"; }
+function getGoalMin() { return Math.max(1, Math.min(600, Number(load("app.goalMin", 15)) || 15)); }
+function goalInfo() {
+  if (goalUnit() !== "min") { const goal = getGoal(), n = todayCount(); return { unit: "kort", word: "kort", goal, n, done: n >= goal, left: Math.max(0, goal - n), frac: Math.min(1, n / goal), text: `${Math.min(n, goal)}/${goal}` }; }
+  const goal = getGoalMin(), sec = typeof studySecToday === "function" ? studySecToday() : (getDays()[todayKey()]?.t || 0), done = sec >= goal * 60;
+  const n = done ? Math.max(goal, Math.round(sec / 60)) : Math.min(goal - 1, Math.round(sec / 60));
+  return { unit: "min", word: "min", goal, n, done, left: Math.max(0, goal - n), frac: Math.min(1, sec / (goal * 60)), text: `${Math.min(n, goal)}/${goal} min` };
+}
+function goalLabel() { return goalUnit() === "min" ? `${getGoalMin()} min plugg` : `${getGoal()} kort`; }
 function todayCount() { return getDays()[todayKey()]?.n || 0; }
 function currentStreak() {
   const days = getDays(), d = new Date();
@@ -360,7 +370,7 @@ function awardPractice(key, ok, box, opt = {}) {
   if (ok && ["write", "mc", "listen", "speak", "verbs", "adv"].includes(mode)) d["m_" + mode] = (d["m_" + mode] || 0) + 1;
   addDayCfg(d, { xp: gained, n: 1, ms: mastered ? 1 : 0 });
   let goalReached = false;
-  if (!d.goalHit && d.n >= getGoal()) { d.goalHit = true; goalReached = true; }
+  if (!d.goalHit && goalUnit() === "kort" && d.n >= getGoal()) { d.goalHit = true; goalReached = true; }
   days[k] = d; save("app.days", days);
 
   // Totaler för märkena
@@ -883,7 +893,7 @@ function showXP(res, from) {
     setTimeout(() => burst({ x: innerWidth / 2, y: innerHeight / 3 }, ["⭐", "🌟", "✨", "🎊", "🎉"], 22), 300);
   }
   if (res.goalReached) {
-    toast(`🎯 Dagsmålet nått! ${getGoal()} kort idag`);
+    toast(`🎯 Dagsmålet nått! ${goalLabel()} idag`);
     setTimeout(() => burst({ x: innerWidth / 2, y: innerHeight / 3 }, ["🎯", "🔥", "✨", "🎉"], 18), 300);
   }
   announceAch(res.newAch);
@@ -1006,13 +1016,15 @@ function renderStatsPanel() {
   view.querySelector(".streak-chip").title = practicedToday
     ? "Du har övat idag – bra jobbat!" : (st ? "Öva idag för att hålla din streak vid liv!" : "Öva idag för att starta en streak!");
   // Dagsmål
-  const goal = getGoal(), n = todayCount(), arc = $("#goalArc"), C = 2 * Math.PI * 18;
-  $("#goalNum").textContent = `${Math.min(n, goal)}/${goal}`;
+  const goal = getGoal(), G = goalInfo(), arc = $("#goalArc"), C = 2 * Math.PI * 18;
+  $("#goalNum").textContent = G.text.replace(" min", "");
+  if (G.unit === "min") view.querySelector(".sp-goal-tx small").textContent = "minuter idag – tryck för att ändra";
   arc.style.strokeDasharray = C;
   arc.style.strokeDashoffset = C;
-  view.querySelector(".goal").classList.toggle("done", n >= goal);
-  requestAnimationFrame(() => requestAnimationFrame(() => { arc.style.strokeDashoffset = C * (1 - Math.min(1, n / goal)); }));
+  view.querySelector(".goal").classList.toggle("done", G.done);
+  requestAnimationFrame(() => requestAnimationFrame(() => { arc.style.strokeDashoffset = C * (1 - G.frac); }));
   $("#btnGoal").onclick = () => {
+    if (typeof goalDialog === "function" && goalDialog()) return;   // rutan med kort/minuter (fargtest.js)
     const v = prompt("Hur många kort vill du öva per dag?", String(goal));
     if (v === null) return;
     const num = Math.round(Number(v));
@@ -4452,11 +4464,13 @@ function showSettings() {
   dark.checked = currentTheme() === "dark";
   dark.onchange = () => setTheme(dark.checked ? "dark" : "light");
   const goalIn = $("#goalInput");
-  goalIn.value = getGoal();
+  const goalMinOn = goalUnit() === "min", goalNow = () => goalMinOn ? getGoalMin() : getGoal();
+  if (goalMinOn) goalIn.closest(".setting-row").querySelector("small").textContent = "Hur många minuter du vill plugga per dag";
+  goalIn.value = goalNow();
   goalIn.onchange = () => {
     const num = Math.round(Number(goalIn.value));
-    if (!num || num < 1 || num > 500) { goalIn.value = getGoal(); toast("Skriv ett tal mellan 1 och 500"); return; }
-    save("app.goal", num); toast(`🎯 Nytt dagsmål: ${num} kort`);
+    if (!num || num < 1 || num > 500) { goalIn.value = goalNow(); toast("Skriv ett tal mellan 1 och 500"); return; }
+    save(goalMinOn ? "app.goalMin" : "app.goal", num); toast(`🎯 Nytt dagsmål: ${goalLabel()}`);
   };
   const sr = $("#srToggle");
   sr.checked = srOn();

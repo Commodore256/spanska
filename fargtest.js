@@ -176,7 +176,7 @@ function tstNums() {
   const xp = getXP(), lvl = levelFromXP(xp), lo = xpForLevel(lvl), hi = xpForLevel(lvl + 1);
   return {
     xp, lvl, left: hi - xp, pct: Math.max(0, Math.min(100, Math.round(100 * (xp - lo) / Math.max(1, hi - lo)))),
-    goal: getGoal(), n: todayCount(), streak: currentStreak(),
+    G: goalInfo(), n: todayCount(), streak: currentStreak(),
     sec: typeof studySecToday === "function" ? studySecToday() : (getDays()[todayKey()]?.t || 0),
     claim: typeof drCanClaim === "function" && drCanClaim()
   };
@@ -193,7 +193,7 @@ function tstRing(cls, pct) {
 function tstProgressCard() {
   const N = tstNums();
   const b = el("button", "tst-prog"); b.type = "button";
-  b.setAttribute("aria-label", `Framsteg: nivå ${N.lvl}, ${Math.min(N.n, N.goal)} av ${N.goal} kort idag, ${N.streak} dagar i rad`);
+  b.setAttribute("aria-label", `Framsteg: nivå ${N.lvl}, dagsmål ${N.G.text}, ${N.streak} dagar i rad`);
   const top = el("span", "tst-prog-top");
   const ring = tstRing("tst-lvl", N.pct); ring.querySelector("b").textContent = N.lvl;
   const tx = el("span", "tst-prog-tx");
@@ -209,7 +209,7 @@ function tstProgressCard() {
     return s;
   };
   stats.append(
-    pill("tps-goal" + (N.n >= N.goal ? " done" : ""), N.n >= N.goal ? "✅" : "🎯", `${Math.min(N.n, N.goal)}/${N.goal}`, "kort idag"),
+    pill("tps-goal" + (N.G.done ? " done" : ""), N.G.done ? "✅" : "🎯", N.G.text.replace(" min", ""), `${N.G.word} idag`),
     pill("tps-fire" + (N.n ? "" : " cold"), TST_FLAME, String(N.streak), N.streak === 1 ? "dag i rad" : "dagar i rad"),
     pill("tps-time", "⏱️", tstDur(N.sec), "idag"));
   b.append(top, stats);
@@ -303,8 +303,64 @@ function tstLevelPath(N) {
   }).join("");
   const map = el("div", "tst-stig-map");
   map.innerHTML = `<svg viewBox="-10 -6 374 108" role="img" aria-label="Du är på nivå ${N.lvl} och har kommit ${N.pct} procent på väg mot nivå ${N.lvl + 1}">${TST_PATH.map(d => `<path class="tst-stig-bg" d="${d}"/>`).join("")}${seg}${dots}</svg>`;
-  box.append(head, map, el("small", "tst-stig-f", "Du är här. Rätt svar ger XP."));
+  const foot = el("div", "tst-stig-f"); foot.append(el("span", "", "Rätt svar ger XP"), el("span", "tst-stig-go", "XP-graf ›"));
+  box.append(head, map, foot);
   return box;
+}
+// Dagsmålet: kort ELLER minuter, med ett reglage. Returnerar false i de andra startsidorna när målet är kort (då används den gamla frågan).
+function goalDialog(force) {
+  if (!force && !tstOn() && goalUnit() !== "min") return false;
+  const U = { kort: { key: "app.goal", get: getGoal, max: 100, big: "kort", per: "kort om dagen" }, min: { key: "app.goalMin", get: getGoalMin, max: 120, big: "min", per: "minuter om dagen" } };
+  tstSheet({ icon: "🎯", title: "Dagsmål", cls: "tst-goal", onClose: () => { if (currentView === "home") showHome(); }, build: body => {
+    const seg = el("div", "tst-g-seg"); seg.setAttribute("role", "radiogroup"); seg.setAttribute("aria-label", "Vad målet räknas i");
+    const val = el("div", "tst-g-val"), num = el("b"), per = el("small"); val.append(num, per);
+    const rng = el("input", "tst-g-rng"); rng.type = "range"; rng.min = 5; rng.step = 5;
+    const scale = el("div", "tst-g-scale"), hi = el("span"); scale.append(el("span", "", "5"), hi);
+    const now = el("p", "tst-g-now");
+    const paint = v => {
+      num.textContent = v;
+      rng.style.setProperty("--p", Math.max(0, Math.min(100, 100 * (v - 5) / (rng.max - 5))) + "%");
+      const G = goalInfo();
+      now.textContent = G.done ? "✅ Du har redan nått det idag" : `Idag: ${G.n} av ${G.goal} ${G.word}`;
+    };
+    const draw = () => {
+      const id = goalUnit(), u = U[id], v = u.get();
+      seg.querySelectorAll("button").forEach(b => { const on = b.dataset.u === id; b.classList.toggle("on", on); b.setAttribute("aria-checked", String(on)); });
+      rng.max = Math.max(u.max, Math.ceil(v / 5) * 5); rng.value = v; rng.setAttribute("aria-label", `Mål: ${u.per}`);
+      hi.textContent = rng.max; per.textContent = u.per;
+      paint(v);
+    };
+    [["kort", "🃏", "Kort"], ["min", "⏱️", "Tid"]].forEach(([id, ic, name]) => {
+      const b = el("button", "", `${ic} ${name}`); b.type = "button"; b.dataset.u = id; b.setAttribute("role", "radio");
+      b.onclick = () => { if (goalUnit() === id) return; save("app.goalUnit", id); tstSfx("tap"); draw(); playClass(num, "pop"); };
+      seg.append(b);
+    });
+    rng.oninput = () => { const v = Number(rng.value); save(U[goalUnit()].key, v); rng.setAttribute("aria-valuetext", `${v} ${U[goalUnit()].per}`); paint(v); };
+    body.append(seg, val, rng, scale, now);
+    draw();
+  } });
+  return true;
+}
+// XP-grafen (låg förut bland märkena) öppnas från nivårutan
+function tstXpDialog() {
+  tstSheet({ icon: "📈", title: "Din XP", cls: "tst-xp", done: null, build: body => {
+    const card = document.getElementById("tpl-ach").content.querySelector(".ticker").cloneNode(true);
+    card.querySelectorAll("[id]").forEach(x => x.removeAttribute("id"));
+    body.append(card);
+    let range = load("app.chartRange", "30");
+    const chips = card.querySelectorAll(".tk-ranges .chip");
+    const draw = () => { chips.forEach(c => c.classList.toggle("active", c.dataset.range === String(range))); drawDayChart(card, range, TK_XP); };
+    chips.forEach(c => { c.onclick = () => { range = c.dataset.range; save("app.chartRange", range); draw(); }; });
+    requestAnimationFrame(draw);   // diagrammet behöver veta hur brett det är
+  } });
+}
+// Märken: bara siffrorna och märkena (graferna öppnas från nivårutan och plugg-tiden i Framsteg)
+if (typeof showAch === "function") {
+  const tstRealAch = showAch;
+  showAch = function () {
+    tstRealAch.apply(this, arguments);
+    if (tstLive() && currentView === "ach") view.querySelectorAll('.ticker[data-chart="xp"], #achTime').forEach(x => x.remove());
+  };
 }
 // Framsteg-sidan (prototyp H): rutor i olika storlekar. Rutor med kant nertill går att trycka på, platta rutor visar bara siffror.
 function tstProgressPanel(wrap, home) {
@@ -323,7 +379,7 @@ function tstProgressPanel(wrap, home) {
   };
   const pair = (big, small) => { const s = el("span", "tst-b-tx"); s.append(el("b", "", big), el("small", "", small)); return s; };
   // Nivån
-  tile("b-lvl").append(tstLevelPath(N));
+  tile("b-lvl", () => tstXpDialog(), `Nivå ${N.lvl}, ${N.left} XP till nivå ${N.lvl + 1}. Tryck för XP-grafen`).append(tstLevelPath(N));
   // Streaken
   const best = Math.max(t.bestStreak || 0, N.streak);
   const fire = tile("b-fire" + (N.n ? "" : " cold"));
@@ -332,10 +388,10 @@ function tstProgressPanel(wrap, home) {
   fire.append(num, el("span", "", N.streak === 1 ? "dag i rad" : "dagar i rad"), el("small", "", N.n || !N.streak ? `bästa: ${best}` : "Öva idag för att behålla den"));
   if (typeof countUp === "function") countUp(num, N.streak); else num.textContent = N.streak;
   // Dagsmålet
-  const n = Math.min(N.n, N.goal), done = N.n >= N.goal;
-  const goal = tile("b-goal" + (done ? " is-full" : ""), () => { view.querySelector("#btnGoal")?.click(); fgRender(); }, `Dagsmål: ${n} av ${N.goal} kort idag. Tryck för att ändra målet`);
-  const gt = el("span", "tst-b-row"); gt.append(el("b", "", "Dagsmål"), el("b", "", `${n}/${N.goal}`));
-  const bar = el("span", "tst-b-bar"), fill = el("i"); bar.append(fill); fill.style.width = Math.round(100 * n / Math.max(1, N.goal)) + "%";
+  const G = N.G, done = G.done;
+  const goal = tile("b-goal" + (done ? " is-full" : ""), () => goalDialog(true), `Dagsmål: ${G.text} idag. Tryck för att ändra målet`);
+  const gt = el("span", "tst-b-row"); gt.append(el("b", "", "Dagsmål"), el("b", "", G.text));
+  const bar = el("span", "tst-b-bar"), fill = el("i"); bar.append(fill); fill.style.width = Math.round(100 * G.frac) + "%";
   goal.append(gt, bar, el("small", "", done ? "Klart för idag!" : "tryck för att ändra"));
   // Belöningen
   if (typeof dailyOpen === "function") {

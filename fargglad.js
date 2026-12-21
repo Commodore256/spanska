@@ -199,7 +199,7 @@ window.addEventListener("pointerdown", e => { if (e.target.closest?.(".fg-chest"
 function fgDrawMain(wrap) {
   // Små etiketter: nivå, dagsmål och dagar i rad
   const chips = el("div", "fg-chips");
-  const lvl = levelFromXP(getXP()), goal = getGoal(), n = todayCount(), st = currentStreak();
+  const lvl = levelFromXP(getXP()), G = goalInfo(), n = todayCount(), st = currentStreak();
   const chip = (cls, txt, fn, label) => { const b = el("button", "fg-chip " + cls, txt); b.type = "button"; b.title = label; b.onclick = fn; return b; };
   // Streaken: en låga, och tryck öppnar dagliga belöningar (samma meny som streak-rutan på klassiska startsidan)
   const fire = chip("fgc-fire" + (n ? "" : " cold"), "", () => (typeof dailyOpen === "function" ? dailyOpen() : showAch()), "Dagar i rad – tryck för dagliga belöningar");
@@ -210,7 +210,7 @@ function fgDrawMain(wrap) {
   if (typeof drCanClaim === "function" && drCanClaim()) { fire.classList.add("ready"); fire.append(el("span", "fg-dot")); }
   chips.append(
     chip("fgc-lvl", `Nivå ${lvl}`, () => showAch(), "Nivå och märken"),
-    chip("fgc-goal" + (n >= goal ? " done" : ""), `${Math.min(n, goal)}/${goal} idag`, () => view.querySelector("#btnGoal")?.click(), "Dagsmål – tryck för att ändra"),
+    chip("fgc-goal" + (G.done ? " done" : ""), `${G.text} idag`, () => view.querySelector("#btnGoal")?.click(), "Dagsmål – tryck för att ändra"),
     fire);
   wrap.append(chips);
   // Den stora Öva-knappen

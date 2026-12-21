@@ -351,7 +351,7 @@ function showMathMap(opts = {}) {
   q("#advLevel").textContent = lvl;
   q("#advXP").textContent = xp;
   q("#advXPBar").style.width = Math.round(100 * (xp - lo) / (hi - lo)) + "%";
-  q("#advGoal").textContent = `${Math.min(todayCount(), getGoal())}/${getGoal()}`;
+  q("#advGoal").textContent = goalInfo().text;
   if (typeof getCoins === "function") q("#advCoins").textContent = getCoins();
   const list = mathChapters(), chips = q("#mmChapters"), head = q("#mmHead"), path = q("#advPath");
   if (!list.length) { chips.classList.add("hidden"); path.append(mathWelcome()); return; }

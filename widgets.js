@@ -73,14 +73,14 @@ function wgRing(r, frac, cls) {
 const WG_FLAME = `<svg class="wg-flame" viewBox="0 0 40 52" aria-hidden="true"><path class="f1" d="M20 2c3 9 14 14 14 29a14 14 0 0 1-28 0c0-7 3-11 6-15 0 5 2 8 5 9-1-9 1-16 3-23z"/><path class="f2" d="M20 22c2 5 8 8 8 15a8 8 0 0 1-16 0c0-4 2-6 4-8 0 3 1 4 3 5-1-5 0-9 1-12z"/></svg>`;
 const WG_BUILD = {
   rings(w) {
-    const d = wgToday(), goal = getGoal(), xpGoal = goal * 4;
+    const d = wgToday(), goal = getGoal(), xpGoal = goal * 4, tGoal = goalUnit() === "min" ? getGoalMin() : WG_TIME_GOAL;
     const min = typeof studySecToday === "function" ? Math.floor(studySecToday() / 60) : 0;
     w.classList.add("dark");
-    w.innerHTML = `<div class="wg-ringsvg"><svg viewBox="0 0 100 100" aria-hidden="true">${wgRing(42, d.n / goal, "r1")}${wgRing(30.5, d.xp / xpGoal, "r2")}${wgRing(19, min / WG_TIME_GOAL, "r3")}</svg></div>
+    w.innerHTML = `<div class="wg-ringsvg"><svg viewBox="0 0 100 100" aria-hidden="true">${wgRing(42, d.n / goal, "r1")}${wgRing(30.5, d.xp / xpGoal, "r2")}${wgRing(19, min / tGoal, "r3")}</svg></div>
       <div class="wg-rtx"><small class="wg-lab">AKTIVITET IDAG</small>
         <span class="r1"><b>${Math.min(d.n, 999)}/${goal}</b> svar</span>
         <span class="r2"><b>${Math.min(d.xp, 9999)}/${xpGoal}</b> XP</span>
-        <span class="r3"><b>${min}/${WG_TIME_GOAL}</b> min</span></div>`;
+        <span class="r3"><b>${min}/${tGoal}</b> min</span></div>`;
     w.title = "Dagens mål – tryck för att ändra";
     return () => view.querySelector("#btnGoal")?.click();
   },

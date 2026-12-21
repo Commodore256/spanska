@@ -252,7 +252,7 @@ function showAdventure(opts = {}) {
   $("#advLevel").textContent = lvl;
   $("#advXP").textContent = xp;
   $("#advXPBar").style.width = Math.round(100 * (xp - lo) / (hi - lo)) + "%";
-  $("#advGoal").textContent = `${Math.min(todayCount(), getGoal())}/${getGoal()}`;
+  $("#advGoal").textContent = goalInfo().text;
 
   const path = $("#advPath");
   if (!units.length) {

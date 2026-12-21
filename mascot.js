@@ -271,7 +271,7 @@ function mascotAward({ ok, mult = 1, mastered, goalReached, firstToday }) {
   }
   if (goalReached) {
     c += COIN_GOAL;
-    mascotEvent({ mood: "celebrate", title: "🎯 Dagsmålet nått!", text: `${getGoal()} kort idag. ${phr("nice")}`, coins: COIN_GOAL, big: true });
+    mascotEvent({ mood: "celebrate", title: "🎯 Dagsmålet nått!", text: `${goalLabel()} idag. ${phr("nice")}`, coins: COIN_GOAL, big: true });
   }
   earnCoins(c);
   return { coins: c + mReconcile() };
@@ -463,13 +463,13 @@ function buyItem(id) {
 
 // ---------- Vad Lía säger på startsidan ----------
 function homeMood() {
-  const h = new Date().getHours(), today = todayCount(), st = currentStreak(), goal = getGoal();
+  const h = new Date().getHours(), today = todayCount(), st = currentStreak(), G = goalInfo();
   const name = mascotName();
   if (h >= 23 || h < 5) return ["sleepy", today ? "Zzz… bra jobbat idag. Dags att sova? 😴" : "Zzz… det är sent. Ett par kort och sen sängen?"];
   if (!today && h >= 17 && st > 0) return ["sad", `Vi har inte övat idag än 🥺 Din streak på ${st} ${st === 1 ? "dag" : "dagar"} vill inte brinna ut!`];
   if (!today) return ["wave", mPick([`${phr("hi")} Jag är ${name}. Ska vi köra en runda?`, `${phr("morning")} Redo för lite ${cfg().name.toLowerCase()}?`, "Hej igen! Dina kort längtar efter dig 📚"])];
-  if (today >= goal) return ["proud", mPick(["Dagsmålet är klart! 🎯 Du är grym.", `${phrPick("praise")} Allt du gör nu är bonus 🦉`])];
-  return ["happy", `${today}/${goal} kort idag – ${goal - today} kvar till dagsmålet!`];
+  if (G.done) return ["proud", mPick(["Dagsmålet är klart! 🎯 Du är grym.", `${phrPick("praise")} Allt du gör nu är bonus 🦉`])];
+  return ["happy", `${G.n}/${G.goal} ${G.word} idag – ${G.left} kvar till dagsmålet!`];
 }
 // Vad hon säger när du klappar henne – på konfigens språk, svenska för ämnen
 function tapLines() {

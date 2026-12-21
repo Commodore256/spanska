@@ -252,7 +252,7 @@ showXP = function (res, from) {
   if (res.coins) { floatText(`+${res.coins} mynt`, from, "coin"); if (res.coins >= 3) setTimeout(() => sfx("coin", res.coins), 260); }
   if (res.mastered) { toast(`Fullt inlärt! +${XP_MASTER} XP`); burst(from, FX_PAL.gold, 18); setTimeout(() => sfx("mastered"), 200); }
   if (res.levelUp) fxLevelUp(res.levelUp);
-  if (res.goalReached) { toast(`Dagsmålet nått! ${getGoal()} kort idag`); setTimeout(() => { sfx("goal"); burst({ x: innerWidth / 2, y: innerHeight / 3 }, FX_PAL.green, 22); }, 300); }
+  if (res.goalReached) { toast(`Dagsmålet nått! ${goalLabel()} idag`); setTimeout(() => { sfx("goal"); burst({ x: innerWidth / 2, y: innerHeight / 3 }, FX_PAL.green, 22); }, 300); }
   announceAch(res.newAch);
 };
 // Ny nivå oavsett var XP:n kom ifrån (övningar, äventyr, matte, kistor …)
@@ -306,8 +306,8 @@ function fxNearLines() {
   }
   const xp = getXP(), lv = levelFromXP(xp), toNext = xpForLevel(lv + 1) - xp;
   if (toNext <= 40) out.push(["bolt", `${toNext} XP kvar till nivå ${lv + 1}!`]);
-  const goalLeft = getGoal() - todayCount();
-  if (goalLeft > 0 && goalLeft <= 10) out.push(["target", `${goalLeft} ${goalLeft === 1 ? "kort" : "kort"} kvar till dagsmålet!`]);
+  const G = goalInfo();
+  if (!G.done && G.left <= (G.unit === "min" ? 5 : 10)) out.push(["target", `${G.left} ${G.word} kvar till dagsmålet!`]);
   return out.slice(0, 2);
 }
 (function fxHookDone() {
@@ -375,7 +375,7 @@ function fxHome() {
   }
   // Dagsmålet nått: ringen exploderar i gnistor (en gång per dag)
   const ring = view.querySelector(".sp-goal-ring");
-  if (ring && todayCount() >= getGoal()) {
+  if (ring && goalInfo().done) {
     ring.classList.add("fx-goal-done");
     if (load("app.fxGoalDay", "") !== todayKey()) {
       save("app.fxGoalDay", todayKey());

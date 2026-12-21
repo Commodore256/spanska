@@ -40,6 +40,21 @@ function studyFlush() {
   c.t = (c.t || 0) + sec;
   save("app.days", days);
 }
+// Dagsmål i minuter: firas när tiden är nådd, mitt i övningen (en gång per dag)
+let stGoalDay = null;
+function studyGoalCheck(day) {
+  if (getDays()[day]?.goalHit) { stGoalDay = day; return; }
+  if (studySecToday() < getGoalMin() * 60) return;
+  stGoalDay = day;
+  studyFlush();
+  const days = getDays(); days[day] = { ...(days[day] || {}), goalHit: true }; save("app.days", days);
+  const fresh = addTotal("goalDays");
+  if (typeof earnCoins === "function" && typeof COIN_GOAL !== "undefined") earnCoins(COIN_GOAL);
+  if (typeof mascotEvent === "function") mascotEvent({ mood: "celebrate", title: "🎯 Dagsmålet nått!", text: `${goalLabel()} idag. ${phr("nice")}`, coins: COIN_GOAL, big: true });
+  toast(`🎯 Dagsmålet nått! ${goalLabel()} idag`);   // syns direkt – ugglans ruta kommer när övningen är klar
+  if (typeof sfx === "function") sfx("goal");
+  announceAch(fresh);
+}
 function studyTick() {
   const now = Date.now(), dt = Math.max(0, Math.min(now - stTickAt, 3000));
   stTickAt = now;
@@ -48,6 +63,7 @@ function studyTick() {
   if (stBuf && (stBufCfg !== activeId || stBufDay !== day)) { studyFlush(); stBuf = 0; }
   if (on) { stBuf += dt; stBufCfg = activeId; stBufDay = day; }
   if (stBuf >= 1000 && (!on || now - stFlushAt > STUDY_FLUSH_MS)) studyFlush();
+  if (on && goalUnit() === "min" && stGoalDay !== day) studyGoalCheck(day);
   if (on !== stOn) {
     const idle = studyPlace() && !on && !document.hidden;
     if (stOn && idle) toast("⏸ Plugg-tiden pausas – du har inte rört något på en minut");
