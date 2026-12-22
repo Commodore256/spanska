@@ -248,6 +248,14 @@ function tstTiles() {
   if (!tstLive() || typeof showInbox !== "function") { grid.append(w, k); return grid; }
   // Alla mina kort + Smart import, och kalendern som en bred rad under
   plus.remove();
+  // R11: strålar bakom ett kort i mitten, och antalet kort och kortlekar i två rosagrå brickor
+  w.classList.add("rays"); fan.replaceChildren(top);
+  const pills = el("span", "tst-pills"), num = n => n.toLocaleString("sv-SE");
+  pills.append(el("span", "", `${num(cards.length)} kort`));
+  const pd = nDecks ? el("span", "", `${num(nDecks)} ${nDecks === 1 ? "kortlek" : "kortlekar"}`) : null; if (pd) pills.append(pd);
+  w.querySelector(".tst-tile-s").replaceWith(pills);
+  // Får de inte plats bredvid varandra kortas "kortlekar" till "lekar"
+  if (pd) requestAnimationFrame(() => { if (pills.scrollWidth > pills.clientWidth + 1) pd.textContent = `${num(nDecks)} ${nDecks === 1 ? "lek" : "lekar"}`; });
   const s = el("button", "tst-tile tst-smart"); s.type = "button";
   const orb = el("span", "tst-orb"); orb.setAttribute("aria-hidden", "true");
   orb.append(ibPortalEl("ib-portal sm"), ...["📷", "📄", "🔗", "✍️"].map((x, i) => el("i", "o" + (i + 1), x)));

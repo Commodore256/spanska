@@ -9732,6 +9732,13 @@ html[data-home-test] .fg-choice, html[data-home-test] .fg-row { padding-right: 1
 .tst-cal-chip { padding: 4px 10px; border-radius: 999px; background: #ffe8cc; color: #a33f00; font-size: .74rem; font-weight: 900; white-space: nowrap; }
 .tst-cal-chip.none { background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--muted); }
 [data-anim="off"] .tst-tile, [data-anim="off"] .tst-tile * { animation: none !important; transition: none !important; }
+/* 🧪 Testet: Alla mina kort-knappen (R11): strålar, ett kort i mitten och två brickor */
+.tst-words.rays { padding: 11px; background: repeating-conic-gradient(from 0deg at 50% 62px, rgba(255,255,255,.17) 0 11.25deg, transparent 11.25deg 22.5deg), linear-gradient(160deg, #f0408a, #d11f63 50%, #9c1547); box-shadow: 0 6px 0 #6f0e33; } .tst-words.rays:active { box-shadow: 0 2px 0 #6f0e33; }
+.tst-words.rays .c3 { font-style: normal; left: 50%; top: 11px; margin-left: -45px; width: 90px; height: 98px; border-radius: 14px; gap: 6px; transform: rotate(-4deg); } .tst-words.rays:hover .c3 { transform: rotate(-4deg); }
+.tst-words.rays .c3 b { font-size: 1rem; } .tst-words.rays .c3 small { font-size: .82rem; font-weight: 700; } .tst-words.rays .tst-fan-line { width: 40px; background: #f783ac; }
+.tst-words.rays .tst-tile-n { padding-left: 3px; }
+.tst-pills { position: relative; display: flex; gap: 5px; margin-top: 7px; overflow: hidden; } .tst-pills span { flex: none; padding: 5px 8px; border-radius: 99px; background: #47222f; color: #fff; font-size: .74rem; font-weight: 800; line-height: 1.2; white-space: nowrap; }
+@media (max-width: 370px) { .tst-pills { gap: 4px; } .tst-pills span { padding: 5px 7px; font-size: .68rem; } .tst-words .tst-tile-n { font-size: 1.08rem; } }
 /* 🧪 Testet: Smart import-rutan och kalendern som en bred rad */
 .tst-smart { color: #fff; background: linear-gradient(150deg, #845ef7, #6741d9 55%, #12a37c); box-shadow: 0 6px 0 #432a9e; } .tst-smart:active { box-shadow: 0 2px 0 #432a9e; }
 .tst-orb { position: absolute; left: 0; right: 0; top: 0; height: 122px; } .tst-orb .ib-portal { position: absolute; left: 50%; top: 58%; margin: 0; transform: translate(-50%, -50%); }
