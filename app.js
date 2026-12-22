@@ -4460,6 +4460,8 @@ function showSettings() {
   render("tpl-settings", "settings");
   goBack = back;
   if (typeof setupAccountSettings === "function") setupAccountSettings();
+  $("#updInfo").textContent = `Hämta den senaste versionen – du har v${APP_VERSION}`;
+  $("#btnSetUpdate").onclick = forceUpdate;
   const dark = $("#darkToggle");
   dark.checked = currentTheme() === "dark";
   dark.onchange = () => setTheme(dark.checked ? "dark" : "light");

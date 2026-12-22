@@ -191,7 +191,7 @@ const IB_SRC = [
   { id: "notes", icon: "🗒️", name: "Anteckningar", desc: "Det du skrivit i Notes", a: "#3bc9db", b: "#1098ad", sh: "#0b7285",
     show: () => typeof notesAll === "function" && ibNoteTabs().length > 0 },
   { id: "lekar", icon: "🃏", name: "Färdiga lekar", desc: "Appens egna glosor", a: "#f783ac", b: "#d6336c", sh: "#a61e4d",
-    show: () => typeof hasBuiltinDecks === "function" && hasBuiltinDecks() },
+    show: () => typeof hasBuiltinDecks === "function" && hasBuiltinDecks() && !(typeof tstLive === "function" && tstLive()) },   // inte i originaltemat
   { id: "skriv", icon: "✍️", name: "Skriv själv", desc: "Ett i taget – AI:n fyller i resten", a: "#748ffc", b: "#4c6ef5", sh: "#364fc7", show: () => !ibMath() }
 ];
 

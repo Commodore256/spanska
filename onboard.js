@@ -426,10 +426,10 @@ const OB_STEP = {
   time() { return obQuestion(OB_QS[3]); },
   theme() {
     const n = el("div");
-    const picked = [OB.ans.theme || (typeof homeTpl === "function" ? (homeTpl() === "farg" ? "farg" : "classic") : "classic")];
+    const picked = [OB.ans.theme || (typeof homeTpl === "function" ? (homeTpl() === "farg" ? "farg" : "classic") : "farg")];
     n.append(obSay("Sista frågan! Hur vill du att startsidan ska se ut?", "happy"), obH("Välj stil på startsidan"));
     const g = el("div", "ob-themes");
-    [["classic", "Klassisk", "Allt på en sida"], ["farg", "Färgglad", "Stora färgglada knappar"]].forEach(([id, name, d], i) => {
+    [["farg", "Färgglad", "Originalet – stora färgglada knappar"], ["classic", "Klassisk", "Allt på en sida"]].forEach(([id, name, d], i) => {
       const b = el("button", "ob-theme" + (picked[0] === id ? " on" : ""));
       b.type = "button"; b.style.setProperty("--i", i);
       const pv = el("span", "tpl-prev " + id);

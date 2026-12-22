@@ -195,10 +195,41 @@ function advUnits() {
       }), p);
     }
   }
+  // Kortlekarna: en del per lek med underlekarna som kapitel. Sist och på en egen stig, så att inget som redan är öppet låses.
+  if (typeof tstLive === "function" && tstLive() && typeof klDecks === "function") {
+    const items = advDeckItems();
+    for (const d of klDecks().filter(x => !x.parent)) {
+      if (d.fromCat && catById(d.fromCat)) continue;   // kategorin är redan en egen del
+      const groups = [d, ...klChildren(d.id)].map(x => ({ label: x.name, items: items.get(x.id) || [], idBase: "kl:" + x.id })).filter(g => g.items.length);
+      if (!groups.length) continue;
+      make("kl:" + d.id, d.name, "Din kortlek", groups);
+      units[units.length - 1].deck = d.id;
+    }
+  }
   return units;
 }
+// Korten i kortlekarna, per lek. Svaren sparas via den vanliga kortleks-övningen med nyladdade kort varje gång:
+// en lektion kan blanda ord från flera lekar, och då får en gammal lista inte skriva över den andra.
+function advDeckItems() {
+  const all = klDecks(), by = new Map();
+  const fresh = (deck, id) => klPracticeDeckIds(new Set([deck]), {}).items.find(x => x.id === id);
+  for (const c of [...klCards()].sort((a, b) => (a.added || 0) - (b.added || 0))) {
+    if (!c.sv || !c.es || !all.some(d => d.id === c.deck)) continue;
+    const key = "k:" + c.id, now = { box: c.box || 0, n: c.seen || 0, w: c.wrong || 0, y: !!c.yellow };
+    const via = (fn, ...a) => {
+      const f = fresh(c.deck, c.id); if (!f) return undefined;
+      const r = f[fn](...a), s = f.stat(); now.box = f.box(); now.n = s.n; now.w = s.w; now.y = f.isYellow(); return r;
+    };
+    if (!by.has(c.deck)) by.set(c.deck, []);
+    by.get(c.deck).push({ id: c.id, sv: c.sv, es: c.es, key, isYellow: () => now.y, toggleYellow: () => via("toggleYellow"),
+      yellowText: on => on ? "🟡 Gulmarkerad i kortleken" : "Gulmarkeringen borttagen", remove: () => { fresh(c.deck, c.id)?.remove(); },
+      box: () => now.box, stat: () => ({ n: now.n, w: now.w }), due: () => stats.due?.[key] || 0,
+      record: (...a) => via("record", ...a), touch: (...a) => via("touch", ...a) });
+  }
+  return by;
+}
 // Plattformar av svåra ord har en egen stig: alltid öppen, och de låser inte resten av äventyret
-function advOwnPath(u) { return u?.extra?.kind === "hard"; }
+function advOwnPath(u) { return u?.extra?.kind === "hard" || !!u?.deck; }   // kortlekar är också alltid öppna
 // Räknar ut vilka noder som är klara, öppna och låsta
 function advStatus(units) {
   const st = advState();
@@ -267,7 +298,7 @@ function showAdventure(opts = {}) {
     // Banner för delen
     const ban = el("div", "adv-banner");
     const bt = el("div", "adv-banner-text");
-    bt.append(el("small", "", `DEL ${u.idx + 1}` + (advOwnPath(u) ? " · 🔁 SVÅRA ORD · ALLTID ÖPPEN" : u.extra ? ` · ${u.extra.kind === "grammar" ? "🔤 GRAMMATIK" : "✨ AI"} · ${advLevelLabel(u.extra)}${u.extra.theme ? " · " + u.extra.theme : ""}` : "")), el("b", "", u.title), el("span", "", u.desc));
+    bt.append(el("small", "", `DEL ${u.idx + 1}` + (u.deck ? " · 🗂️ KORTLEK · ALLTID ÖPPEN" : advOwnPath(u) ? " · 🔁 SVÅRA ORD · ALLTID ÖPPEN" : u.extra ? ` · ${u.extra.kind === "grammar" ? "🔤 GRAMMATIK" : "✨ AI"} · ${advLevelLabel(u.extra)}${u.extra.theme ? " · " + u.extra.theme : ""}` : "")), el("b", "", u.title), el("span", "", u.desc));
     ban.append(bt);
     if (u.extra) {
       const del = el("button", "adv-plat-del", "🗑");

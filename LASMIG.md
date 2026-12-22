@@ -587,3 +587,9 @@ Ny startsida under Tema → Startsida: **Färgglad 🧪 Test** (`app.homeTpl` = 
 - **🗂️ Alla mina kort** (fargtest.js, bara testet): `tstAllPage` bygger om vyn `kl` (sök i allt, Mina ord överst, kortlekarna under). `tstMineView`/`tstMineMarks` = Mina ord (vyn `mycards`) med färgprickar (`.tst-dots`) och raden om kort som bara finns i lekar (`tstOnlyInDecks`). `drawKlCardList` frågar "bara ur leken / överallt". `el`/`toast`/`tstNames` byter texten Mina kort → Mina ord i testet. Lagringen är oförändrad (`cards` och `klcards`).
 
 - Kalendern: anteckningen ligger i `#calNote` direkt under månaden (plan.js). Fota och översätt finns bara som ruta i Smart import (`beta: true` i `IB_SRC`), i alla teman – knappen på startsidan är borttagen.
+
+## Färgglad är originaltemat (2026-12-22)
+- Testversionen blev originalet. `homeTpl()` (fargtest.js) ger `farg` för alla som inte sparat `classic` eller `widgets` (även gamla `fargtest`). Gamla Färgglad går inte att välja; fargglad.js är kvar som grund.
+- Uppdatera appen finns i Inställningar (`#btnSetUpdate`). Veckoligan ligger längst ner på startsidan.
+- Äventyr: varje kortlek är en egen del sist på stigen (`u.deck`, `advDeckItems`), alltid öppen och utan att låsa andra delar. Lekar som gjorts av en kategori hoppas över så länge kategorin finns.
+- Färdiga lekar visas inte i Smart import i Färgglad (delarna i Äventyr är kvar).

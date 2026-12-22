@@ -1,29 +1,23 @@
 "use strict";
 // =====================================================================
-//  🧪 Färgglad Test – en kopia av Färgglad där vi provar sammanslagningar
-//  (Inställningar → Tema → Startsida → Färgglad 🧪 Test, sparas som "app.homeTpl" = "fargtest")
-//  Allt i den här filen gäller BARA i testet (tstOn()). Vanliga Färgglad, Klassisk och Widgets är som förut,
-//  så det går att byta fram och tillbaka och jämföra. Favoriterna ("app.favs") delas med vanliga Färgglad.
-//   1 + 7  Alla sätt att importera → Smart import ("Lägg in material"), även Fota och översätt
-//   2      Kategorier → kortlekar: ett tryck gör om dem (säkerhetskopia först, går att ångra)
-//   3 + 4  Öva-menyn i fyra grupper. Svårt läge blir ett val i Flashcards och Lyssna ett val i Skrivförhör.
-//          Uttal finns bara som Uttalsträning (märket säger det också)
-//   6      🔴 Svåra ord: allt om dina svåraste ord på ett ställe
-//   8      Mina kort: verktygen ligger under ⋯
-//   9      📈 Framsteg: nivå, dagsmål, streak, plugg-tid, märken och ligan i ett kort
-//   11     Inställningarna för en övning sitter på övningen (⚙ i Öva-menyn) i stället för i Inställningar
-//  Laddas sist. Bygger på fargglad.js, inbox.js, snap.js, decks.js och voice.js (allt skyddat med typeof).
-//  När testet är klart: flytta in det som var bra i vanliga Färgglad och ta bort den här filen.
+//  🌈 Färgglad – originaltemat för startsidan ("app.homeTpl" = "farg", även när inget är valt)
+//  Bygger på fargglad.js och laddas sist. Prefixet tst/TST_ är kvar från när det här var en testversion.
+//  Klassisk och Widgets går att välja under Tema → Startsida. Allt här gäller bara när Färgglad är på (tstOn()).
+//   · Alla sätt att importera → Smart import, även Fota och översätt
+//   · Alla mina kort: Mina ord överst och kortlekarna under. Kategorier kan göras om till kortlekar.
+//   · Öva-menyn i fyra grupper, Svårt läge och Lyssna som val, ⚙ på övningarna
+//   · 🔴 Svåra ord, 📈 Framsteg, verktygen i Mina ord under ⋯
 // =====================================================================
-const TST_ID = "fargtest";
-homeTpl = function () { const v = load("app.homeTpl", "classic"); return v === "widgets" || v === "farg" || v === TST_ID ? v : "classic"; };
-fgOn = function () { const t = homeTpl(); return t === "farg" || t === TST_ID; };
+const TST_ID = "farg";
+// Färgglad är originalet: gäller för alla som inte själva har valt Klassisk eller Widgets (gamla värdet "fargtest" också)
+homeTpl = function () { const v = load("app.homeTpl", TST_ID); return v === "widgets" || v === "classic" ? v : TST_ID; };
+fgOn = function () { return homeTpl() === TST_ID; };
 function tstOn() { return homeTpl() === TST_ID; }
 // Matte-konfigar har en egen startsida och egna övningar – där ändras ingenting
 function tstLive() { return tstOn() && !(typeof isMath === "function" && isMath()); }
 fgApplyRoot = function () {
   const t = homeTpl(), r = document.documentElement;
-  r.dataset.home = t === TST_ID ? "farg" : t;   // samma utseende som Färgglad (lila topprad osv.)
+  r.dataset.home = t;
   if (t === TST_ID) r.dataset.homeTest = "1"; else delete r.dataset.homeTest;
 };
 fgApplyRoot();
@@ -37,7 +31,7 @@ const tstSfx = n => { if (typeof sfx === "function") sfx(n); };
 // =====================================================================
 //  Startsidan
 // =====================================================================
-// Nya funktioner i Färgglads listor (bara i testet)
+// Nya funktioner i Färgglads listor (bara i Färgglad)
 Object.assign(FG_FN, {
   tsmart: { tst: true, name: "Smart import", icon: "✨", c: "#7048e8",
     d: () => isLanguage() ? "Foto, PDF, text, länk, boken eller Topp 1000 – Smart import gör kort av allt" : "Foto, PDF, text, länk eller presentation – Smart import gör kort av allt",
@@ -45,7 +39,7 @@ Object.assign(FG_FN, {
   thard: { tst: true, name: "Svåra ord", icon: "🔴", c: "#e03131", d: () => tstHardText(), show: () => tstOn(), run: () => showTstHard(showHome) },
   tprogress: { tst: true, name: "Framsteg", icon: "📈", c: "#0ca678", d: () => "Nivå, dagsmål, streak, plugg-tid, märken och ligan", show: () => tstOn(), run: () => fgOpen("tprogress") }
 });
-// Vad som flyttas mellan Färgglads fyra val i testet
+// Vad som flyttas mellan Färgglads fyra val
 // Inga genvägar till sådant som redan har en egen meny: Provläge, Svåra ord, Äventyr, Memory och Kasinot finns i Öva,
 // Provplaneringen i Kalendern, Provkoll i Mina kort (⋯) och Provläget, märken/plugg-tid/ligan i Framsteg, boken i Smart import.
 // "Plugga till prov" blir bara Kalender och "Spela och tävla" försvinner (allt i den fanns redan på andra ställen).
@@ -57,7 +51,7 @@ function tstFns(id, fns) {
   const add = TST_FN_ADD[id] || [], drop = TST_FN_DROP[id] || [];
   return [...add, ...fns.filter(f => !drop.includes(f) && !add.includes(f))];
 }
-// Favoriter som bara finns i testet syns inte i vanliga Färgglad (de sparas ändå)
+// Favoriter syns inte i Färgglad längre (de sparas ändå)
 let tstFavHide = false;
 const tstRealFavs = fgFavs;
 fgFavs = function () {
@@ -76,9 +70,6 @@ fgDrawMain = function (wrap) {
   // 9: ett Framsteg-kort i stället för etiketterna Nivå, Dagsmål och Dagar i rad
   const chips = wrap.querySelector(".fg-chips"), card = tstProgressCard();
   if (chips) chips.replaceWith(card); else wrap.prepend(card);
-  // Veckoligan: en egen knapp under Öva (tills vi vet var den ska vara)
-  const liga = tstLigaBtn();
-  if (liga) wrap.querySelector(".fg-ova")?.after(liga);
   // Valen: Lägga till ord, Kalender och Andra funktioner (inga dubbletter)
   let words = null;
   wrap.querySelectorAll(".fg-choice").forEach(b => {
@@ -90,9 +81,11 @@ fgDrawMain = function (wrap) {
   });
   // Lägga till ord och Kalender: två höga rutor bredvid varandra (prototyp B, med rivkalendern från D)
   if (words) words.replaceWith(tstTiles());
-  // Inga stjärnor/favoriter i testet (favoriterna sparas ändå och syns i vanliga Färgglad)
+  // Veckoligan längst ner, under kalendern
+  const liga = tstLigaBtn();
+  if (liga) wrap.append(liga);
+  // Inga stjärnor/favoriter (sparade favoriter ligger kvar i app.favs)
   wrap.querySelectorAll(".fg-favs, .fg-tip").forEach(x => x.remove());
-  wrap.prepend(tstBanner());
 };
 const tstRealPanel = fgDrawPanel;
 fgDrawPanel = function (wrap, home) {
@@ -111,68 +104,10 @@ fgClose = function () {
   return tstRealClose();
 };
 
-// ---------- Testraden överst ----------
-function tstBanner() {
-  const b = el("div", "tst-banner");
-  const ic = el("span", "tst-banner-ic", "🧪");
-  const tx = el("span", "tst-banner-tx");
-  tx.append(el("b", "", "Testversion"), el("small", "", "Här provar vi att slå ihop saker"));
-  const what = el("button", "tst-banner-btn", "Vad är nytt?"); what.type = "button";
-  what.onclick = () => { tstSfx("tap"); tstWhatsNew(); };
-  b.append(ic, tx, what);
-  return b;
-}
 function tstOpenPractice() {
   if (currentView !== "home") showHome();
   view.querySelector("#btnHomePractice")?.click();
 }
-const TST_NEWS = [
-  ["🆕", "🗂️", "Alla mina kort och Smart import", "”Lägga till ord” har blivit två knappar. Alla mina kort har Mina ord överst och kortlekarna under – korten blandas aldrig, och sökrutan letar i allt.", () => showKortlekar(showHome)],
-  ["1", "📥", "Alla importer → Smart import", "Mina ord och kortlekarna har en knapp: Smart import. Foto, PDF, text, boken och Topp 1000 finns där.", () => showMyCards()],
-  ["2", "🗂️", "Kategorier → kortlekar", "Kategorierna blir kortlekar med ett tryck under Alla mina kort – med säkerhetskopia först, och det går att ångra.", () => showKortlekar(showHome)],
-  ["3", "🧩", "Öva i fyra grupper", "Kort, Skriva, Prata och lyssna, Läsa. Svårt läge är ett val i Flashcards och Lyssna ett val i Skrivförhör.", tstOpenPractice],
-  ["4", "🎤", "Ett Uttal", "Bara Uttalsträning finns kvar – den gamla Uttal-övningen var redan ersatt, nu säger märket det också.", tstOpenPractice],
-  ["6", "🔴", "Svåra ord", "Överst i Öva: snabbrunda, öva alla, gör en kortlek eller se listan – allt om dina svåraste ord på ett ställe.", tstOpenPractice],
-  ["7", "📷", "Fota och översätt i Smart import", "Knappen på startsidan är borta – den finns som en ruta i Smart import.", () => { if (typeof showInbox === "function") showInbox(true); }],
-  ["8", "⋯", "Verktygen i Mina ord", "Markera, dubletter, städa, provkoll och papperskorgen ligger under ⋯ bredvid sökrutan.", () => showMyCards()],
-  ["9", "📈", "Framsteg", "Nivå, dagsmål, streak, plugg-tid och märken i ett kort överst. Veckoligan har en egen knapp under Öva.", () => fgOpen("tprogress")],
-  ["✂️", "🧭", "Inga dubbla genvägar", "Startsidan har bara Framsteg, Öva, Alla mina kort, Smart import och Kalender (med provplaneringen). Provläge, Svåra ord och spelen finns i Öva; inställningar, tema och byt ämne nås från ⚙ och ☰.", () => showHome()],
-  ["⭐", "🚫", "Inga stjärnor", "Stjärnmarkeringarna och Dina favoriter är borta i testet. Dina favoriter finns kvar i vanliga Färgglad.", () => showHome()],
-  ["11", "⚙️", "Inställningar på övningen", "Tryck ⚙ på Flashcards, Flerval, Skrivförhör eller Memory i Öva. De är borta från Inställningar.", tstOpenPractice]
-];
-function tstWhatsNew() {
-  tstSheet({ icon: "🧪", title: "Vad är nytt i testet?", cls: "tst-news", done: null, build: (body, close) => {
-    body.append(el("p", "tst-sh-lead", "Det här är en kopia av Färgglad. Allt nedanför gäller bara här – vanliga Färgglad är som förut."));
-    const ul = el("ul", "tst-news-list");
-    TST_NEWS.forEach(([no, ic, title, sub, go], i) => {
-      const li = el("li", "tst-news-row"); li.style.setProperty("--i", i);
-      const n = el("span", "tst-news-no", no);
-      const tx = el("span", "tst-news-tx"); tx.append(el("b", "", `${ic} ${title}`), el("small", "", sub));
-      const b = el("button", "tst-news-go", "Visa ›"); b.type = "button";
-      b.onclick = () => { close(); tstSfx("tap"); setTimeout(go, 160); };
-      li.append(n, tx, b); ul.append(li);
-    });
-    body.append(ul);
-    const foot = el("div", "tst-news-foot");
-    const back = el("button", "btn secondary", "🌈 Byt till vanliga Färgglad"); back.type = "button";
-    back.onclick = () => { close(); tstLeave(); };
-    const ok = el("button", "btn good", "Testa vidare"); ok.type = "button"; ok.onclick = close;
-    foot.append(back, ok);
-    body.append(foot);
-  } });
-}
-function tstLeave() {
-  save("app.homeTpl", "farg");
-  fgPanel = null;
-  fgApplyRoot();
-  if (typeof fgChestHome === "function") fgChestHome();
-  toast("🌈 Vanliga Färgglad – testet finns kvar under ⚙ Tema → Startsida");
-  showHome();
-}
-
-// =====================================================================
-//  9: 📈 Framsteg
-// =====================================================================
 function tstNums() {
   const xp = getXP(), lvl = levelFromXP(xp), lo = xpForLevel(lvl), hi = xpForLevel(lvl + 1);
   return {
@@ -294,7 +229,7 @@ if (typeof lgHome === "function") {
     finally { if (mine) { mine.classList.add("lg-home"); const fresh = tstOn() ? tstLigaBtn() : null; if (fresh && mine.isConnected) { fresh.style.animation = "none"; mine.replaceWith(fresh); } } }
   };
 }
-// Veckoligan tas bort ur favoriterna en gång (den har en egen knapp i testet)
+// Veckoligan tas bort ur favoriterna en gång (den har en egen knapp)
 function tstLigaFavFix() {
   if (!tstOn() || load("app.tstLigaFav", 0)) return;
   save("app.tstLigaFav", 1);
@@ -466,7 +401,7 @@ function tstProgressPanel(wrap, home) {
 // =====================================================================
 //  6: 🔴 Svåra ord – ett ställe för allt
 // =====================================================================
-// Samma regel överallt i testet: ord du har övat men inte kan än, svårast först
+// Samma regel överallt: ord du har övat men inte kan än, svårast först
 function tstHardCards() {
   if (typeof klHardList !== "function") return [];
   const byId = new Map(cards.map(c => [c.id, c]));
@@ -600,7 +535,7 @@ if (typeof showPracticeMenu === "function") {
   const tstRealPM = showPracticeMenu;
   showPracticeMenu = function (deck) {
     const out = tstRealPM.apply(this, arguments);
-    if (tstLive() && currentView === "practice") { try { tstGroupMenu(deck); } catch (e) { console.warn("Testets Öva-meny:", e); } }
+    if (tstLive() && currentView === "practice") { try { tstGroupMenu(deck); } catch (e) { console.warn("Öva-menyn:", e); } }
     return out;
   };
 }
@@ -785,7 +720,7 @@ function tstSettings() {
   hs.filter(h => /^(Flashcards|Memory|Övningsriktning)/.test(h.textContent.trim())).forEach(hideSection);
   const voice = sec.querySelector("#voiceToggle")?.closest(".setting-row");
   if (voice) gone(voice);
-  // Smart import går inte att stänga av i testet (alla importer går dit)
+  // Smart import går inte att stänga av i Färgglad (alla importer går dit)
   const ib = sec.querySelector("#ibToggle")?.closest(".setting-row");
   if (ib) gone(ib);
   for (const h of hs) {   // en rubrik utan något kvar under sig döljs också
@@ -799,7 +734,7 @@ function tstSettings() {
     const n = el("div", "tst-setnote");
     n.append(el("span", "tst-setnote-ic", "⚙️"));
     const t = el("span", "");
-    t.append(el("b", "", "🧪 Övningarnas egna inställningar"), el("small", "", "Riktningen, Memorys visningstid och röstläget ställer du nu in med ⚙ på Flashcards, Flerval, Skrivförhör och Memory i Öva-menyn."));
+    t.append(el("b", "", "⚙️ Övningarnas egna inställningar"), el("small", "", "Riktningen, Memorys visningstid och röstläget ställer du nu in med ⚙ på Flashcards, Flerval, Skrivförhör och Memory i Öva-menyn."));
     n.append(t);
     ov.after(n);
   }
@@ -1084,7 +1019,7 @@ function tstMineMarks() {
     return x;
   };
 }
-// I testet heter samlingen Mina ord (sidan heter Alla mina kort) – byt namnet även i övriga texter
+// I Färgglad heter samlingen Mina ord (sidan heter Alla mina kort) – byt namnet även i övriga texter
 {
   const fix = s => (typeof s === "string" && s.includes("Mina kort") && tstLive() ? s.replaceAll("Mina kort", "Mina ord") : s);
   const realEl = el, realToast = toast;
@@ -1257,28 +1192,27 @@ if (typeof ACHIEVEMENTS !== "undefined") {
 }
 
 // =====================================================================
-//  Välja startsida under Tema (en fjärde: testet)
+//  Välja startsida under Tema
 // =====================================================================
 wgTplPicker = function () {
   const box = el("div", "tpl-box");
   box.append(el("h2", "", "Startsida"));
   const list = el("div", "tpl-list");
   const TPLS = [
+    [TST_ID, "Färgglad", "Originalet. En stor Öva-knapp, Alla mina kort, Smart import, kalendern och ligan. Lila topprad."],
     ["classic", "Klassisk", "Panelen med nivå, XP, räknare och dagsmål"],
-    ["widgets", "Widgets", "Som hemskärmen på en mobil: aktivitetsringar, streak, nedräkning till provet, läxan och dagens ord. Dra för att flytta."],
-    ["farg", "Färgglad", "Enkel att hitta i: en stor Öva-knapp, dina stjärnmärkta favoriter och fyra tydliga val. Lila topprad."],
-    [TST_ID, "Färgglad 🧪 Test", "En kopia av Färgglad där vi provar att slå ihop saker: Smart import, Öva i grupper, Svåra ord, Framsteg och ⚙ på övningarna. Byt tillbaka när du vill."]
+    ["widgets", "Widgets", "Som hemskärmen på en mobil: aktivitetsringar, streak, nedräkning till provet, läxan och dagens ord. Dra för att flytta."]
   ];
-  const TOAST = { classic: "🏠 Startsidan är klassisk igen", widgets: "📱 Startsidan visar nu widgets", farg: "🌈 Startsidan är nu färgglad", [TST_ID]: "🧪 Färgglad Test är på – tryck ”Vad är nytt?” på startsidan" };
+  const TOAST = { classic: "🏠 Startsidan är nu klassisk", widgets: "📱 Startsidan visar nu widgets", [TST_ID]: "🌈 Startsidan är Färgglad igen" };
   const draw = () => {
     list.replaceChildren();
     for (const [id, name, desc] of TPLS) {
       const on = homeTpl() === id;
       const b = el("button", "tpl-card skin-card skin-view" + (on ? " on" : "")); b.type = "button";
-      const prev = el("span", "tpl-prev " + (id === TST_ID ? "farg fargtest" : id));
+      const prev = el("span", "tpl-prev " + id);
       if (id === "classic") prev.innerHTML = `<i class="c-panel"></i><i class="c-row"></i><i class="c-row"></i><i class="c-row short"></i>`;
       else if (id === "widgets") prev.innerHTML = `<i class="w-ring"></i><i class="w-s fire"></i><i class="w-s exam"></i><i class="w-m go"></i><i class="w-m word"></i>`;
-      else prev.innerHTML = `<i class="f-top"></i><i class="f-ova"></i><i class="f-a"></i><i class="f-b"></i><i class="f-c"></i><i class="f-d"></i>` + (id === TST_ID ? `<i class="f-test">TEST</i>` : "");
+      else prev.innerHTML = `<i class="f-top"></i><i class="f-ova"></i><i class="f-a"></i><i class="f-b"></i><i class="f-c"></i><i class="f-d"></i>`;
       const tx = el("span", "skin-tx"); tx.append(el("b", "", name), el("small", "", desc));
       b.append(prev, tx, el("span", "skin-check", on ? "✓" : ""));
       b.onclick = () => {
