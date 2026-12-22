@@ -243,7 +243,7 @@ function examAutoGrade(q, a, lang) {
       const last = m ? Number(m[m.length - 1].replace(",", ".")) : NaN;
       return Math.abs(last - q.answer) <= Math.max(0.5, Math.abs(q.answer) * 0.01) ? { pts: full, auto: true } : { pts: zero, auto: false };
     }
-    default: return { pts: zero, auto: false };
+    default: return sameAsFacit(a, examCorrectText(q)) ? { pts: full, auto: true } : { pts: zero, auto: false };
   }
 }
 // Svar och facit som text (till AI:n och till genomgången)

@@ -285,7 +285,7 @@ async function prStart(deck, kind) {
     const words = shuffle(items.slice()).slice(0, 24);
     const have = () => words.flatMap(w => (typeof advSentFor === "function" ? advSentFor(w) : []).map(s => ({ text: s.es, sv: s.sv })));
     let list = have();
-    if (list.length < 6 && typeof advSentFetch === "function" && aiEnabled()) {
+    if (list.length < 6 && typeof advSentFetch === "function") {
       const w = prWait("Hämtar meningar med dina ord …");
       try { await advSentFetch(words.slice(0, 12)); } finally { w.remove(); }
       if (currentView !== "pron") return;

@@ -222,6 +222,8 @@ function pdfLines(runs) {
 }
 
 // Hela PDF:en → text (sida för sida). Ger "" om den inte har någon text.
+const pdfPageCount = new Map();   // PDF:en → antal sidor (fylls i när texten läses)
+const pdfPages = src => pdfPageCount.get(src.length + "|" + src.slice(-60)) || 0;
 async function pdfLocalText(src) {
   let buf = src;
   if (typeof src === "string") { const b = atob(src.slice(src.indexOf(",") + 1)); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); buf = u.buffer; }
@@ -258,6 +260,7 @@ async function pdfLocalText(src) {
   };
   if (cat) { const root = pdfRef(cat.dict, "Pages"); if (root !== null) walk(root); }
   if (!pages.length) for (const o of objs.values()) if (/\/Type\s*\/Page\b/.test(o.dict)) pages.push(o);
+  if (src && typeof src === "string") pdfPageCount.set(src.length + "|" + src.slice(-60), pages.length);
   const out = [];
   for (const pg of pages) {
     const fonts = await pageFonts(pg.dict);

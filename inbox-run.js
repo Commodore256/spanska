@@ -422,7 +422,19 @@ async function ibQuality(terms, S, stats, from, span) {
     terms.forEach(t => { t.check = (!t.sv || !t.es) ? { status: "warn", note: "Översättning saknas – skriv in den själv." } : { status: "unchecked" }; });
     return;
   }
-  const todo = terms.slice(0, IB_MAX.quality), size = lang ? 25 : 12, batches = [];
+  // Ord ur de 1000 vanligaste är redan rätta: de behöver ingen AI
+  if (lang) {
+    await kwLoad(c.lang);
+    for (const t of terms) {
+      const w = t.top ? { w: t.es, sv: t.sv } : kwMatch(t.es, t.sv, c.lang);
+      if (!w || !(t.top || t.noArt || !IB_ART_EX[c.lang] || kwNoArt(w) || (c.lang === "es" && /^(el|la|los|las)\s/i.test(t.es)))) continue;
+      t.check = { status: "ok", byAi: false };
+      const tip = !t.top && kwTip(w, c.lang); if (tip) { t.tip = tip; stats.tips++; }
+    }
+  }
+  const need = terms.filter(t => !t.check);
+  if (!need.length) { S.pct(from + span); return; }
+  const todo = need.slice(0, IB_MAX.quality), size = lang ? 25 : 12, batches = [];
   for (let i = 0; i < todo.length; i += size) batches.push(todo.slice(i, i + size));
   let done = 0;
   const clip = v => typeof v === "string" ? v.trim().slice(0, 300) : "";   // bara text – aldrig null eller siffror från ett konstigt svar
@@ -454,7 +466,7 @@ async function ibQuality(terms, S, stats, from, span) {
     S.pct(from + span * done / batches.length);
     S.text(`Kollar korten… ${Math.min(todo.length, done * size)} av ${todo.length}`);
   }), 3);
-  terms.slice(IB_MAX.quality).forEach(t => { if (!t.check) t.check = { status: "unchecked" }; });
+  need.slice(IB_MAX.quality).forEach(t => { if (!t.check) t.check = { status: "unchecked" }; });
 }
 
 // =====================================================================
@@ -727,6 +739,61 @@ function ibRetryable(e) {
   if (/quizlet|404|finns inte|hittade ingen text|ser inte ut som en länk|bara länkar/i.test(m)) return false;
   return [401, 408, 429, 500, 502, 503, 504, 529].includes(e?.status) || /failed to fetch|networkerror|load failed|network|svarade inte i tid|kunde inte nå|timeout|529|overloaded|överbelast|tomt svar|json|unexpected token|^HTTP 5\d\d|svarade med fel 5|inloggad|lösenord|för många|behöver AI|AI:n är inte kopplad|inskannad|uppdateras|inte delat|inte delad/i.test(m);
 }
+// =====================================================================
+//  Stora importer: fråga först och visa hur mycket av veckans AI som går åt
+// =====================================================================
+// Ungefärliga priser i miljondels dollar (lite i överkant). [Basic, Premium]
+const IB_COST = { page: [3000, 13000], card: [25, 380], text: [260, 5000], book: [5000, 5000], word: [170, 170], sort: [700, 10000], math: [60000, 60000] };
+const IB_BIG = { share: 5, micro: 50000, scans: 8 };   // fråga från 5 % av veckan (ägaren: $0.05) eller 8 inskannade sidor och foton
+async function ibCost(items) {
+  const p = aiTier() === "premium" ? 1 : 0, C = k => IB_COST[k][p], math = typeof isMath === "function" && isMath();
+  let micro = 0, scans = 0, cardsN = 0;
+  const text = t => { micro += t.length / 1000 * C("text"); };
+  for (const it of items) {
+    if (it.kind === "img") { micro += C("page"); scans++; cardsN += 30; }
+    else if (it.kind === "pdf") {
+      const x = it.data.it, t = await photoLocalPdf(x), n = pdfPages(x.data) || Math.max(1, Math.round((x.size || 3e5) / 3e5));
+      if (!t) { micro += n * C("page"); scans += n; cardsN += Math.min(300, n * 20); }
+      else { cardsN += Math.min(300, ibTextKind(t).n); if (ibTextKind(t).kind === "prose") text(t); }
+    }
+    else if (it.kind === "text") { cardsN += ibEst(it); if (it.data.prose || ibTextKind(it.data.text).kind === "prose") text(it.data.text); }
+    else if (it.kind === "book") { micro += Math.ceil(it.data.n / 40) * C("book") + it.data.n * C("word"); cardsN += it.data.n; }
+    else if (it.kind === "link") { micro += 5 * C("text"); cardsN += 40; }
+    else if (it.kind !== "top") cardsN += ibEst(it);      // de 1000 vanligaste orden kostar inget
+  }
+  if (math) return { micro: micro + C("math"), scans };
+  return { micro: micro + cardsN * C("card") + (cardsN ? C("sort") : 0), scans };
+}
+// Stapeln: helt grönt = använt nu, randigt grönt = det importen tar
+function ibCostBar(used, add, label) {
+  const box = el("div", "ib-cost"), bar = el("div", "ib-cost-bar"), a = el("i", "now"), b = el("i", "next");
+  const u = Math.max(0, Math.min(100, used)), n = Math.max(0, Math.min(100 - u, add));
+  a.style.width = u + "%"; b.style.width = Math.max(n, n > 0 ? 1.5 : 0) + "%";
+  bar.append(a, b); bar.setAttribute("role", "img"); bar.setAttribute("aria-label", label);
+  return box.append(bar), box;
+}
+async function ibAskCost(items) {
+  if (!ibAiOk() || !navigator.onLine || typeof ktMe !== "function" || !ktMe()) return true;
+  const { micro, scans } = await ibCost(items);
+  if (typeof KT_USE !== "undefined") KT_USE = null;       // siffrorna ska vara färska
+  const u = await ktUsage(), ai = u?.ai; if (!ai || !ai.cap) return true;
+  const own = ai.pct === undefined, used = own ? Math.min(100, 100 * ai.total / ai.cap) : ai.pct, add = 100 * micro / ai.cap, left = Math.max(0, 100 - used);
+  if (!(add >= IB_BIG.share || (own && micro >= IB_BIG.micro) || scans >= IB_BIG.scans || add > left)) return true;
+  const pc = v => v > 0 && v < 1 ? "mindre än 1 %" : `${Math.round(v)} %`, over = add > left;
+  const box = ibCostBar(used, add, `${pc(used)} använt, importen tar ungefär ${pc(add)}`), rows = el("div", "ib-cost-rows");
+  const row = (cls, name, v) => { const r = el("div"); r.append(el("i", cls), el("span", "", name), el("b", "", v)); rows.append(r); };
+  row("now", "Använt nu", own ? `${pc(used)} · ${acMoney(ai.total)}` : pc(used));
+  row("next", "Den här importen", (add >= 1 ? "ungefär " : "") + pc(add) + (own ? ` · ${acMoney(micro)}` : ""));
+  row("free", "Kvar efteråt", over ? "0 %" : pc(left - add));
+  box.append(rows);
+  const imp = u.use?.import, notes = [];
+  if (scans > 1) notes.push(`${scans} inskannade sidor eller foton ska läsas. Sådana tar mest.`);
+  if (imp && imp[1] !== null) notes.push(`Du har ${Math.max(0, imp[1] - imp[0])} av ${imp[1]} importer kvar.`);
+  if (over) notes.push("Den kanske inte får plats i veckan. Det som inte hinner läsas ligger kvar i korgen.");
+  if (notes.length) box.append(el("p", "ib-cost-note" + (over ? " over" : ""), notes.join(" ")));
+  return confirmDialog({ title: "Det här är en stor import", icon: "📥", ok: over ? "Prova ändå" : "Ja, importera", cancel: "Vänta",
+    text: own ? `Du har ${pc(left)} kvar av hela appens AI för veckan.` : `Du har ${pc(left)} kvar av veckans AI.`, extra: box });
+}
 async function ibRunInner(onStage, only) {
   const items = (only || IB.items).slice();
   let c = cfg(), lang = isLanguage(c);
@@ -735,6 +802,7 @@ async function ibRunInner(onStage, only) {
   if (items.some(ibNeedsNet) && (await ktLeft("import"))?.left === 0 && !await confirmDialog({
     title: "Veckans importer är slut", icon: "📥", ok: "Gör kort utan AI", cancel: "Vänta",
     text: "På måndag får du fler. Jag kan göra kort nu utan AI, men då blir urvalet och översättningarna sämre. Väntar du ligger allt kvar i korgen." })) return;
+  if (!await ibAskCost(items)) return;
   aiJob("import", true);
   ibLogStart(items);
   // Matte: materialet blir ett kapitel med uppgifter, inte glosor

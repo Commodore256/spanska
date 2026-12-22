@@ -10075,3 +10075,13 @@ body.login-mode > :not(main):not(.toast):not(.cdlg-bg):not(#splash) { display: n
 
 /* ---------- 🧠 Hjärnan frågar innan AI:n används ---------- */
 .gx-ai.ask { cursor: pointer; border-color: #ffffff66; color: #fff; font-weight: 700; } .cdlg p { white-space: pre-line; }
+
+/* ---------- 📥 Stora importer: vad de tar av veckans AI ---------- */
+.ib-cost { display: grid; gap: 14px; margin: 4px 0 18px; text-align: left; }
+.ib-cost-bar { display: flex; height: 22px; border-radius: 999px; overflow: hidden; background: rgba(127,127,127,.26); }
+.ib-cost i.now { background: #2e9e5b; } .ib-cost i.next { background: repeating-linear-gradient(135deg, #2e9e5b 0 6px, #a8e6bf 6px 12px); } .ib-cost i.free { background: rgba(127,127,127,.4); }
+.ib-cost-bar i { display: block; height: 100%; animation: ib-cost-in .6s ease-out both; transform-origin: left; } .ib-cost-bar i.next { animation-delay: .35s; }
+@keyframes ib-cost-in { from { transform: scaleX(0); } } [data-anim="off"] .ib-cost-bar i { animation: none; } @media (prefers-reduced-motion: reduce) { .ib-cost-bar i { animation: none; } }
+.ib-cost-rows { display: grid; gap: 8px; } .ib-cost-rows > div { display: flex; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; }
+.ib-cost-rows i { flex: none; width: 18px; height: 18px; border-radius: 6px; } .ib-cost-rows span { flex: 1; min-width: 0; } .ib-cost-rows b { text-align: right; }
+.cdlg .ib-cost-note { margin: 0; text-align: left; line-height: 1.45; } .cdlg .ib-cost-note.over { font-weight: 700; color: var(--accent-text); }

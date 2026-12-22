@@ -268,12 +268,13 @@ function cfgColor(c) {
   return CFG_COLORS[i % CFG_COLORS.length];
 }
 // Egen fråga-ruta (i stället för webbläsarens confirm). Returnerar ett Promise<boolean>.
-function confirmDialog({ title, text, ok = "Ja", cancel = "Avbryt", danger = false, icon = "⚠️" }) {
+function confirmDialog({ title, text, ok = "Ja", cancel = "Avbryt", danger = false, icon = "⚠️", extra = null }) {
   return new Promise(resolve => {
     const bg = el("div", "cdlg-bg"), box = el("div", "cdlg" + (danger ? " danger" : ""));
     box.setAttribute("role", "alertdialog"); box.setAttribute("aria-modal", "true");
     box.append(el("div", "cdlg-icon", icon), el("h3", "", title));
     if (text) box.append(el("p", "", text));
+    if (extra) box.append(extra);
     const row = el("div", "cdlg-row");
     const no = el("button", "btn secondary", cancel), yes = el("button", "btn " + (danger ? "bad" : "good"), ok);
     row.append(no, yes); box.append(row); bg.append(box); document.body.append(bg);
@@ -486,6 +487,8 @@ function aiCfgPayload(c = cfg()) {
 
 // Frågar Claude via din Cloudflare Worker. Svar: { sv, es, svFix, esFix, note }
 async function aiCheck(sv, es, c = cfg()) {
+  // Finns ordet och översättningen i de 1000 vanligaste är det redan kontrollerat
+  if (sv && es && isLanguage(c) && await kwKnown(es, sv, c.lang)) return { sv, es, svFix: null, esFix: null, note: null, known: true };
   const ai = aiConfig(), url = ai.url;
   return fetchJson(url.replace(/\/+$/, ""), {
     method: "POST",
@@ -596,7 +599,7 @@ async function processCard(card, c = cfg()) {
     const missing = !card.sv || !card.es;
     card.check = {
       status: svFix || esFix || missing ? "warn" : "ok",
-      byAi: true, svFix, esFix,
+      byAi: !r.known, svFix, esFix,
       note: missing ? "Kunde inte fylla i den andra sidan – skriv in den själv." : (r.note || null)
     };
   } else {
@@ -3182,7 +3185,10 @@ function promptLabel(showSv) {
   return KIND_TAG[practiceKind] ? `${KIND_TAG[practiceKind]} · ${base}` : base;
 }
 function isLongAnswer(text) { return wordCount(text) > (isLanguage() ? 4 : 3) || String(text).length > 40; }
+// Skrev du exakt som facit behövs ingen AI
+const FACIT_OK = () => ({ ok: true, score: 100, good: ["Precis som facit"], missing: [], feedback: "", local: true });
 async function aiGrade(question, correct, answer, c = cfg()) {
+  if (sameAsFacit(answer, correct)) return FACIT_OK();
   const ai = aiConfig();
   return fetchJson(ai.url.replace(/\/+$/, ""), {
     method: "POST", headers: aiHeaders(ai),
@@ -3381,8 +3387,8 @@ function runHard(deck) {
       if (r !== "ok") lastRead = Math.min(8000, 200 * wordCount(correct));
       return finish(r !== "no", "write");
     }
-    // Långt svar: AI:n rättar, annars bedömer du själv
-    if (aiEnabled() && navigator.onLine) {
+    // Långt svar: exakt som facit rättas direkt, annars rättar AI:n (eller du själv)
+    if (sameAsFacit(given, correct) || (aiEnabled() && navigator.onLine)) {
       feedback.className = "feedback pending"; feedback.textContent = "🤖 AI:n rättar ditt svar…";
       const id = cur;
       try {

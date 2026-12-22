@@ -1098,7 +1098,7 @@ function smartPlay(deck, len, ctx0, opts = {}) {
       const given = ta.value.trim();
       if (!given) { toast("Skriv ett svar, tryck ”Jag tänker svaret” – eller ”Jag vet inte”"); ta.focus(); return; }
       ta.disabled = true; sub.disabled = think.disabled = true;
-      if (aiEnabled() && navigator.onLine) {
+      if (sameAsFacit(given, correct) || (aiEnabled() && navigator.onLine)) {
         fb.className = "feedback pending"; fb.textContent = "🤖 AI:n rättar ditt svar…";
         const was = S.cur;
         try {

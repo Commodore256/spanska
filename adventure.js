@@ -713,7 +713,7 @@ function advSentFor(w) {
   if (!w || !w.es || !isLanguage()) return [];
   const own = wordCount(w.es) >= 4 && w.sv
     ? [{ es: w.es.split("/")[0].trim(), sv: w.sv.split("/")[0].trim(), blank: "", gap: [], dEs: [], dSv: [], fakeSv: [], fakeEs: [], own: true }] : [];
-  return [...own, ...(advSentAll()[advSentKey(w.es)] || [])];
+  return [...own, ...(advSentAll()[advSentKey(w.es)] || []), ...kwSentences(w, cfg().lang)];   // AI:ns egna, sedan appens färdiga
 }
 // Vad en övning behöver av meningen
 function advSentOk(s, t) {
@@ -738,12 +738,15 @@ function advLevelFor(u) { return u?.extra ? (u.extra.level || advDefaultLevel(u.
 const advSentBusy = new Set();
 let advSentPause = 0;
 async function advSentFetch(words, level = "", known = null) {
-  if (!isLanguage() || !aiEnabled() || !navigator.onLine || Date.now() < advSentPause) return 0;
+  if (!isLanguage()) return 0;
+  const lang = cfg().lang;
+  await kwLoad(lang);                                    // de 1000 vanligaste orden har färdiga meningar (kanda.js), även offline
+  if (!aiEnabled() || !navigator.onLine || Date.now() < advSentPause || cfg().lang !== lang) return 0;
   const all = advSentAll(), seen = new Set();
   const need = (words || []).filter(w => {
     if (!w || !w.es || !w.sv || wordCount(w.es) >= 4) return false;
     const k = advSentKey(w.es);
-    if (all[k] || advSentBusy.has(k) || seen.has(k)) return false;
+    if (all[k] || advSentBusy.has(k) || seen.has(k) || kwSentences(w, lang).length) return false;
     seen.add(k); return true;
   }).slice(0, 12);
   if (!need.length) return 0;

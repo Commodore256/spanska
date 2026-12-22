@@ -299,6 +299,7 @@ function voCandidates(segs) {
 }
 function voList(words, lang) { return words.length < 2 ? words.join("") : lang === "sv" ? words.slice(0, -1).join(", ") + " och " + words[words.length - 1] : words.join(", "); }
 async function voAiGrade(question, correct, answer) {
+  if (sameAsFacit(answer, correct)) return FACIT_OK();
   const ai = aiConfig();
   return fetchJson(ai.url.replace(/\/+$/, ""), {
     method: "POST", headers: aiHeaders(ai),
