@@ -1019,18 +1019,19 @@ function tstMineMarks() {
     return x;
   };
 }
-// I Färgglad heter samlingen Mina ord (sidan heter Alla mina kort) – byt namnet även i övriga texter
+// Samlingen heter Alla mina kort. I Färgglad är det sidan som heter så, och listan med orden heter Mina ord.
+// Texterna i koden säger "Mina kort" – namnet byts när de visas (sparad data och det du själv skrivit rörs inte).
+const TST_NAME = /(?<!Alla )Mina kort/g;
+const tstFixName = s => (typeof s === "string" && s.includes("Mina kort") ? s.replace(TST_NAME, tstLive() ? "Mina ord" : "Alla mina kort") : s);
 {
-  const fix = s => (typeof s === "string" && s.includes("Mina kort") && tstLive() ? s.replaceAll("Mina kort", "Mina ord") : s);
   const realEl = el, realToast = toast;
-  el = function (tag, cls, text) { return text === undefined ? realEl(tag, cls) : realEl(tag, cls, fix(text)); };
-  toast = function (text, ...a) { return realToast(fix(text), ...a); };
+  el = function (tag, cls, text) { return text === undefined ? realEl(tag, cls) : realEl(tag, cls, tstFixName(text)); };
+  toast = function (text, ...a) { return realToast(tstFixName(text), ...a); };
 }
 function tstNames() {
-  if (!tstLive()) return;
-  if (titleEl.textContent.includes("Mina kort")) titleEl.textContent = titleEl.textContent.replaceAll("Mina kort", "Mina ord");
+  if (titleEl.textContent.includes("Mina kort")) titleEl.textContent = tstFixName(titleEl.textContent);
   const w = document.createTreeWalker(view, NodeFilter.SHOW_TEXT);
-  for (let n = w.nextNode(); n; n = w.nextNode()) if (n.data.includes("Mina kort")) n.data = n.data.replaceAll("Mina kort", "Mina ord");
+  for (let n = w.nextNode(); n; n = w.nextNode()) if (n.data.includes("Mina kort") && !n.parentElement.closest("textarea, [contenteditable], .card-row, .kd-card")) n.data = tstFixName(n.data);
 }
 function tstKlDeckView() { view.querySelectorAll("#kdCrumbs button:first-child span:last-child").forEach(s => { if (s.textContent === "Kortlekar") s.textContent = "Alla mina kort"; }); }
 
@@ -1275,11 +1276,11 @@ function tstSheet({ icon, title, cls = "", build, done = "Klar", onClose }) {
     if (name !== "kl-import") tstKlId = null;
     tstMoreClose();
     titleEl.classList.toggle("tst-longt", name === "kl" && tstLive());
+    setTimeout(tstNames, 0);
     if (!tstOn()) return;
     if (name === "mycards") setTimeout(tstMyCards, 0);
     if (name === "kl") setTimeout(tstKortlekar, 0);
     if (name === "kl-deck") setTimeout(tstKlDeckView, 0);
-    setTimeout(tstNames, 0);
     if (name === "kl-import") setTimeout(tstKlImport, 0);
     if (name === "settings") setTimeout(tstSettings, 0);
     if (name === "inbox") setTimeout(tstInbox, 0);
