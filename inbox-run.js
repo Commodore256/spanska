@@ -789,7 +789,11 @@ async function ibAskCost(items) {
   const imp = u.use?.import, notes = [];
   if (scans > 1) notes.push(`${scans} inskannade sidor eller foton ska läsas. Sådana tar mest.`);
   if (imp && imp[1] !== null) notes.push(`Du har ${Math.max(0, imp[1] - imp[0])} av ${imp[1]} importer kvar.`);
-  if (over) notes.push("Den kanske inte får plats i veckan. Det som inte hinner läsas ligger kvar i korgen.");
+  if (over) {
+    const d = new Date(); d.setDate(d.getDate() + Math.max(1, Math.ceil((add - left) / (100 / 7) - 1e-6)));
+    const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    notes.push(own ? "Den kanske inte får plats. Taket för hela appen börjar om på måndag." : add > 100 ? "Den tar mer än en hel vecka. Dela upp den i flera." : `Den får inte plats nu, men ${ktWhen(date)} gör den det.`, "Det som inte hinner läsas ligger kvar i korgen.");
+  }
   if (notes.length) box.append(el("p", "ib-cost-note" + (over ? " over" : ""), notes.join(" ")));
   return confirmDialog({ title: "Det här är en stor import", icon: "📥", ok: over ? "Prova ändå" : "Ja, importera", cancel: "Vänta",
     text: own ? `Du har ${pc(left)} kvar av hela appens AI för veckan.` : `Du har ${pc(left)} kvar av veckans AI.`, extra: box });
@@ -799,9 +803,10 @@ async function ibRunInner(onStage, only) {
   let c = cfg(), lang = isLanguage(c);
   if (!items.length) return;
   // Är veckans importer slut? Säg det innan, inte efteråt
-  if (items.some(ibNeedsNet) && (await ktLeft("import"))?.left === 0 && !await confirmDialog({
-    title: "Veckans importer är slut", icon: "📥", ok: "Gör kort utan AI", cancel: "Vänta",
-    text: "På måndag får du fler. Jag kan göra kort nu utan AI, men då blir urvalet och översättningarna sämre. Väntar du ligger allt kvar i korgen." })) return;
+  const kvar = items.some(ibNeedsNet) ? await ktLeft("import") : null;
+  if (kvar?.left === 0 && !await confirmDialog({
+    title: "Dina importer är slut just nu", icon: "📥", ok: "Gör kort utan AI", cancel: "Vänta",
+    text: `${kvar?.more ? `Nästa får du ${ktWhen(kvar.more)}. ` : ""}Jag kan göra kort nu utan AI, men då blir urvalet och översättningarna sämre. Väntar du ligger allt kvar i korgen.` })) return;
   if (!await ibAskCost(items)) return;
   aiJob("import", true);
   ibLogStart(items);
