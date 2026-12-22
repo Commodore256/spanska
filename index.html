@@ -339,6 +339,16 @@
   <template id="tpl-tst">
     <section class="tst-view"></section>
   </template>
+  <!-- 💰 Vad AI:n har kostat -->
+  <template id="tpl-aicost">
+    <section class="at ac">
+      <div id="acTabs" class="at-tabs" role="group" aria-label="Tid"></div>
+      <div id="acSum" class="ac-sums"></div>
+      <div id="acList"></div>
+      <p class="muted small ac-foot">Räknas från det att räknaren lades in, för alla dina enheter. Kronorna bygger på Anthropics prislista utan moms och 10,50 kr per dollar. Gratismodeller räknas som 0 kr. En import eller ett prov blir ofta flera AI-svar.</p>
+    </section>
+  </template>
+
   <!-- 🧪 Testa AI-modellerna -->
   <template id="tpl-aitest">
     <section class="at">
@@ -788,9 +798,10 @@
       </div>
 
       <h2>AI-modeller</h2>
+      <div id="tierBox" class="tier-box" role="group" aria-label="Nivå"></div>
       <div class="setting-row">
-        <span class="setting-text"><b>🆓 Gratis-AI först</b><small class="muted">Ord, chatt och korta rättningar går till gratismodellerna, och Claude är reserv. Av: Claude svarar först. Foton, prov och uppsatser går alltid till Claude</small></span>
-        <label class="switch"><input id="aiFreeToggle" type="checkbox" role="switch" aria-label="Gratis-AI först"><span class="slider"></span></label>
+        <span class="setting-text"><b>💰 Kostnad</b><small class="muted">Vad AI:n har kostat per funktion i Basic och Premium</small></span>
+        <button id="btnAiCost" class="btn-small good" type="button" style="flex:none">Visa</button>
       </div>
       <div class="setting-row">
         <span class="setting-text"><b>🧪 Testa AI-modellerna</b><small class="muted">Ställ samma fråga till alla, jämför svaren och se när domaren får avgöra</small></span>
@@ -1546,6 +1557,7 @@
   <script src="talk.js"></script>
   <script src="snap.js"></script>
   <script src="aitest.js"></script>
+  <script src="aicost.js"></script>
   <script src="fargtest.js"></script>
 </body>
 </html>

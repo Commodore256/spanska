@@ -459,6 +459,7 @@ async function fetchJson(url, options = {}, timeoutMs = 20000) {
   const t = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const resp = await fetch(url, { ...options, signal: ctrl.signal });
+    if (typeof acNote === "function") acNote(resp.headers.get("X-AI-Use"));   // vad AI-svaret kostade (aicost.js)
     if (!resp.ok) {
       // Ta med serverns felmeddelande, så att det går att se vad som gick fel
       let msg = "HTTP " + resp.status;
@@ -474,7 +475,7 @@ async function fetchJson(url, options = {}, timeoutMs = 20000) {
 
 // Vad AI:n behöver veta om konfigen
 function aiCfgPayload(c = cfg()) {
-  const ai = typeof aiFirst === "function" && aiFirst() === "claude" ? { ai: "claude" } : {};   // vem som svarar först (aitest.js)
+  const ai = { tier: typeof aiTier === "function" ? aiTier() : "basic" };   // Basic eller Premium (aicost.js)
   return isLanguage(c)
     ? { type: "language", lang: c.lang, langName: langInfo(c).name, ...ai }
     : { type: "subject", subject: c.name, front: sideLabels(c).sv, back: sideLabels(c).es, ...ai };
@@ -2206,7 +2207,7 @@ async function aiListAll(text, onProgress) {
     while (next < chunks.length) {
       const k = next++;
       const r = await fetchJson(ai.url.replace(/\/+$/, ""), { method: "POST", headers: aiHeaders(ai),
-        body: JSON.stringify({ mode: "chat", messages: [{ role: "user", content: ask(chunks[k]) }], cfg: aiCfgPayload(), name: mascotName(), web: false }) }, 90000);
+        body: JSON.stringify({ mode: "chat", messages: [{ role: "user", content: ask(chunks[k]) }], cfg: aiCfgPayload(), name: mascotName(), web: false, sort: true }) }, 90000);
       const m = String(r?.text || "").match(/\{[\s\S]*\}/);
       let terms = [];
       try { terms = m ? JSON.parse(m[0]).terms || [] : []; } catch { terms = []; }

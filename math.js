@@ -12,7 +12,7 @@ function isMath(c = cfg()) { return !!c && c.type === "math"; }
 isLanguage = function (c = cfg()) { return c.type !== "subject" && c.type !== "math"; };
 {
   const prevPayload = aiCfgPayload;
-  aiCfgPayload = function (c = cfg()) { return isMath(c) ? { type: "math", subject: c.name, course: c.course || c.name, ...(typeof aiFirst === "function" && aiFirst() === "claude" ? { ai: "claude" } : {}) } : prevPayload(c); };
+  aiCfgPayload = function (c = cfg()) { return isMath(c) ? { type: "math", subject: c.name, course: c.course || c.name, tier: typeof aiTier === "function" ? aiTier() : "basic" } : prevPayload(c); };
 }
 if (typeof STUDY_VIEWS !== "undefined") STUDY_VIEWS.add("math-play");
 // Ritläget (skriva svaret för hand) är på tills du stänger av det – sparas per enhet

@@ -4,9 +4,6 @@
 //  Överst visas svaret appen skulle använda, och om en domare fick avgöra (nya ord och rättningar).
 //  Vilka modeller som finns och nycklarna ligger i workern (worker.js, läget "aiTest") – aldrig i appen.
 // =====================================================================
-const AT_KEY = "app.aiFirst";   // "free" (standard) eller "claude" – skickas med i aiCfgPayload()
-function aiFirst() { return load(AT_KEY, "free") === "claude" ? "claude" : "free"; }
-
 const AT_TASKS = {
   language: [["word", "Ord", "Skriv ett svenskt ord", ["att längta", "rättvisa", "envis"]],
     ["fix", "Rättning", "", ["Yo gusta los perros mucho", "Ayer yo voy al cine con mi amigos", "La casa es muy bonito"]],
@@ -95,7 +92,7 @@ function showAiTest() {
     const dom = judge && lang && task[0] !== "chat" && on("gemma") && on("qwen") ? el("article", "at-card at-dom") : null, tk = task[0];
     if (dom) {
       const h = el("div", "at-h"), nm = el("div", "at-nm"), bd = el("div", "at-bd");
-      nm.append(el("b", "", "Svaret i appen"), el("small", "", "Gemma och Qwen dubbelkollar varandra")); h.append(nm);
+      nm.append(el("b", "", "Svaret i Basic"), el("small", "", "Gemma och Qwen dubbelkollar varandra")); h.append(nm);
       bd.append(el("p", "at-wait on", "Väntar på båda")); dom.append(h, bd); out.append(dom);
     }
     const decide = async () => {
@@ -115,7 +112,7 @@ function showAiTest() {
       show(bd, r, text);
       if (r.error) return;
       if (r.agree) state("Överens – Gemma och Qwen svarade lika", "yes");
-      else state(r.by ? `Oense – ${r.by === "haiku" ? "Claude Haiku" : "GPT-OSS"} avgjorde` : "Oense, men domaren var upptagen – Qwens svar används", "no");
+      else state(r.by ? `Oense – ${r.by === "haiku" ? "Claude Haiku" : "GPT-OSS"} avgjorde` : `Oense, men domaren var upptagen – ${r.pick === "gemma" ? "Gemmas" : "Qwens"} svar används`, "no");
     };
     await Promise.all(models.filter(m => m.id !== "haiku" || wantHaiku).map(async m => {
       const k = card(m); out.append(k.d);
@@ -135,11 +132,10 @@ function showAiTest() {
   pick(task); load1();
 }
 
-// Raderna i Inställningar
+// Knappen i Inställningar
 showSettings = (orig => function () {
   const r = orig.apply(this, arguments);
-  const t = $("#aiFreeToggle"), b = $("#btnAiTest");
-  if (t) { t.checked = aiFirst() === "free"; t.onchange = () => { save(AT_KEY, t.checked ? "free" : "claude"); toast(t.checked ? "Gratis-AI svarar först" : "Claude svarar först"); }; }
+  const b = $("#btnAiTest");
   if (b) b.onclick = showAiTest;
   return r;
 })(showSettings);

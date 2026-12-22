@@ -63,6 +63,7 @@ const FILES = [
   "./talk.js",
   "./snap.js",
   "./aitest.js",
+  "./aicost.js",
   "./fargtest.js",
   "./top1000/es.txt",
   "./top1000/en.txt",

@@ -1,0 +1,117 @@
+// =====================================================================
+//  💎 Nivå (Basic/Premium) och 💰 kostnadsräknaren (Inställningar → AI-modeller)
+//  Nivån skickas med i aiCfgPayload(), och workern väljer modeller efter den.
+//  Workern räknar vad varje svar kostade och skickar det i svarshuvudet X-AI-Use. fetchJson() lämnar det till acNote().
+//  Räknaren sparas per enhet och vecka ("app.aiCost.<enhet>") och synkas, så att alla enheter kan läggas ihop utan krockar.
+// =====================================================================
+const AC_TIERS = [["basic", "Basic", "Gratis-AI och Haiku. Sonnet tar det svåra"], ["premium", "Premium", "Sonnet på nästan allt, som det var förut"]];
+const AC_AREAS = { ord: "Ord och begrepp", chatt: "Chatten", rattning: "Rättningar", foto: "Fota och översätt", import: "Smart import", prov: "Prov",
+  uppsats: "Uppsatser", matte: "Matte", prata: "Prata och uttal", larare: "Läraren", lasning: "Läsförståelse", aventyr: "Äventyr",
+  anteckning: "Anteckningar", ovrigt: "Övrigt", test: "Testsidan" };
+const AC_KR = 10.5;          // kronor per dollar (december 2026)
+const AC_PRE = "app.aiCost.", AC_WEEKS = 26;
+
+function aiTier() {
+  const t = load("app.aiTier", null);
+  if (t === "basic" || t === "premium") return t;
+  return load("app.aiFirst", "free") === "claude" ? "premium" : "basic";   // det gamla valet "Gratis-AI först" = av
+}
+
+// ---------- Räknaren ----------
+function acDevice() {
+  let id = load("aicost.dev", null);   // utan synkat prefix: varje enhet har sitt eget
+  if (!id) { id = Math.random().toString(36).slice(2, 8); save("aicost.dev", id); }
+  return id;
+}
+function acWeek(d = new Date()) {      // måndagens datum
+  const m = new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7);
+  return `${m.getFullYear()}-${String(m.getMonth() + 1).padStart(2, "0")}-${String(m.getDate()).padStart(2, "0")}`;
+}
+// { "2026-12-21": { basic: { prov: [antal, miljondels dollar] }, premium: { … } } }
+function acNote(head) {
+  if (!head) return;
+  let u; try { u = JSON.parse(head); } catch { return; }
+  if (!u || !AC_AREAS[u.f] || (u.t !== "basic" && u.t !== "premium")) return;
+  const key = AC_PRE + acDevice(), all = load(key, {}) || {}, w = acWeek();
+  const row = ((all[w] ||= {})[u.t] ||= {})[u.f] ||= [0, 0];
+  row[0]++; row[1] += Math.max(0, Number(u.c) || 0);
+  for (const k of Object.keys(all).sort().slice(0, -AC_WEEKS)) delete all[k];
+  // Direkt i lagringen: räknaren följer med nästa synk i stället för att starta en egen för varje svar
+  try { localStorage.setItem(key, JSON.stringify(all)); } catch { /* fullt */ }
+}
+// Alla enheter ihop. week: null = allt
+function acSum(week = null) {
+  const out = { basic: {}, premium: {} };
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (!k.startsWith(AC_PRE)) continue;
+    for (const [w, tiers] of Object.entries(load(k, {}) || {})) {
+      if (week && w !== week) continue;
+      for (const t of ["basic", "premium"]) for (const [f, r] of Object.entries(tiers?.[t] || {})) {
+        if (!AC_AREAS[f] || !Array.isArray(r)) continue;
+        const o = out[t][f] ||= [0, 0];
+        o[0] += Number(r[0]) || 0; o[1] += Number(r[1]) || 0;
+      }
+    }
+  }
+  return out;
+}
+function acMoney(micro) {
+  const kr = micro / 1e6 * AC_KR, ore = kr * 100, f = (v, d) => v.toFixed(d).replace(".", ",");
+  if (!micro) return "0 kr";
+  if (ore < 0.1) return "under 0,1 öre";
+  return kr >= 0.995 ? f(kr, 2) + " kr" : ore >= 10 ? f(ore, 0) + " öre" : f(ore, 1) + " öre";
+}
+
+function showAiCost() {
+  titleEl.textContent = "Kostnad";
+  render("tpl-aicost", "aicost");
+  goBack = showSettings; reopen = showAiCost;
+  const now = new Date(), last = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7);
+  const spans = [["Den här veckan", acWeek(now)], ["Förra veckan", acWeek(last)], ["Allt", null]];
+  const tabs = $("#acTabs"), sum = $("#acSum"), list = $("#acList");
+  const total = o => Object.entries(o).reduce((s, [, r]) => [s[0] + r[0], s[1] + r[1]], [0, 0]);
+  const draw = i => {
+    [...tabs.children].forEach((b, j) => { b.classList.toggle("on", i === j); b.setAttribute("aria-pressed", i === j); });
+    const d = acSum(spans[i][1]);
+    sum.innerHTML = ""; list.innerHTML = "";
+    for (const [id, name] of AC_TIERS) {
+      const [n, c] = total(d[id]), box = el("div", "ac-sum " + id);
+      box.append(el("b", "", name), el("strong", "", acMoney(c)), el("small", "", n === 1 ? "1 AI-svar" : `${n} AI-svar`));
+      sum.append(box);
+    }
+    const areas = Object.keys(AC_AREAS).filter(f => d.basic[f] || d.premium[f])
+      .sort((a, b) => ((d.basic[b]?.[1] || 0) + (d.premium[b]?.[1] || 0)) - ((d.basic[a]?.[1] || 0) + (d.premium[a]?.[1] || 0)));
+    if (!areas.length) { list.append(el("p", "muted ac-empty", "Inget räknat här än. Använd appen som vanligt, så fylls det på.")); return; }
+    const tb = el("table", "ac-tab"), hr = el("tr");
+    hr.append(el("th", "", "Funktion"), el("th", "", "Basic"), el("th", "", "Premium"));
+    const th = el("thead"), bd = el("tbody"); th.append(hr); tb.append(th, bd);
+    for (const f of areas) {
+      const tr = el("tr"); tr.append(el("th", "", AC_AREAS[f]));
+      for (const t of ["basic", "premium"]) {
+        const r = d[t][f], td = el("td");
+        if (r) td.append(el("b", "", acMoney(r[1])), el("small", "", `${r[0]} st · ${acMoney(r[1] / r[0])} per svar`)); else td.append(el("span", "muted", "–"));
+        tr.append(td);
+      }
+      bd.append(tr);
+    }
+    list.append(tb);
+  };
+  spans.forEach(([t], i) => { const b = el("button", "at-tab", t); b.type = "button"; b.onclick = () => draw(i); tabs.append(b); });
+  draw(0);
+}
+
+// ---------- Inställningar ----------
+showSettings = (orig => function () {
+  const r = orig.apply(this, arguments);
+  const box = $("#tierBox"), go = $("#btnAiCost");
+  if (box) for (const [id, name, info] of AC_TIERS) {
+    const b = el("button", "tier-b " + id); b.type = "button";
+    b.append(el("b", "", name), el("small", "", info));
+    const paint = () => [...box.children].forEach(x => { const on = x.classList.contains(aiTier()); x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
+    b.onclick = () => { save("app.aiTier", id); paint(); toast(name + " är valt"); };
+    box.append(b); paint();
+  }
+  if (go) go.onclick = showAiCost;
+  return r;
+})(showSettings);

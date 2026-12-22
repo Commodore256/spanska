@@ -97,7 +97,7 @@ async function ibChatJson(prompt, timeout = 90000) {
   const ai = aiConfig(), t0 = performance.now();
   try {
     const r = await fetchJson(ai.url.replace(/\/+$/, ""), { method: "POST", headers: aiHeaders(ai),
-      body: JSON.stringify({ mode: "chat", messages: [{ role: "user", content: prompt }], cfg: aiCfgPayload(), name: mascotName(), web: false }) }, timeout);
+      body: JSON.stringify({ mode: "chat", messages: [{ role: "user", content: prompt }], cfg: aiCfgPayload(), name: mascotName(), web: false, sort: true }) }, timeout);
     const m = String(r?.text || "").match(/\{[\s\S]*\}/);
     if (!m) { ibLog(`AI (chat): svar utan JSON efter ${((performance.now() - t0) / 1000).toFixed(1)} s: ”${String(r?.text || "").slice(0, 120)}”`); throw new Error("AI:n svarade inte med JSON"); }
     const out = JSON.parse(m[0]);

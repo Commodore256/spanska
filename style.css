@@ -9893,3 +9893,29 @@ html[data-theme="dark"] { --stig-bg: linear-gradient(160deg, #52545a, #3a3b40 75
 .at-dom { --at: #4a4e57; }
 .at-dom.yes { --at: #1d7a50; }
 .at-dom.no { --at: #a35a00; }
+
+/* ---------- 💎 Basic/Premium och 💰 kostnad ---------- */
+.tier-box { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+.tier-b { display: flex; flex-direction: column; gap: 4px; text-align: left; border: 0; border-radius: 18px; padding: 14px 16px; font: inherit; cursor: pointer;
+  background: var(--card); color: var(--text); box-shadow: 0 5px 0 var(--border); }
+.tier-b b { font-size: 1.15rem; font-weight: 900; }
+.tier-b small { opacity: .85; line-height: 1.35; }
+.tier-b.on { color: #fff; }
+.tier-b.on small { opacity: 1; }
+.tier-b.basic.on { background: #1f7fa8; box-shadow: 0 5px 0 #14576f; }
+.tier-b.premium.on { background: #7a46c9; box-shadow: 0 5px 0 #532e8c; }
+.tier-b:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--border); }
+.settings .tier-box + .setting-row { margin-top: 0; }
+.ac .at-tab { font-size: .95rem; padding: 12px 4px; }
+.ac-sums { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ac-sum { display: flex; flex-direction: column; border-radius: 18px; padding: 14px 16px; color: #fff; min-width: 0; }
+.ac-sum.basic { background: #1f7fa8; } .ac-sum.premium { background: #7a46c9; }
+.ac-sum strong { font-size: 1.6rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+.ac-tab { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 18px; overflow: hidden; table-layout: fixed; }
+.ac-tab th, .ac-tab td { padding: 11px 12px; text-align: left; vertical-align: top; overflow-wrap: break-word; }
+.ac-tab thead th { color: var(--muted); font-size: .85rem; }
+.ac-tab tbody tr { border-top: 1px solid var(--border); }
+.ac-tab td b, .ac-tab td small { display: block; font-variant-numeric: tabular-nums; }
+.ac-tab td small { color: var(--muted); line-height: 1.35; }
+.ac-empty { background: var(--card); border-radius: 18px; padding: 18px; margin: 0; }
+.ac-foot { margin: 0; }
