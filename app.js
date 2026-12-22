@@ -459,14 +459,16 @@ async function fetchJson(url, options = {}, timeoutMs = 20000) {
   const t = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const resp = await fetch(url, { ...options, signal: ctrl.signal });
-    if (typeof acNote === "function") acNote(resp.headers.get("X-AI-Use"));   // vad AI-svaret kostade (aicost.js)
+    const use = typeof acNote === "function" ? acNote(resp.headers.get("X-AI-Use")) : null;   // vad AI-svaret kostade (aicost.js)
     if (!resp.ok) {
       // Ta med serverns felmeddelande, så att det går att se vad som gick fel
       let msg = "HTTP " + resp.status;
       try { const d = await resp.json(); if (d && d.error) msg = d.error + (d.detail ? " – " + String(d.detail).slice(0, 160) : ""); } catch { /* inget JSON */ }
       const err = new Error(msg); err.status = resp.status; throw err;
     }
-    return await resp.json();
+    const data = await resp.json();
+    if (use && data && typeof data === "object") Object.defineProperty(data, "_use", { value: use });   // syns inte när svaret sparas
+    return data;
   } catch (e) {
     if (e.name === "AbortError") throw new Error("Servern svarade inte i tid");
     throw e;

@@ -9919,3 +9919,20 @@ html[data-theme="dark"] { --stig-bg: linear-gradient(160deg, #52545a, #3a3b40 75
 .ac-tab td small { color: var(--muted); line-height: 1.35; }
 .ac-empty { background: var(--card); border-radius: 18px; padding: 18px; margin: 0; }
 .ac-foot { margin: 0; }
+
+/* ---------- ⚖️ Jämför foton ---------- */
+.sn-cmp .ac-sum { border: 0; font: inherit; text-align: left; cursor: pointer; box-shadow: 0 5px 0 rgba(0,0,0,.28); }
+.sn-cmp .ac-sum.on { outline: 4px solid var(--yellow); outline-offset: 2px; }
+.sn-cmp .ac-sum:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0,0,0,.28); }
+.sn-cmp small { line-height: 1.35; }
+.sn-diff { display: flex; flex-direction: column; gap: 10px; }
+.sn-diff:empty { display: none; }
+.sn-diff h3, .sn-diff p { margin: 0; }
+.sn-diff-i { background: var(--card); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+.sn-diff-i canvas { max-width: 100%; height: auto; border-radius: 8px; align-self: flex-start; }
+.sn-diff-r { border-left: 5px solid #1f7fa8; padding-left: 10px; overflow-wrap: anywhere; }
+.sn-diff-r.premium { border-color: #7a46c9; }
+.sn-diff-r small { color: var(--muted); display: block; }
+.sn-diff .sb-line { font-weight: 500; }
+.sn-diff .sb-del, .sn-diff .sb-ins { color: inherit; text-decoration: none; font-weight: 800; background: color-mix(in srgb, var(--yellow) 45%, transparent); }
+.sn-cmpout { margin-top: 4px; }

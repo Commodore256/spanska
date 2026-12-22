@@ -12,10 +12,12 @@
 // =====================================================================
 let SN = null;   // { img (originalbilden), url, crop: {l,t,r,b} i andelar 0–1 }
 
-function showSnap() {
+// cmp === true: jämför Basic och Premium på samma foto (från Testa AI)
+function showSnap(cmp) {
+  const compare = cmp === true;
   if (!isLanguage()) { toast("Fota och översätt finns för språk"); return; }
-  titleEl.textContent = "Fota och översätt";
-  goBack = showHome; reopen = showSnap;
+  titleEl.textContent = compare ? "Jämför foton" : "Fota och översätt";
+  goBack = compare ? showAiTest : showHome; reopen = () => showSnap(compare);
   render("tpl-snap", "snap");
   RD = { lang: cfg().lang, tapped: new Map(), snap: true };
   const v = view.querySelector(".sn-view");
@@ -23,8 +25,8 @@ function showSnap() {
   const ic = el("span", "sn-hero-ic");
   ic.innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>`;
   const ht = el("div", "sn-hero-tx");
-  const h = el("h2", "", "Fota och översätt"); h.append(el("span", "ib-beta", "Beta"));
-  ht.append(h, el("p", "", `Fota en skylt, en meny eller en sida på ${langInfo().name.toLowerCase()}. Rama in texten, så får du den på svenska direkt i bilden – och kan trycka på orden och spara dem som kort.`));
+  const h = el("h2", "", compare ? "Jämför Basic och Premium" : "Fota och översätt"); if (!compare) h.append(el("span", "ib-beta", "Beta"));
+  ht.append(h, el("p", "", compare ? "Samma foto läses av på båda sätten. Du ser vad det kostade, hur lång tid det tog och vilka rader som lästes olika." : `Fota en skylt, en meny eller en sida på ${langInfo().name.toLowerCase()}. Rama in texten, så får du den på svenska direkt i bilden – och kan trycka på orden och spara dem som kort.`));
   hero.append(ic, ht);
   v.append(hero);
   if (!aiEnabled()) {
@@ -34,7 +36,7 @@ function showSnap() {
   const pick = (capture) => {
     const f = el("input"); f.type = "file"; f.accept = "image/*";
     if (capture) f.setAttribute("capture", "environment");
-    f.onchange = () => { const file = f.files?.[0]; if (file) snapPick(file); };
+    f.onchange = () => { const file = f.files?.[0]; if (file) snapPick(file, compare); };
     f.click();
   };
   const btns = el("div", "sn-btns");
@@ -50,7 +52,7 @@ function showSnap() {
   if (!navigator.onLine) out.append(el("p", "sn-note", "📶 Du är offline – bilden läses av när du har nät igen."));
 }
 // ---------- 1. Bilden och beskärningen ----------
-async function snapPick(file) {
+async function snapPick(file, compare = false) {
   if (!/^image\//.test(file.type)) { toast("Det där var ingen bild"); return; }
   const url = URL.createObjectURL(file), img = new Image();
   img.alt = "Ditt foto";
@@ -58,7 +60,7 @@ async function snapPick(file) {
   catch { URL.revokeObjectURL(url); toast("Kunde inte läsa bilden"); return; }
   if (currentView !== "snap") { URL.revokeObjectURL(url); return; }
   if (SN?.url) URL.revokeObjectURL(SN.url);
-  SN = { img, url, crop: { l: 0, t: 0, r: 1, b: 1 } };
+  SN = { img, url, compare, crop: { l: 0, t: 0, r: 1, b: 1 } };
   sfx("tap");
   snapCrop();
 }
@@ -136,9 +138,9 @@ function snapCrop() {
   }
   box.onclick = () => { const big = el("img"); big.src = SN.url; big.alt = "Ditt foto"; snapFull(big, SN.img.naturalWidth / SN.img.naturalHeight); };
   const row = el("div", "sn-acts");
-  const go = el("button", "rd-btn primary sn-go", "✨ Läs av texten"); go.type = "button"; go.onclick = () => snapRead();
+  const go = el("button", "rd-btn primary sn-go", SN.compare ? "Läs av med båda" : "✨ Läs av texten"); go.type = "button"; go.onclick = () => snapRead();
   const full = el("button", "rd-btn", "Hela bilden"); full.type = "button"; full.onclick = () => { Object.assign(c, { l: 0, t: 0, r: 1, b: 1 }); draw(); fit(); };
-  const other = el("button", "rd-btn", "📷 Ny bild"); other.type = "button"; other.onclick = () => showSnap();
+  const other = el("button", "rd-btn", "📷 Ny bild"); other.type = "button"; other.onclick = () => showSnap(SN?.compare);
   row.append(go, full, other);
   out.append(head, box, row);
   draw(); fit(false);
@@ -236,42 +238,17 @@ async function snapRead() {
     const cr = el("button", "rd-btn", "✂️ Ändra kanterna"); cr.type = "button"; cr.onclick = () => snapCrop();
     row.append(re, cr); out.append(row);
   };
-  const send = body => { const ai = aiConfig(); return fetchJson(ai.url.replace(/\/+$/, ""), { method: "POST", headers: aiHeaders(ai), body: JSON.stringify({ ...body, cfg: aiCfgPayload() }) }, 150000); };
-  // Tillfälliga fel (överbelastad AI, tappat nät) försöks en gång till innan något fel visas
-  const post = async body => {
-    try { return await send(body); }
-    catch (e) {
-      if (!snapErr(e).again || !alive2()) throw e;
-      status.textContent = "AI:n svarade inte – försöker igen …";
-      await new Promise(ok => setTimeout(ok, 3500));
-      if (!alive2()) throw e;
-      return send(body);
-    }
-  };
+  const post = snapPost(alive2, t => { status.textContent = t; });
   try {
     await new Promise(ok => setTimeout(ok, 30));   // låt bilden synas innan bildanalysen räknar
     const P = snapGray(cv), M = snapMask(P), lines = snapLines(P, M);
     let r = null;
     if (lines.length) {
-      // Hela fotot (litet, för sammanhanget) + remsorna
-      const over = document.createElement("canvas"), k = Math.min(1, 1100 / Math.max(cv.width, cv.height));
-      over.width = Math.round(cv.width * k); over.height = Math.round(cv.height * k);
-      const og = over.getContext("2d"); og.imageSmoothingQuality = "high"; og.drawImage(cv, 0, 0, over.width, over.height);
-      const photo = over.toDataURL("image/jpeg", 0.8);
-      const ask = ls => { const s = snapSheets(cv, ls); return post({ mode: "snapLines", photo, sheets: s.pages.map(c => c.toDataURL("image/jpeg", 0.85)), ids: s.ids }); };
-      try { r = await ask(lines); }
+      if (my.compare) { await snapCompare(out, cv, data, P, M, lines, alive2, status); return; }
+      try { r = (await snapReadLines(cv, lines, typeof aiTier === "function" ? aiTier() : "premium", post, alive2, t => { status.textContent = t; })).r; }
       catch (e) { if (!/inget ord/i.test(String(e.message || e))) throw e; }   // en worker utan det nya läget
       if (!alive2()) return;
-      if (r && Array.isArray(r.blocks)) {
-        // Rader som AI:n hoppade över, eller vars text inte alls passar radens längd, frågas en gång till
-        const redo = snapRedo(lines, r);
-        if (redo.length) {
-          status.textContent = `Dubbelkollar ${redo.length} ${redo.length === 1 ? "rad" : "rader"} …`;
-          try { r = snapMerge(r, await ask(redo), redo); } catch { /* svaret vi har duger */ }
-          if (!alive2()) return;
-        }
-      }
-    }
+    } else if (my.compare) { fail("Jag hittade inga textrader i bilden. Prova att fota närmare och rakt framifrån."); return; }
     if (r && Array.isArray(r.blocks) && (r.blocks.length || r.extra?.length)) {
       snapResult(out, cv, data, r, P, M, lines);
     } else {
@@ -292,14 +269,106 @@ async function snapRead() {
   } finally { clearTimeout(slow); }
 }
 
+// Skickar en fråga till workern. Tillfälliga fel (överbelastad AI, tappat nät) försöks en gång till innan något fel visas.
+function snapPost(alive, say) {
+  const send = (body, tier) => {
+    const ai = aiConfig(), c = aiCfgPayload();
+    return fetchJson(ai.url.replace(/\/+$/, ""), { method: "POST", headers: aiHeaders(ai), body: JSON.stringify({ ...body, cfg: tier ? { ...c, tier } : c }) }, 150000);
+  };
+  return async (body, tier) => {
+    try { return await send(body, tier); }
+    catch (e) {
+      if (!snapErr(e).again || !alive() || body.who === "haiku") throw e;   // krånglar Haiku tar Sonnet över direkt
+      say("AI:n svarade inte – försöker igen …");
+      await new Promise(ok => setTimeout(ok, 3500));
+      if (!alive()) throw e;
+      return send(body, tier);
+    }
+  };
+}
+// Läser av raderna. Premium: Sonnet läser allt. Basic: Haiku läser allt, och Sonnet läser om raderna som verkar svåra.
+// Svar: { r, hard (rader som Sonnet läste om), all (Sonnet fick läsa allt), cost (miljondels dollar, null = okänt) }
+async function snapReadLines(cv, lines, tier, post, alive, say) {
+  // Hela fotot (litet, för sammanhanget) + remsorna
+  const small = edge => {
+    const over = document.createElement("canvas"), k = Math.min(1, edge / Math.max(cv.width, cv.height));
+    over.width = Math.round(cv.width * k); over.height = Math.round(cv.height * k);
+    const og = over.getContext("2d"); og.imageSmoothingQuality = "high"; og.drawImage(cv, 0, 0, over.width, over.height);
+    return over.toDataURL("image/jpeg", 0.8);
+  };
+  const full = small(1100), info = { r: null, hard: 0, all: false, cost: null };
+  const rows = n => `${n} ${n === 1 ? "rad" : "rader"}`;
+  const ask = async (ls, who, photo = full) => {
+    const s = snapSheets(cv, ls);
+    const r = await post({ mode: "snapLines", photo, sheets: s.pages.map(c => c.toDataURL("image/jpeg", 0.85)), ids: s.ids, who }, tier);
+    if (r?._use) info.cost = (info.cost || 0) + r._use.c;
+    r._sent = new Set(s.ids);
+    return r;
+  };
+  if (tier === "basic") {
+    let r = null;
+    try {
+      r = await ask(lines, "haiku");
+      const rest = lines.filter(l => !r._sent.has(l.n));   // mycket text: det som inte fick plats i första frågan
+      if (rest.length && Array.isArray(r.blocks) && alive()) r = snapMerge(r, await ask(rest, "haiku"), rest);
+    } catch (e) {
+      if (/inget ord|kostnadsgräns|usage limit|credit balance/i.test(String(e.message || e)) || !alive()) throw e;
+      console.warn("Haiku kunde inte läsa fotot, Sonnet tar över:", e);
+    }
+    if (!alive()) return info;
+    // En äldre worker svarar alltid med Sonnet
+    if (r && Array.isArray(r.blocks) && !/sonnet/.test(String(r.model))) {
+      const hard = snapHard(lines, r);
+      if (!hard.length) return { ...info, r };
+      if (hard.length <= lines.length * 0.5) {
+        say(`Dubbelkollar ${rows(hard.length)} …`);
+        try { r = snapMerge(r, await ask(hard, "sonnet", small(760)), hard); info.hard = hard.length; } catch (e) { console.warn("Sonnet kunde inte dubbelkolla:", e); }
+        return { ...info, r };
+      }
+      say("Svår bild – läser av den noggrannare …");
+    } else if (r) info.r = r;
+    info.all = true;
+  }
+  let r = info.r || await ask(lines, "sonnet");
+  if (!alive() || !Array.isArray(r?.blocks)) return { ...info, r };
+  // Rader som AI:n hoppade över, eller vars text inte alls passar radens längd, frågas en gång till
+  const redo = snapRedo(lines, r);
+  if (redo.length) {
+    say(`Dubbelkollar ${rows(redo.length)} …`);
+    try { r = snapMerge(r, await ask(redo, "sonnet"), redo); } catch { /* svaret vi har duger */ }
+  }
+  return { ...info, r };
+}
+// Raderna som Haiku inte ska få bestämma själv: osäkra, oläsliga, oöversatta, dubbla och överhoppade
+function snapHard(lines, r) {
+  const bad = new Set(r.unsure || []), by = new Map(lines.map(l => [l.n, l])), seen = new Map(), lang = cfg().lang;
+  for (const b of r.blocks) {
+    const src = b.lines.map(q => q.t).join(" "), flat = t => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    // Ingen översättning, eller ett helt stycke som står kvar på samma språk
+    if (!String(b.sv || "").trim() || (flat(src) === flat(b.sv) && wordCount(src) > 3 && !/[åä]/i.test(src) && lang !== "sv")) b.lines.forEach(q => bad.add(q.n));
+    for (const q of b.lines) {
+      if (/\ufffd|\[[^\]]*\]|\?{2,}|_{2,}/.test(q.t)) bad.add(q.n);
+      const f = flat(q.t); if (f.length < 15) continue;
+      // Samma text på två rader intill varandra: en av dem är nog fel. Längre isär kan det vara en upprepning i texten.
+      if (seen.has(f) && Math.abs(seen.get(f) - q.n) <= 2) { bad.add(q.n); bad.add(seen.get(f)); }
+      seen.set(f, q.n);
+    }
+  }
+  // Långa rader som Haiku kallade "ingen text" (korta är oftast mönster och streck)
+  const got = new Set(r.blocks.flatMap(b => b.lines.map(q => q.n)));
+  (r.skip || []).map(n => by.get(n)).filter(l => l && !got.has(l.n) && l.x2 - l.x1 > l.h * 8).slice(0, 10).forEach(l => bad.add(l.n));
+  return snapRedo(lines, r, bad);
+}
+
 // Rader att fråga om igen: de som saknas i svaret och de där texten är orimligt kort eller lång. Hela stycket runt en sådan rad följer med.
-function snapRedo(lines, r) {
+function snapRedo(lines, r, more = []) {
   const got = new Map(), skip = new Set(r.skip || []), by = new Map(lines.map(l => [l.n, l]));
   r.blocks.forEach((b, i) => b.lines.forEach(q => { if (!got.has(q.n)) got.set(q.n, { t: q.t, i }); }));
   const ratio = new Map(); for (const [n, q] of got) { const l = by.get(n); if (l && q.t.length > 5) ratio.set(n, (l.x2 - l.x1) / (snapMetric(q.t).w * (l.up / snapMetric(q.t).up))); }
   const mid = ratio.size > 3 ? snapMid([...ratio.values()]) : 1, bad = new Set();
   for (const [n, v] of ratio) if (v / mid > 1.7 || v / mid < 0.55) bad.add(n);
   for (const l of lines) if (!got.has(l.n) && !skip.has(l.n)) bad.add(l.n);
+  for (const n of more) if (by.has(n)) bad.add(n);
   if (!bad.size) return [];
   const all = new Set(bad);
   r.blocks.forEach(b => {
@@ -315,7 +384,70 @@ function snapMerge(a, b, redo) {
   // Ett gammalt stycke byts ut bara om det nya svaret har alla dess rader
   const keep = a.blocks.filter(q => !q.lines.every(l => now.has(l.n))), held = new Set(keep.flatMap(q => q.lines.map(l => l.n)));
   const fresh = b.blocks.filter(q => !q.lines.some(l => held.has(l.n)));
-  return { ...a, blocks: [...keep, ...fresh], skip: [...new Set([...(a.skip || []), ...(b.skip || [])])], extra: a.extra || [] };
+  const read = new Set([...keep, ...fresh].flatMap(q => q.lines.map(l => l.n)));
+  return { ...a, blocks: [...keep, ...fresh], skip: [...new Set([...(a.skip || []), ...(b.skip || [])])].filter(n => !read.has(n)), extra: a.extra || [],
+    unsure: [...(a.unsure || []).filter(n => !now.has(n)), ...(b.unsure || [])], cut: !!(a.cut || b.cut) };
+}
+
+// En rad ur fotot, uträtad. Långa rader delas på flera så att bokstäverna går att läsa på mobilen.
+function snapStrip(cv, l) {
+  const pad = l.h * 0.22, up = l.up + pad, H = l.up + l.dn + pad * 2, x = Math.max(0, l.x1 - pad), w = Math.min(cv.width, l.x2 + pad) - x;
+  const n = Math.max(1, Math.ceil(w / H / 13)), part = w / n, k = Math.min(3, Math.max(1, 34 / H), 1400 / part), c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(part * k)); c.height = Math.max(1, Math.round((H * n + (n - 1) * 4) * k));
+  const g = c.getContext("2d"), step = Math.max(3, l.h * 0.5); g.imageSmoothingQuality = "high";
+  for (let i = 0; i < n; i++) for (let a = 0; a < part; a += step) {
+    const sw = Math.min(step, part - a), sx = x + part * i + a;
+    g.drawImage(cv, sx, snapY(l.curve, sx + sw / 2) - up, sw, H, a * k, i * (H + 4) * k, sw * k + 0.6, H * k);
+  }
+  return c;
+}
+
+// ---------- ⚖️ Jämför Basic och Premium på samma foto (Testa AI → Jämför foton) ----------
+async function snapCompare(out, cv, data, P, M, lines, alive, status) {
+  const res = {}, t0 = performance.now();
+  status.textContent = "Basic och Premium läser av …";
+  await Promise.all(["basic", "premium"].map(async tier => {
+    let q;
+    try { q = await snapReadLines(cv, lines, tier, snapPost(alive, () => {}), alive, () => {}); }
+    catch (e) { q = { err: /inget ord/i.test(String(e.message)) ? "Klistra in nya worker.js i Cloudflare först." : snapErr(e).text }; }
+    res[tier] = { ...q, ms: performance.now() - t0 };
+    if (alive()) status.textContent = Object.keys(res).length === 2 ? "Jämför …" : `${tier === "basic" ? "Basic" : "Premium"} är klar, väntar på den andra …`;
+  }));
+  if (!alive()) return;
+  snapStage("done");
+  const names = { basic: "Basic", premium: "Premium" }, good = t => Array.isArray(res[t].r?.blocks) && res[t].r.blocks.length > 0;
+  const cards = el("div", "ac-sums sn-cmp"), diff = el("section", "sn-diff"), box = el("div", "sn-out sn-cmpout");
+  const pick = t => {
+    [...cards.children].forEach(b => { const on = b.classList.contains(t); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    box.replaceChildren();
+    if (good(t)) snapResult(box, cv, data, res[t].r, P, M, lines); else box.append(el("p", "sn-note", res[t].err ? "⚠ " + res[t].err : "Hittade ingen text."));
+  };
+  for (const t of ["basic", "premium"]) {
+    const q = res[t], b = el("button", "ac-sum " + t); b.type = "button";
+    const how = q.err ? "Gick inte att läsa" : t === "premium" ? "Sonnet läste allt" : q.all ? "Svår bild, Sonnet läste allt" : q.hard ? `Sonnet läste om ${q.hard} av ${lines.length} rader` : "Haiku klarade alla rader";
+    b.append(el("b", "", names[t]), el("strong", "", q.cost == null ? "–" : acMoney(q.cost)), el("small", "", (q.ms / 1000).toFixed(1).replace(".", ",") + " s"), el("small", "", how));
+    b.onclick = () => pick(t);
+    cards.append(b);
+  }
+  if (good("basic") && good("premium")) {
+    const text = r => new Map(r.blocks.flatMap(b => b.lines.map(q => [q.n, q.t]))), a = text(res.basic.r), b = text(res.premium.r);
+    // Stora bokstäver och skiljetecken räknas inte, men accenter gör det
+    const flat = v => String(v || "").normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    const both = lines.filter(l => a.has(l.n) || b.has(l.n)), odd = both.filter(l => flat(a.get(l.n)) !== flat(b.get(l.n)));
+    diff.append(el("h3", "", odd.length ? `${odd.length} av ${both.length} rader lästes olika` : `Alla ${both.length} rader lästes lika`),
+      el("p", "muted small", odd.length ? "Titta på raden ur fotot och avgör själv vem som läste rätt. Tryck på Basic eller Premium för att se översättningen i bilden." : "Skillnaden är bara priset och hur översättningen är formulerad. Tryck på Basic eller Premium för att se den i bilden."));
+    for (const l of odd.slice(0, 30)) {
+      const d = el("div", "sn-diff-i"), c = snapStrip(cv, l);
+      c.setAttribute("role", "img"); c.setAttribute("aria-label", "Raden ur fotot");
+      d.append(c);
+      const D = sbDiff(a.get(l.n) || "", b.get(l.n) || "");
+      for (const [t, v, node] of [["basic", a.get(l.n), D.mine], ["premium", b.get(l.n), D.fixed]]) { const p = el("div", "sn-diff-r " + t); p.append(el("small", "", names[t])); if (v) { node.lang = cfg().lang; p.append(node); } else p.append(el("span", "muted", "Läste inte raden")); d.append(p); }
+      diff.append(d);
+    }
+  }
+  out.replaceChildren(cards, diff, box);
+  pick(good("basic") || !good("premium") ? "basic" : "premium");
+  sfx("popup");
 }
 
 // ---------- Bildanalysen: appen hittar textraderna själv ----------
@@ -826,7 +958,7 @@ function snapResult(out, cv, data, r, P, M, lines) {
   const row = el("div", "sn-acts");
   const save = el("button", "rd-btn primary", "📒 Spara orden du tryckt på"); save.type = "button"; save.onclick = snapSaveTapped;
   const crop = el("button", "rd-btn", "✂️ Ändra kanterna"); crop.type = "button"; crop.onclick = () => snapCrop();
-  const again = el("button", "rd-btn", "📷 Nytt foto"); again.type = "button"; again.onclick = () => showSnap();
+  const again = el("button", "rd-btn", "📷 Nytt foto"); again.type = "button"; again.onclick = () => showSnap(SN?.compare);
   row.append(save, crop, again);
   out.replaceChildren(fig(A, "Originalet", matchMedia("(any-pointer: coarse)").matches ? "Dra med fingret för att markera, tryck på ett ord för att slå upp det. Bläddra med två fingrar." : `Tryck på ett ord på ${lang}, eller markera text direkt i bilden`), fig(B, "På svenska", "Samma bild, översatt. Texten går att markera och kopiera"));
   if (r.cut) out.append(el("p", "sn-note", "Det var så mycket text att den sista delen inte kom med. Rama in en mindre del i taget."));
@@ -1146,7 +1278,7 @@ function snapShow(out, text) {
   const save = el("button", "rd-btn primary", "📒 Spara orden du tryckt på"); save.type = "button";
   save.onclick = snapSaveTapped;
   const again = el("button", "rd-btn", "📷 Nytt foto"); again.type = "button";
-  again.onclick = () => showSnap();
+  again.onclick = () => showSnap(SN?.compare);
   row.append(all, save, again);
   out.append(box, trans, row);
 }

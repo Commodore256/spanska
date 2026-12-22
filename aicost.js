@@ -29,15 +29,16 @@ function acWeek(d = new Date()) {      // måndagens datum
 }
 // { "2026-12-21": { basic: { prov: [antal, miljondels dollar] }, premium: { … } } }
 function acNote(head) {
-  if (!head) return;
-  let u; try { u = JSON.parse(head); } catch { return; }
-  if (!u || !AC_AREAS[u.f] || (u.t !== "basic" && u.t !== "premium")) return;
+  if (!head) return null;
+  let u; try { u = JSON.parse(head); } catch { return null; }
+  if (!u || !AC_AREAS[u.f] || (u.t !== "basic" && u.t !== "premium")) return null;
   const key = AC_PRE + acDevice(), all = load(key, {}) || {}, w = acWeek();
   const row = ((all[w] ||= {})[u.t] ||= {})[u.f] ||= [0, 0];
   row[0]++; row[1] += Math.max(0, Number(u.c) || 0);
   for (const k of Object.keys(all).sort().slice(0, -AC_WEEKS)) delete all[k];
   // Direkt i lagringen: räknaren följer med nästa synk i stället för att starta en egen för varje svar
   try { localStorage.setItem(key, JSON.stringify(all)); } catch { /* fullt */ }
+  return u;
 }
 // Alla enheter ihop. week: null = allt
 function acSum(week = null) {

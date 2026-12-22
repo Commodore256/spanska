@@ -29,6 +29,7 @@ function showAiTest() {
   const tabs = $("#atTabs"), inp = $("#atText"), ex = $("#atEx"), out = $("#atOut"), go = $("#atGo"), note = $("#atNote");
   let task = tasks[0], models = null, judge = false, run = 0;
   const alive = () => document.contains(out);
+  if (lang) { $("#atPhoto").classList.remove("hidden"); $("#atPhotoGo").onclick = () => showSnap(true); }
 
   const pick = t => {
     task = t;
