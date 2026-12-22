@@ -8,7 +8,7 @@ const AC_TIERS = [["basic", "Basic", "Gratis-AI och Haiku. Sonnet tar det svåra
 const AC_AREAS = { ord: "Ord och begrepp", chatt: "Chatten", rattning: "Rättningar", foto: "Fota och översätt", import: "Smart import", prov: "Prov",
   uppsats: "Uppsatser", matte: "Matte", prata: "Prata och uttal", larare: "Läraren", lasning: "Läsförståelse", aventyr: "Äventyr",
   anteckning: "Anteckningar", ovrigt: "Övrigt", test: "Testsidan" };
-const AC_KR = 10.5;          // kronor per dollar (december 2026)
+const AC_KR = 10.5;          // kronor per dollar (december 2026), bara för "ungefär … kr"
 const AC_PRE = "app.aiCost.", AC_WEEKS = 26;
 
 function aiTier() {
@@ -59,11 +59,12 @@ function acSum(week = null) {
   }
   return out;
 }
+// Miljondels dollar → "$1.25", "$0.125", "$0.0125": två till fyra decimaler, fler ju mindre summan är
 function acMoney(micro) {
-  const kr = micro / 1e6 * AC_KR, ore = kr * 100, f = (v, d) => v.toFixed(d).replace(".", ",");
-  if (!micro) return "0 kr";
-  if (ore < 0.1) return "under 0,1 öre";
-  return kr >= 0.995 ? f(kr, 2) + " kr" : ore >= 10 ? f(ore, 0) + " öre" : f(ore, 1) + " öre";
+  const d = (Number(micro) || 0) / 1e6;
+  if (!d) return "$0.00";
+  const a = Math.abs(d), sign = d < 0 ? "−" : "";
+  return a < 0.00005 ? "under $0.0001" : sign + "$" + a.toFixed(a >= 0.9995 ? 2 : a >= 0.09995 ? 3 : 4);
 }
 
 function showAiCost() {

@@ -10061,3 +10061,14 @@ body.login-mode > :not(main):not(.toast):not(.cdlg-bg):not(#splash) { display: n
 .dl-pre { text-align: left; margin-bottom: 16px; } .dl-pre ul { list-style: none; margin: 0 0 6px; padding: 0; }
 .dl-pre li { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; } .dl-pre li > * { min-width: 0; max-height: 2.8em; overflow: hidden; } .dl-pre li span { text-align: right; }
 .dl-pre .fb-l { margin-top: 14px; } .dl-pre select { font: inherit; font-size: 1.05rem; min-height: 48px; padding: 8px 12px; border-radius: 12px; border: 2px solid var(--input-border); background: var(--bg); color: var(--text); }
+
+/* ---------- 💰 Veckans AI, tak och pris ---------- */
+.ai-meter > .kt-use { width: 100%; } .kt-use.near .kt-bar i { background: #d9822b; }
+.kt-lim input[type="text"], .kt-day input[type="text"] { font-variant-numeric: tabular-nums; }
+.kt-calc { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+.kt-cb { min-width: 0; padding: 14px; border-radius: 16px; background: rgba(127,127,127,.12); border-top: 5px solid #868e96; } .kt-cb.basic { border-top-color: #1f7fa8; } .kt-cb.premium { border-top-color: #7a46c9; }
+.kt-cb h4 { margin: 0 0 8px; font-size: 1.05rem; } .kt-cb p { margin: 10px 0 0; line-height: 1.4; }
+.kt-cr { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 5px 0; font-variant-numeric: tabular-nums; } .kt-cr span { min-width: 0; } .kt-cr b { text-align: right; }
+.kt-cr.sum { margin-top: 4px; padding-top: 9px; border-top: 1px solid var(--border); font-weight: 700; }
+.kt-cr.win, .kt-cr.loss { margin-top: 6px; padding: 9px 12px; border-radius: 11px; color: #fff; background: #1c7f4d; font-weight: 700; } .kt-cr.loss { background: #b3261e; }
+.kt-warn { font-weight: 700; color: var(--accent-text); }
