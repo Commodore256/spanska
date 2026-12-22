@@ -10049,3 +10049,15 @@ body.login-mode > :not(main):not(.toast):not(.cdlg-bg):not(#splash) { display: n
 .fb-n { display: inline-block; min-width: 24px; padding: 1px 7px; box-sizing: border-box; border-radius: 999px; background: #b3261e; color: #fff; font-size: .85rem; text-align: center; } .fb-n.hidden { display: none; }
 #btnSettings[data-n] { position: relative; overflow: visible; } #btnSettings[data-n]::after { content: attr(data-n); position: absolute; top: -5px; right: -5px; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: #d32f2f; color: #fff; font: 800 12px/20px system-ui, sans-serif; text-align: center; }
 .cdlg .fb-l { margin-bottom: 16px; }
+
+/* ---------- 🔗 Dela kortlekar ---------- */
+.kd-btn.dela { --a: #0c8599; background: linear-gradient(135deg, #0b7285, #1098ad); box-shadow: 0 5px 0 #085361; color: #fff; }
+.dl-code { display: flex; justify-content: center; gap: 8px; margin: 14px 0; font-size: 2.6rem; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; user-select: all; }
+.dl-code span { flex: 0 1 54px; padding: 14px 0; border-radius: 14px; text-align: center; background: #0b7285; color: #fff; box-shadow: 0 4px 0 #085361; }
+.dl-code.out span { background: #6b6b6b; box-shadow: 0 4px 0 #444; text-decoration: line-through; } .dl-code.wait { opacity: .5; padding: 14px 0; }
+.cdlg .dl-left { margin: 10px 0 14px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; } .cdlg .dl-tip { margin: 12px 0 14px; font-size: .95rem; }
+.dl-dlg .kt-bar i { transition: width .5s linear; background: #1098ad; } .kt-s.one.on, .kt-s.ten.on { background: #0b7285; box-shadow: 0 3px 0 #085361; }
+.kt-f .pw-row input.dl-in { text-align: center; font-size: 2rem; font-weight: 900; letter-spacing: .25em; padding-left: calc(12px + .25em); }
+.dl-pre { text-align: left; margin-bottom: 16px; } .dl-pre ul { list-style: none; margin: 0 0 6px; padding: 0; }
+.dl-pre li { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; } .dl-pre li > * { min-width: 0; max-height: 2.8em; overflow: hidden; } .dl-pre li span { text-align: right; }
+.dl-pre .fb-l { margin-top: 14px; } .dl-pre select { font: inherit; font-size: 1.05rem; min-height: 48px; padding: 8px 12px; border-radius: 12px; border: 2px solid var(--input-border); background: var(--bg); color: var(--text); }

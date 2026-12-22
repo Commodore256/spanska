@@ -17,6 +17,7 @@ const FILES = [
   "./sync.js",
   "./konto.js",
   "./feedback.js",
+  "./dela.js",
   "./owl.js",
   "./mascot.js",
   "./decks.js",

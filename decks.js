@@ -45,6 +45,7 @@ const KL_SVG = {
   shuffle: "M16 3h5v5 M4 20L21 3 M21 16v5h-5 M15 15l6 6 M4 4l5 5",
   help: "M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20z M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3 M12 17h.01",
   play: "M7 4.5v15l12-7.5z",
+  share: "M18 2a3 3 0 1 0 0 6a3 3 0 1 0 0-6z M6 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z M18 16a3 3 0 1 0 0 6a3 3 0 1 0 0-6z M8.6 13.5l6.8 4 M15.4 6.5l-6.8 4",
   download: "M12 3v12 M7 10l5 5 5-5 M4 21h16",
   plus: "M12 5v14 M5 12h14",
   check: "M5 12.5l4.5 4.5L19 7",
@@ -173,6 +174,7 @@ function showKortlekar(back) {
   add.append(plus, el("b", "", "Ny kortlek"), el("small", "", "Grammatik, begrepp, frågor eller blandat"));
   add.onclick = () => showKlEdit(null, null);
   grid.append(add);
+  if (typeof dlTile === "function") dlTile(grid);   // hämta en delad kortlek med en kod (dela.js)
   tops.forEach((d, i) => grid.append(klTile(d, i + 1)));
   if (!tops.length) {
     const empty = el("div", "kl-empty");
@@ -217,6 +219,7 @@ function showKortlek(id) {
   $("#kdPractice").querySelector("small").textContent = st.n ? `${st.n} kort${klChildren(id).length ? " inkl. underlekar" : ""}` : "Inga kort än";
   $("#kdImport").onclick = () => showKlImport(id);
   $("#kdEdit").onclick = () => showKlEdit(id, d.parent || null);
+  if (typeof dlButton === "function") dlButton(id);   // dela leken med en kod (dela.js)
   if (typeof cleanKlButton === "function") cleanKlButton(id);   // 🧹 Städa korten med AI (clean.js)
   const subBtn = $("#kdNewSub");
   subBtn.classList.toggle("hidden", !!d.parent);
