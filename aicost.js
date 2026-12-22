@@ -7,7 +7,7 @@
 const AC_TIERS = [["basic", "Basic", "Gratis-AI och Haiku. Sonnet tar det svåra"], ["premium", "Premium", "Sonnet på nästan allt, som det var förut"]];
 const AC_AREAS = { ord: "Ord och begrepp", chatt: "Chatten", rattning: "Rättningar", foto: "Fota och översätt", import: "Smart import", prov: "Prov",
   uppsats: "Uppsatser", matte: "Matte", prata: "Prata och uttal", larare: "Läraren", lasning: "Läsförståelse", aventyr: "Äventyr",
-  anteckning: "Anteckningar", ovrigt: "Övrigt", test: "Testsidan" };
+  anteckning: "Anteckningar", hjarna: "Hjärnan", ovrigt: "Övrigt", test: "Testsidan" };
 const AC_KR = 10.5;          // kronor per dollar (december 2026), bara för "ungefär … kr"
 const AC_PRE = "app.aiCost.", AC_WEEKS = 26;
 

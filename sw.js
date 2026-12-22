@@ -28,6 +28,7 @@ const FILES = [
   "./plan.js",
   "./notes.js",
   "./smart.js",
+  "./hjarnkarta.js",
   "./galaxy.js",
   "./exam.js",
   "./clean.js",

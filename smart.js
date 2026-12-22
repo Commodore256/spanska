@@ -225,9 +225,12 @@ function smSig(nodes) {
   }
   return (h >>> 0).toString(36);
 }
+// Korten som AI:n behöver titta på: sambanden mellan de vanligaste orden finns redan (hjarnkarta.js)
+function smAiCards(nodes) { return isLanguage() ? nodes.filter(n => !hkFind(n.sv)) : nodes; }
 const smAiTried = new Map();
 let smAiRunning = null;
-function smAiWanted(nodes, force = false) {
+function smAiWanted(all, force = false) {
+  const nodes = smAiCards(all);
   if (!aiEnabled() || !navigator.onLine || nodes.length < 5 || smAiRunning) return false;
   const sig = smSig(nodes), cache = smGraphCache();
   if (cache && cache.sig === sig && !force) return false;
@@ -237,7 +240,8 @@ function smAiWanted(nodes, force = false) {
   const old = new Set(cache.keys || []), fresh = nodes.filter(n => !old.has(n.key)).length;
   return fresh >= 3 || fresh >= nodes.length * 0.1 || Date.now() - (cache.at || 0) > 14 * SM_DAY;
 }
-async function smAiGraph(nodes) {
+async function smAiGraph(all) {
+  const nodes = smAiCards(all);
   const list = nodes.slice(0, 300), sig = smSig(nodes);
   smAiTried.set(activeId + sig, Date.now());
   const ai = aiConfig(), forCfg = activeId;
@@ -290,7 +294,7 @@ function smBuild(deck) {
   const list = all.filter(n => nodes.has(n.key));
   const links = smLinks(edges, list.map(n => n.key));
   return { deck, lang, nodes, list, ...links, mem: smMemAll(), exam: smExamFor(deck), aiLinks: cache?.links?.length || 0, aiDone: !!cache,
-    aiFresh: !!cache && cache.sig === smSig(list) };
+    aiFresh: !!cache && cache.sig === smSig(smAiCards(list)) };
 }
 // Status för ett kort: long (sitter), ok (kan), due (snart glömt), fresh (nytt), locked (grunderna saknas)
 function smStatus(ctx, n, now = Date.now()) {
@@ -626,6 +630,8 @@ function showSmart(deck) {
     box.innerHTML = "";
     if (!aiEnabled()) { box.append(el("small", "muted", "Koppla AI:n under ⚙ så hittar Elliot också samband som inte står ordagrant i korten.")); return; }
     if (smAiRunning) { box.append(el("span", "sm-ai-spin"), el("small", "", `🤖 ${mName()} läser korten och letar efter dolda samband…`)); return; }
+    const own = smAiCards(ctx.list).length;
+    if (own < 5) { box.append(el("small", "muted", lang1() && ctx.list.length > own ? "✓ Sambanden mellan de vanligaste orden finns redan i appen" : "Lägg till några kort till, så kan AI:n leta efter samband mellan dem.")); return; }
     const txt = !ctx.aiDone ? "🤖 AI:n har inte letat efter dolda samband än"
       : (ctx.aiLinks ? `🤖 AI:n har hittat ${ctx.aiLinks} samband` : "🤖 AI:n har letat – inga dolda samband") + (ctx.aiFresh ? "" : " (några kort är nya sedan dess)");
     box.append(el("small", "", txt));
@@ -636,6 +642,10 @@ function showSmart(deck) {
   }
   async function runAi(force) {
     if (!smAiWanted(ctx.list, force)) return;
+    const n = Math.min(300, smAiCards(ctx.list).length);
+    if (!await hkAsk({ title: "Får AI:n leta samband?", micro: 1500 + n * (aiTier() === "premium" ? HK_COST.linkSonnet : HK_COST.linkHaiku),
+      what: `AI:n läser ${n} kort och letar efter kort som bygger på varandra, så att Smart pluggande kan ta grunderna först. Samband som syns i orden hittar appen själv.` })) return;
+    if (currentView !== "smart" || !alive($("#smMap")) || !smAiWanted(ctx.list, true)) return;
     const p = smAiGraph(ctx.list);
     drawAi();
     try {
@@ -661,8 +671,7 @@ function showSmart(deck) {
     $("#smStart").after(again);
     $("#smLens").classList.add("sm-lens-off");
   }
-  runAi(false);
-}
+}   // AI:n letar bara när du trycker på knappen
 
 // =====================================================================
 //  Sparad omgång – samma sätt som i Äventyr

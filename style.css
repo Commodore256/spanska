@@ -10072,3 +10072,6 @@ body.login-mode > :not(main):not(.toast):not(.cdlg-bg):not(#splash) { display: n
 .kt-cr.sum { margin-top: 4px; padding-top: 9px; border-top: 1px solid var(--border); font-weight: 700; }
 .kt-cr.win, .kt-cr.loss { margin-top: 6px; padding: 9px 12px; border-radius: 11px; color: #fff; background: #1c7f4d; font-weight: 700; } .kt-cr.loss { background: #b3261e; }
 .kt-warn { font-weight: 700; color: var(--accent-text); }
+
+/* ---------- 🧠 Hjärnan frågar innan AI:n används ---------- */
+.gx-ai.ask { cursor: pointer; border-color: #ffffff66; color: #fff; font-weight: 700; } .cdlg p { white-space: pre-line; }

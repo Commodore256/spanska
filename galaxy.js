@@ -11,8 +11,8 @@
 // bilder (en per färg) och linjerna ritas i färggrupper, så att det går lätt även på en Chromebook.
 // Loopen står still när kartan inte syns, och med animationer avstängda ritas den bara när du rör den.
 //
-// Kategorierna och trådarna sätts av AI:n (chattläget – ingen ändring i workern behövs) och sparas i
-// lsKey("galaxy"), som synkas med kontot. Utan AI gissar appen med en liten svensk ordlista
+// De 1000 vanligaste orden är sorterade i förväg (hjarnkarta.js). För andra kort frågar appen om AI:n får sätta
+// kategorierna och trådarna (Haiku), och de sparas i lsKey("galaxy"), som synkas med kontot. Utan AI gissar appen med en liten svensk ordlista
 // (djur, mat, färger …), verb, fraser, dina egna kategorier och kortlekar.
 
 const GX_MODES = [
@@ -20,7 +20,7 @@ const GX_MODES = [
   { id: "galax", icon: "🌌", name: "Galax", unit: ["arm", "armar"] },
   { id: "hjarna", icon: "🧠", name: "Hjärna", unit: ["region", "regioner"] }
 ];
-const GX_MAX_CATS = 16, GX_AI_CATS = 14, GX_MAX_NODES = 2500, GX_B = 12;
+const GX_MAX_CATS = 18, GX_AI_CATS = 14, GX_MAX_NODES = 2500, GX_B = 12;
 
 // ---------- Små hjälpare ----------
 function gxHash(s) { let h = 2166136261; s = String(s); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -188,10 +188,16 @@ function gxCacheNames(c) {
   for (const v of Object.values(c.cat)) if (Array.isArray(v) && v[0] && !v[2]) cnt.set(v[0], (cnt.get(v[0]) || 0) + 1);
   return [...cnt.keys()].sort((a, b) => cnt.get(b) - cnt.get(a)).slice(0, GX_AI_CATS);
 }
+// Delarna som redan finns: den färdiga kartans (om du har ord ur den) och AI:ns egna
+function gxNames(D) {
+  const own = gxCacheNames(gxCache());
+  if (!D.nodes.some(x => x.hk)) return own;
+  return [...new Set([...hkMap().names, ...own.map(n => HK_SAME[n] || n)])].slice(0, GX_MAX_CATS - 1);
+}
 async function gxChatJson(prompt) {
   const ai = aiConfig();
   const r = await fetchJson(ai.url.replace(/\/+$/, ""), { method: "POST", headers: aiHeaders(ai),
-    body: JSON.stringify({ mode: "chat", messages: [{ role: "user", content: prompt }], cfg: aiCfgPayload(), name: typeof mascotName === "function" ? mascotName() : "Lía", web: false }) }, 90000);
+    body: JSON.stringify({ mode: "chat", messages: [{ role: "user", content: prompt }], cfg: aiCfgPayload(), name: typeof mascotName === "function" ? mascotName() : "Lía", web: false, brain: true }) }, 90000);
   const m = String(r?.text || "").match(/\{[\s\S]*\}/);
   if (!m) throw new Error("tomt svar");
   return JSON.parse(m[0]);
@@ -201,7 +207,7 @@ function gxPrompt(c, lang, names, rows) {
   if (lang) {
     const L = langInfo(c).name.toLowerCase();
     return `Du sorterar glosor (${L} – svenska) i teman för en 3D-karta över allt eleven kan, där varje tema blir en del av en hjärna eller galax.
-1. Ge varje rad EN kategori: ett kort svenskt namn (1–3 ord) med stor bokstav, t.ex. Djur, Mat & dryck, Siffror, Familj & vänner, Kroppen, Kläder, Hemmet, Skola & jobb, Staden, Natur & väder, Tid, Färger, Känslor, Resor & trafik, Verb, Fraser. ${have} Högst ${GX_AI_CATS} kategorier totalt. Verb som inte tydligt hör till ett tema blir "Verb", hela meningar och uttryck blir "Fraser".
+1. Ge varje rad EN kategori: ett kort svenskt namn (1–3 ord) med stor bokstav, t.ex. Djur, Mat & dryck, Siffror, Familj & vänner, Kroppen, Kläder, Hemmet, Skola & jobb, Staden, Natur & väder, Tid, Färger, Känslor, Resor & trafik, Verb, Fraser. ${have} Högst ${Math.max(GX_AI_CATS, names.length)} kategorier totalt. Verb som inte tydligt hör till ett tema blir "Verb", hela meningar och uttryck blir "Fraser".
 2. Knyt ihop ord som hör nära ihop i betydelse, t.ex. hund–katt, äta–dricka, röd–blå, mamma–pappa. Högst 2 kopplingar per ord och bara tydliga.
 Svara BARA med JSON, ingen annan text: {"k":{"Djur":[0,3],"Verb":[1]},"l":[[0,3]]}
 Raderna ("i" och ordet):
@@ -218,7 +224,13 @@ const gxAi = { running: null, tried: new Map(), done: 0, total: 0, err: null, cf
 function gxAiWanted(D, force = false) {
   if (typeof aiEnabled !== "function" || !aiEnabled() || !navigator.onLine || gxAi.running) return false;
   if (!D.nodes.some(x => !x.ai)) return false;
-  return force || Date.now() - (gxAi.tried.get(activeId) || 0) > 10 * 60000;
+  // Hjärnan frågar själv bara när det är många nya kort, och inte igen förrän det har kommit minst 20 till. Annars finns knappen kvar.
+  const no = Number(load(lsKey("gxNo"), 0)) || 0;
+  return force || (D.pending >= 10 && D.pending >= (no ? no + 20 : 0) && Date.now() - (gxAi.tried.get(activeId) || 0) > 10 * 60000);
+}
+function gxAsk(n, again) {
+  return hkAsk({ title: again ? "Sortera om korten?" : `Får AI:n sortera ${n} kort?`, micro: n * HK_COST.sort,
+    what: `AI:n läser ${n === 1 ? "kortet" : `${n} kort`}, lägger ${n === 1 ? "det" : "dem"} i rätt del av hjärnan och drar trådar mellan ord som hör ihop.${isLanguage() ? " De 1000 vanligaste orden är redan sorterade och räknas inte." : ""} Kartan fungerar ändå om du säger nej.` });
 }
 // Skickar korten i omgångar (samma kategorinamn återanvänds) och sparar efter varje omgång,
 // så att kartan ordnar om sig medan AI:n jobbar – och inget går förlorat om något avbryts.
@@ -231,7 +243,7 @@ async function gxAiSort(D, onStep) {
     let i = 0;
     while (i < todo.length) {
       if (activeId !== forCfg) return;
-      const names = gxCacheNames(gxCache()), rows = [], batch = [];
+      const names = gxNames(D), rows = [], batch = [];
       let size = 0;
       while (i < todo.length && batch.length < 70) {
         const x = todo[i];
@@ -279,10 +291,13 @@ function gxData(ctx) {
     const kn = gxKnow(ctx, n, now);
     const x = { i, key: n.key, n, name: smName(ctx, n), sv: n.sv, es: n.es, k: kn.k, seen: kn.seen, deg: 0, ci: 0, cat: "", ai: false };
     const c = cache.cat[n.key];
-    if (Array.isArray(c) && c[1] === gxTextHash(x) && c[0]) { x.cat = c[0]; x.ai = true; }
+    x.hk = lang ? hkFind(x.sv) : null;       // finns i den färdiga kartan: ingen AI behövs
+    if (x.hk) { x.cat = hkCat(x.hk); x.ai = true; }
+    else if (Array.isArray(c) && c[1] === gxTextHash(x) && c[0]) { x.cat = c[0]; x.ai = true; }
     else x.cat = gxLocalCat(x, lang, loc);
     return x;
   });
+  if (nodes.some(x => x.hk)) for (const x of nodes) if (!x.hk && HK_SAME[x.cat]) x.cat = HK_SAME[x.cat];   // samma namn på samma del
   // Ämnen utan kategorier: kort som bygger på varandra får bilda egna grupper
   if (!lang) {
     const rest = nodes.filter(x => x.cat === "Övrigt");
@@ -323,6 +338,7 @@ function gxData(ctx) {
     if (E.has(id)) return;
     E.add(id); edges.push([a, b, kind]); nodes[a].deg++; nodes[b].deg++;
   };
+  if (lang) for (const [a, b] of hkLinks(nodes.map(x => x.hk))) add(a, b, 1);
   for (const [ka, kb] of cache.links) add(idx.get(ka), idx.get(kb), 1);
   for (const x of nodes) for (const p of ctx.pre.get(x.key) || []) add(idx.get(p), x.i, 2);
   for (const c of cats) {
@@ -344,7 +360,7 @@ function gxData(ctx) {
   let sig = 5381;
   for (const x of nodes) { const s = x.key + "=" + x.cat; for (let q = 0; q < s.length; q++) sig = ((sig << 5) + sig + s.charCodeAt(q)) | 0; }
   sig = ((sig << 5) + sig + edges.length) | 0;
-  return { nodes, cats, edges, lang, sig, pending: nodes.filter(x => !x.ai).length };
+  return { nodes, cats, edges, lang, sig, pending: nodes.filter(x => !x.ai).length, own: nodes.filter(x => !x.hk).length };
 }
 
 // =====================================================================
@@ -1295,20 +1311,21 @@ function gxCreate(ctx0, mode0, opts = {}) {
     });
     catsEl.append(list);
     catsEl.append(weekEl());
-    if (typeof aiEnabled === "function" && aiEnabled() && D.nodes.length >= 3) {
-      const again = el("button", "gx-resort", gxAi.running ? "🤖 AI:n sorterar…" : D.pending ? "🤖 Låt AI:n sortera" : "🔄 Sortera om med AI");
+    if (typeof aiEnabled === "function" && aiEnabled() && D.nodes.length >= 3 && D.own) {
+      const again = el("button", "gx-resort", gxAi.running ? "🤖 AI:n sorterar…" : D.pending ? `🤖 Låt AI:n sortera ${D.pending} kort` : "🔄 Sortera om med AI");
       again.type = "button";
       again.onclick = async () => {
         if (gxAi.running) return;
         if (!D.pending) {
-          const ok = typeof confirmDialog === "function" ? await confirmDialog({ title: "Sortera om?", text: "AI:n delar in alla korten i kategorier och knyter ihop dem på nytt.", ok: "Sortera om", cancel: "Avbryt", icon: "🤖" }) : true;
-          if (!ok) return;
+          if (!await gxAsk(D.own, true) || dead) return;
           const c = gxCache();
-          for (const x of D.nodes) delete c.cat[x.key];
-          const ks = new Set(D.nodes.map(x => x.key));
+          const ks = new Set(D.nodes.filter(x => !x.hk).map(x => x.key));
+          for (const k of ks) delete c.cat[k];
           c.links = c.links.filter(([a, b]) => !ks.has(a) && !ks.has(b));
           gxCacheSave(c, activeId);
           rebuild();
+          runAi(true, true);
+          return;
         }
         runAi(true);
       };
@@ -1435,10 +1452,23 @@ function gxCreate(ctx0, mode0, opts = {}) {
       aiChip.classList.add("quiet");
       return;
     }
+    if (D.pending && D.nodes.length >= 3 && navigator.onLine) {
+      aiChip.textContent = `🤖 Sortera ${D.pending} kort`;
+      aiChip.classList.add("ask");
+      aiChip.onclick = () => runAi(true);
+      return;
+    }
     aiChip.classList.add("hidden");
   }
-  async function runAi(force) {
-    if (!gxAiWanted(D, force)) { drawAi(); return; }
+  let asking = false;
+  async function runAi(force, sure = false) {
+    if (asking || !gxAiWanted(D, force)) { drawAi(); return; }
+    if (!sure) {                               // fråga alltid innan AI:n används
+      asking = true; drawAi();
+      const n = D.pending, yes = await gxAsk(n, false); asking = false;
+      if (yes) save(lsKey("gxNo"), 0); else { save(lsKey("gxNo"), n); return; }
+      if (dead || !gxAiWanted(D, true)) return;
+    }
     const p = gxAiSort(D, () => { if (!dead) update(); });
     drawAi(); drawCats();
     try { await p; if (!dead) { update(); drawCats(); } }
@@ -1464,7 +1494,7 @@ function gxCreate(ctx0, mode0, opts = {}) {
     dead = true;
     if (raf) cancelAnimationFrame(raf);
     raf = 0;
-    ro?.disconnect(); io?.disconnect();
+    ro?.disconnect(); io?.disconnect(); askIo?.disconnect();
     document.removeEventListener("visibilitychange", onVis);
     document.removeEventListener("keydown", onKey);
     document.body.classList.remove("gx-fs-open");
@@ -1482,6 +1512,13 @@ function gxCreate(ctx0, mode0, opts = {}) {
   Object.assign(cam, camTarget({ yaw: 0.55 }));
   if (anim()) cam.dist = fitDist * 1.25, flyTo(camTarget(), 2000);
   requestAnimationFrame(() => { resize(); kick(); });
-  setTimeout(() => runAi(false), 400);
+  // Hjärnan frågar om AI:n först när den syns och har byggts upp, inte när du bara ska plugga
+  const askIo = typeof IntersectionObserver === "function" ? new IntersectionObserver(es => {
+    if (!es.some(e => e.isIntersecting)) return;
+    askIo.disconnect();
+    setTimeout(() => { if (!dead && root.isConnected) runAi(false); }, anim() ? 1800 : 300);
+  }, { threshold: 0.5 }) : null;
+  askIo?.observe(stage);
+  drawAi();
   return { el: root, setMode, update, destroy, alive: () => !dead && root.isConnected, mode: () => mode };
 }
