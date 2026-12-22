@@ -4461,8 +4461,12 @@ function setTheme(theme) {
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#8e2a20" : "#c0392b");
 }
 
+// Dit huset går från Inställningar: sidan man var på innan. Kommer man tillbaka från en undermeny (Mitt konto, Feedback …)
+// gäller den sidan fortfarande, annars hamnar man i undermenyn igen.
+let settingsBack = null;
 function showSettings() {
-  const back = reopen || showHome;
+  if (goBack !== showSettings && currentView !== "settings") settingsBack = reopen;
+  const back = settingsBack || showHome;
   titleEl.textContent = "Inställningar";
   render("tpl-settings", "settings");
   goBack = back;
