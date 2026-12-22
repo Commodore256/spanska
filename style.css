@@ -10035,3 +10035,17 @@ body.login-mode > :not(main):not(.toast):not(.cdlg-bg):not(#splash) { display: n
 .ib-tray .kt-left { margin: 4px 0 10px; }
 @media (max-width: 360px) { .setting-row:has(.sfx-vol) { flex-wrap: wrap; } }
 .kt-only { text-align: left; margin-bottom: 14px; } .kt-only p { margin: 0 0 6px; color: var(--text); font-weight: 700; } .kt-only .kt-list { margin: 0 0 14px; } .kt-only .kt-b { width: 100%; }
+
+/* ---------- 💬 Feedback ---------- */
+.kt-s.problem.on, .kt-s.open.on { background: #b3451e; box-shadow: 0 3px 0 #7c2f13; } .kt-s.ide.on { background: #1f7fa8; box-shadow: 0 3px 0 #14576f; } .kt-s.fixed.on { background: #1c7f4d; box-shadow: 0 3px 0 #115534; }
+.fb-l { display: flex; flex-direction: column; gap: 6px; text-align: left; }
+.fb-ta { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.05rem; line-height: 1.45; padding: 12px; border-radius: 12px; border: 2px solid var(--input-border); background: var(--bg); color: var(--text); resize: vertical; }
+.fb-m { display: flex; flex-direction: column; gap: 10px; padding-top: 16px; border-top: 1px solid var(--border); }
+.fb-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.fb-k, .fb-new, .fb-s { padding: 3px 11px; border-radius: 999px; font-weight: 800; font-size: .88rem; color: #fff; background: #b3451e; } .fb-k.ide { background: #1f7fa8; } .fb-new { background: #b3261e; }
+.fb-s { background: rgba(127,127,127,.22); color: var(--text); } .fb-s.ok { background: #1c7f4d; color: #fff; }
+.fb-t { margin: 0; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; } .fb-i { line-height: 1.4; overflow-wrap: anywhere; }
+.fb-r { padding: 12px 14px; border-radius: 14px; background: rgba(127,127,127,.14); } .fb-r b { display: block; margin-bottom: 4px; }
+.fb-n { display: inline-block; min-width: 24px; padding: 1px 7px; box-sizing: border-box; border-radius: 999px; background: #b3261e; color: #fff; font-size: .85rem; text-align: center; } .fb-n.hidden { display: none; }
+#btnSettings[data-n] { position: relative; overflow: visible; } #btnSettings[data-n]::after { content: attr(data-n); position: absolute; top: -5px; right: -5px; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: #d32f2f; color: #fff; font: 800 12px/20px system-ui, sans-serif; text-align: center; }
+.cdlg .fb-l { margin-bottom: 16px; }

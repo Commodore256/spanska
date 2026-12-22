@@ -130,6 +130,7 @@ function onLocalSave(key) { if (isSyncedKey(key)) scheduleSync(); }
 // Anropas av render() i app.js
 function onViewChange(name) {
   if (syncPending && SYNC_SAFE_VIEWS.has(name)) { syncPending = false; scheduleSync(400); }
+  fbView(name);
   if (tabStale && SYNC_SAFE_VIEWS.has(name)) { clearTimeout(tabTimer); tabTimer = setTimeout(tabRefresh, 50); }
   setSyncStatus(syncStatus);
 }
@@ -156,6 +157,7 @@ async function syncNow({ force = false } = {}) {
       const remote = again ? known : own ? JSON.parse(pull.data.raw) : pull.data.state || {};
       let version = pull.data.version || 0;
       if (own && pull.data.me) { ktMust("sync.me", pull.data.me); ktMust("sync.owner", pull.data.me.id); ktOwnerHere = localStorage.getItem("sync.owner"); }
+      if (own) fbBadge(pull.data.fb || 0);
       if (started()) return;
       const local = localSyncState(), fresh = own && version > 0 && !!load("sync.fresh", 0);
       // Jämförelsepunkten lästes innan vi frågade servern (known). Ett annat fönster kan ha hunnit synka emellan, och då är den nya för ny.

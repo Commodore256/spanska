@@ -442,6 +442,10 @@ function setupAccountSettings() {
   $("#btnLogout").onclick = logout;
   $("#btnAcct").onclick = showKonto;
   $("#btnAdmin").onclick = showAdmin;
+  $("#fbRow").classList.toggle("hidden", !me);
+  $("#btnFeedback").onclick = showFeedback;
+  if (ktAdmin()) $("#fbInfo").textContent = "Läs det andra har skrivit, svara och bocka av";
+  fbBadge();
   // Ägarens AI-inställningar visas inte för vanliga konton, och den gamla AI-kopplingen bara utan konto
   view.querySelectorAll(".own-only").forEach(x => x.classList.toggle("hidden", ktPlain()));
   view.querySelectorAll(".no-acct").forEach(x => x.classList.toggle("hidden", !!me));
