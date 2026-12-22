@@ -1,6 +1,7 @@
 // =====================================================================
 //  🧪 Testa AI-modellerna (Inställningar → AI-modeller)
 //  Skickar samma fråga till Gemma, Qwen, GPT-OSS och Claude Haiku och visar svaren bredvid varandra.
+//  Överst visas svaret appen skulle använda, och om en domare fick avgöra (nya ord och rättningar).
 //  Vilka modeller som finns och nycklarna ligger i workern (worker.js, läget "aiTest") – aldrig i appen.
 // =====================================================================
 const AT_KEY = "app.aiFirst";   // "free" (standard) eller "claude" – skickas med i aiCfgPayload()
@@ -29,7 +30,7 @@ function showAiTest() {
   const tasks = (lang ? AT_TASKS.language : AT_TASKS.subject).map(t => t.slice());
   if (lang) { tasks[1][2] = `Skriv en mening på ${L}, gärna med fel`; if (c.lang !== "es") { tasks[1][3] = []; tasks[2][3] = [`Hur fungerar ordföljden på ${L}?`]; } }
   const tabs = $("#atTabs"), inp = $("#atText"), ex = $("#atEx"), out = $("#atOut"), go = $("#atGo"), note = $("#atNote");
-  let task = tasks[0], models = null, run = 0;
+  let task = tasks[0], models = null, judge = false, run = 0;
   const alive = () => document.contains(out);
 
   const pick = t => {
@@ -73,7 +74,7 @@ function showAiTest() {
     try {
       const r = await atAsk({}, 15000);
       if (!alive()) return;
-      models = r.models || [];
+      models = r.models || []; judge = !!r.judge;
       const n = models.filter(m => m.on && m.id !== "haiku").length;
       note.textContent = n ? `${n} av 3 gratismodeller är påslagna.` : "Ingen gratismodell är påslagen än. Appen använder Claude som förut.";
       for (const m of models) { const k = card(m); k.bd.append(el("p", "at-wait", m.on ? "Redo" : setup(m))); k.d.classList.toggle("off", !m.on); out.append(k.d); }
@@ -88,7 +89,34 @@ function showAiTest() {
     if (!text) { inp.focus(); playClass(inp, "shake"); return; }
     if (!models || go.disabled) return;
     const me = ++run; go.disabled = true; go.textContent = "Frågar …"; out.innerHTML = "";
-    const wantHaiku = $("#atHaiku").checked;
+    const wantHaiku = $("#atHaiku").checked, got = {};
+    // ⚖️ Domaren: som i appen – är Gemma och Qwen överens används svaret, annars avgör en domare
+    const on = id => models.some(m => m.id === id && m.on);
+    const dom = judge && lang && task[0] !== "chat" && on("gemma") && on("qwen") ? el("article", "at-card at-dom") : null, tk = task[0];
+    if (dom) {
+      const h = el("div", "at-h"), nm = el("div", "at-nm"), bd = el("div", "at-bd");
+      nm.append(el("b", "", "Svaret i appen"), el("small", "", "Gemma och Qwen dubbelkollar varandra")); h.append(nm);
+      bd.append(el("p", "at-wait on", "Väntar på båda")); dom.append(h, bd); out.append(dom);
+    }
+    const decide = async () => {
+      if (!dom) return;
+      const bd = dom.querySelector(".at-bd"), sub = dom.querySelector("small"), A = got.gemma, B = got.qwen;
+      const state = (t, cls) => { sub.textContent = t; dom.classList.add(cls); };
+      if (!A?.data || !B?.data) {
+        const r = B?.data ? B : A?.data ? A : null;
+        state(r ? `Bara ${r === B ? "Qwen" : "Gemma"} svarade, så dess svar används` : "Ingen av dem svarade. Appen frågar nästa modell", "one");
+        if (r) show(bd, r, text); else bd.remove();
+        return;
+      }
+      bd.innerHTML = ""; bd.append(el("p", "at-wait on", "Jämför svaren"));
+      let r;
+      try { r = await atAsk({ who: "judge", task: tk, text, a: A.data, b: B.data }); } catch (e) { r = { error: e.message }; }
+      if (!alive() || me !== run) return;
+      show(bd, r, text);
+      if (r.error) return;
+      if (r.agree) state("Överens – Gemma och Qwen svarade lika", "yes");
+      else state(r.by ? `Oense – ${r.by === "haiku" ? "Claude Haiku" : "GPT-OSS"} avgjorde` : "Oense, men domaren var upptagen – Qwens svar används", "no");
+    };
     await Promise.all(models.filter(m => m.id !== "haiku" || wantHaiku).map(async m => {
       const k = card(m); out.append(k.d);
       if (!m.on) { k.d.classList.add("off"); k.bd.append(el("p", "at-wait", setup(m))); return; }
@@ -97,8 +125,10 @@ function showAiTest() {
       try { r = await atAsk({ who: m.id, task: task[0], text }); } catch (e) { r = { error: e.message }; }
       if (!alive() || me !== run) return;
       k.tm.textContent = r.ms && !r.error ? (r.ms / 1000).toFixed(1).replace(".", ",") + " s" : "";
+      got[m.id] = r;
       show(k.bd, r, text);
     }));
+    if (alive() && me === run) await decide();
     if (alive() && me === run) { go.disabled = false; go.textContent = "Fråga alla"; }
   };
   $("#atForm").onsubmit = e => { e.preventDefault(); ask(); };

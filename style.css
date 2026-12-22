@@ -9889,3 +9889,7 @@ html[data-theme="dark"] { --stig-bg: linear-gradient(160deg, #52545a, #3a3b40 75
 @keyframes at-dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
 .at-err { color: var(--bad-text); font-weight: 600; }
 .at-md ul, .at-md ol { margin: 0 0 8px; padding-left: 22px; }
+.at-dom { grid-column: 1 / -1; border: 3px solid var(--at); }
+.at-dom { --at: #4a4e57; }
+.at-dom.yes { --at: #1d7a50; }
+.at-dom.no { --at: #a35a00; }

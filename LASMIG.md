@@ -15,7 +15,7 @@ gör en commit och pushar till GitHub. Versionen syns uppe i appens titelrad.
 Stäng och öppna appen på enheterna för att få den nya versionen.
 
 ## Funktioner
-- **🆓 Gratis-AI** (`aitest.js` och `worker.js`): ord, chatt och korta rättningar går till Gemma 4 (Cloudflare), Qwen 3.8 och GPT-OSS (Groq) i tur och ordning, och sist Claude Haiku. Kräver kopplingen `AI` och hemligheten `GROQ_API_KEY` i Cloudflare – utan dem används Claude som förut. Inställningar → AI-modeller: slå av/på och jämför modellernas svar. Foton, prov och uppsatser går alltid till Claude.
+- **🆓 Gratis-AI** (`aitest.js` och `worker.js`): ord, chatt och korta rättningar går till Gemma 4 (Cloudflare), Qwen 3.8 och GPT-OSS (Groq) i tur och ordning, och sist Claude Haiku. Nya ord och rättningar dubbelkollas: Gemma och Qwen svarar samtidigt, och är de oense avgör Haiku (eller GPT-OSS om Claude är pausad). Kräver kopplingen `AI` och hemligheten `GROQ_API_KEY` i Cloudflare – utan dem används Claude som förut. Inställningar → AI-modeller: slå av/på och jämför modellernas svar. Foton, prov och uppsatser går alltid till Claude.
 - **🎨 Tema** (`skin.js`): Inställningar → Tema. Nio teman för alla knappar och menyer (Original, Original outline, Midnatt, Pastell, Havet, Solnedgång, Skogen, Neon, Svart & guld) och kantlinje av/på med tjocklek och färg. Varje färgglad knapp mäts när den visas och får temats färg för sin färgfamilj.
 - **⏲ Timer** (`timer.js`): rund knapp på startsidan. Dra runt ratten, tryck i mitten för att starta/pausa, ljud av/på. Notis inne i appen när tiden är ute.
 - **🚀 XP-boost**: mer än 1 h plugg en dag → 1,5× XP resten av dagen, 2 h → 2×, 4 h → 4×.
