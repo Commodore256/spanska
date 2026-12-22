@@ -318,6 +318,17 @@ async function snapReadLines(cv, lines, tier, post, alive, say) {
     if (!alive()) return info;
     // En äldre worker svarar alltid med Sonnet
     if (r && Array.isArray(r.blocks) && !/sonnet/.test(String(r.model))) {
+      // Stycken som Haiku delat upp fel sätts ihop här, och Haiku översätter dem på nytt från texten (kostar nästan inget)
+      r = snapJoin(lines, r);
+      const again = r.blocks.filter(b => !b.lines.some(q => (r.unsure || []).includes(q.n)) && (!String(b.sv || "").trim() || snapLost(b.lines.map(q => q.t).join(" "), b.sv, cfg().lang)));
+      if (again.length) {
+        try {
+          const t = await post({ mode: "snapText", who: "haiku", texts: again.map(b => b.lines.map(q => q.t).join("\n")) }, tier);
+          if (t?._use) info.cost = (info.cost || 0) + t._use.c;
+          if (Array.isArray(t?.sv) && t.sv.length === again.length) again.forEach((b, i) => { b.sv = String(t.sv[i]); });
+        } catch (e) { console.warn("Styckena kunde inte översättas om:", e); }   // då tar Sonnet dem nedan
+        if (!alive()) return info;
+      }
       const hard = snapHard(lines, r);
       if (!hard.length) return { ...info, r };
       if (hard.length <= lines.length * 0.5) {
@@ -366,6 +377,24 @@ function snapHard(lines, r) {
   for (const [a, b] of pairs) [...a.lines, ...b.lines].forEach(q => bad.add(q.n));
   return snapRedo(lines, r, bad);
 }
+// "(ingår i block 2)" och liknande i stället för en översättning
+const SN_REF = /^\W*(?:(?:ingår|fortsätter|fortsättning|hör|se|samma|del|översatt|översätts)\b.{0,30}\b(?:block|rad|remsa|ovan|föregående|stycket)\b.{0,12}|(?:block|rad|remsa)\s*\d+)\W*$/i;
+// Sätter ihop stycken som delats mitt i en mening, och rader som bara fått en hänvisning. Ihopsatta stycken får tom översättning.
+function snapJoin(lines, r) {
+  const at = new Map(lines.map((l, i) => [l.n, i])), pos = b => Math.min(...b.lines.map(q => at.get(q.n) ?? 1e9));
+  const bl = r.blocks.map(b => ({ ...b, sv: SN_REF.test(String(b.sv || "").trim()) && !b.lines.some(q => /\bblock/i.test(q.t)) ? null : b.sv })).sort((a, b) => pos(a) - pos(b));
+  const up = bl.map((_, i) => i), find = i => { while (up[i] !== i) i = up[i]; return i; }, link = (a, b) => { const x = find(a), y = find(b); if (x !== y) up[Math.max(x, y)] = Math.min(x, y); };
+  for (const [a, b] of snapBroken(lines, bl)) link(bl.indexOf(a), bl.indexOf(b));
+  bl.forEach((b, i) => {
+    if (b.sv !== null || find(i) !== i) return;
+    const n = Number((String(r.blocks.find(q => q.lines[0].n === b.lines[0].n)?.sv).match(/\d+/) || [])[0]), to = bl.findIndex((q, k) => k < i && q.lines.some(l => l.n === n));
+    if (to >= 0) link(to, i); else if (i) link(i - 1, i);
+  });
+  const out = new Map();
+  bl.forEach((b, i) => { const k = find(i), g = out.get(k); if (g) { g.lines.push(...b.lines); g.sv = ""; } else out.set(k, { ...b, lines: b.lines.slice(), sv: b.sv || "" }); });
+  for (const g of out.values()) g.lines.sort((a, b) => (at.get(a.n) ?? 0) - (at.get(b.n) ?? 0));
+  return { ...r, blocks: [...out.values()] };
+}
 // Finns siffror och namn i originalet kvar i översättningen?
 function snapLost(src, sv, lang) {
   const plain = t => stripAccents(String(t || "").toLowerCase()), to = plain(sv), num = t => (String(t || "").match(/\d+(?:[.,:]\d+)*/g) || []).map(x => x.replace(/[.,:]/g, ""));
@@ -381,13 +410,17 @@ const SN_PLACES = /^(espan|suecia|aleman|allemagne|germania|inglat|anglet|inghil
 function snapBroken(lines, blocks) {
   const by = new Map(lines.map(l => [l.n, l])), out = [];
   const ends = blocks.map(b => ({ b, a: by.get(b.lines[0]?.n), z: by.get(b.lines[b.lines.length - 1]?.n) })).filter(q => q.a && q.z);
+  // En kort rad med en annan kort rad bredvid sig är en rad i en ordlista eller tabell, inte en bit av en mening
+  const all = blocks.flatMap(b => b.lines).map(q => ({ l: by.get(q.n), len: q.t.trim().length })).filter(q => q.l), mid = l => (l.b[1] + l.b[3]) / 2;
+  const cell = l => { const me = all.find(q => q.l === l); return !!me && me.len < 36 && all.some(q => q.l !== l && q.len < 36 && Math.abs(mid(q.l) - mid(l)) < l.h * 0.8 && (q.l.x1 > l.x2 || q.l.x2 < l.x1)); };
   for (const p of ends) {
     const t = p.b.lines[p.b.lines.length - 1].t.trim();
+    if (cell(p.z)) continue;
     if (wordCount(t) < 4 || /[.!?:;…»"”)]$/.test(t)) continue;
     for (const q of ends) {
       if (q === p || !/^\p{Ll}/u.test(q.b.lines[0].t.trim())) continue;
       const gap = (q.a.b[1] + q.a.b[3]) / 2 - (p.z.b[1] + p.z.b[3]) / 2, h = p.z.h;
-      if (gap > h * 0.5 && gap < h * 3.2 && Math.abs(q.a.x1 - p.z.x1) < h * 2.5 && q.a.h / h > 0.6 && q.a.h / h < 1.6) out.push([p.b, q.b]);
+      if (gap > h * 0.5 && gap < h * 5 && Math.abs(q.a.x1 - p.z.x1) < h * 2.5 && q.a.h / h > 0.6 && q.a.h / h < 1.6) out.push([p.b, q.b]);
     }
   }
   return out;
