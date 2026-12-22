@@ -344,6 +344,7 @@ function snapHard(lines, r) {
   const bad = new Set(r.unsure || []), by = new Map(lines.map(l => [l.n, l])), seen = new Map(), lang = cfg().lang;
   for (const b of r.blocks) {
     const src = b.lines.map(q => q.t).join(" "), flat = t => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    if (snapLost(src, b.sv, lang)) b.lines.forEach(q => bad.add(q.n));
     // Ingen översättning, eller ett helt stycke som står kvar på samma språk
     if (!String(b.sv || "").trim() || (flat(src) === flat(b.sv) && wordCount(src) > 3 && !/[åä]/i.test(src) && lang !== "sv")) b.lines.forEach(q => bad.add(q.n));
     for (const q of b.lines) {
@@ -357,7 +358,39 @@ function snapHard(lines, r) {
   // Långa rader som Haiku kallade "ingen text" (korta är oftast mönster och streck)
   const got = new Set(r.blocks.flatMap(b => b.lines.map(q => q.n)));
   (r.skip || []).map(n => by.get(n)).filter(l => l && !got.has(l.n) && l.x2 - l.x1 > l.h * 8).slice(0, 10).forEach(l => bad.add(l.n));
+  // Korta överhoppade rader som står i linje med läst text (ett namn under ett brev) är nog också text
+  const read = lines.filter(l => got.has(l.n)), mid = l => (l.b[1] + l.b[3]) / 2;
+  (r.skip || []).map(n => by.get(n)).filter(l => l && !got.has(l.n) && l.x2 - l.x1 > l.h * 1.5 && read.some(q => Math.abs(q.x1 - l.x1) < q.h * 1.5 && Math.abs(mid(q) - mid(l)) < q.h * 4 && l.h / q.h > 0.6 && l.h / q.h < 1.6)).slice(0, 6).forEach(l => bad.add(l.n));
+  // En mening som delats på två stycken läses om i sin helhet, annars översätts början två gånger
+  const pairs = snapBroken(lines, r.blocks);
+  for (const [a, b] of pairs) [...a.lines, ...b.lines].forEach(q => bad.add(q.n));
   return snapRedo(lines, r, bad);
+}
+// Finns siffror och namn i originalet kvar i översättningen?
+function snapLost(src, sv, lang) {
+  const plain = t => stripAccents(String(t || "").toLowerCase()), to = plain(sv), num = t => (String(t || "").match(/\d+(?:[.,:]\d+)*/g) || []).map(x => x.replace(/[.,:]/g, ""));
+  const have = num(sv); if (num(src).some(x => !have.includes(x))) return true;
+  // Namn: stor bokstav mitt i en mening. (Engelska och tyska har stor bokstav på annat också.)
+  if (!["es", "fr", "it", "pt"].includes(lang)) return false;
+  const names = [...src.matchAll(/(?<=[\p{L}\p{N},;]\s)\p{Lu}\p{Ll}{2,}/gu)].map(m => plain(m[0]));
+  return names.some(n => !SN_PLACES.test(n) && !to.includes(n.slice(0, Math.max(3, n.length - 2))));
+}
+// Namn som heter något annat på svenska
+const SN_PLACES = /^(espan|suecia|aleman|allemagne|germania|inglat|anglet|inghil|londr|franc|ital|estad|etats|stati|unid|unis|unit|navid|noel|natale|natal|pascu|semana|santa|dios|dieu|dio|deus|nueva|nouvel|grecia|suiza|suisse|svizz|dinamar|danem|norueg|norve|finland|paises|pays|mar$|mer$|oceano|senor|madame|monsieur|don$|dona$)/;
+// Stycken intill varandra där meningen fortsätter: inget skiljetecken på slutet, liten bokstav i nästa. Ord- och matlistor räknas inte.
+function snapBroken(lines, blocks) {
+  const by = new Map(lines.map(l => [l.n, l])), out = [];
+  const ends = blocks.map(b => ({ b, a: by.get(b.lines[0]?.n), z: by.get(b.lines[b.lines.length - 1]?.n) })).filter(q => q.a && q.z);
+  for (const p of ends) {
+    const t = p.b.lines[p.b.lines.length - 1].t.trim();
+    if (wordCount(t) < 4 || /[.!?:;…»"”)]$/.test(t)) continue;
+    for (const q of ends) {
+      if (q === p || !/^\p{Ll}/u.test(q.b.lines[0].t.trim())) continue;
+      const gap = (q.a.b[1] + q.a.b[3]) / 2 - (p.z.b[1] + p.z.b[3]) / 2, h = p.z.h;
+      if (gap > h * 0.5 && gap < h * 3.2 && Math.abs(q.a.x1 - p.z.x1) < h * 2.5 && q.a.h / h > 0.6 && q.a.h / h < 1.6) out.push([p.b, q.b]);
+    }
+  }
+  return out;
 }
 
 // Rader att fråga om igen: de som saknas i svaret och de där texten är orimligt kort eller lång. Hela stycket runt en sådan rad följer med.
