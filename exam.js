@@ -391,6 +391,7 @@ function showExamSetup(scope = { kind: "cfg" }, back = null) {
     $("#exStartSub").textContent = n < 3 ? "Lägg till minst 3 kort först" : !aiEnabled() ? "Provläget behöver AI:n" : `${EXAM_LENS.find(l => l.id === prefs.len).time} min · ${n} kort som underlag`;
     $("#exStart").disabled = n < 3 || !aiEnabled();
   };
+  $("#exStart").after(ktLeftNote("prov"));
   const savePrefs = () => { const { focus, ...keep } = prefs; save(lsKey("examPrefs"), keep); };
   deckOnly.onchange = () => { prefs.deckOnly = deckOnly.checked; savePrefs(); drawCount(); };
   // Längd och innehåll
@@ -523,7 +524,7 @@ async function examGenerate(o) {
   const t0 = Date.now(), clock = setInterval(() => { if (!alive(list)) return clearInterval(clock); $("#exgTime").textContent = `${Math.round((Date.now() - t0) / 1000)} s`; }, 1000);
   try {
     const r = await examAi({
-      mode: "examGen", cfg: aiCfgPayload(), length: o.len, focus: o.focus, kind: o.info.kind, title: o.info.name, wish: o.wish || "", criteria: o.criteria || "",
+      mode: "examGen", job: aiJob("prov", true), cfg: aiCfgPayload(), length: o.len, focus: o.focus, kind: o.info.kind, title: o.info.name, wish: o.wish || "", criteria: o.criteria || "",
       cards: sample.map((c, i) => ({ i, f: c.sv, b: c.es }))
     }, 240000);
     clearInterval(clock); timers.forEach(clearTimeout);
@@ -544,6 +545,7 @@ async function examGenerate(o) {
     $("#exgHead").textContent = "Hoppsan – det blev inget prov";
     $("#exgErrText").textContent = String(e.message || e);
     $("#exgBusy").classList.add("hidden");
+    $("#exgRetry").classList.toggle("hidden", e.code === "limit");   // veckans prov är slut: att försöka igen hjälper inte
     $("#exgRetry").onclick = () => examGenerate(o);
   }
 }
@@ -956,7 +958,7 @@ async function showExamGrading(ex) {
   let ai = null, err = null;
   try {
     ai = await examAi({
-      mode: "examGrade", cfg: aiCfgPayload(configs.find(c => c.id === ex.cfg) || cfg()), title: ex.title, criteria: ex.criteria || "",
+      mode: "examGrade", job: aiJob("provratt", true), cfg: aiCfgPayload(configs.find(c => c.id === ex.cfg) || cfg()), title: ex.title, criteria: ex.criteria || "",
       parts: ex.parts.map(p => ({ title: p.title, text: p.text || null })),
       questions: ex.qs.map(q => ({
         id: q.id, part: q.part, type: q.type, q: q.q + (q.type === "translate" ? `\n${q.source}` : "") + (q.type === "cloze" ? `\n${q.text}` : "") + (q.type === "match" ? "\n" + q.pairs.map(p => p[0]).join(", ") : ""),

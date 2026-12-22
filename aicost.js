@@ -12,6 +12,8 @@ const AC_KR = 10.5;          // kronor per dollar (december 2026)
 const AC_PRE = "app.aiCost.", AC_WEEKS = 26;
 
 function aiTier() {
+  const me = typeof ktMe === "function" ? ktMe() : null;
+  if (me && me.role !== "admin") return me.tier;   // vanliga konton: servern bestämmer, det här är bara till för visningen
   const t = load("app.aiTier", null);
   if (t === "basic" || t === "premium") return t;
   return load("app.aiFirst", "free") === "claude" ? "premium" : "basic";   // det gamla valet "Gratis-AI först" = av

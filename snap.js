@@ -48,7 +48,7 @@ function showSnap(cmp) {
   gal.onclick = () => pick(false);
   btns.append(cam, gal);
   const out = el("div", "sn-out");
-  v.append(btns, out);
+  v.append(btns); if (!compare) v.append(ktLeftNote("foto")); v.append(out);
   if (!navigator.onLine) out.append(el("p", "sn-note", "📶 Du är offline – bilden läses av när du har nät igen."));
 }
 // ---------- 1. Bilden och beskärningen ----------
@@ -201,6 +201,7 @@ function snapCut(img, c, edge = 2200) {
 // Felet på vanlig svenska, och om det är värt att försöka igen direkt
 function snapErr(e) {
   const m = String(e?.message || e), code = Number((m.match(/(?:svarade|HTTP)\s+(\d{3})/) || [])[1] || e?.status || 0);
+  if (e?.code === "limit") return { text: m };   // veckans foton eller dagens tak
   if (/kostnadsgränsen/i.test(m)) return { text: m.replace(/^.*?(?=Claude är pausad)/, "") };
   if (/usage limits?/i.test(m)) { const d = (m.match(/access on (\d{4}-\d{2}-\d{2})/) || [])[1]; return { text: "Månadens kostnadsgräns för AI:n är nådd" + (d ? `. Den öppnas igen ${d}` : "") + " – eller när gränsen höjs i Claude Console." }; }
   if (/credit balance|billing/i.test(m)) return { text: "AI-kontot har slut på krediter. Fyll på hos Anthropic, sedan fungerar det igen." };
@@ -230,10 +231,15 @@ async function snapRead() {
   sfx("tap");
   const slow = setTimeout(() => { status.textContent = "Mycket text tar lite längre tid – snart klart …"; }, 15000);
   const alive2 = () => SN === my && status.isConnected;
-  const fail = msg => {
+  const fail = (msg, full = false) => {
     shot.classList.remove("busy");
     status.textContent = msg;
     const row = el("div", "sn-acts");
+    if (full) {   // veckans foton är slut: att försöka igen hjälper inte
+      const me = el("button", "rd-btn primary", "Mitt konto"); me.type = "button"; me.onclick = () => showKonto();
+      if (ktMe()) { row.append(me); out.append(row); }
+      return;
+    }
     const re = el("button", "rd-btn primary", "Försök igen"); re.type = "button"; re.onclick = () => snapRead();
     const cr = el("button", "rd-btn", "✂️ Ändra kanterna"); cr.type = "button"; cr.onclick = () => snapCrop();
     row.append(re, cr); out.append(row);
@@ -252,7 +258,7 @@ async function snapRead() {
     if (r && Array.isArray(r.blocks) && (r.blocks.length || r.extra?.length)) {
       snapResult(out, cv, data, r, P, M, lines);
     } else {
-      const o = await post({ mode: "ocr", images: [data], pdfs: [] });
+      const o = await post({ mode: "ocr", snap: true, images: [data], pdfs: [] });
       if (!alive2()) return;
       const text = String(o.text || "").replace(/\[oläsligt\]/gi, "…").trim();
       if (!text) { fail("Jag hittade ingen text i bilden. Prova att fota närmare och rakt framifrån."); return; }
@@ -265,15 +271,16 @@ async function snapRead() {
     sfx("popup");
   } catch (e) {
     console.error("Fota och översätt:", e);
-    if (alive2()) { fail("⚠ " + snapErr(e).text); out.append(el("small", "sn-errcode", "Felkod: " + String(e.message || e).replace(/\s+/g, " ").slice(0, 220))); }
+    if (alive2()) { fail((e?.code === "limit" ? "" : "⚠ ") + snapErr(e).text, e?.code === "limit"); if (e?.code !== "limit") out.append(el("small", "sn-errcode", "Felkod: " + String(e.message || e).replace(/\s+/g, " ").slice(0, 220))); }
   } finally { clearTimeout(slow); }
 }
 
 // Skickar en fråga till workern. Tillfälliga fel (överbelastad AI, tappat nät) försöks en gång till innan något fel visas.
 function snapPost(alive, say) {
+  const job = aiJob("foto", true);   // alla frågor om samma foto räknas som ett
   const send = (body, tier) => {
     const ai = aiConfig(), c = aiCfgPayload();
-    return fetchJson(ai.url.replace(/\/+$/, ""), { method: "POST", headers: aiHeaders(ai), body: JSON.stringify({ ...body, cfg: tier ? { ...c, tier } : c }) }, 150000);
+    return fetchJson(ai.url.replace(/\/+$/, ""), { method: "POST", headers: aiHeaders(ai), body: JSON.stringify({ ...body, job, cfg: tier ? { ...c, tier } : c }) }, 150000);
   };
   return async (body, tier) => {
     try { return await send(body, tier); }
@@ -305,6 +312,19 @@ async function snapReadLines(cv, lines, tier, post, alive, say) {
     r._sent = new Set(s.ids);
     return r;
   };
+  // Översätter stycken från den avlästa texten. Sonnet först, Haiku om det inte går.
+  const translate = async (blocks, check = false) => {
+    if (!blocks.length) return;
+    if (blocks.length > 60) { const parts = []; for (let i = 0; i < blocks.length; i += 60) parts.push(translate(blocks.slice(i, i + 60), check)); await Promise.all(parts); return; }
+    const texts = blocks.map(b => b.lines.map(q => q.t).join("\n"));
+    for (const who of check ? ["sonnet"] : ["sonnet", "haiku"]) {
+      try {
+        const t = await post({ mode: "snapText", who, texts, ...(check ? { check } : {}) }, tier);
+        if (t?._use) info.cost = (info.cost || 0) + t._use.c;
+        if (Array.isArray(t?.sv) && t.sv.length === blocks.length) { blocks.forEach((b, i) => { if (String(t.sv[i] || "").trim()) b.sv = String(t.sv[i]).trim(); }); return; }
+      } catch (e) { console.warn(`Texten kunde inte översättas (${who}):`, e); if (e.code === "limit") return; }
+    }
+  };
   if (tier === "basic") {
     let r = null;
     try {
@@ -312,28 +332,28 @@ async function snapReadLines(cv, lines, tier, post, alive, say) {
       const rest = lines.filter(l => !r._sent.has(l.n));   // mycket text: det som inte fick plats i första frågan
       if (rest.length && Array.isArray(r.blocks) && alive()) r = snapMerge(r, await ask(rest, "haiku"), rest);
     } catch (e) {
-      if (/inget ord|kostnadsgräns|usage limit|credit balance/i.test(String(e.message || e)) || !alive()) throw e;
+      if (e?.code === "limit" || /inget ord|kostnadsgräns|usage limit|credit balance/i.test(String(e.message || e)) || !alive()) throw e;
       console.warn("Haiku kunde inte läsa fotot, Sonnet tar över:", e);
     }
     if (!alive()) return info;
     // En äldre worker svarar alltid med Sonnet
     if (r && Array.isArray(r.blocks) && !/sonnet/.test(String(r.model))) {
-      // Stycken som Haiku delat upp fel sätts ihop här, och Haiku översätter dem på nytt från texten (kostar nästan inget)
+      // Stycken som Haiku delat upp fel sätts ihop här. Haiku läser bra men översätter sämre, så Sonnet
+      // översätter den avlästa texten (billigt, bilden skickas inte) och läser bara om raderna som verkar svåra.
       r = snapJoin(lines, r);
-      const again = r.blocks.filter(b => !b.lines.some(q => (r.unsure || []).includes(q.n)) && (!String(b.sv || "").trim() || snapLost(b.lines.map(q => q.t).join(" "), b.sv, cfg().lang)));
-      if (again.length) {
-        try {
-          const t = await post({ mode: "snapText", who: "haiku", texts: again.map(b => b.lines.map(q => q.t).join("\n")) }, tier);
-          if (t?._use) info.cost = (info.cost || 0) + t._use.c;
-          if (Array.isArray(t?.sv) && t.sv.length === again.length) again.forEach((b, i) => { b.sv = String(t.sv[i]); });
-        } catch (e) { console.warn("Styckena kunde inte översättas om:", e); }   // då tar Sonnet dem nedan
-        if (!alive()) return info;
-      }
       const hard = snapHard(lines, r);
-      if (!hard.length) return { ...info, r };
       if (hard.length <= lines.length * 0.5) {
-        say(`Dubbelkollar ${rows(hard.length)} …`);
-        try { r = snapMerge(r, await ask(hard, "sonnet", small(760)), hard); info.hard = hard.length; } catch (e) { console.warn("Sonnet kunde inte dubbelkolla:", e); }
+        const H = new Set(hard.map(l => l.n)), text = r.blocks.filter(b => !b.lines.some(q => H.has(q.n)) && /\p{L}/u.test(snapSrc(b)));
+        say(hard.length ? `Översätter och dubbelkollar ${rows(hard.length)} …` : "Översätter …");
+        const [redo] = await Promise.all([
+          hard.length ? ask(hard, "sonnet", small(760)).catch(e => { console.warn("Sonnet kunde inte dubbelkolla:", e); return null; }) : null,
+          translate(text)
+        ]);
+        if (!alive()) return info;
+        if (redo) { r = snapMerge(r, redo, hard); info.hard = hard.length; }
+        // Tal, siffror och namn som inte stämmer med originalet översätts en gång till
+        const odd = r.blocks.filter(b => /\p{L}/u.test(snapSrc(b)) && (!String(b.sv || "").trim() || snapLost(snapSrc(b), b.sv, cfg().lang)));
+        if (odd.length && odd.length <= 20) { say("Kontrollerar tal och namn …"); await translate(odd, true); }
         return { ...info, r };
       }
       say("Svår bild – läser av den noggrannare …");
@@ -350,14 +370,11 @@ async function snapReadLines(cv, lines, tier, post, alive, say) {
   }
   return { ...info, r };
 }
-// Raderna som Haiku inte ska få bestämma själv: osäkra, oläsliga, oöversatta, dubbla och överhoppade
+// Raderna som Sonnet ska läsa om i bilden: osäkra, oläsliga, dubbla och överhoppade (översättningen kollas för sig)
 function snapHard(lines, r) {
-  const bad = new Set(r.unsure || []), by = new Map(lines.map(l => [l.n, l])), seen = new Map(), lang = cfg().lang;
+  const bad = new Set(r.unsure || []), by = new Map(lines.map(l => [l.n, l])), seen = new Map();
   for (const b of r.blocks) {
-    const src = b.lines.map(q => q.t).join(" "), flat = t => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-    if (snapLost(src, b.sv, lang)) b.lines.forEach(q => bad.add(q.n));
-    // Ingen översättning, eller ett helt stycke som står kvar på samma språk
-    if (!String(b.sv || "").trim() || (flat(src) === flat(b.sv) && wordCount(src) > 3 && !/[åä]/i.test(src) && lang !== "sv")) b.lines.forEach(q => bad.add(q.n));
+    const flat = t => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
     for (const q of b.lines) {
       if (/\ufffd|\[[^\]]*\]|\?{2,}|_{2,}/.test(q.t)) bad.add(q.n);
       const f = flat(q.t); if (f.length < 15) continue;
@@ -372,9 +389,6 @@ function snapHard(lines, r) {
   // Korta överhoppade rader som står i linje med läst text (ett namn under ett brev) är nog också text
   const read = lines.filter(l => got.has(l.n)), mid = l => (l.b[1] + l.b[3]) / 2;
   (r.skip || []).map(n => by.get(n)).filter(l => l && !got.has(l.n) && l.x2 - l.x1 > l.h * 1.5 && read.some(q => Math.abs(q.x1 - l.x1) < q.h * 1.5 && Math.abs(mid(q) - mid(l)) < q.h * 4 && l.h / q.h > 0.6 && l.h / q.h < 1.6)).slice(0, 6).forEach(l => bad.add(l.n));
-  // En mening som delats på två stycken läses om i sin helhet, annars översätts början två gånger
-  const pairs = snapBroken(lines, r.blocks);
-  for (const [a, b] of pairs) [...a.lines, ...b.lines].forEach(q => bad.add(q.n));
   return snapRedo(lines, r, bad);
 }
 // "(ingår i block 2)" och liknande i stället för en översättning
@@ -397,12 +411,43 @@ function snapJoin(lines, r) {
 }
 // Finns siffror och namn i originalet kvar i översättningen?
 function snapLost(src, sv, lang) {
-  const plain = t => stripAccents(String(t || "").toLowerCase()), to = plain(sv), num = t => (String(t || "").match(/\d+(?:[.,:]\d+)*/g) || []).map(x => x.replace(/[.,:]/g, ""));
+  const plain = t => stripAccents(String(t || "").toLowerCase()), to = plain(sv);
+  const num = t => (String(t || "").replace(/(\d)[\s\u00a0\u202f](?=\d{3}(?!\d))/g, "$1").match(/\d+(?:[.,:]\d+)*/g) || []).map(x => x.replace(/[.,:]/g, ""));
   const have = num(sv); if (num(src).some(x => !have.includes(x))) return true;
+  if (lang === "es" && snapWordNums(src).some(n => !to.includes(plain(svNumber(n))) && !have.includes(String(n)))) return true;
   // Namn: stor bokstav mitt i en mening. (Engelska och tyska har stor bokstav på annat också.)
   if (!["es", "fr", "it", "pt"].includes(lang)) return false;
   const names = [...src.matchAll(/(?<=[\p{L}\p{N},;]\s)\p{Lu}\p{Ll}{2,}/gu)].map(m => plain(m[0]));
   return names.some(n => !SN_PLACES.test(n) && !to.includes(n.slice(0, Math.max(3, n.length - 2))));
+}
+// Texten i ett stycke på en rad
+function snapSrc(b) { return b.lines.map(q => q.t).join(" "); }
+const SV_ONES = ["noll", "ett", "två", "tre", "fyra", "fem", "sex", "sju", "åtta", "nio", "tio", "elva", "tolv", "tretton", "fjorton", "femton", "sexton", "sjutton", "arton", "nitton"];
+const SV_TENS = ["", "", "tjugo", "trettio", "fyrtio", "femtio", "sextio", "sjuttio", "åttio", "nittio"];
+function svNumber(n) { return n < 20 ? SV_ONES[n] : SV_TENS[Math.floor(n / 10)] + (n % 10 ? SV_ONES[n % 10] : ""); }
+// Tal mellan 13 och 99 som är skrivna med ord på spanska ("setenta y ocho" = 78). Klockslag och större tal hoppas över:
+// de skrivs ofta på ett annat sätt på svenska (las seis y media = halv sju).
+const ES_NUM = (() => {
+  const m = { trece: 13, catorce: 14, quince: 15, dieciseis: 16, diecisiete: 17, dieciocho: 18, diecinueve: 19, veinte: 20 };
+  ["un", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve"].forEach((w, i) => { m["veinti" + w] = 21 + i; });
+  m.veintiuno = m.veintiuna = 21;
+  ["treinta", "cuarenta", "cincuenta", "sesenta", "setenta", "ochenta", "noventa"].forEach((w, i) => { m[w] = 30 + i * 10; });
+  return m;
+})();
+const ES_ONE = { un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9 };
+const ES_BIG = /^(cien|ciento|mil|millon|millones|\w+cient[oa]s|quinient[oa]s)$/;
+function snapWordNums(src) {
+  const w = stripAccents(String(src || "").toLowerCase()).match(/[a-zñ]+/g) || [], out = [];
+  for (let i = 0; i < w.length; i++) {
+    let n = ES_NUM[w[i]]; if (!n) continue;
+    const from = i;
+    if (n >= 30 && w[i + 1] === "y" && ES_ONE[w[i + 2]]) { n += ES_ONE[w[i + 2]]; i += 2; }
+    if (ES_BIG.test(w[from - 1] || "") || ES_BIG.test(w[i + 1] || "")) continue;
+    if (w[from - 1] === "las" && /^(a|son|eran|hasta|desde|sobre|de|para|entre|y)$/.test(w[from - 2] || "")) continue;
+    if (n === 15 && /^dias?$/.test(w[i + 1] || "")) continue;   // quince días = två veckor
+    out.push(n);
+  }
+  return out;
 }
 // Namn som heter något annat på svenska
 const SN_PLACES = /^(espan|suecia|aleman|allemagne|germania|inglat|anglet|inghil|londr|franc|ital|estad|etats|stati|unid|unis|unit|navid|noel|natale|natal|pascu|semana|santa|dios|dieu|dio|deus|nueva|nouvel|grecia|suiza|suisse|svizz|dinamar|danem|norueg|norve|finland|paises|pays|mar$|mer$|oceano|senor|madame|monsieur|don$|dona$)/;
@@ -490,7 +535,7 @@ async function snapCompare(out, cv, data, P, M, lines, alive, status) {
   };
   for (const t of ["basic", "premium"]) {
     const q = res[t], b = el("button", "ac-sum " + t); b.type = "button";
-    const how = q.err ? "Gick inte att läsa" : t === "premium" ? "Sonnet läste allt" : q.all ? "Svår bild, Sonnet läste allt" : q.hard ? `Sonnet läste om ${q.hard} av ${lines.length} rader` : "Haiku klarade alla rader";
+    const how = q.err ? "Gick inte att läsa" : t === "premium" ? "Sonnet läste allt" : q.all ? "Svår bild, Sonnet läste allt" : q.hard ? `Sonnet översatte och läste om ${q.hard} av ${lines.length} rader` : "Haiku läste, Sonnet översatte";
     b.append(el("b", "", names[t]), el("strong", "", q.cost == null ? "–" : acMoney(q.cost)), el("small", "", (q.ms / 1000).toFixed(1).replace(".", ",") + " s"), el("small", "", how));
     b.onclick = () => pick(t);
     cards.append(b);

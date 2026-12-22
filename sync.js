@@ -1,6 +1,6 @@
 "use strict";
 // =====================================================================
-//  Delat konto: inloggning med lösenord och synk mellan enheter.
+//  Synk mellan enheter (inloggningen och kontosidorna ligger i konto.js).
 //  All data som sparas i appen synkas via Cloudflare-workern. När två enheter
 //  har ändrat samtidigt slås ändringarna ihop (kort för kort, högsta XP osv.).
 // =====================================================================
@@ -40,7 +40,8 @@ const isObj = v => v && typeof v === "object" && !Array.isArray(v);
 const hasIds = v => Array.isArray(v) && v.length > 0 && v.every(x => isObj(x) && x.id !== undefined);
 
 // Trevägs-sammanslagning: base = senast synkade, local = den här enheten, remote = servern
-function merge3(base, local, remote) {
+// remoteFirst: ny enhet som inte har hämtat något än. Där är det appens startvärden som skiljer, och då vinner servern.
+function merge3(base, local, remote, remoteFirst = false) {
   if (same(local, remote)) return local;
   if (same(local, base)) return remote;      // bara servern har ändrats
   if (same(remote, base)) return local;      // bara den här enheten har ändrats
@@ -54,7 +55,7 @@ function merge3(base, local, remote) {
     const B = map(base), Lm = map(local), R = map(remote), out = [];
     const ids = [...new Set([...Lm.keys(), ...R.keys()])];
     for (const id of ids) {
-      const m = merge3(B.get(id), Lm.get(id), R.get(id));
+      const m = merge3(B.get(id), Lm.get(id), R.get(id), remoteFirst);
       if (m !== undefined) out.push(m);
     }
     return out;
@@ -67,28 +68,28 @@ function merge3(base, local, remote) {
   if (isObj(local) && isObj(remote)) {
     const b = isObj(base) ? base : {}, out = {};
     for (const k of new Set([...Object.keys(local), ...Object.keys(remote)])) {
-      const m = merge3(b[k], local[k], remote[k]);
+      const m = merge3(b[k], local[k], remote[k], remoteFirst);
       if (m !== undefined) out[k] = m;
     }
     return out;
   }
-  return local;
+  return remoteFirst ? remote : local;
 }
-function mergeStates(base, local, remote) {
+function mergeStates(base, local, remote, remoteFirst = false) {
   const out = {};
   for (const k of new Set([...Object.keys(local), ...Object.keys(remote)])) {
-    const m = merge3(base[k], local[k], remote[k]);
+    const m = merge3(base[k], local[k], remote[k], remoteFirst);
     if (m !== undefined) out[k] = m;
   }
   return out;
 }
 
 // ---------- Server ----------
-async function syncApi(body, timeoutMs = 20000) {
+async function syncApi(body, timeoutMs = 20000, token = syncToken()) {
   const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const headers = { "Content-Type": "application/json" };
-    if (syncToken()) headers.Authorization = "Bearer " + syncToken();
+    if (token) headers.Authorization = "Bearer " + token;
     const resp = await fetch(WORKER_URL.replace(/\/+$/, ""), { method: "POST", headers, body: JSON.stringify(body), signal: ctrl.signal });
     let data = {};
     try { data = await resp.json(); } catch { /* tomt svar */ }
@@ -97,6 +98,7 @@ async function syncApi(body, timeoutMs = 20000) {
 }
 
 // ---------- Synk ----------
+let syncVersion = 0;   // versionen på servern efter den senaste lyckade synken
 let syncTimer = null, syncing = false, syncPending = false, syncStatus = "idle";
 function setSyncStatus(s) {
   syncStatus = s;
@@ -114,8 +116,9 @@ function accountText() {
   if (!syncToken()) return "Inte inloggad.";
   const last = load("sync.last", 0);
   const when = last ? new Date(last).toLocaleString("sv-SE", { dateStyle: "short", timeStyle: "short" }) : "aldrig";
+  const me = load("sync.me", null);
   return { busy: "Synkar…", offline: "Offline – synkar när du är online igen.", error: "Kunde inte synka senast. Försöker igen." }[syncStatus]
-    || `Inloggad på det delade kontot · senast synkat ${when}`;
+    || `${me ? (me.role === "admin" ? "Ägare" : me.tier === "premium" ? "Premium" : "Basic") : "Inloggad på det delade kontot"} · senast synkat ${when}`;
 }
 function scheduleSync(delay = 2500) {
   if (!syncOn() || !syncToken()) return;
@@ -127,32 +130,57 @@ function onLocalSave(key) { if (isSyncedKey(key)) scheduleSync(); }
 // Anropas av render() i app.js
 function onViewChange(name) {
   if (syncPending && SYNC_SAFE_VIEWS.has(name)) { syncPending = false; scheduleSync(400); }
+  if (tabStale && SYNC_SAFE_VIEWS.has(name)) { clearTimeout(tabTimer); tabTimer = setTimeout(tabRefresh, 50); }
   setSyncStatus(syncStatus);
 }
 
 async function syncNow({ force = false } = {}) {
-  if (!syncOn() || !syncToken() || syncing) return;
+  if (!syncOn() || !syncToken() || syncing || ktOtherOwner()) return;
+  syncFreshBase();
   if (!navigator.onLine) { setSyncStatus("offline"); return; }
   if (!force && !SYNC_SAFE_VIEWS.has(currentView)) { syncPending = true; return; }
+  // Börjar en övning medan vi väntar på servern hämtas det nya först när den är klar. Annars byts korten ut mitt i och svaren tappas.
+  const started = () => { if (force || SYNC_SAFE_VIEWS.has(currentView)) return false; syncPending = true; setSyncStatus("ok"); return true; };
   syncing = true; setSyncStatus("busy");
+  const token = syncToken(), same2 = () => syncToken() === token && !ktOtherOwner();   // byts kontot mitt i ska inget skrivas på fel ställe
   try {
     for (let attempt = 0; attempt < 4; attempt++) {
-      const pull = await syncApi({ mode: "pull" });
-      if (pull.status === 401) { syncLoggedOut(); return; }
+      const known = load("sync.base", null), have = known && attempt === 0 ? load("sync.ver", 0) : 0;
+      const pull = await syncApi({ mode: "pull", ...(have ? { have } : {}) });
+      if (!same2()) return;
+      if (pull.status === 401 || (pull.status === 403 && pull.data.code === "off")) { syncLoggedOut(pull.data); return; }
       if (!pull.ok) throw new Error("pull " + pull.status);
-      const remote = pull.data.state || {}, version = pull.data.version || 0;
-      const base = load("sync.base", {}) || {}, local = localSyncState();
-      const merged = mergeStates(base, local, remote);
+      // Egna konton skickar datan som text (raw), det gamla delade kontot som objekt (state)
+      // same: servern har samma version som den här enheten senast synkade, alltså sync.base
+      const again = pull.data.same === true && !!have, own = again || typeof pull.data.raw === "string";
+      const remote = again ? known : own ? JSON.parse(pull.data.raw) : pull.data.state || {};
+      let version = pull.data.version || 0;
+      if (own && pull.data.me) { ktMust("sync.me", pull.data.me); ktMust("sync.owner", pull.data.me.id); ktOwnerHere = localStorage.getItem("sync.owner"); }
+      if (started()) return;
+      const local = localSyncState(), fresh = own && version > 0 && !!load("sync.fresh", 0);
+      // Jämförelsepunkten lästes innan vi frågade servern (known). Ett annat fönster kan ha hunnit synka emellan, och då är den nya för ny.
+      // Tomt på servern (version 0) betyder aldrig att allt ska bort härifrån.
+      const base = version > 0 ? known || {} : {};
+      const merged = mergeStates(base, local, remote, fresh);
       if (!same(merged, remote)) {
-        const push = await syncApi({ mode: "push", baseVersion: version, state: merged });
+        const push = await syncApi({ mode: "push", baseVersion: version, ...(own ? { raw: JSON.stringify(merged) } : { state: merged }) }, 40000);
+        if (!same2()) return;
         if (push.status === 409) continue;                 // någon annan hann före – försök igen
-        if (push.status === 401) { syncLoggedOut(); return; }
+        if (push.status === 401 || (push.status === 403 && push.data.code === "off")) { syncLoggedOut(push.data); return; }
         if (!push.ok) throw new Error("push " + push.status);
+        version = push.data.version || 0;
       }
-      const changed = applySyncState(merged, local);
-      save("sync.base", merged);
+      if (started()) return;
+      // Hann något ändras här medan vi väntade på servern? Då slås det ihop också, och skickas i nästa omgång.
+      const cur = localSyncState(), late = !same(cur, local);
+      const { changed, failed } = applySyncState(late ? mergeStates(local, cur, merged) : merged, cur);
+      syncKeep(failed.length ? syncWithout(merged, base, failed) : merged, own && !failed.length ? version : 0);
+      if (late) scheduleSync(1500);
+      syncVersion = version;
       save("sync.last", Date.now());
+      if (!failed.length) localStorage.removeItem("sync.fresh");
       setSyncStatus("ok");
+      if (changed && fresh) { location.reload(); return; }   // allt i minnet är appens startvärden: börja om med kontots data
       if (changed) refreshAfterSync();
       return;
     }
@@ -163,14 +191,33 @@ async function syncNow({ force = false } = {}) {
     scheduleSync(30000);
   } finally { syncing = false; }
 }
-// Skriv in det sammanslagna i den här enhetens lagring. Returnerar true om något ändrades.
+// Minns vad som finns på servern och vilken version det är. Får det inte plats hämtas allt nästa gång i stället.
+function syncKeep(state, version) {
+  localStorage.removeItem("sync.ver");
+  try { localStorage.setItem("sync.base", JSON.stringify(state)); if (version) localStorage.setItem("sync.ver", JSON.stringify(version)); } catch { syncFull(); }
+}
+let syncFullTold = false;
+function syncFull() {
+  if (syncFullTold) return;
+  syncFullTold = true; toast("⚠ Enheten har slut på plats, så allt kunde inte hämtas. Ta bort egna bakgrundsbilder eller gamla chattar.");
+}
+// Det som inte fick plats på enheten räknas som inte hämtat (där gäller den förra synken fortfarande). Annars ser det ut
+// som att enheten har ändrat tillbaka det, och då skulle det gamla skrivas över det nya på kontot.
+function syncWithout(state, before, failed) {
+  const out = { ...state };
+  for (const k of failed) { if (k in before) out[k] = before[k]; else delete out[k]; }
+  syncFull();
+  return out;
+}
+// Skriv in det sammanslagna i den här enhetens lagring. changed = något ändrades, failed = nycklar som inte fick plats
 function applySyncState(merged, local) {
   let changed = false;
-  for (const [k, v] of Object.entries(merged)) {
-    if (!same(v, local[k])) { try { localStorage.setItem(k, JSON.stringify(v)); changed = true; } catch { /* full */ } }
-  }
+  const failed = [];
   for (const k of Object.keys(local)) if (!(k in merged)) { localStorage.removeItem(k); changed = true; }
-  return changed;
+  for (const [k, v] of Object.entries(merged)) {
+    if (!same(v, local[k])) { try { localStorage.setItem(k, JSON.stringify(v)); changed = true; } catch { failed.push(k); } }
+  }
+  return { changed, failed };
 }
 // Ladda om allt i minnet efter att ändringar kommit från en annan enhet
 function refreshAfterSync() {
@@ -185,68 +232,51 @@ function refreshAfterSync() {
   else if (!typing && SYNC_SAFE_VIEWS.has(currentView) && typeof reopen === "function") reopen();
 }
 
-// ---------- Inloggning ----------
-function syncLoggedOut() {
-  localStorage.removeItem("sync.token");
-  setSyncStatus("idle");
-  showLogin("Du har blivit utloggad – logga in igen.");
-}
-function showLogin(message = "") {
-  render("tpl-login", "login");
-  document.body.classList.add("login-mode");
-  goBack = null; reopen = null;
-  const pw = $("#loginPw"), btn = $("#loginBtn"), msg = $("#loginMsg");
-  msg.textContent = message;
-  $("#loginShow").onclick = () => { pw.type = pw.type === "password" ? "text" : "password"; pw.focus(); };
-  setTimeout(() => pw.focus(), 100);
-  $("#loginForm").onsubmit = async e => {
-    e.preventDefault();
-    if (!pw.value) { pw.focus(); return; }
-    if (!navigator.onLine) { msg.textContent = "Du behöver vara ansluten till internet för att logga in."; return; }
-    btn.disabled = true; btn.textContent = "Loggar in…"; msg.textContent = "";
-    try {
-      const r = await syncApi({ mode: "login", password: pw.value });
-      if (r.ok && r.data.token) {
-        save("sync.token", r.data.token);
-        document.body.classList.remove("login-mode");
-        burst(btn, ["✨", "🎉", "⭐"], 14);
-        await syncNow({ force: true });   // hämta kontots kort och lägg till det som redan fanns här
-        showHome();
-        toast("✅ Inloggad – allt synkas med kontot");
-        if (typeof mascotGreet === "function") mascotGreet(true);
-        return;
-      }
-      msg.textContent = r.data.error || (r.status === 401 ? "Fel lösenord" : "Något gick fel – försök igen");
-      playClass($("#loginCard"), "shake");
-      pw.select();
-    } catch {
-      msg.textContent = "Kunde inte nå servern. Kontrollera internet och försök igen.";
-    } finally { btn.disabled = false; btn.textContent = "Logga in"; }
-  };
-}
-function logout() {
-  if (!confirm("Logga ut från kontot på den här enheten?")) return;
-  localStorage.removeItem("sync.token");
-  localStorage.removeItem("sync.base");
-  setSyncStatus("idle");
-  showLogin("Du är utloggad.");
-}
-// Kontodelen under ⚙ Inställningar
-function setupAccountSettings() {
-  const box = $("#acctBox");
-  if (!box) return;
-  $("#acctStatus").textContent = accountText();
-  const on = syncOn() && syncToken();
-  $("#btnSyncNow").classList.toggle("hidden", !on);
-  $("#btnLogout").classList.toggle("hidden", !on);
-  $("#btnSyncNow").onclick = () => syncNow({ force: true });
-  $("#btnLogout").onclick = logout;
+// En ny enhet där den första hämtningen inte gick: appens startvärden blir jämförelsepunkten. Det som görs efter det är personens eget.
+function syncFreshBase() {
+  if (load("sync.fresh", 0) !== 1) return;
+  syncKeep(localSyncState(), 0); localStorage.setItem("sync.fresh", "2");
 }
 
-// ---------- Start ----------
-if (syncOn()) {
-  if (!syncToken()) showLogin();
-  else setTimeout(() => syncNow(), 300);
+// ---------- Samma konto i två fönster (den installerade appen och en flik) ----------
+// Det andra fönstret har kort och framsteg i minnet. Utan det här skrev det över det som gjordes i det första.
+const TAB_KEYS = /^app\.configs$|\.(cards|progress|hidden|cats|stats)$/;
+let tabStale = false, tabTimer = null;
+function tabRefresh() {
+  if (!tabStale || ktFrozen || !SYNC_SAFE_VIEWS.has(currentView)) return;   // mitt i en övning: tas när den är klar (onViewChange)
+  if (document.visibilityState === "visible") { tabStale = false; refreshAfterSync(); }
+  else { loadConfigData(); loadStats(); }   // syns inte: rätta minnet nu och rita om när fönstret visas
+}
+window.addEventListener("storage", e => {
+  if (!e.key || !TAB_KEYS.test(e.key) || ktFrozen) return;
+  tabStale = true;
+  if (e.key === lsKey("cards") && !SYNC_SAFE_VIEWS.has(currentView)) {   // övar: ta med de nya korten, så att nästa sparning inte tar bort dem
+    try {
+      const had = new Set((JSON.parse(e.oldValue) || []).map(c => c.id)), mine = new Set(cards.map(c => c.id));
+      for (const c of JSON.parse(e.newValue) || []) if (!had.has(c.id) && !mine.has(c.id)) cards.push(c);
+    } catch { /* tas vid nästa omladdning */ }
+  }
+  clearTimeout(tabTimer); tabTimer = setTimeout(tabRefresh, 400);
+});
+document.addEventListener("visibilitychange", tabRefresh);
+
+// ---------- Utloggad av servern ----------
+// Det som ligger på enheten rörs inte: loggar samma person in igen fortsätter synken där den var (sync.owner, sync.base).
+function syncLoggedOut(d = {}) {
+  localStorage.removeItem("sync.token"); localStorage.removeItem("sync.me");
+  setSyncStatus("idle");
+  try { sessionStorage.setItem("kt.msg", d.code === "off" ? d.error : d.code === "moved" ? "Appen har fått egna konton. Logga in med ditt nya konto, eller skapa ett med en inbjudningskod." : "Du har blivit utloggad. Logga in igen."); } catch { /* utan förklaring */ }
+  location.reload();   // stänger allt som var öppet, så att inloggningen inte hamnar bakom en ruta
+}
+
+// ---------- Start (körs av konto.js) ----------
+function syncStart() {
+  if (!syncOn()) return;
+  if (!syncToken()) {
+    let m = ""; try { m = sessionStorage.getItem("kt.msg") || ""; sessionStorage.removeItem("kt.msg"); } catch { /* spelar ingen roll */ }
+    showLogin(m);
+  }
+  else { setTimeout(syncFreshBase, 250); setTimeout(() => syncNow(), 300); }
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") scheduleSync(300); });
   window.addEventListener("online", () => scheduleSync(300));
   window.addEventListener("offline", () => setSyncStatus("offline"));
@@ -332,10 +362,18 @@ async function backupRestore(fileObj) {
     if (loggedIn) {
       const pull = await syncApi({ mode: "pull" });
       if (!pull.ok) throw new Error("Kunde inte nå kontot (" + pull.status + ")");
-      base = pull.data.state || {};
+      base = typeof pull.data.raw === "string" ? JSON.parse(pull.data.raw) : pull.data.state || {};
     }
-    for (const k of Object.keys(backupData())) localStorage.removeItem(k);
-    for (const k of keys) localStorage.setItem(k, JSON.stringify(file.data[k]));
+    // Får kopian inte plats läggs allt gammalt tillbaka. Annars skulle nästa synk tro att det som saknas är borttaget, och ta bort det på kontot.
+    const old = new Map(Object.keys(backupData()).map(k => [k, localStorage.getItem(k)]));
+    try {
+      for (const k of old.keys()) localStorage.removeItem(k);
+      for (const k of keys) localStorage.setItem(k, JSON.stringify(file.data[k]));
+    } catch {
+      for (const k of keys) localStorage.removeItem(k);
+      for (const [k, v] of old) localStorage.setItem(k, v);
+      throw new Error("kopian får inte plats på den här enheten. Inget har ändrats.");
+    }
     // Bakgrundsbilderna (bara på den här enheten). Får inte alla plats hoppas de som inte ryms över.
     const imgs = file.images && typeof file.images === "object" && !Array.isArray(file.images) ? file.images : {};
     let imgFail = 0;
@@ -344,7 +382,7 @@ async function backupRestore(fileObj) {
       try { localStorage.setItem(k, JSON.stringify(v)); } catch { imgFail++; }
     }
     if (imgFail) toast(`⚠ ${imgFail} bakgrundsbild${imgFail === 1 ? "" : "er"} fick inte plats på enheten`);
-    if (base) { localStorage.setItem("sync.base", JSON.stringify(base)); await syncNow({ force: true }); }
+    if (base) { syncKeep(base, 0); await ktSyncDone(); }
     toast("✓ Säkerhetskopian är återställd – appen startar om");
     setTimeout(() => location.reload(), 900);
   } catch (e) {

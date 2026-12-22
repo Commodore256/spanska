@@ -15,7 +15,7 @@ gör en commit och pushar till GitHub. Versionen syns uppe i appens titelrad.
 Stäng och öppna appen på enheterna för att få den nya versionen.
 
 ## Funktioner
-- **💎 Basic och Premium, 💰 kostnad** (`aicost.js` och `worker.js`): Inställningar → AI-modeller. **Basic**: ord, chatt och korta rättningar går till Gemma 4 (Cloudflare), Qwen 3.8 och GPT-OSS (Groq), sedan Claude Haiku. Nya ord och rättningar dubbelkollas av Gemma och Qwen, och Haiku avgör när de är oense. Haiku sorterar i Smart import och skriver prov, Sonnet läser bilder till Smart import och rättar provens långa svar. I Fota och översätt läser Haiku fotot och Sonnet läser om de svåra raderna (`snapReadLines` och `snapHard` i snap.js). Testa AI → Jämför foton visar pris och skillnader på samma foto. **Premium**: Sonnet på nästan allt. Räknaren visar vad varje funktion har kostat i de två nivåerna. Gratismodellerna kräver kopplingen `AI` och hemligheten `GROQ_API_KEY` i Cloudflare. Priserna står i `PRICE` i worker.js, dollarkursen i `AC_KR` i aicost.js. **Innan appen säljs måste nivån bestämmas av kontot i workern**, inte av valet i appen.
+- **💎 Basic och Premium, 💰 kostnad** (`aicost.js` och `worker.js`): Inställningar → AI-modeller. **Basic**: ord, chatt och korta rättningar går till Gemma 4 (Cloudflare), Qwen 3.8 och GPT-OSS (Groq), sedan Claude Haiku. Nya ord och rättningar dubbelkollas av Gemma och Qwen, och Haiku avgör när de är oense. Haiku sorterar i Smart import och skriver prov, Sonnet läser bilder till Smart import och rättar provens långa svar. I Fota och översätt läser Haiku fotot, Sonnet översätter den avlästa texten och läser om de svåra raderna, och appen kontrollerar tal och namn (`snapReadLines`, `snapHard` och `snapLost` i snap.js). Testa AI → Jämför foton visar pris och skillnader på samma foto. **Premium**: Sonnet på nästan allt. Räknaren visar vad varje funktion har kostat i de två nivåerna. Gratismodellerna kräver kopplingen `AI` och hemligheten `GROQ_API_KEY` i Cloudflare. Priserna står i `PRICE` i worker.js, dollarkursen i `AC_KR` i aicost.js. **Innan appen säljs måste nivån bestämmas av kontot i workern**, inte av valet i appen.
 - **🧪 Testa AI-modellerna** (`aitest.js`): samma fråga till alla modeller, och domarens beslut.
 - **🎨 Tema** (`skin.js`): Inställningar → Tema. Nio teman för alla knappar och menyer (Original, Original outline, Midnatt, Pastell, Havet, Solnedgång, Skogen, Neon, Svart & guld) och kantlinje av/på med tjocklek och färg. Varje färgglad knapp mäts när den visas och får temats färg för sin färgfamilj.
 - **⏲ Timer** (`timer.js`): rund knapp på startsidan. Dra runt ratten, tryck i mitten för att starta/pausa, ljud av/på. Notis inne i appen när tiden är ute.
@@ -81,9 +81,9 @@ Stäng och öppna appen på enheterna för att få den nya versionen.
   kapitelnamn (alla begrepp som flashcards – det du inte kan på första försöket hamnar i Mina kort).
 - **🤖 per kort i Mina kort**: be AI:n översätta/kontrollera kortet på nytt. Filtret "🤖 Inte av AI" visar kort som
   inte är AI-kontrollerade, med knappen "Låt AI:n ta alla".
-- **👥 Delat konto** (`sync.js`, `config.js`): när `WORKER_URL` i `config.js` är ifylld frågar appen efter lösenord,
-  och alla som loggar in delar samma kort, XP, streak och märken. Ändringar från olika enheter slås ihop.
-  ☁️ vid versionsnumret = synkat. ⚙ → Konto: Synka nu / Logga ut. Se `ai-worker/AI-INSTALLATION.md`.
+- **👤 Egna konton** (`konto.js`, `sync.js`, `config.js` och `worker.js`): när `WORKER_URL` i `config.js` är ifylld kräver appen inloggning.
+  Varje person har egna kort, XP, streak och märken. Ändringar från olika enheter slås ihop. ☁️ vid versionsnumret = synkat.
+  Mer finns under "Konton, nivåer och tak" längst ner.
 - **🗺️ Äventyr** (startsidan och Öva-menyn, logik i `adventure.js`): en stig med delar (Grundord, Spanska steg 3,
   dina kategorier, AI-plattformar), korta nivåer om 2–4 ord (de gamla 5-ordslektionerna delade i två – id `L1a`/`L1b`,
   en gammal klar `L1` räknas som båda klara), skattkistor och en kontrollpunkt 🏆 sist i varje del (dubbelt så många
@@ -248,6 +248,8 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
 | `words.js` | De inbyggda glosorna – lägg till fler lekar här |
 | `smart.js` | Smart pluggande: minnesmodellen (FSRS), kunskapskartan och övningen |
 | `notes.js` / `chat.js` | Notes med flikar och chattarna med AI:n |
+| `sync.js` | Synken mellan enheter och säkerhetskopian |
+| `konto.js` | 👤 Inloggning, skapa konto, återställning, kontosidan och adminsidan |
 | `exam.js` | Provläget: provet, låsningen, rättningen och resultatet |
 | `chest.js` | Kistorna: XP-mätaren, raritet, kistprylarna och öppningsanimationen |
 | `cosmic.js` | 🌌 Kosmiska prylar (över Legendary, bara genom Byt upp 5 Legendary → 1), norrskenet för hela setet och avslöjandet |
@@ -595,3 +597,20 @@ Ny startsida under Tema → Startsida: **Färgglad 🧪 Test** (`app.homeTpl` = 
 - Uppdatera appen finns i Inställningar (`#btnSetUpdate`). Veckoligan ligger längst ner på startsidan.
 - Äventyr: varje kortlek är en egen del sist på stigen (`u.deck`, `advDeckItems`), alltid öppen och utan att låsa andra delar. Lekar som gjorts av en kategori hoppas över så länge kategorin finns.
 - Färdiga lekar visas inte i Smart import i Färgglad (delarna i Äventyr är kvar).
+
+## Konton, nivåer och tak (2026-12-22)
+**Sätta upp (en gång):** Cloudflare → Storage & databases → D1 SQL database → Create Database (till exempel `spanska`). Öppna sedan workern → Bindings → Add binding → D1 database, Variable name `DB`, välj databasen. Klistra in `ai-worker/worker.js` och tryck Deploy. Tabellerna skapas av sig själva.
+Utan databasen, eller innan ägaren har skapat sitt konto, gäller den gamla delade inloggningen (`LOGIN_PASSWORD`).
+
+- **Ägaren**: den som är inloggad på det delade kontot får frågan "Dags för ett eget konto" (`ktOffer`, även ⚙ → Skapa eget konto). `claim` i workern kopierar KV-nyckeln `state` till `kopia:<tid>`, lägger datan i D1 och gör kontot till ägare. Sedan slutar den gamla inloggningen att gälla (KV-nyckeln `konton` skyddar om databasen skulle kopplas bort).
+- **Nya konton** kräver en inbjudningskod (⚙ → Hantera konton). Länken `…/#kod=ABCD-2345` fyller i koden. Koden bestämmer nivån, Basic eller Premium.
+- **Lösenord**: appen räknar om lösenordet till en nyckel (PBKDF2, 600 000 varv, användarnamnet som salt). Workern sparar bara ett saltat SHA-256 av nyckeln. Enheternas inloggning sparas som SHA-256. Fel lösenord: 10 per kvart från samma nät, 40 per kvart mot ett konto. Återställningskoden fungerar även då.
+- **Återställningskod** (16 tecken) visas en gång när kontot skapas och byts när lösenordet byts. Ägaren kan ge någon en ny kod. Tappar ägaren både lösenord och kod: lägg in hemligheten `ADMIN_RESET` (minst 12 tecken) i Cloudflare, använd den som återställningskod för ägarkontot och ta sedan bort hemligheten.
+- **Nivån** sitter på kontot och sätts av workern (`gate`). Appens `cfg.tier` gäller bara för ägaren, som kan prova båda.
+- **Tak per vecka** (nya på måndag, svensk tid): Basic 20 foton, 10 importer, 3 prov. Premium 100, 40, 15. Ägaren har inga veckotak. Ändras i Hantera konton. Appen skickar ett id per foto, import och prov (`aiJob`), så att alla AI-anrop för samma foto räknas som ett. Går det första anropet fel räknas det inte.
+- **Dagstak** 20 kr för hela appen, och ett konto får använda högst hälften. En vanlig kostnad reserveras innan varje fråga (`HOLD`) och rättas efteråt (`settle`), och ett konto får bara ha några tunga frågor igång samtidigt (tabellen `busy`, högst tre PDF:er). Taket räknas alltså i efterhand: en enda stor PDF kan kosta flera kronor, så dagen kan sluta en bit över taket. Månadsgränsen i Claude Console är det yttersta stoppet. När taket är nått vilar Claude till nästa dag, men gratismodellerna fortsätter svara på ord, chatt och korta rättningar.
+- **Datan** ligger i D1 (`heads` + `parts`, delad i bitar) med versionsnummer, så att två enheter aldrig skriver över varandra. En kopia per dygn finns kvar och kan laddas ner på kontosidan. D1 har också Time Travel (7 dagar bakåt).
+- **På enheten**: `sync.token`, `sync.me`, `sync.owner` (vems data som ligger här), `sync.base` + `sync.ver` (det senast synkade och vilken version). Loggar någon annan in byts allt ut (`ktAdopt`), och finns det osparade ändringar från den förra personen frågar appen först. Vid utloggning töms enheten (`ktWipe`), men tema och ljud är kvar. `sync.fresh` = ny enhet där den första hämtningen inte gick än (då vinner kontot över appens startvärden).
+- **Två fönster**: byter ett fönster konto slutar det andra spara och laddas om (`ktOtherOwner`). Med samma konto läser det andra fönstret in ändringarna (`tabRefresh`).
+- **Fel databas**: är databasen tom fast ägaren har flyttat svarar workern 503 i stället för att öppna den gamla inloggningen. Ska du börja om från början tar du bort nyckeln `konton` ur KV.
+- **Gå tillbaka**: `ai-worker/worker-fore-konton.js` är workern från före kontona. Den använder datan som fanns när ägarkontot skapades, så det som har hänt sedan dess finns bara i D1.

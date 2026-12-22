@@ -151,7 +151,7 @@ async function grGenerate() {
   st.waitT = setInterval(() => { if (!wait.isConnected) return clearInterval(st.waitT); wait.textContent = `⏳ ${Math.round((Date.now() - t0) / 1000)} s`; }, 1000);
   try {
     const r = await examAi({
-      mode: "examGen", cfg: aiCfgPayload(), length: o.len, focus: o.focus, kind: info.kind, title: info.name, wish: o.wish || "",
+      mode: "examGen", job: aiJob("prov", true), cfg: aiCfgPayload(), length: o.len, focus: o.focus, kind: info.kind, title: info.name, wish: o.wish || "",
       cards: sample.map((c, i) => ({ i, f: c.sv, b: c.es }))
     }, 240000);
     clearInterval(st.waitT);
@@ -470,7 +470,7 @@ async function grSubmit(auto) {
   let ai = null, err = null;
   try {
     ai = await examAi({
-      mode: "examGrade", cfg: aiCfgPayload(), title: ex.title,
+      mode: "examGrade", job: aiJob("provratt", true), cfg: aiCfgPayload(), title: ex.title,
       parts: ex.parts.map(p => ({ title: p.title, text: p.text || null })),
       questions: ex.qs.map(q => ({
         id: q.id, part: q.part, type: q.type, q: q.q + (q.type === "translate" ? `\n${q.source}` : "") + (q.type === "cloze" ? `\n${q.text}` : "") + (q.type === "match" ? "\n" + q.pairs.map(p => p[0]).join(", ") : ""),

@@ -13,6 +13,7 @@ function load(key, fallback) {
   catch { return fallback; }
 }
 function save(key, value) {
+  if (typeof ktOtherOwner === "function" && ktOtherOwner()) return;   // en annan flik har bytt konto: spara inget här (konto.js)
   try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* full eller blockerad */ }
   if (typeof onLocalSave === "function") onLocalSave(key);   // synk med kontot (sync.js)
 }
@@ -444,9 +445,9 @@ function isUnchecked(c) { return ["pending", "unchecked"].includes(c.check?.stat
 // =====================================================================
 // AI: egen adress och appnyckel under ⚙, annars kontots inloggning (sync.js)
 function aiConfig() {
-  const c = load(LS_AI, { url: "", key: "" }) || {};
-  if ((!c.url || !c.key) && typeof syncOn === "function" && syncOn() && syncToken()) return { url: WORKER_URL, key: "", token: syncToken() };
-  return c;
+  // Inloggad: alltid kontot, så att servern vet vem som frågar. Annars den egna kopplingen under ⚙.
+  if (typeof syncOn === "function" && syncOn() && syncToken()) return { url: WORKER_URL, key: "", token: syncToken() };
+  return load(LS_AI, { url: "", key: "" }) || {};
 }
 function aiEnabled() { const c = aiConfig(); return !!(c.url && (c.key || c.token)); }
 function aiHeaders(c) {
@@ -462,9 +463,9 @@ async function fetchJson(url, options = {}, timeoutMs = 20000) {
     const use = typeof acNote === "function" ? acNote(resp.headers.get("X-AI-Use")) : null;   // vad AI-svaret kostade (aicost.js)
     if (!resp.ok) {
       // Ta med serverns felmeddelande, så att det går att se vad som gick fel
-      let msg = "HTTP " + resp.status;
-      try { const d = await resp.json(); if (d && d.error) msg = d.error + (d.detail ? " – " + String(d.detail).slice(0, 160) : ""); } catch { /* inget JSON */ }
-      const err = new Error(msg); err.status = resp.status; throw err;
+      let msg = "HTTP " + resp.status, code = null;
+      try { const d = await resp.json(); if (d && d.error) { msg = d.error + (d.detail ? " – " + String(d.detail).slice(0, 160) : ""); code = d.code || null; } } catch { /* inget JSON */ }
+      const err = new Error(msg); err.status = resp.status; err.code = code; throw err;   // code "limit" = veckans eller dagens tak är nått
     }
     const data = await resp.json();
     if (use && data && typeof data === "object") Object.defineProperty(data, "_use", { value: use });   // syns inte när svaret sparas
@@ -1958,7 +1959,7 @@ async function aiExtract(text) {
   const r = await fetchJson(url.replace(/\/+$/, ""), {
     method: "POST",
     headers: aiHeaders(ai),
-    body: JSON.stringify({ mode: "extract", text, known, cfg: aiCfgPayload() })
+    body: JSON.stringify({ mode: "extract", text, known, job: aiJob("import"), cfg: aiCfgPayload() })
   }, 90000);
   return Array.isArray(r.terms) ? r.terms : [];
 }
@@ -2046,19 +2047,21 @@ function showImport() {
     const text = full.slice(0, MAX_IMPORT_CHARS);
     if (!text) { status.textContent = "Klistra in en text först."; ta.focus(); return; }
     submit.disabled = true;
+    // En ny import, om inte texten just lästes av från en bild (då hör de ihop)
+    if (!KT_JOBS.import?.scan) aiJob("import", true); else KT_JOBS.import.scan = false;
     let terms = [], usedAi = false, notice = "";
     try {
       const listAll = !!$("#importAll")?.checked;
       if (aiEnabled() && navigator.onLine && listAll) {
         status.textContent = "📋 AI:n gör kort av varje rad i listan…";
         try { terms = await aiListAll(text, (d, n) => { if (n > 1) status.textContent = `📋 AI:n gör kort av varje rad i listan… ${d} / ${n}`; }); usedAi = true; }
-        catch (e) { console.warn("Ordlistan misslyckades:", e); notice = "AI:n svarade inte, så ett enklare urval användes. "; terms = localExtract(text); }
+        catch (e) { console.warn("Ordlistan misslyckades:", e); notice = e.code === "limit" ? e.message + " " : "AI:n svarade inte, så ett enklare urval användes. "; terms = localExtract(text); }
       } else if (aiEnabled() && navigator.onLine) {
         status.textContent = "🤖 AI:n analyserar texten… det kan ta en halv minut.";
         try { terms = await aiExtractAll(text, (d, n) => { status.textContent = `🤖 AI:n analyserar texten… del ${d} av ${n} klar`; }); usedAi = true; }
         catch (e) {
           console.warn("Textanalys misslyckades:", e);
-          notice = "AI:n svarade inte, så ett enklare urval användes. ";
+          notice = e.code === "limit" ? e.message + " " : "AI:n svarade inte, så ett enklare urval användes. ";
           terms = localExtract(text);
         }
       } else {
@@ -2209,7 +2212,7 @@ async function aiListAll(text, onProgress) {
     while (next < chunks.length) {
       const k = next++;
       const r = await fetchJson(ai.url.replace(/\/+$/, ""), { method: "POST", headers: aiHeaders(ai),
-        body: JSON.stringify({ mode: "chat", messages: [{ role: "user", content: ask(chunks[k]) }], cfg: aiCfgPayload(), name: mascotName(), web: false, sort: true }) }, 90000);
+        body: JSON.stringify({ mode: "chat", messages: [{ role: "user", content: ask(chunks[k]) }], cfg: aiCfgPayload(), name: mascotName(), web: false, sort: true, job: aiJob("import") }) }, 90000);
       const m = String(r?.text || "").match(/\{[\s\S]*\}/);
       let terms = [];
       try { terms = m ? JSON.parse(m[0]).terms || [] : []; } catch { terms = []; }
@@ -4532,7 +4535,7 @@ function showSettings() {
     toast("🗑️ Progressen är nollställd");
   };
 
-  const ai = aiConfig();
+  const ai = load(LS_AI, { url: "", key: "" }) || {};
   $("#aiUrl").value = ai.url || "";
   $("#aiKey").value = ai.key || "";
   const L = sideLabels();

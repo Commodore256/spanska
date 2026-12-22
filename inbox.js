@@ -634,6 +634,7 @@ function ibDrawTray() {
     const clear = el("button", "ib-clear", "Töm korgen"); clear.type = "button";
     clear.onclick = () => { ibRemove(() => true); ibDrawTray(); ibDrawGrid(); ibHomeIcon(); };
     tray.append(clear);
+    if (IB.items.some(ibNeedsNet)) tray.append(ktLeftNote("import"));
     if (!IB.queued) tray.append(ibGuideEl(false));
   }
   bar.replaceChildren();

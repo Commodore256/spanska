@@ -97,7 +97,7 @@ async function ibChatJson(prompt, timeout = 90000) {
   const ai = aiConfig(), t0 = performance.now();
   try {
     const r = await fetchJson(ai.url.replace(/\/+$/, ""), { method: "POST", headers: aiHeaders(ai),
-      body: JSON.stringify({ mode: "chat", messages: [{ role: "user", content: prompt }], cfg: aiCfgPayload(), name: mascotName(), web: false, sort: true }) }, timeout);
+      body: JSON.stringify({ mode: "chat", messages: [{ role: "user", content: prompt }], cfg: aiCfgPayload(), name: mascotName(), web: false, sort: true, job: aiJob("import") }) }, timeout);
     const m = String(r?.text || "").match(/\{[\s\S]*\}/);
     if (!m) { ibLog(`AI (chat): svar utan JSON efter ${((performance.now() - t0) / 1000).toFixed(1)} s: ”${String(r?.text || "").slice(0, 120)}”`); throw new Error("AI:n svarade inte med JSON"); }
     const out = JSON.parse(m[0]);
@@ -222,6 +222,7 @@ function ibListLines(text) {
 // Ett begripligt felmeddelande av ett tekniskt fel
 function ibErrText(e) {
   const m = String(e?.message || e || "").trim();
+  if (e?.code === "limit") return m;
   if (e?.status === 401 || /inte inloggad|fel lösenord/i.test(m)) return "du är utloggad från AI:n – logga in igen under ⚙";
   if (e?.status === 429 || /för många/i.test(m)) return "för många försök – vänta en stund";
   if (/failed to fetch|networkerror|load failed/i.test(m)) return "ingen kontakt med AI:n – kolla internet";
@@ -309,7 +310,7 @@ async function ibFromScan(it, onFound, onStep) {
     if (!ibAiOk()) throw new Error("PDF:en är inskannad – att läsa den behöver AI:n");
   }
   const r = await fetchJson(ai.url.replace(/\/+$/, ""), { method: "POST", headers: aiHeaders(ai),
-    body: JSON.stringify({ mode: "ocr", images: x.kind === "img" ? [x.data] : [], pdfs: x.kind === "pdf" ? [x.data] : [], cfg: aiCfgPayload() }) }, x.kind === "pdf" ? 420000 : 150000);
+    body: JSON.stringify({ mode: "ocr", images: x.kind === "img" ? [x.data] : [], pdfs: x.kind === "pdf" ? [x.data] : [], job: aiJob("import"), cfg: aiCfgPayload() }) }, x.kind === "pdf" ? 420000 : 150000);
   let text = String(r.text || "").trim();
   const count = Number.isFinite(r.count) && r.count > 0 ? r.count : null;
   if (!text) return { terms: [], expected: count || 10, found: 0, miss: "ingen text hittades" };
@@ -720,6 +721,7 @@ async function ibRun(only) {
 }
 // Ett fel som kan gå bättre nästa gång (nätet, AI:n var upptagen …) – inte ett fel i själva materialet
 function ibRetryable(e) {
+  if (e?.code === "limit") return true;   // veckans eller dagens tak: det ligger kvar i korgen till dess
   if (!navigator.onLine) return true;
   const m = String(e?.message || e || "");
   if (/quizlet|404|finns inte|hittade ingen text|ser inte ut som en länk|bara länkar/i.test(m)) return false;
@@ -729,6 +731,11 @@ async function ibRunInner(onStage, only) {
   const items = (only || IB.items).slice();
   let c = cfg(), lang = isLanguage(c);
   if (!items.length) return;
+  // Är veckans importer slut? Säg det innan, inte efteråt
+  if (items.some(ibNeedsNet) && (await ktLeft("import"))?.left === 0 && !await confirmDialog({
+    title: "Veckans importer är slut", icon: "📥", ok: "Gör kort utan AI", cancel: "Vänta",
+    text: "På måndag får du fler. Jag kan göra kort nu utan AI, men då blir urvalet och översättningarna sämre. Väntar du ligger allt kvar i korgen." })) return;
+  aiJob("import", true);
   ibLogStart(items);
   // Matte: materialet blir ett kapitel med uppgifter, inte glosor
   if (typeof isMath === "function" && isMath(c)) { const S = ibStage(items); onStage(S); return ibRunMath(S, items); }
@@ -1476,7 +1483,7 @@ async function ibMathText(it, onStep) {
       onStep?.("Läser av…");
       const ai = aiConfig();
       const r = await fetchJson(ai.url.replace(/\/+$/, ""), { method: "POST", headers: aiHeaders(ai),
-        body: JSON.stringify({ mode: "ocr", images: it.kind === "img" ? [it.data.it.data] : [], pdfs: it.kind === "pdf" ? [it.data.it.data] : [], cfg: aiCfgPayload() }) }, it.kind === "pdf" ? 420000 : 150000);
+        body: JSON.stringify({ mode: "ocr", images: it.kind === "img" ? [it.data.it.data] : [], pdfs: it.kind === "pdf" ? [it.data.it.data] : [], job: aiJob("import"), cfg: aiCfgPayload() }) }, it.kind === "pdf" ? 420000 : 150000);
       const t = String(r?.text || "").trim();
       if (!t) throw new Error("tomt svar – hittade ingen text");
       return t;

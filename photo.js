@@ -58,6 +58,7 @@ async function photoLocalPdf(it) {
   try { const t = await pdfLocalText(it.data); return pdfTextOk(t) ? t : null; } catch (e) { console.warn("PDF-texten kunde inte läsas lokalt", e); return null; }
 }
 async function photoOcr(files) {
+  aiJob("import", true); KT_JOBS.import.scan = true;   // analysen av texten efteråt hör till samma import
   const items = [];
   for (const f of files) items.push(await photoItem(f));
   const local = await Promise.all(items.map(photoLocalPdf));
@@ -70,7 +71,7 @@ async function photoOcr(files) {
   // En fil per anrop (flera samtidigt) – då får varje fil plats med hela sin text
   const one = it => fetchJson(ai.url.replace(/\/+$/, ""), {
     method: "POST", headers: aiHeaders(ai),
-    body: JSON.stringify({ mode: "ocr", images: it.kind === "img" ? [it.data] : [], pdfs: it.kind === "pdf" ? [it.data] : [], cfg: aiCfgPayload() })
+    body: JSON.stringify({ mode: "ocr", images: it.kind === "img" ? [it.data] : [], pdfs: it.kind === "pdf" ? [it.data] : [], job: aiJob("import"), cfg: aiCfgPayload() })
   }, it.kind === "pdf" ? 420000 : 150000);
   const out = new Array(items.length), counts = new Array(items.length).fill(null);
   let next = 0, cut = false;
@@ -99,7 +100,7 @@ async function phMissing(part) {
   const have = part.text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
   const r = await fetchJson(ai.url.replace(/\/+$/, ""), {
     method: "POST", headers: aiHeaders(ai),
-    body: JSON.stringify({ mode: "missing", image: part.it.data, have, count: part.count, cfg: aiCfgPayload() })
+    body: JSON.stringify({ mode: "missing", image: part.it.data, have, count: part.count, job: aiJob("import"), cfg: aiCfgPayload() })
   }, 150000);
   return (Array.isArray(r.lines) ? r.lines : []).map(String).filter(l => l.trim() && !have.some(h => sameText(h, l)));
 }
