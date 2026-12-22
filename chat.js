@@ -217,7 +217,7 @@ async function aiChatCard(messages, c = cfg()) {
 async function aiChatTitle(text) {
   const ai = aiConfig();
   return fetchJson(ai.url.replace(/\/+$/, ""), {
-    method: "POST", headers: aiHeaders(ai), body: JSON.stringify({ mode: "title", text })
+    method: "POST", headers: aiHeaders(ai), body: JSON.stringify({ mode: "title", text, cfg: aiCfgPayload() })
   }, 20000);
 }
 // "14:32", "Igår", "mån", "3 nov"

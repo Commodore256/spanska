@@ -474,9 +474,10 @@ async function fetchJson(url, options = {}, timeoutMs = 20000) {
 
 // Vad AI:n behöver veta om konfigen
 function aiCfgPayload(c = cfg()) {
+  const ai = typeof aiFirst === "function" && aiFirst() === "claude" ? { ai: "claude" } : {};   // vem som svarar först (aitest.js)
   return isLanguage(c)
-    ? { type: "language", lang: c.lang, langName: langInfo(c).name }
-    : { type: "subject", subject: c.name, front: sideLabels(c).sv, back: sideLabels(c).es };
+    ? { type: "language", lang: c.lang, langName: langInfo(c).name, ...ai }
+    : { type: "subject", subject: c.name, front: sideLabels(c).sv, back: sideLabels(c).es, ...ai };
 }
 
 // Frågar Claude via din Cloudflare Worker. Svar: { sv, es, svFix, esFix, note }

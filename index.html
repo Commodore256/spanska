@@ -339,6 +339,21 @@
   <template id="tpl-tst">
     <section class="tst-view"></section>
   </template>
+  <!-- 🧪 Testa AI-modellerna -->
+  <template id="tpl-aitest">
+    <section class="at">
+      <div id="atTabs" class="at-tabs" role="group" aria-label="Vad vill du testa?"></div>
+      <form id="atForm" class="at-form" autocomplete="off">
+        <textarea id="atText" rows="2" maxlength="600" aria-label="Det AI:n ska svara på"></textarea>
+        <div id="atEx" class="at-exs"></div>
+        <label class="at-hk"><input id="atHaiku" type="checkbox"> <span>Fråga Claude Haiku också</span></label>
+        <button id="atGo" class="at-go" type="submit" disabled>Fråga alla</button>
+      </form>
+      <p id="atNote" class="muted at-note" aria-live="polite"></p>
+      <div id="atOut" class="at-out"></div>
+    </section>
+  </template>
+
   <template id="tpl-snap"><section class="sn-view"></section></template>
   <template id="tpl-cardgame"><section class="kg-view"></section></template>
   <template id="tpl-casino"><section class="cs-view"></section></template>
@@ -770,6 +785,16 @@
         <span class="setting-text"><b>🎯 Öva mer på det du ofta får fel</b><small class="muted">Kort du ofta svarar fel på dyker upp oftare
           och kommer tillbaka en extra gång i omgången. Gäller alla övningar utom Äventyr – Smart pluggande gör det här automatiskt.</small></span>
         <label class="switch"><input id="focusToggle" type="checkbox" role="switch" aria-label="Öva mer på det du ofta får fel"><span class="slider"></span></label>
+      </div>
+
+      <h2>AI-modeller</h2>
+      <div class="setting-row">
+        <span class="setting-text"><b>🆓 Gratis-AI först</b><small class="muted">Ord, chatt och korta rättningar går till gratismodellerna, och Claude är reserv. Av: Claude svarar först. Foton, prov och uppsatser går alltid till Claude</small></span>
+        <label class="switch"><input id="aiFreeToggle" type="checkbox" role="switch" aria-label="Gratis-AI först"><span class="slider"></span></label>
+      </div>
+      <div class="setting-row">
+        <span class="setting-text"><b>🧪 Testa AI-modellerna</b><small class="muted">Ställ samma fråga till alla och jämför svaren</small></span>
+        <button id="btnAiTest" class="btn-small good" type="button" style="flex:none">Testa</button>
       </div>
 
       <h2>AI-koppling</h2>
@@ -1520,6 +1545,7 @@
   <script src="reading.js"></script>
   <script src="talk.js"></script>
   <script src="snap.js"></script>
+  <script src="aitest.js"></script>
   <script src="fargtest.js"></script>
 </body>
 </html>

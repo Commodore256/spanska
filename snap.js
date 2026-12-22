@@ -199,6 +199,7 @@ function snapCut(img, c, edge = 2200) {
 // Felet på vanlig svenska, och om det är värt att försöka igen direkt
 function snapErr(e) {
   const m = String(e?.message || e), code = Number((m.match(/(?:svarade|HTTP)\s+(\d{3})/) || [])[1] || e?.status || 0);
+  if (/kostnadsgränsen/i.test(m)) return { text: m.replace(/^.*?(?=Claude är pausad)/, "") };
   if (/usage limits?/i.test(m)) { const d = (m.match(/access on (\d{4}-\d{2}-\d{2})/) || [])[1]; return { text: "Månadens kostnadsgräns för AI:n är nådd" + (d ? `. Den öppnas igen ${d}` : "") + " – eller när gränsen höjs i Claude Console." }; }
   if (/credit balance|billing/i.test(m)) return { text: "AI-kontot har slut på krediter. Fyll på hos Anthropic, sedan fungerar det igen." };
   if (code === 529 || /overloaded/i.test(m)) return { again: true, text: "AI:n är överbelastad just nu. Vänta någon minut och försök igen." };
