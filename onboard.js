@@ -10,7 +10,7 @@
 const OB_KEY = "app.obDone", OB_RECS = "app.obRecs", OB_ANS = "app.obAnswers";
 const OB_SPECIAL = {
   smart: { name: "Smart pluggande", icon: "✨", sel: ".pm-smart", desc: "Appen väljer rätt kort och rätt övning åt dig" },
-  adv: { name: "Äventyr", icon: "🗺️", sel: "#pmAdventure", desc: "Ta dig fram nivå för nivå" },
+  adv: { name: "Äventyr", icon: "🗺️", desc: "Ta dig fram nivå för nivå" },
   exam: { name: "Provläge", icon: "📝", sel: "#pmExam", desc: "Testa dig som på ett riktigt prov" }
 };
 // Varför-text när inget svar pekade ut övningen (fyller upp listan)
@@ -97,7 +97,7 @@ function obCardsOf(c) { return c.id === activeId ? cards : (load(keyFor(c.id, "c
 // Övningarna som finns för en konfig (samma regler som i Öva-menyn)
 function obAvail(c = cfg()) {
   const lang = obIsLangCfg(c), math = typeof isMath === "function" && isMath(c);
-  const out = ["adv"];
+  const out = [];   // Äventyr ligger på en egen sida, så det föreslås inte här
   if (aiEnabled()) out.push("exam");
   for (const m of (typeof MODES !== "undefined" ? MODES : [])) {
     if (m.lang && !lang) continue;

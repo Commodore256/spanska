@@ -206,7 +206,7 @@ function anDomino(name) {
     items = home.classList.contains("fg-on")
       ? [...home.querySelectorAll(".fg-chips, .fg-ova, .fg-favs, .fg-tip")]
       : [...home.children].filter(e => e.offsetHeight && !e.classList.contains("fg-chest"));
-  } else if (name === "practice") items = [...view.querySelectorAll(".pm-smart, #pmAdventure, #pmExam, .pm-grid > .pm-mode")];
+  } else if (name === "practice") items = [...view.querySelectorAll(".pm-smart, #pmExam, .pm-grid > .pm-mode")];
   items.slice(0, 14).forEach((e, i) => {
     e.animate([{ transform: "translateX(-26px) rotate(-1.2deg)", opacity: 0 }, { transform: "none", opacity: 1 }],
       { duration: 260, delay: i * 32, easing: "cubic-bezier(.2,.9,.3,1.15)", fill: "backwards" });

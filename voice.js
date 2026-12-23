@@ -878,7 +878,7 @@ function voMenu(deck) {
     b.querySelector(".pm-rec")?.remove();
     if (small) small.textContent = VO_LOCKED;
   });
-  view.querySelectorAll("#pmAdventure, .pm-smart").forEach(b => {
+  view.querySelectorAll(".pm-smart").forEach(b => {
     b.disabled = true; b.classList.add("off", "vo-locked");
     const s = b.querySelector(".pm-adv-text small");
     if (s) s.textContent = VO_LOCKED;

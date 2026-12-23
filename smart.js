@@ -1342,7 +1342,7 @@ function smQuickCounts(deck) {
   return { due, fresh, n };
 }
 function smMenuButton(deck0) {
-  const anchor = view.querySelector("#pmAdventure");
+  const anchor = view.querySelector("#pmExam") || view.querySelector("#pmGrid");
   if (!anchor) return;
   const deck = deck0.refresh ? deck0.refresh() : deck0;
   const sub = { ...deck, back: () => showPracticeMenu(deck0) };

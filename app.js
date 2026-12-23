@@ -3151,7 +3151,6 @@ function showPracticeMenu(deck) {
   const RECOMMENDED = { grammar: ["write", "hard"], terms: ["mc", "cards"], questions: ["hard", "cards"] }[practiceKind] || [];
   // När en övning är klar kommer du tillbaka hit
   const sub = { ...deck, back: () => showPracticeMenu(deck) };
-  $("#pmAdventure").onclick = () => showAdventure({ back: () => showPracticeMenu(deck) });
   MODES.forEach((m, i) => {
     // Skrivförhör finns för ämnen bara med röstläget på (då rättas svaren i procent)
     if (m.lang && !isLanguage() && !(m.voice && typeof voiceOn === "function" && voiceOn())) return;

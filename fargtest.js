@@ -592,7 +592,7 @@ function tstGroupMenu(deck) {
       const tx = el("span", "pm-adv-text"); tx.append(el("b", "", "Svåra ord"), el("small", "", `${tstHardText(n)} – snabbrunda, öva alla eller gör en kortlek`));
       b.append(ic, tx, el("span", "pm-adv-go", "▶"));
       b.onclick = () => { tstSfx("tap"); showTstHard(() => showPracticeMenu(deck)); };
-      (view.querySelector("#pmExam") || view.querySelector("#pmAdventure") || grid).after(b);
+      (view.querySelector("#pmExam") || grid).after(b);
     }
   }
 }

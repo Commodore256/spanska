@@ -131,7 +131,7 @@ function fgPaint(b, id, fallback) {
 }
 
 // Öppna en övning i Öva-menyn (för favoriter): via startsidans Öva-knapp, sedan rätt kort i menyn
-const FG_PM_SEL = { "pm:smart": ".pm-smart", "pm:adv": "#pmAdventure", "pm:exam": "#pmExam" };
+const FG_PM_SEL = { "pm:smart": ".pm-smart", "pm:exam": "#pmExam" };
 function fgPractice(id) {
   if (currentView !== "home") showHome();
   const go = view.querySelector("#btnHomePractice");
@@ -148,6 +148,7 @@ function fgPractice(id) {
   if (view.querySelector(FG_PM_SEL[id] || `.pm-mode[data-mode="${id.slice(3)}"]`)) pick(); else setTimeout(pick, 60);
 }
 function fgRunFav(f) {
+  if (f.id === "pm:adv") return FG_FN.adv.run();   // låg förut i Öva, finns nu bara på sin egen sida
   if (f.id.startsWith("pm:")) return fgPractice(f.id);
   if (f.id.startsWith("fn:")) { const k = f.id.slice(3); if (fgFnOk(k)) return FG_FN[k].run(); }
   if (f.id.startsWith("gr:")) return fgOpen(f.id.slice(3));
@@ -296,7 +297,6 @@ function fgPmStars() {
     b.append(fgStar({ id, name, icon }, null, "span"));
   };
   add(view.querySelector(".pm-smart"), "pm:smart", "Smart pluggande", "🧠");
-  add(view.querySelector("#pmAdventure"), "pm:adv", "Äventyr", "🗺️");
   add(view.querySelector("#pmExam"), "pm:exam", "Provläge", "📋");
   view.querySelectorAll(".pm-mode[data-mode]").forEach(b => {
     const id = "pm:" + b.dataset.mode, name = b.querySelector("b")?.textContent || b.dataset.mode;
