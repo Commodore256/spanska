@@ -943,7 +943,7 @@ function mascotGreet(afterLogin = false) {
       if (!m._mbNext) { m._mbNext = now + 400 + Math.random() * 1200; continue; }   // en ny uggla rör sig snart
       if (now < m._mbNext) continue;
       m._mbNext = now + BURST + 3500 + Math.random() * 4000;
-      if (m.closest(".pg-slide[inert], .chat-panel:not(.open), .notes-panel:not(.open)")) continue;
+      if (m.closest(".pg-far, .chat-panel:not(.open), .notes-panel:not(.open)")) continue;
       const r = m.getBoundingClientRect();
       if (!r.width || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue;
       m.classList.add("m-burst");

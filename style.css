@@ -3227,9 +3227,8 @@ body.pager-on main { position: relative; overflow: hidden; padding: 0; max-width
 .pg-track { display: flex; height: 100%; transform: translateX(-100%); transition: transform .42s cubic-bezier(.2,1.05,.3,1); will-change: transform; }
 .pg-slide { flex: 0 0 100%; min-width: 0; height: 100%; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
   padding: 18px 18px calc(110px + env(safe-area-inset-bottom)); touch-action: pan-y; }
-.pager.dragging { cursor: grabbing; user-select: none; }
-.pager.dragging .pg-slide { pointer-events: none; }
-.pg-slide > section { animation: none; }
+/* Inget på .dragging som ärvs (cursor, user-select, pointer-events): då räknas hela sidorna om när svepet börjar och det hackar. */
+.pg-slide > section { animation: none; } .pg-slide:focus { outline: none; }
 /* Prickarna */
 .pg-dots { position: absolute; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 20;
   display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 999px;
@@ -3743,10 +3742,10 @@ html.lite .pg-dots { background: var(--card); }
 html.lite #bgLayer.frost { filter: blur(14px) saturate(1.1); }
 .pg-track { will-change: auto; }
 .pager.dragging .pg-track, .pager.moving .pg-track { will-change: transform; }
-/* Sidorna som inte syns ritas inte (sparar minne på mobilen) */
-.pager:not(.dragging):not(.moving) .pg-slide[inert] { visibility: hidden; }
-/* … och deras animationer står still: dolda animationer räknades ändå om varje bildruta (startsidan hackade) */
-.pg-slide[inert] *, .pg-slide[inert] *::before, .pg-slide[inert] *::after { animation-play-state: paused !important; }
+/* Sidorna som inte syns vilar (pager.js sätter "pg-far"): de ritas inte, animationerna står still och de går inte att nå med tabb.
+   content-visibility ärvs inte, så att väcka en sida tar några ms. Med visibility och inert räknades varje sak på sidorna om (det hackade). */
+.pg-slide > * { contain-intrinsic-size: auto 1400px; }
+.pg-far { content-visibility: hidden; }   /* sitter på innehållet självt: ".far > *" fick webbläsaren att räkna om allt inuti */
 
 /* ---------- Plugg-tid på startsidan: bara diagrammet ---------- */
 .tt-compact { cursor: pointer; padding-top: 12px; }

@@ -50,22 +50,45 @@ function pgEnsure(i) {
   const s = pgTrack && alive(pgTrack) ? pgTrack.children[i] : null;
   if (!s || s.dataset.filled || !PG_FILL[s.dataset.page]) return;
   PG_FILL[s.dataset.page](s);
+  if (typeof pgSettle === "function" && !pgDrag && !pgEl.classList.contains("moving")) pgSettle(120);   // nyss ritad: får vila när höjden är känd
 }
 function pgIdle(fn) {
   const run = () => { if (pgTrack && alive(pgTrack) && currentView === "home") fn(); };
   if ("requestIdleCallback" in window) requestIdleCallback(run, { timeout: 1500 }); else setTimeout(run, 400);
 }
+// Sidorna som inte syns vilar (.pg-far i style.css). Bara den du sveper mot väcks – de andra får vila tills svepet är klart.
+const PG_CV = !!window.CSS?.supports?.("content-visibility", "hidden");
+let pgDrag = false;
+function pgWake(i) {
+  const s = pgTrack?.children[i]; if (!s) return;
+  for (const c of s.children) if (c.classList.contains("pg-far")) c.classList.remove("pg-far");
+}
+function pgRest() {
+  if (!pgTrack || !alive(pgTrack) || pgDrag || pgEl.classList.contains("moving")) return;
+  [...pgTrack.children].forEach((s, j) => { if (PG_CV) for (const c of s.children) { if (j !== pgIndex && !c.classList.contains("pg-far")) pgFinish(c); c.classList.toggle("pg-far", j !== pgIndex); } else s.inert = j !== pgIndex; });
+}
+// Sakerna som tonar in blir klara innan sidan får vila (annars tonar de in mitt i nästa svep)
+function pgFinish(c) {
+  for (const a of c.getAnimations?.({ subtree: true }) || []) if (a.effect?.getComputedTiming().endTime !== Infinity) try { a.finish(); } catch { /* inget */ }
+}
+function pgSettle(ms) {
+  clearTimeout(pgSettle.t);
+  pgSettle.t = setTimeout(() => { if (pgDrag) return; pgEl?.classList.remove("moving"); pgIdle(pgRest); }, ms);
+}
 // Går till en sida. instant = utan animation.
 function pgGo(i, instant = false) {
   if (!pgTrack || !alive(pgTrack)) return;
+  const was = pgIndex;
   pgIndex = Math.max(0, Math.min(PG_PAGES.length - 1, i));
   pgEnsure(pgIndex);
+  for (let j = Math.min(was, pgIndex); j <= Math.max(was, pgIndex); j++) pgWake(j);
   pgTrack.style.transition = instant || !animOn() ? "none" : "";
   pgTrack.style.transform = `translateX(${-pgIndex * 100}%)`;
-  pgEl.classList.add("moving"); clearTimeout(pgGo.t); pgGo.t = setTimeout(() => pgEl?.classList.remove("moving"), instant ? 30 : 500);
+  pgEl.classList.add("moving"); pgSettle(instant ? 30 : 500);
   pgEl.querySelectorAll(".pg-dot").forEach((d, j) => { d.classList.toggle("on", j === pgIndex); d.setAttribute("aria-current", j === pgIndex ? "page" : "false"); });
-  pgEl.querySelectorAll(".pg-slide").forEach((s, j) => { s.inert = j !== pgIndex; });
-  titleEl.textContent = pgTitle(pgIndex);
+  // Titeln byts när sidan har glidit klart (texten mäts och får ikoner, och det ska inte ske mitt i svepet)
+  const setTitle = () => { const t = pgTitle(pgIndex); if (currentView === "home" && titleEl.textContent !== t) titleEl.textContent = t; };
+  clearTimeout(pgGo.tt); if (instant || was === pgIndex || !animOn()) setTitle(); else pgGo.tt = setTimeout(setTitle, 380);
   document.body.classList.toggle("adv-bg", PG_PAGES[pgIndex].id === "adv");
   document.body.dataset.pgPage = PG_PAGES[pgIndex].id;
   if (PG_PAGES[pgIndex].id === "teach" && typeof tchOnShow === "function") tchOnShow();
@@ -78,7 +101,7 @@ function pgBuild() {
   pgSetPages();
   pgEl = el("div", "pager");
   pgTrack = el("div", "pg-track");
-  const slides = PG_PAGES.map(p => { const s = el("div", "pg-slide pg-" + p.id); s.dataset.page = p.id; pgTrack.append(s); return s; });
+  const slides = PG_PAGES.map(p => { const s = el("div", "pg-slide pg-" + p.id); s.dataset.page = p.id; s.tabIndex = -1; pgTrack.append(s); return s; });
   const homeAt = pgIdx("home");
   slides[homeAt].append(home);
   const dots = el("nav", "pg-dots");
@@ -134,11 +157,12 @@ function pgSwipe() {
     if (!mode) {
       if (Math.abs(mx) < 10 && Math.abs(my) < 10) return;
       mode = Math.abs(mx) > Math.abs(my) * 1.2 ? "x" : "y";
-      if (mode === "x") { pgEnsure(pgIndex - 1); pgEnsure(pgIndex + 1); try { box.setPointerCapture(id); } catch { /* inget */ } track.style.transition = "none"; box.classList.add("dragging"); }
+      if (mode === "x") { pgEnsure(pgIndex - 1); pgEnsure(pgIndex + 1); pgDrag = true; try { box.setPointerCapture(id); } catch { /* inget */ } if (e.pointerType === "mouse") getSelection()?.removeAllRanges(); track.style.transition = "none"; box.classList.add("dragging"); }
     }
     if (mode !== "x") return;
     moved = true;
     dx = mx;
+    pgWake(pgIndex + (dx < 0 ? 1 : -1));
     // Gummiband i kanterna
     const edge = (pgIndex === 0 && dx > 0) || (pgIndex === PG_PAGES.length - 1 && dx < 0);
     const off = edge ? dx / 3 : dx;
@@ -147,7 +171,7 @@ function pgSwipe() {
   const end = e => {
     if (e.pointerId !== id) return;
     id = null;
-    box.classList.remove("dragging");
+    pgDrag = false; box.classList.remove("dragging");
     if (mode !== "x") return;
     const w = box.clientWidth, v = Math.abs(dx) / Math.max(1, performance.now() - t0);
     track.style.transition = "";
