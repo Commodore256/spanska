@@ -44,7 +44,7 @@ function skinTheme() { return SKINS.find(s => s.id === skinPrefs().theme) || SKI
 
 // ---------- Mäta knapparna ----------
 const SK_SEL = "button, [role=button], .sp-level, .sp-tile, .mch-hero, .mch-res-head, .kl-hero, .ex-card, .cal-head, .cat-label";
-const SK_SKIP = ".wg-wrap, .srs-fab, .srs-sheet, .mk, .mtb, .adv-node, .pg-dots, .chip, .m-stage, .inv-grid, .shop-pic, .ml, .cdlg, .app-note, .mink, .mp-tool, .mm-chip, .topbar, .drawer-head, .mwait, .skin-view, .chat-panel, .notes-panel, .mpop, .chest-bg, .shop-grid";
+const SK_SKIP = ".wg-wrap, .srs-fab, .srs-sheet, .mk, .mtb, .adv-node, .pg-dots, .chip, .m-stage, .inv-grid, .shop-pic, .ml, .cdlg, .app-note, .mink, .mp-tool, .mm-chip, .topbar, .drawer-head, .mwait, .skin-view, .chat-panel, .notes-panel, .mpop, .chest-bg, .shop-grid, .card-list .actions";   // de små knapparna på varje kort är aldrig färgade, och de är många
 function skHue(css) {
   const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(css);
   if (!m) return null;

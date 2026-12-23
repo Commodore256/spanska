@@ -417,7 +417,7 @@ const ACHIEVEMENTS = [
   { id: "memory", icon: "🧠", name: "Minnesmästare", desc: "Klara 5 omgångar Memory", goal: 5, val: t => t.memoryWins },
   { id: "listen", icon: "🎧", name: "Bra öron", desc: "20 rätt i Lyssna och skriv", goal: 20, val: t => t.listen },
   { id: "speak", icon: "🎤", name: "Uttalsproffs", desc: "20 rätt i Uttal", goal: 20, val: t => t.speak },
-  { id: "verbs", icon: "🔤", name: "Böjningskung", desc: "50 rätt i Verbböjning", goal: 50, val: t => t.verbs },
+  { id: "verbs", icon: "🔤", name: "Böjningskung", desc: "50 rätt i Verbtränaren", goal: 50, val: t => t.verbs },
   { id: "lvl5", icon: "⭐", name: "Nivå 5", desc: "Nå nivå 5", goal: 5, val: () => levelFromXP(getXP()) },
   { id: "lvl10", icon: "🌟", name: "Nivå 10", desc: "Nå nivå 10", goal: 10, val: () => levelFromXP(getXP()) },
   { id: "poly", icon: "🌍", name: "Flerspråkig", desc: "Öva i två olika ämnen", goal: 2, val: t => Object.keys(t.configs || {}).length }
@@ -3131,7 +3131,7 @@ const MODES = [
   { id: "memory", icon: "🧠", name: "Memory", desc: "Vänd två kort i taget och hitta paren", run: d => runMemory(d), min: 3 },
   { id: "listen", icon: "🎧", name: "Lyssna och skriv", desc: "Hör ordet och skriv det du hör", run: d => runListen(d), lang: true, tts: true },
   { id: "speak", icon: "🎤", name: "Uttal", desc: "Säg ordet – appen lyssnar och rättar", run: d => runSpeak(d), lang: true, mic: true },
-  { id: "verbs", icon: "🔤", name: "Verbböjning", desc: "Böj vanliga verb i olika tider", run: d => runVerbsStart(d), es: true, noDeck: true }
+  { id: "verbs", icon: "🔤", name: "Verbtränare", desc: "Böj verb i alla tider – med regler och tabeller", run: d => showVerbs(d), show: c => typeof vtHas === "function" && vtHas(c), noDeck: true }
 ];
 function speechRecognitionClass() { return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
 
@@ -3155,7 +3155,7 @@ function showPracticeMenu(deck) {
   MODES.forEach((m, i) => {
     // Skrivförhör finns för ämnen bara med röstläget på (då rättas svaren i procent)
     if (m.lang && !isLanguage() && !(m.voice && typeof voiceOn === "function" && voiceOn())) return;
-    if (m.es && !(isLanguage() && cfg().lang === "es")) return;
+    if (m.show && !m.show(cfg())) return;
     if (m.noMath && typeof isMath === "function" && isMath()) return;
     let why = "";
     if (!m.noDeck && n < (m.min || 1)) why = n ? `Behöver minst ${m.min} kort` : "Lägg till kort först";
@@ -4086,119 +4086,6 @@ function runSpeak(deck) {
     try { rec.start(); } catch { /* redan igång */ }
   };
   $("#btnSkip").onclick = () => { if (!finished) finish(false, ""); };
-  btnNext.onclick = next;
-  next();
-}
-
-// =====================================================================
-//  Verbböjning (spanska)
-// =====================================================================
-function runVerbsStart(deck) {
-  titleEl.textContent = "Verbböjning";
-  render("tpl-verbs-start", "verbs-start");
-  goBack = deck.back; reopen = deck.back;
-  let chosen = load("app.verbTenses", ["pres", "pret"]);
-  const chips = $("#tenseChips");
-  for (const [id, t] of Object.entries(VERB_TENSES)) {
-    const c = el("button", "chip" + (chosen.includes(id) ? " active" : ""), t.name);
-    c.title = t.sv;
-    c.onclick = () => {
-      chosen = chosen.includes(id) ? chosen.filter(x => x !== id) : [...chosen, id];
-      if (!chosen.length) chosen = [id];
-      chips.querySelectorAll(".chip").forEach((b, i) => b.classList.toggle("active", chosen.includes(Object.keys(VERB_TENSES)[i])));
-      playClass(c, "pop");
-      save("app.verbTenses", chosen);
-    };
-    chips.append(c);
-  }
-  $("#btnStartVerbs").onclick = () => runVerbs(deck, chosen);
-}
-function runVerbs(deck, tenses) {
-  render("tpl-verbs", "verbs");
-  goBack = deck.back; reopen = deck.back;
-  setupAccents(view);
-  stats.vbox = stats.vbox || {};
-  const vbox = k => stats.vbox[k] || 0;
-  // 10 frågor: verb, tid och person – de former du kan sämst kommer oftare
-  const all = [];
-  for (const [inf, sv] of VERBS) for (const t of tenses) for (let p = 0; p < 6; p++) all.push({ inf, sv, tense: t, p, key: `v:${inf}:${t}:${p}` });
-  const picked = [], usedVerbs = new Set();
-  for (const q of shuffle(all).sort((a, b) => vbox(a.key) - vbox(b.key))) {
-    if (picked.length >= 10) break;
-    if (usedVerbs.has(q.inf)) continue;
-    usedVerbs.add(q.inf); picked.push(q);
-  }
-  const queue = picked.map(q => ({
-    q, retry: false,
-    item: {
-      record: (ok, opt = {}) => {
-        stats.vbox[q.key] = ok ? clampBox(vbox(q.key) + 1) : 0;
-        return awardPractice(q.key, ok, stats.vbox[q.key], { ...opt, isCard: false, noBox: true, mode: "verbs" });
-      }
-    }
-  }));
-  const total = queue.length, sess = practiceSession();
-  let right = 0, cur = null, answered = false, done = 0;
-  const input = $("#answer"), feedback = $("#feedback"), btnNext = $("#btnNext"), card = view.querySelector(".card.static");
-
-  function next() {
-    if (!queue.length) return showDone(deck, `Du böjde ${right} av ${total} verb rätt.`, () => runVerbs(deck, tenses), right, total);
-    cur = queue.shift(); answered = false;
-    const { q } = cur;
-    $("#verbTense").textContent = VERB_TENSES[q.tense].name;
-    $("#verbInf").textContent = q.inf;
-    $("#verbSv").textContent = q.sv;
-    $("#verbPerson").textContent = "";
-    $("#verbPerson").append(el("b", "", VERB_PERSONS[q.p].es), el("small", "", ` (${VERB_PERSONS[q.p].sv})`));
-    $("#progress").textContent = `${total - queue.length} / ${total}`;
-    setPbar(done, total);
-    input.value = ""; input.disabled = false;
-    feedback.className = "feedback hidden";
-    $("#verbTable").classList.add("hidden");
-    btnNext.classList.add("hidden");
-    playClass(card, "deal-in");
-    input.focus();
-  }
-  function showTable(q) {
-    const tb = $("#verbTable");
-    tb.innerHTML = "";
-    tb.append(el("div", "vt-title", `${q.inf} – ${VERB_TENSES[q.tense].name.toLowerCase()}`));
-    VERB_PERSONS.forEach((p, i) => {
-      const row = el("div", "vt-row" + (i === q.p ? " hl" : ""));
-      row.append(el("span", "", p.es), el("b", "", conjugate(q.inf, q.tense, i)));
-      tb.append(row);
-    });
-    tb.classList.remove("hidden");
-    playClass(tb, "pop-in");
-  }
-  $("#writeForm").onsubmit = e => {
-    e.preventDefault();
-    if (answered) return next();
-    answered = true;
-    const { q } = cur, correct = conjugate(q.inf, q.tense, q.p);
-    const given = input.value.trim().toLowerCase();
-    input.disabled = true;
-    if (given === correct) {
-      if (!cur.retry) right++;
-      done++;
-      feedback.className = "feedback ok";
-      feedback.textContent = `✓ Rätt! ${VERB_PERSONS[q.p].es.split(" / ")[0]} ${correct}`;
-      playClass(card, "pop"); burst(card);
-      sess.answer(cur.item, true, card, "verbs", cur.retry);
-    } else {
-      const almost = stripAccents(given) === stripAccents(correct);
-      feedback.className = "feedback " + (almost ? "almost" : "no");
-      feedback.textContent = almost ? `Nästan! Accenten gör skillnad: ${correct}` : `Rätt svar: ${correct}`;
-      playClass(card, "shake");
-      sess.answer(cur.item, false, card, "verbs", cur.retry);
-      queue.splice(Math.min(3, queue.length), 0, { ...cur, retry: true });
-    }
-    speak(correct);
-    setPbar(done, total);
-    showTable(q);
-    playClass(feedback, "pop-in");
-    revealNext(btnNext, feedback.classList.contains("ok"), feedback);
-  };
   btnNext.onclick = next;
   next();
 }

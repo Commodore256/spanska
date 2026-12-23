@@ -21,6 +21,7 @@
     @keyframes spl-run { from { transform: translateX(-110%); } to { transform: translateX(230%); } }
   </style>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="labb.css">
   <!-- Handskriven "krita" på tavlan i klassrummet (läraren). Laddas utan att blockera; offline används reservfonten i larare/. -->
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Patrick+Hand&display=swap" media="print" onload="this.media='all'">
@@ -1030,35 +1031,8 @@
     </section>
   </template>
 
-  <!-- Verbböjning -->
-  <template id="tpl-verbs-start">
-    <section class="verbs-start">
-      <h2>🔤 Verbböjning</h2>
-      <p class="muted">Välj vilka tider du vill öva. Du får 10 frågor med vanliga verb.</p>
-      <div id="tenseChips" class="filters"></div>
-      <div class="row"><button id="btnStartVerbs" class="btn good">Starta ▶</button></div>
-    </section>
-  </template>
-  <template id="tpl-verbs">
-    <section class="verbs">
-      <div class="practice-head"><p id="progress" class="muted"></p><span id="combo" class="combo hidden"></span></div>
-      <div class="pbar"><i id="pbarFill"></i></div>
-      <div class="card static">
-        <small id="verbTense" class="lang-tag"></small>
-        <div id="verbInf" class="card-text"></div>
-        <div id="verbSv" class="muted"></div>
-        <div id="verbPerson" class="verb-person"></div>
-      </div>
-      <form id="writeForm" class="write-form" autocomplete="off">
-        <input id="answer" type="text" enterkeyhint="done" autocapitalize="off" spellcheck="false" lang="es" placeholder="Skriv verbformen…">
-        <div class="accents" data-target="answer"></div>
-        <button class="btn good" type="submit">Rätta</button>
-      </form>
-      <div id="feedback" class="feedback hidden"></div>
-      <div id="verbTable" class="verb-table hidden"></div>
-      <div class="row"><button id="btnNext" class="btn secondary hidden">Nästa →</button></div>
-    </section>
-  </template>
+  <!-- Verbtränaren (verbtran.js) -->
+  <template id="tpl-vt"><section class="vt-view"></section></template>
 
   <!-- Märken & statistik -->
   <template id="tpl-ach">
@@ -1574,9 +1548,12 @@
   <script src="provkoll.js"></script>
   <script src="reading.js"></script>
   <script src="talk.js"></script>
+  <script src="verbtran.js"></script>
   <script src="snap.js"></script>
   <script src="aitest.js"></script>
   <script src="aicost.js"></script>
   <script src="fargtest.js"></script>
+  <script src="labb-ikoner.js"></script>
+  <script src="labb.js"></script>
 </body>
 </html>

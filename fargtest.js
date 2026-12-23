@@ -1212,13 +1212,15 @@ wgTplPicker = function () {
   const TPLS = [
     [TST_ID, "Färgglad", "Originalet. En stor Öva-knapp, Alla mina kort, Smart import, kalendern och ligan. Lugna knappar där färgen finns i ikonerna."],
     ["classic", "Klassisk", "Panelen med nivå, XP, räknare och dagsmål"],
-    ["widgets", "Widgets", "Som hemskärmen på en mobil: aktivitetsringar, streak, nedräkning till provet, läxan och dagens ord. Dra för att flytta."]
+    ["widgets", "Widgets", "Som hemskärmen på en mobil: aktivitetsringar, streak, nedräkning till provet, läxan och dagens ord. Dra för att flytta."],
+    ["labb", "Labb", "Test: hela appen i samma lugna stil som startsidan i Färgglad, med ritade ikoner överallt. Ändrar bara utseendet."]
   ];
-  const TOAST = { classic: "🏠 Startsidan är nu klassisk", widgets: "📱 Startsidan visar nu widgets", [TST_ID]: "🌈 Startsidan är Färgglad igen" };
+  const now = () => (load("app.homeTpl", null) === "labb" ? "labb" : homeTpl());   // Labb räknas som Färgglad i resten av appen
+  const TOAST = { classic: "🏠 Startsidan är nu klassisk", widgets: "📱 Startsidan visar nu widgets", labb: "🧪 Labb är på. Titta runt i appen!", [TST_ID]: "🌈 Startsidan är Färgglad igen" };
   const draw = () => {
     list.replaceChildren();
     for (const [id, name, desc] of TPLS) {
-      const on = homeTpl() === id;
+      const on = now() === id;
       const b = el("button", "tpl-card skin-card skin-view" + (on ? " on" : "")); b.type = "button";
       const prev = el("span", "tpl-prev " + id);
       if (id === "classic") prev.innerHTML = `<i class="c-panel"></i><i class="c-row"></i><i class="c-row"></i><i class="c-row short"></i>`;

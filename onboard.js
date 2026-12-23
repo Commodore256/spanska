@@ -101,7 +101,7 @@ function obAvail(c = cfg()) {
   if (aiEnabled()) out.push("exam");
   for (const m of (typeof MODES !== "undefined" ? MODES : [])) {
     if (m.lang && !lang) continue;
-    if (m.es && !(lang && c.lang === "es")) continue;
+    if (m.show && !m.show(c)) continue;
     if (m.noMath && math) continue;
     if (m.mic && !speechRecognitionClass()) continue;
     if (m.tts && !("speechSynthesis" in window)) continue;

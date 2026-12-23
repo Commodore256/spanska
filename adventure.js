@@ -1105,7 +1105,7 @@ function runAdvLesson(node, unit, opts = {}) {
   function wordBank(target, extras, { side = "es", other = "", question = "" } = {}) {
     const toks = advToks(target);
     // Första ordet med liten bokstav (annars avslöjar den vilket ord som kommer först) – utom namn som står likadant i den andra meningen
-    if (toks.length && /^\p{Lu}\p{Ll}/u.test(toks[0]) && !advToks(other).includes(toks[0])) toks[0] = toks[0].toLowerCase();
+    if (toks.length && /^\p{Lu}\p{Ll}/u.test(toks[0]) && !advToks(other).includes(toks[0]) && !(side === "es" && kwKeepCase(toks[0], cfg().lang))) toks[0] = toks[0].toLowerCase();
     const lower = toks.map(t => t.toLowerCase());
     const want = toks.length <= 4 ? 4 : 3, extra = [];
     const addX = x => {
@@ -1114,7 +1114,7 @@ function runAdvLesson(node, unit, opts = {}) {
       extra.push(x);
     };
     (extras || []).forEach(addX);
-    if (extra.length < want) shuffle(pool.flatMap(p => advToks(p[side]).filter(t => t.length > 1))).forEach(t => addX(t.toLowerCase()));
+    if (extra.length < want) shuffle(pool.flatMap(p => advToks(p[side]).filter(t => t.length > 1))).forEach(t => addX(side === "es" && kwKeepCase(t, cfg().lang) ? t : t.toLowerCase()));
     const line = el("div", "adv-bank-line"), bank = el("div", "adv-bank");
     body.append(line, bank);
     // Varje bricka har en egen plats i banken. Tar man den ligger en mörkare plats kvar i samma storlek,

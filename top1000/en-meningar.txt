@@ -1,0 +1,1000 @@
+hello>*Hello*, my name is Emma.>Hej, jag heter Emma.
+goodbye>*Goodbye*, see you tomorrow.>Hej då, vi ses imorgon.
+yes>*Yes*, I have a dog.>Ja, jag har en hund.
+no>*No*, I don't eat meat.>Nej, jag äter inte kött.
+thank you>Thank you for your help.>Tack för din hjälp.
+please>*Please* help me with my homework.>Snälla, hjälp mig med läxan.
+sorry>*Sorry*, I'm late again.>Förlåt, jag är sen igen.
+I>*I* live in Gothenburg.>Jag bor i Göteborg.
+you>Do *you* like pizza?>Tycker du om pizza?
+he>*He* plays football every day.>Han spelar fotboll varje dag.
+she>*She* is my best friend.>Hon är min bästa vän.
+we>*We* have a new teacher.>Vi har en ny lärare.
+they>*They* live in London.>De bor i London.
+it>My phone is old, but *it* works.>Min mobil är gammal, men den fungerar.
+be>It is nice to *be* home.>Det är skönt att vara hemma.
+have>I *have* two brothers.>Jag har två bröder.
+do>What do you *do* after school?>Vad gör du efter skolan?
+go>I *go* to school by bus.>Jag åker buss till skolan.
+can>I *can* speak three languages.>Jag kan prata tre språk.
+want>I *want* a new bike.>Jag vill ha en ny cykel.
+say>They *say* that it will rain.>De säger att det ska regna.
+see>I can *see* the sea from here.>Jag kan se havet härifrån.
+give>Can you *give* me the salt?>Kan du ge mig saltet?
+know>I don't *know* the answer.>Jag vet inte svaret.
+come>Do you want to *come* with us?>Vill du komma med oss?
+speak>Do you *speak* English?>Pratar du engelska?
+eat>We *eat* dinner at six.>Vi äter middag klockan sex.
+drink>I *drink* coffee every morning.>Jag dricker kaffe varje morgon.
+live>My grandparents *live* in a small village.>Mina farföräldrar bor i en liten by.
+get>Where can I *get* a ticket?>Var kan jag få tag på en biljett?
+make>My parents *make* their own bread.>Mina föräldrar gör sitt eget bröd.
+take>You can *take* my umbrella.>Du kan ta mitt paraply.
+think>I *think* she is at home.>Jag tror att hon är hemma.
+need>I *need* a new jacket.>Jag behöver en ny jacka.
+like>I *like* chocolate a lot.>Jag tycker mycket om choklad.
+and>I have a cat *and* two dogs.>Jag har en katt och två hundar.
+or>Do you want tea *or* coffee?>Vill du ha te eller kaffe?
+but>It is old *but* very good.>Den är gammal men väldigt bra.
+because>I'm happy *because* it is Friday.>Jag är glad eftersom det är fredag.
+why>*Why* are you so tired?>Varför är du så trött?
+what>*What* is your name?>Vad heter du?
+who>*Who* is that girl?>Vem är den där tjejen?
+where>*Where* is the station?>Var ligger stationen?
+when>*When* does the film start?>När börjar filmen?
+how>*How* do you spell your name?>Hur stavar du ditt namn?
+how much>How much sugar do you want?>Hur mycket socker vill du ha?
+which>*Which* colour do you like best?>Vilken färg tycker du bäst om?
+of>The table is made *of* wood.>Bordet är gjort av trä.
+in>My brother is *in* the kitchen.>Min bror är i köket.
+on>The keys are *on* the table.>Nycklarna ligger på bordet.
+to>We walk *to* school together.>Vi går till skolan tillsammans.
+with>I live *with* my parents.>Jag bor med mina föräldrar.
+without>I drink coffee *without* milk.>Jag dricker kaffe utan mjölk.
+for>Fruit is good *for* your health.>Frukt är bra för hälsan.
+from>This letter is *from* my aunt.>Det här brevet är från min moster.
+very>The exam was *very* difficult.>Provet var mycket svårt.
+more>I would like some *more* bread.>Jag skulle vilja ha lite mer bröd.
+less>I have *less* homework today.>Jag har mindre läxor idag.
+good>This is a *good* book.>Det här är en bra bok.
+bad>I have some *bad* news.>Jag har dåliga nyheter.
+well>My grandmother cooks very *well*.>Min mormor lagar mat väldigt bra.
+also>My sister *also* plays the piano.>Min syster spelar också piano.
+here>My best friend lives *here*.>Min bästa vän bor här.
+there>My car is over *there*.>Min bil står där borta.
+now>I have to go *now*.>Jag måste gå nu.
+today>We have no school *today*.>Vi har ingen skola idag.
+tomorrow>See you *tomorrow* at eight.>Vi ses imorgon klockan åtta.
+yesterday>It was very cold *yesterday*.>Det var väldigt kallt igår.
+always>He is *always* late.>Han är alltid sen.
+never>I *never* drink milk.>Jag dricker aldrig mjölk.
+sometimes>*Sometimes* I walk to school.>Ibland går jag till skolan.
+already>I have *already* eaten.>Jag har redan ätit.
+still>Is it *still* raining?>Regnar det fortfarande?
+one>I have *one* problem.>Jag har ett problem.
+two>There are *two* cats in the garden.>Det är två katter i trädgården.
+three>My sister is *three* years old.>Min syster är tre år.
+four>A horse has *four* legs.>En häst har fyra ben.
+five>The bus leaves in *five* minutes.>Bussen går om fem minuter.
+six>I get up at *six*.>Jag går upp klockan sex.
+seven>There are *seven* days in a week.>Det är sju dagar i en vecka.
+eight>An octopus has *eight* arms.>En bläckfisk har åtta armar.
+nine>The shop opens at *nine*.>Affären öppnar klockan nio.
+ten>I have *ten* fingers.>Jag har tio fingrar.
+eleven>There are *eleven* players in the team.>Det är elva spelare i laget.
+twelve>There are *twelve* months in a year.>Det är tolv månader på ett år.
+twenty>The ticket costs *twenty* pounds.>Biljetten kostar tjugo pund.
+hundred>The book has a *hundred* pages.>Boken har hundra sidor.
+thousand>The computer costs a *thousand* pounds.>Datorn kostar tusen pund.
+house>They live in a yellow *house*.>De bor i ett gult hus.
+home>I am going *home* now.>Jag ska gå hem nu.
+water>Can I have a glass of *water*?>Kan jag få ett glas vatten?
+food>The *food* here is very good.>Maten här är väldigt god.
+day>It is a beautiful *day*.>Det är en vacker dag.
+night>I couldn't sleep last *night*.>Jag kunde inte sova i natt.
+time>I don't have *time* today.>Jag har inte tid idag.
+weather>The *weather* is nice today.>Vädret är fint idag.
+year>Next *year* I'm going to Spain.>Nästa år ska jag åka till Spanien.
+month>My birthday is next *month*.>Min födelsedag är nästa månad.
+week>We have three lessons a *week*.>Vi har tre lektioner i veckan.
+hour>I waited for an *hour*.>Jag väntade i en timme.
+minute>Wait a *minute*, please.>Vänta en minut, tack.
+man>The *man* in the car is my dad.>Mannen i bilen är min pappa.
+woman>The *woman* next door is a doctor.>Kvinnan bredvid är läkare.
+child>Every *child* got a present.>Varje barn fick en present.
+boy>The *boy* is looking for his shoes.>Pojken letar efter sina skor.
+girl>That *girl* is in my class.>Den där flickan går i min klass.
+friend>I'm meeting a *friend* after school.>Jag ska träffa en vän efter skolan.
+family>My *family* is quite big.>Min familj är ganska stor.
+father>My *father* works at a bank.>Min pappa jobbar på en bank.
+mother>My *mother* is from Finland.>Min mamma är från Finland.
+brother>My *brother* is taller than me.>Min bror är längre än jag.
+sister>Do you have a *sister*?>Har du en syster?
+son>They have a *son* and two daughters.>De har en son och två döttrar.
+daughter>Their *daughter* is five years old.>Deras dotter är fem år.
+name>What is the *name* of your school?>Vad är namnet på din skola?
+person>She is a very kind *person*.>Hon är en väldigt snäll person.
+people>There are many *people* on the beach.>Det är mycket folk på stranden.
+big>London is a *big* city.>London är en stor stad.
+small>We have a *small* kitchen.>Vi har ett litet kök.
+new>Is that a *new* phone?>Är det där en ny mobil?
+old>My bike is too *old*.>Min cykel är för gammal.
+young>Our teacher is very *young*.>Vår lärare är väldigt ung.
+nice>Your brother is really *nice*.>Din bror är riktigt trevlig.
+happy>I am *happy* to see you.>Jag är glad att se dig.
+sad>Why is she so *sad*?>Varför är hon så ledsen?
+tired>I'm always *tired* on Mondays.>Jag är alltid trött på måndagar.
+much>We don't have *much* money.>Vi har inte mycket pengar.
+many>How *many* cousins do you have?>Hur många kusiner har du?
+little>Can I have a *little* sugar?>Kan jag få lite socker?
+all>*All* my friends like music.>Alla mina vänner gillar musik.
+nothing>There is *nothing* in the fridge.>Det finns ingenting i kylskåpet.
+something>I want to show you *something*.>Jag vill visa dig något.
+someone>*Someone* is at the door.>Någon är vid dörren.
+nobody>*Nobody* knows the answer.>Ingen vet svaret.
+other>Where is my *other* shoe?>Var är min andra sko?
+same>We live on the *same* street.>Vi bor på samma gata.
+this>*This* song is my favourite.>Den här låten är min favorit.
+that>Who is *that* man?>Vem är den där mannen?
+my>*My* cat sleeps on the sofa.>Min katt sover i soffan.
+your>Where is *your* backpack?>Var är din ryggsäck?
+his>*His* car is very fast.>Hans bil är väldigt snabb.
+her>*Her* eyes are green.>Hennes ögon är gröna.
+our>*Our* school is next to the park.>Vår skola ligger bredvid parken.
+their>*Their* garden is beautiful.>Deras trädgård är vacker.
+work>I have to *work* on Saturday.>Jag måste arbeta på lördag.
+study>We *study* English and maths.>Vi pluggar engelska och matte.
+learn>I want to *learn* how to swim.>Jag vill lära mig att simma.
+understand>I don't *understand* this word.>Jag förstår inte det här ordet.
+write>Can you *write* your address here?>Kan du skriva din adress här?
+read>I *read* a book every week.>Jag läser en bok varje vecka.
+listen>I *listen* to music on the bus.>Jag lyssnar på musik på bussen.
+look>*Look* at the big dog!>Titta på den stora hunden!
+look for>I have to look for my keys.>Jag måste leta efter mina nycklar.
+find>I can't *find* my phone.>Jag kan inte hitta min mobil.
+buy>We need to *buy* milk.>Vi behöver köpa mjölk.
+pay>Can I *pay* by card?>Kan jag betala med kort?
+open>Can you *open* the window?>Kan du öppna fönstret?
+close>The shops *close* at eight.>Affärerna stänger klockan åtta.
+start>The lessons *start* at eight.>Lektionerna börjar klockan åtta.
+finish>I have to *finish* my homework.>Jag måste bli klar med läxan.
+arrive>The trains often *arrive* late.>Tågen kommer ofta fram sent.
+leave>We *leave* early tomorrow.>Vi åker tidigt imorgon.
+enter>You can *enter* through this door.>Du kan gå in genom den här dörren.
+return>When do you *return* from Italy?>När kommer du tillbaka från Italien?
+wait>I'll *wait* for you outside.>Jag väntar på dig utanför.
+hope>I *hope* you like it.>Jag hoppas att du gillar det.
+help>Can you *help* me with this box?>Kan du hjälpa mig med den här lådan?
+believe>I don't *believe* that story.>Jag tror inte på den där historien.
+meet>Where shall we *meet*?>Var ska vi träffas?
+carry>Can you *carry* my bag?>Kan du bära min väska?
+put>*Put* the plates on the table.>Sätt tallrikarna på bordet.
+sleep>The children *sleep* in the same room.>Barnen sover i samma rum.
+play>We *play* football on Saturdays.>Vi spelar fotboll på lördagar.
+run>I *run* in the park every morning.>Jag springer i parken varje morgon.
+walk>I *walk* the dog before school.>Jag går ut med hunden före skolan.
+travel>I want to *travel* around the world.>Jag vill resa jorden runt.
+cook>My dad and I *cook* together.>Min pappa och jag lagar mat tillsammans.
+call>*Call* me when you get home.>Ring mig när du kommer hem.
+ask>Can I *ask* you something?>Får jag fråga dig något?
+answer>Why don't you *answer* the phone?>Varför svarar du inte i telefonen?
+use>May I *use* your computer?>Får jag använda din dator?
+sell>They *sell* fresh fish here.>De säljer färsk fisk här.
+change>I want to *change* my password.>Jag vill byta mitt lösenord.
+lose>Don't *lose* your ticket.>Tappa inte bort din biljett.
+win>We have to *win* this match.>Vi måste vinna den här matchen.
+feel>I *feel* much better today.>Jag känner mig mycket bättre idag.
+seem>You *seem* a bit tired.>Du verkar lite trött.
+stay>I want to *stay* at home tonight.>Jag vill stanna hemma ikväll.
+happen>What will *happen* now?>Vad kommer att hända nu?
+follow>Please *follow* me.>Följ mig, tack.
+let>*Let* me help you.>Låt mig hjälpa dig.
+show>Can you *show* me the photo?>Kan du visa mig fotot?
+remember>I don't *remember* his name.>Jag kommer inte ihåg hans namn.
+forget>Don't *forget* your keys.>Glöm inte dina nycklar.
+school>My *school* is quite far away.>Min skola ligger ganska långt bort.
+lesson>The next *lesson* starts at ten.>Nästa lektion börjar klockan tio.
+class>There are thirty students in my *class*.>Det är trettio elever i min klass.
+teacher>Our *teacher* speaks four languages.>Vår lärare pratar fyra språk.
+student>Every *student* has a computer.>Varje elev har en dator.
+book>This *book* is really exciting.>Den här boken är riktigt spännande.
+notebook>I write new words in my *notebook*.>Jag skriver nya ord i min anteckningsbok.
+pencil>Can I borrow a *pencil*?>Kan jag få låna en blyertspenna?
+pen>This *pen* doesn't work.>Den här pennan fungerar inte.
+paper>I need a clean sheet of *paper*.>Jag behöver ett rent papper.
+table>The cat is under the *table*.>Katten är under bordet.
+chair>This *chair* is very comfortable.>Den här stolen är väldigt bekväm.
+door>Please close the *door*.>Stäng dörren, tack.
+window>There is a bird by the *window*.>Det är en fågel vid fönstret.
+bed>My *bed* is too small.>Min säng är för liten.
+kitchen>Mum is in the *kitchen*.>Mamma är i köket.
+bathroom>Where is the *bathroom*?>Var är badrummet?
+room>My *room* has two windows.>Mitt rum har två fönster.
+bedroom>The *bedroom* is upstairs.>Sovrummet är där uppe.
+street>We live on a quiet *street*.>Vi bor på en lugn gata.
+city>Stockholm is a beautiful *city*.>Stockholm är en vacker stad.
+town>There is only one cinema in the *town*.>Det finns bara en bio i småstaden.
+village>The *village* is near the sea.>Byn ligger nära havet.
+country>Sweden is a long *country*.>Sverige är ett långt land.
+world>I want to see the whole *world*.>Jag vill se hela världen.
+shop>The *shop* is closed on Sundays.>Affären är stängd på söndagar.
+market>We buy fruit at the *market*.>Vi köper frukt på marknaden.
+restaurant>The *restaurant* is full tonight.>Restaurangen är full ikväll.
+café>Let's meet at the *café*.>Vi ses på kaféet.
+coffee>Would you like some *coffee*?>Vill du ha lite kaffe?
+hotel>Our *hotel* has a big pool.>Vårt hotell har en stor pool.
+hospital>My uncle works at the *hospital*.>Min farbror jobbar på sjukhuset.
+bank>The *bank* opens at ten.>Banken öppnar klockan tio.
+church>The *church* is very old.>Kyrkan är väldigt gammal.
+park>There are many trees in the *park*.>Det finns många träd i parken.
+beach>The *beach* is full of people.>Stranden är full av folk.
+sea>The *sea* is cold today.>Havet är kallt idag.
+river>The *river* runs through the city.>Floden rinner genom staden.
+mountain>There is snow on the *mountain*.>Det ligger snö på berget.
+countryside>My aunt lives in the *countryside*.>Min moster bor på landsbygden.
+car>Dad is washing the *car*.>Pappa tvättar bilen.
+bus>The *bus* is late again.>Bussen är sen igen.
+train>The *train* leaves at seven.>Tåget går klockan sju.
+plane>Our *plane* lands at noon.>Vårt flygplan landar klockan tolv.
+bike>I ride my *bike* to work.>Jag cyklar till jobbet.
+boat>We went to the island by *boat*.>Vi åkte till ön med båt.
+station>The *station* is near the hotel.>Stationen ligger nära hotellet.
+airport>The *airport* is far from the centre.>Flygplatsen ligger långt från centrum.
+ticket>I need a *ticket* to London.>Jag behöver en biljett till London.
+money>I don't have any *money*.>Jag har inga pengar.
+price>The *price* is too high.>Priset är för högt.
+job>My sister has a new *job*.>Min syster har ett nytt jobb.
+office>The *office* is on the second floor.>Kontoret ligger på andra våningen.
+company>The *company* sells clothes.>Företaget säljer kläder.
+bread>I buy fresh *bread* every day.>Jag köper färskt bröd varje dag.
+milk>There is no *milk* left.>Det finns ingen mjölk kvar.
+tea>My mum drinks *tea* with lemon.>Min mamma dricker te med citron.
+juice>I'd like an orange *juice*.>Jag skulle vilja ha en apelsinjuice.
+wine>My parents like red *wine*.>Mina föräldrar gillar rött vin.
+beer>A cold *beer*, please.>En kall öl, tack.
+meat>My sister doesn't eat *meat*.>Min syster äter inte kött.
+chicken>The *chicken* is in the oven.>Kycklingen är i ugnen.
+fish>We eat *fish* on Fridays.>Vi äter fisk på fredagar.
+egg>I have an *egg* for breakfast.>Jag äter ett ägg till frukost.
+cheese>I'd like a *cheese* sandwich.>Jag skulle vilja ha en ostsmörgås.
+rice>We are having *rice* and vegetables.>Vi äter ris och grönsaker.
+fruit>I eat *fruit* every day.>Jag äter frukt varje dag.
+apple>The *apple* is red.>Äpplet är rött.
+orange>Would you like an *orange*?>Vill du ha en apelsin?
+banana>The monkey is eating a *banana*.>Apan äter en banan.
+vegetable>A carrot is a *vegetable*.>En morot är en grönsak.
+potato>Do you want another *potato*?>Vill du ha en potatis till?
+tomato>There is *tomato* in the salad.>Det är tomat i salladen.
+salad>I'll have the *salad*, please.>Jag tar salladen, tack.
+soup>The *soup* is very hot.>Soppan är väldigt het.
+sugar>There is too much *sugar* in this cake.>Det är för mycket socker i den här kakan.
+salt>The soup needs more *salt*.>Soppan behöver mer salt.
+breakfast>*Breakfast* is ready!>Frukosten är klar!
+lunch>We have *lunch* at twelve.>Vi äter lunch klockan tolv.
+dinner>Dad is making *dinner*.>Pappa lagar middag.
+red>My uncle has a *red* car.>Min farbror har en röd bil.
+blue>The sky is very *blue* today.>Himlen är väldigt blå idag.
+green>I like *green* tea.>Jag gillar grönt te.
+yellow>The lemon is *yellow*.>Citronen är gul.
+black>I have a *black* cat.>Jag har en svart katt.
+white>She is wearing a *white* dress.>Hon har på sig en vit klänning.
+grey>The sky is *grey* today.>Himlen är grå idag.
+brown>He has *brown* shoes.>Han har bruna skor.
+pink>My little sister loves *pink*.>Min lillasyster älskar rosa.
+Monday>I have a music lesson on *Monday*.>Jag har musiklektion på måndag.
+Tuesday>On *Tuesday* we go to the museum.>På tisdag går vi till museet.
+Wednesday>There is a match on *Wednesday*.>Det är en match på onsdag.
+Thursday>I'm having dinner with Grandma on *Thursday*.>Jag äter middag med mormor på torsdag.
+Friday>We are leaving on *Friday*.>Vi åker på fredag.
+Saturday>I always sleep late on *Saturday*.>Jag sover alltid länge på lördag.
+Sunday>The shop is closed on *Sunday*.>Affären är stängd på söndag.
+January>*January* is a cold month.>Januari är en kall månad.
+February>*February* is a short month.>Februari är en kort månad.
+March>Spring begins in *March*.>Våren börjar i mars.
+April>It rains a lot in *April*.>Det regnar mycket i april.
+May>My birthday is in *May*.>Min födelsedag är i maj.
+June>School ends in *June*.>Skolan slutar i juni.
+July>We go to the beach in *July*.>Vi åker till stranden i juli.
+August>It is hot in Spain in *August*.>Det är varmt i Spanien i augusti.
+September>The new course starts in *September*.>Den nya kursen börjar i september.
+October>It is windy in *October*.>Det blåser i oktober.
+November>*November* is a dark month.>November är en mörk månad.
+December>We celebrate Christmas in *December*.>Vi firar jul i december.
+spring>There are many flowers in *spring*.>Det finns många blommor på våren.
+summer>We have no school in the *summer*.>Vi har ingen skola på sommaren.
+autumn>The trees are red in *autumn*.>Träden är röda på hösten.
+winter>It snows a lot in *winter*.>Det snöar mycket på vintern.
+head>My *head* hurts.>Jag har ont i huvudet.
+face>Wash your *face* and hands.>Tvätta ansiktet och händerna.
+eye>I have something in my *eye*.>Jag har något i ögat.
+nose>My *nose* is cold.>Jag är kall om näsan.
+mouth>Open your *mouth*, please.>Öppna munnen, tack.
+ear>The dog has one black *ear*.>Hunden har ett svart öra.
+hair>My sister has long *hair*.>Min syster har långt hår.
+hand>Give me your *hand*.>Ge mig din hand.
+arm>He broke his *arm*.>Han bröt armen.
+leg>My *leg* hurts after the match.>Jag har ont i benet efter matchen.
+foot>I have a stone in my shoe and my *foot* hurts.>Jag har en sten i skon och ont i foten.
+heart>Your *heart* is on the left side.>Hjärtat sitter på vänster sida.
+body>The *body* needs water.>Kroppen behöver vatten.
+tooth>The child has lost a *tooth*.>Barnet har tappat en tand.
+back>My *back* hurts a lot.>Jag har väldigt ont i ryggen.
+stomach>My *stomach* is empty.>Min mage är tom.
+clothes>I need some new *clothes*.>Jag behöver lite nya kläder.
+shirt>He is wearing a white *shirt*.>Han har på sig en vit skjorta.
+T-shirt>This *T-shirt* is too big.>Den här t-shirten är för stor.
+trousers>These *trousers* are too short.>De här byxorna är för korta.
+skirt>Her *skirt* is blue.>Hennes kjol är blå.
+dress>Anna is wearing a red *dress*.>Anna har på sig en röd klänning.
+shoes>My *shoes* are dirty.>Mina skor är smutsiga.
+jacket>I can't find my *jacket*.>Jag hittar inte min jacka.
+coat>It's cold, take your *coat*.>Det är kallt, ta kappan.
+hat>My grandfather always wears a *hat*.>Min farfar har alltid hatt.
+dog>The *dog* is sleeping in the garden.>Hunden sover i trädgården.
+cat>The *cat* drinks milk.>Katten dricker mjölk.
+horse>She has her own *horse*.>Hon har en egen häst.
+bird>A small *bird* is singing.>En liten fågel sjunger.
+cow>The *cow* is eating grass.>Kon äter gräs.
+pig>The *pig* is pink.>Grisen är rosa.
+animal>What is your favourite *animal*?>Vilket är ditt favoritdjur?
+tree>There is a big *tree* in our garden.>Det står ett stort träd i vår trädgård.
+flower>He gave her a *flower*.>Han gav henne en blomma.
+sun>The *sun* is shining today.>Solen skiner idag.
+moon>The *moon* is very bright tonight.>Månen är väldigt ljus ikväll.
+star>Can you see that bright *star*?>Ser du den där ljusa stjärnan?
+sky>There are no clouds in the *sky*.>Det finns inga moln på himlen.
+rain>I don't like the *rain*.>Jag tycker inte om regnet.
+snow>The children play in the *snow*.>Barnen leker i snön.
+wind>The *wind* is very strong today.>Vinden är väldigt stark idag.
+heat>I can't sleep in this *heat*.>Jag kan inte sova i den här värmen.
+cold>It is *cold* outside.>Det är kallt ute.
+hot>Be careful, the plate is *hot*.>Var försiktig, tallriken är het.
+warm>It is nice and *warm* in here.>Det är skönt och varmt här inne.
+easy>The exam was very *easy*.>Provet var väldigt lätt.
+difficult>Maths is *difficult* for me.>Matte är svårt för mig.
+fast>That is a very *fast* car.>Det där är en väldigt snabb bil.
+slow>My computer is really *slow*.>Min dator är riktigt långsam.
+tall>My brother is very *tall*.>Min bror är väldigt lång.
+short>The film was too *short*.>Filmen var för kort.
+long>It is a *long* way home.>Det är en lång väg hem.
+high>That mountain is very *high*.>Det där berget är väldigt högt.
+low>The price is quite *low*.>Priset är ganska lågt.
+fat>Our cat is a bit *fat*.>Vår katt är lite tjock.
+thin>The ice is very *thin*.>Isen är väldigt tunn.
+strong>You must be *strong* to lift that.>Man måste vara stark för att lyfta det där.
+weak>I feel *weak* and tired.>Jag känner mig svag och trött.
+rich>She wants to be *rich* and famous.>Hon vill bli rik och berömd.
+poor>The family was very *poor*.>Familjen var väldigt fattig.
+expensive>This watch is too *expensive*.>Den här klockan är för dyr.
+cheap>The tickets were very *cheap*.>Biljetterna var väldigt billiga.
+clean>Are your hands *clean*?>Är dina händer rena?
+dirty>The floor is very *dirty*.>Golvet är väldigt smutsigt.
+full>The bus is *full*.>Bussen är full.
+empty>The fridge is *empty*.>Kylskåpet är tomt.
+closed>The museum is *closed* today.>Museet är stängt idag.
+important>This is an *important* question.>Det här är en viktig fråga.
+interesting>History is an *interesting* subject.>Historia är ett intressant ämne.
+boring>The lesson was very *boring*.>Lektionen var väldigt tråkig.
+fun>The party was a lot of *fun*.>Festen var jätterolig.
+kind>It was *kind* of you to help.>Det var snällt av dig att hjälpa till.
+friendly>The people here are very *friendly*.>Folk här är väldigt vänliga.
+clever>My cousin is really *clever*.>Min kusin är riktigt smart.
+beautiful>What a *beautiful* garden!>Vilken vacker trädgård!
+ugly>I think this sofa is *ugly*.>Jag tycker att den här soffan är ful.
+better>Your English is *better* than mine.>Din engelska är bättre än min.
+worse>The weather is *worse* today.>Vädret är sämre idag.
+best>This is the *best* film of the year.>Det här är årets bästa film.
+first>It is my *first* day at school.>Det är min första dag i skolan.
+second>We live on the *second* floor.>Vi bor på andra våningen.
+last>This is the *last* bus.>Det här är den sista bussen.
+near>The hotel is *near* the beach.>Hotellet ligger nära stranden.
+far>Is it *far* to the station?>Är det långt bort till stationen?
+inside>Let's go *inside*, it is raining.>Vi går in, det regnar.
+outside>The children are playing *outside*.>Barnen leker ute.
+up>The cat climbed *up* the tree.>Katten klättrade upp i trädet.
+down>Please sit *down*.>Slå dig ner, tack.
+in front of>There is a car in front of the house.>Det står en bil framför huset.
+behind>The garden is *behind* the house.>Trädgården ligger bakom huset.
+above>The lamp hangs *above* the table.>Lampan hänger ovanför bordet.
+under>The shoes are *under* the bed.>Skorna är under sängen.
+next to>The bank is next to the school.>Banken ligger bredvid skolan.
+between>The shop is *between* the bank and the café.>Affären ligger mellan banken och kaféet.
+until>I'm working *until* six.>Jag jobbar till klockan sex.
+since>I have lived here *since* 2020.>Jag har bott här sedan 2020.
+during>Don't talk *during* the film.>Prata inte under filmen.
+before>Wash your hands *before* dinner.>Tvätta händerna före middagen.
+after>We play football *after* school.>Vi spelar fotboll efter skolan.
+then>First we eat, *then* we go out.>Först äter vi, sedan går vi ut.
+soon>The holidays start *soon*.>Lovet börjar snart.
+late>Sorry I'm *late*.>Förlåt att jag är sen.
+early>I get up *early* every day.>Jag går upp tidigt varje dag.
+morning>I have a shower every *morning*.>Jag duschar varje morgon.
+afternoon>We have maths this *afternoon*.>Vi har matte i eftermiddag.
+evening>We watch TV in the *evening*.>Vi tittar på tv på kvällen.
+good morning>Good morning, did you sleep well?>God morgon, har du sovit gott?
+good night>Good night, sleep well!>God natt, sov gott!
+how are you?>How are you? I'm fine, thanks.>Hur mår du? Jag mår bra, tack.
+nice to meet you>Hi, I'm Tom. Nice to meet you!>Hej, jag heter Tom. Trevligt att träffas!
+you're welcome>Thanks for the help! You're welcome.>Tack för hjälpen! Varsågod.
+I don't know>I don't know where he is.>Jag vet inte var han är.
+I don't understand>Can you repeat that? I don't understand.>Kan du upprepa det? Jag förstår inte.
+how much is it?>I like this bag. How much is it?>Jag gillar den här väskan. Vad kostar den?
+my name is>Hi, my name is Sara.>Hej, jag heter Sara.
+there is>There is a café near the station.>Det finns ett kafé nära stationen.
+of course>Of course you can come with us.>Självklart kan du följa med oss.
+okay>*Okay*, let's go!>Okej, då går vi!
+maybe>*Maybe* it will snow tomorrow.>Det kanske snöar imorgon.
+every>I go to the gym *every* day.>Jag går till gymmet varje dag.
+only>I *only* have five pounds.>Jag har bara fem pund.
+alone>My grandmother lives *alone*.>Min mormor bor ensam.
+almost>We are *almost* there.>Vi är nästan framme.
+quite>The book is *quite* good.>Boken är ganska bra.
+too>This soup is *too* salty.>Den här soppan är för salt.
+so>I'm *so* tired today.>Jag är så trött idag.
+as>He works *as* a teacher.>Han jobbar som lärare.
+if>Call me *if* you need help.>Ring mig om du behöver hjälp.
+that (conj.)>I know *that* you are right.>Jag vet att du har rätt.
+thing>What is that *thing* on the wall?>Vad är det där för sak på väggen?
+problem>Do you have a *problem*?>Har du ett problem?
+idea>That is a great *idea*!>Det där är en jättebra idé!
+question>Can I ask you a *question*?>Får jag ställa en fråga?
+answer (noun)>Do you know the *answer*?>Vet du svaret?
+word>What does this *word* mean?>Vad betyder det här ordet?
+sentence>Write a short *sentence*.>Skriv en kort mening.
+language>Spanish is a beautiful *language*.>Spanska är ett vackert språk.
+English>We speak *English* at work.>Vi pratar engelska på jobbet.
+Swedish>Do you understand *Swedish*?>Förstår du svenska?
+history>We have *history* on Tuesdays.>Vi har historia på tisdagar.
+story>Tell me a *story*!>Berätta en berättelse för mig!
+music>What kind of *music* do you like?>Vilken sorts musik gillar du?
+song>This is my favourite *song*.>Det här är min favoritsång.
+film>Do you want to watch a *film*?>Vill du titta på en film?
+game>This is a fun *game*.>Det här är ett roligt spel.
+sport>What *sport* do you do?>Vilken sport håller du på med?
+football>He plays *football* in the park.>Han spelar fotboll i parken.
+team>Our *team* won yesterday.>Vårt lag vann igår.
+match>The *match* starts at seven.>Matchen börjar klockan sju.
+party>Are you coming to the *party*?>Kommer du på festen?
+birthday>Happy *birthday*!>Grattis på födelsedagen!
+present>I bought a *present* for my mum.>Jag köpte en present till min mamma.
+holiday>We went to Greece on *holiday*.>Vi åkte till Grekland på semester.
+trip>The *trip* takes three hours.>Resan tar tre timmar.
+photo>Can you take a *photo* of us?>Kan du ta ett foto av oss?
+phone>Your *phone* is ringing.>Din telefon ringer.
+mobile phone>I lost my mobile phone on the bus.>Jag tappade bort min mobil på bussen.
+computer>My *computer* is very old.>Min dator är väldigt gammal.
+email>I'll send you an *email*.>Jag skickar ett mejl till dig.
+message>Did you get my *message*?>Fick du mitt meddelande?
+letter>She wrote a long *letter*.>Hon skrev ett långt brev.
+news>Have you heard the *news*?>Har du hört nyheterna?
+newspaper>Grandpa reads the *newspaper* every morning.>Farfar läser tidningen varje morgon.
+television>We don't have a *television*.>Vi har ingen tv.
+key>I have lost my *key*.>Jag har tappat bort min nyckel.
+bag>Her *bag* is very heavy.>Hennes väska är väldigt tung.
+backpack>My *backpack* is full of books.>Min ryggsäck är full av böcker.
+watch>I got a *watch* for my birthday.>Jag fick ett armbandsur i födelsedagspresent.
+glasses>I can't read without my *glasses*.>Jag kan inte läsa utan mina glasögon.
+umbrella>Take an *umbrella*, it is raining.>Ta ett paraply, det regnar.
+number>What is your phone *number*?>Vad är ditt telefonnummer?
+colour>What *colour* is your car?>Vilken färg har din bil?
+shape>The cake has the *shape* of a heart.>Kakan har formen av ett hjärta.
+side>Which *side* do you sleep on?>Vilken sida sover du på?
+part>The best *part* was the end.>Den bästa delen var slutet.
+place>This is a quiet *place*.>Det här är en lugn plats.
+moment>Wait a *moment*, please.>Vänta ett ögonblick, tack.
+beginning>I missed the *beginning* of the film.>Jag missade början av filmen.
+end>The *end* of the book is sad.>Slutet på boken är sorgligt.
+weekend>What are you doing this *weekend*?>Vad ska du göra i helgen?
+half>I ate *half* of the pizza.>Jag åt halva pizzan.
+middle>She is standing in the *middle*.>Hon står i mitten.
+grandfather>My *grandfather* is eighty years old.>Min farfar är åttio år.
+grandmother>My *grandmother* makes the best cakes.>Min mormor bakar de bästa kakorna.
+uncle>My *uncle* lives in Norway.>Min farbror bor i Norge.
+aunt>My *aunt* has three children.>Min moster har tre barn.
+cousin>My *cousin* is the same age as me.>Min kusin är lika gammal som jag.
+boyfriend>Her *boyfriend* is from Spain.>Hennes pojkvän är från Spanien.
+girlfriend>His *girlfriend* is called Lisa.>Hans flickvän heter Lisa.
+husband>Her *husband* works a lot.>Hennes man arbetar mycket.
+wife>His *wife* is a teacher.>Hans fru är lärare.
+baby>The *baby* is asleep.>Bebisen sover.
+guy>Do you know that *guy*?>Känner du den där killen?
+neighbour>Our *neighbour* has two dogs.>Vår granne har två hundar.
+classmate>Emma is my *classmate*.>Emma är min klasskamrat.
+boss>My *boss* is very strict.>Min chef är väldigt sträng.
+doctor>You should see a *doctor*.>Du borde gå till en läkare.
+nurse>The *nurse* is very kind.>Sjuksköterskan är väldigt snäll.
+police>Call the *police*!>Ring polisen!
+waiter>The *waiter* brings the menu.>Servitören kommer med menyn.
+cook (noun)>My dad is a very good *cook*.>Min pappa är en väldigt bra kock.
+lawyer>She wants to become a *lawyer*.>Hon vill bli advokat.
+engineer>My brother is an *engineer*.>Min bror är ingenjör.
+exam>We have an *exam* on Monday.>Vi har ett prov på måndag.
+grade>I got a good *grade* in English.>Jag fick ett bra betyg i engelska.
+homework>Have you done your *homework*?>Har du gjort läxan?
+subject>What is your favourite *subject*?>Vilket är ditt favoritämne?
+maths>We have *maths* every day.>Vi har matte varje dag.
+science>I like *science* and history.>Jag gillar naturvetenskap och historia.
+art>She loves modern *art*.>Hon älskar modern konst.
+university>My sister studies at the *university*.>Min syster läser på universitetet.
+library>I borrow books from the *library*.>Jag lånar böcker på biblioteket.
+board>The teacher writes on the *board*.>Läraren skriver på tavlan.
+exercise>Do the first *exercise* on page ten.>Gör den första övningen på sidan tio.
+example>Can you give me an *example*?>Kan du ge mig ett exempel?
+mistake>I made a big *mistake*.>Jag gjorde ett stort misstag.
+truth>Tell me the *truth*!>Berätta sanningen för mig!
+lie>That is a *lie*!>Det där är en lögn!
+reason>What is the *reason* for the delay?>Vad är anledningen till förseningen?
+be right>You can't always be right.>Man kan inte alltid ha rätt.
+be hungry>The children must be hungry.>Barnen måste vara hungriga.
+be thirsty>You must be thirsty after the run.>Du måste vara törstig efter löprundan.
+be afraid>There is no reason to be afraid.>Det finns ingen anledning att vara rädd.
+be in a hurry>I don't like to be in a hurry.>Jag tycker inte om att ha bråttom.
+have to>I have to clean my room.>Jag måste städa mitt rum.
+must>You *must* wear a helmet.>Du måste ha hjälm.
+should>You *should* drink more water.>Du borde dricka mer vatten.
+hunger>Many people still die of *hunger*.>Många människor dör fortfarande av hunger.
+fear>She has a *fear* of spiders.>Hon har en rädsla för spindlar.
+dream>I had a strange *dream* last night.>Jag hade en konstig dröm i natt.
+health>Sport is good for your *health*.>Sport är bra för hälsan.
+ill>Anna is *ill* and can't come.>Anna är sjuk och kan inte komma.
+sick>I stayed at home because I was *sick*.>Jag stannade hemma för att jag var sjuk.
+pain>I have a *pain* in my back.>Jag har en smärta i ryggen.
+hurt>Does it *hurt* here?>Gör det ont här?
+medicine>Take this *medicine* twice a day.>Ta den här medicinen två gånger om dagen.
+pharmacy>Is there a *pharmacy* near here?>Finns det ett apotek i närheten?
+take care of>I take care of my little brother.>Jag tar hand om min lillebror.
+wash>I have to *wash* my hair.>Jag måste tvätta håret.
+get up>I get up at seven every day.>Jag går upp klockan sju varje dag.
+go to bed>I usually go to bed at ten.>Jag brukar gå och lägga mig klockan tio.
+wake up>I always wake up early.>Jag vaknar alltid tidigt.
+get dressed>Hurry up and get dressed!>Skynda dig och klä på dig!
+sit down>You can sit down here.>Du kan sätta dig här.
+stand up>Please stand up, everybody.>Ställ er upp allihop, tack.
+remove>You can *remove* that photo.>Du kan ta bort det där fotot.
+turn>*Turn* left at the church.>Sväng vänster vid kyrkan.
+cross>Be careful when you *cross* the street.>Var försiktig när du korsar gatan.
+catch>Can you *catch* the ball?>Kan du fånga bollen?
+bring>Can I *bring* a friend to the party?>Får jag ta med en vän på festen?
+send>I'll *send* you the photos tonight.>Jag skickar fotona till dig ikväll.
+receive>Did you *receive* my letter?>Har du tagit emot mitt brev?
+explain>Can you *explain* the rules?>Kan du förklara reglerna?
+teach>Can you *teach* me to swim?>Kan du lära mig att simma?
+count>My son can *count* to twenty.>Min son kan räkna till tjugo.
+tell>Can you *tell* me what happened?>Kan du berätta för mig vad som hände?
+repeat>Could you *repeat* the question?>Kan du upprepa frågan?
+practise>I have to *practise* the piano.>Jag måste öva på pianot.
+try>You must *try* this cake!>Du måste prova den här kakan!
+decide>You have to *decide* now.>Du måste bestämma dig nu.
+choose>You can *choose* a colour.>Du kan välja en färg.
+prefer>I *prefer* tea to coffee.>Jag föredrar te framför kaffe.
+hate>I *hate* getting up early.>Jag hatar att gå upp tidigt.
+love>I *love* my family.>Jag älskar min familj.
+kiss>They *kiss* under the tree.>De kysser varandra under trädet.
+hug>My friends always *hug* me.>Mina vänner kramar mig alltid.
+smile>*Smile* at the camera!>Le mot kameran!
+laugh>You always make me *laugh*.>Du får mig alltid att skratta.
+cry>Sad films make me *cry*.>Sorgliga filmer får mig att gråta.
+shout>Don't *shout*, I can hear you.>Skrik inte, jag hör dig.
+sing>We *sing* in a choir.>Vi sjunger i en kör.
+dance>Do you want to *dance*?>Vill du dansa?
+swim>I can't *swim* very well.>Jag kan inte simma så bra.
+ride>She can *ride* a horse.>Hon kan rida.
+drive>My sister is learning to *drive*.>Min syster lär sig att köra bil.
+draw>The children like to *draw*.>Barnen tycker om att rita.
+paint>We are going to *paint* the walls.>Vi ska måla väggarna.
+touch>Don't *touch* that, it's hot!>Rör inte den där, den är het!
+earn>How much do you *earn*?>Hur mycket tjänar du?
+spend>I *spend* a lot of money on clothes.>Jag spenderar mycket pengar på kläder.
+save>I want to *save* money for a car.>Jag vill spara pengar till en bil.
+cost>How much do these shoes *cost*?>Hur mycket kostar de här skorna?
+rent>We want to *rent* a car.>Vi vill hyra en bil.
+move>We are going to *move* to Malmö.>Vi ska flytta till Malmö.
+visit>I *visit* my grandparents every week.>Jag besöker mina farföräldrar varje vecka.
+invite>I want to *invite* the whole class.>Jag vill bjuda in hela klassen.
+celebrate>We *celebrate* Christmas with my family.>Vi firar jul med min familj.
+share>We can *share* a pizza.>Vi kan dela på en pizza.
+offer>Can I *offer* you a cup of tea?>Får jag erbjuda dig en kopp te?
+order>Are you ready to *order*?>Är ni redo att beställa?
+serve>They *serve* breakfast until ten.>De serverar frukost till klockan tio.
+book (verb)>I'd like to *book* a table for two.>Jag skulle vilja boka ett bord för två.
+miss>I *miss* my old school.>Jag saknar min gamla skola.
+enough>Is there *enough* food for everyone?>Finns det tillräckligt med mat för alla?
+matter>Money doesn't *matter* to me.>Pengar spelar ingen roll för mig.
+worry>Don't *worry*, everything is fine.>Oroa dig inte, allt är bra.
+exist>Dragons don't *exist*.>Drakar finns inte.
+grow>Tomatoes *grow* in our garden.>Det växer tomater i vår trädgård.
+be born>Many babies will be born this year.>Många barn kommer att födas i år.
+die>Flowers *die* without water.>Blommor dör utan vatten.
+kill>Some snakes can *kill* people.>Vissa ormar kan döda människor.
+break>Don't *break* the window!>Ha inte sönder fönstret!
+fix>Dad can *fix* your bike.>Pappa kan laga din cykel.
+build>They want to *build* a new school.>De vill bygga en ny skola.
+create>I want to *create* my own game.>Jag vill skapa ett eget spel.
+produce>They *produce* cheese on the farm.>De producerar ost på gården.
+develop>The company wants to *develop* a new product.>Företaget vill utveckla en ny produkt.
+improve>I want to *improve* my English.>Jag vill förbättra min engelska.
+increase>The prices *increase* every year.>Priserna ökar varje år.
+decrease>We must *decrease* our costs.>Vi måste minska våra kostnader.
+fill>Can you *fill* this bottle with water?>Kan du fylla den här flaskan med vatten?
+keep>You can *keep* the book.>Du kan behålla boken.
+allow>They don't *allow* dogs in the shop.>De tillåter inte hundar i affären.
+forbid>Some schools *forbid* mobile phones.>Vissa skolor förbjuder mobiler.
+used to>We used to live in Lund.>Vi brukade bo i Lund.
+agree>I *agree* with you.>Jag håller med dig.
+disagree>I'm sorry, but I *disagree*.>Jag är ledsen, men jag håller inte med.
+opportunity>This is a great *opportunity* for you.>Det här är en stor möjlighet för dig.
+chance>Give me one more *chance*!>Ge mig en chans till!
+situation>It is a difficult *situation*.>Det är en svår situation.
+society>We live in a modern *society*.>Vi lever i ett modernt samhälle.
+government>The *government* wants to change the law.>Regeringen vill ändra lagen.
+politics>My parents often talk about *politics*.>Mina föräldrar pratar ofta om politik.
+economy>The country has a strong *economy*.>Landet har en stark ekonomi.
+business>My uncle has his own *business*.>Min farbror har ett eget företag.
+customer>The *customer* wants to pay by card.>Kunden vill betala med kort.
+product>This *product* is very popular.>Den här produkten är väldigt populär.
+service>The *service* here is excellent.>Servicen här är utmärkt.
+quality>The shoes are of good *quality*.>Skorna är av bra kvalitet.
+amount>A large *amount* of food is thrown away.>En stor mängd mat slängs.
+information>I need more *information*.>Jag behöver mer information.
+system>The new *system* works well.>Det nya systemet fungerar bra.
+project>We are working on a school *project*.>Vi arbetar med ett skolprojekt.
+plan>We need a better *plan*.>Vi behöver en bättre plan.
+goal>My *goal* is to speak good English.>Mitt mål är att prata bra engelska.
+result>What was the *result* of the match?>Vad blev resultatet av matchen?
+success>The concert was a great *success*.>Konserten var en stor framgång.
+failure>The project was a *failure*.>Projektet var ett misslyckande.
+advantage>It is an *advantage* to speak Spanish.>Det är en fördel att kunna spanska.
+disadvantage>Every plan has a *disadvantage*.>Varje plan har en nackdel.
+development>The *development* of the app takes time.>Utvecklingen av appen tar tid.
+growth>The company has strong *growth*.>Företaget har stark tillväxt.
+environment>We must protect the *environment*.>Vi måste skydda miljön.
+nature>I love being out in *nature*.>Jag älskar att vara ute i naturen.
+earth>The *earth* moves around the sun.>Jorden rör sig runt solen.
+air>The *air* is fresh by the sea.>Luften är frisk vid havet.
+fire>We sat around the *fire*.>Vi satt runt elden.
+energy>Children have a lot of *energy*.>Barn har mycket energi.
+rubbish>Can you take out the *rubbish*?>Kan du gå ut med soporna?
+recycle>We *recycle* glass and paper.>Vi återvinner glas och papper.
+pollution>The *pollution* in the city is terrible.>Föroreningarna i staden är hemska.
+climate>The *climate* is changing.>Klimatet förändras.
+temperature>The *temperature* is below zero.>Temperaturen är under noll.
+storm>The *storm* broke the old tree.>Stormen knäckte det gamla trädet.
+cloud>There isn't a *cloud* in the sky.>Det finns inte ett moln på himlen.
+island>They live on a small *island*.>De bor på en liten ö.
+lake>We swim in the *lake* every summer.>Vi badar i sjön varje sommar.
+forest>We picked berries in the *forest*.>Vi plockade bär i skogen.
+coast>We drove along the *coast*.>Vi körde längs kusten.
+north>Kiruna is in the *north* of Sweden.>Kiruna ligger i norra Sverige.
+south>Malmö is in the *south* of Sweden.>Malmö ligger i södra Sverige.
+east>The sun rises in the *east*.>Solen går upp i öster.
+west>The sun sets in the *west*.>Solen går ner i väster.
+right>Turn *right* after the bridge.>Sväng höger efter bron.
+left>Turn *left* at the corner.>Sväng vänster vid hörnet.
+straight on>Go straight on for two hundred metres.>Gå rakt fram i två hundra meter.
+corner>There is a bakery on the *corner*.>Det finns ett bageri på hörnet.
+square>The market is on the main *square*.>Marknaden är på stora torget.
+bridge>We walked over the *bridge*.>Vi gick över bron.
+building>That *building* is a hundred years old.>Den där byggnaden är hundra år gammal.
+flat>We live in a small *flat*.>Vi bor i en liten lägenhet.
+garden>Mum is working in the *garden*.>Mamma arbetar i trädgården.
+wall>There is a clock on the *wall*.>Det sitter en klocka på väggen.
+floor>The dog sleeps on the *floor*.>Hunden sover på golvet.
+roof>There is a cat on the *roof*.>Det är en katt på taket.
+stairs>Don't run on the *stairs*.>Spring inte i trappan.
+lift>The *lift* is broken again.>Hissen är trasig igen.
+sofa>Dad fell asleep on the *sofa*.>Pappa somnade i soffan.
+wardrobe>Hang your coat in the *wardrobe*.>Häng din kappa i garderoben.
+shelf>Put the book back on the *shelf*.>Ställ tillbaka boken på hyllan.
+lamp>Can you turn off the *lamp*?>Kan du släcka lampan?
+mirror>She looks at herself in the *mirror*.>Hon tittar på sig själv i spegeln.
+fridge>The milk is in the *fridge*.>Mjölken är i kylskåpet.
+oven>The pizza is in the *oven*.>Pizzan är i ugnen.
+plate>Can you pass me a *plate*?>Kan du räcka mig en tallrik?
+glass>I drink a *glass* of milk.>Jag dricker ett glas mjölk.
+cup>Would you like a *cup* of coffee?>Vill du ha en kopp kaffe?
+knife>Be careful with that *knife*.>Var försiktig med den där kniven.
+fork>You eat pasta with a *fork*.>Man äter pasta med gaffel.
+spoon>I need a *spoon* for the soup.>Jag behöver en sked till soppan.
+bottle>I always carry a *bottle* of water.>Jag har alltid med mig en flaska vatten.
+box>The shoes come in a *box*.>Skorna kommer i en låda.
+bill>Can we have the *bill*, please?>Kan vi få notan, tack?
+tip>We left a good *tip*.>Vi lämnade bra med dricks.
+menu>Can I see the *menu*, please?>Kan jag få se menyn, tack?
+dessert>I want ice cream for *dessert*.>Jag vill ha glass till efterrätt.
+sandwich>I made a *sandwich* for lunch.>Jag gjorde en smörgås till lunch.
+butter>I like bread with *butter*.>Jag gillar bröd med smör.
+oil>Fry the onion in *oil*.>Stek löken i olja.
+ice cream>Let's buy an ice cream.>Vi köper en glass.
+chocolate>Dark *chocolate* is my favourite.>Mörk choklad är min favorit.
+cake>She made a *cake* for my birthday.>Hon bakade en tårta till min födelsedag.
+biscuit>Would you like a *biscuit* with your tea?>Vill du ha ett kex till teet?
+grape>The child is eating a *grape*.>Barnet äter en vindruva.
+lemon>I'd like some *lemon* in my water.>Jag skulle vilja ha lite citron i vattnet.
+strawberry>There is a *strawberry* on the cake.>Det är en jordgubbe på tårtan.
+onion>I cry when I cut an *onion*.>Jag gråter när jag skär en lök.
+garlic>This sauce has a lot of *garlic*.>Den här såsen har mycket vitlök i sig.
+carrot>The rabbit is eating a *carrot*.>Kaninen äter en morot.
+pepper>Salt and *pepper* are on the table.>Salt och peppar står på bordet.
+hungry>I'm so *hungry*!>Jag är så hungrig!
+tasty>This soup is really *tasty*.>Den här soppan är riktigt god.
+sweet>The strawberries are very *sweet*.>Jordgubbarna är väldigt söta.
+salty>These crisps are too *salty*.>De här chipsen är för salta.
+spicy>Indian food is often *spicy*.>Indisk mat är ofta stark.
+fresh>The bread is still *fresh*.>Brödet är fortfarande färskt.
+couple>They are a very nice *couple*.>De är ett väldigt trevligt par.
+friendship>Our *friendship* is important to me.>Vår vänskap är viktig för mig.
+relationship>They have a good *relationship*.>De har en bra relation.
+wedding>The *wedding* is in June.>Bröllopet är i juni.
+life>*Life* is full of surprises.>Livet är fullt av överraskningar.
+death>Many people are afraid of *death*.>Många är rädda för döden.
+childhood>I had a happy *childhood*.>Jag hade en lycklig barndom.
+age>At what *age* did you start school?>Vid vilken ålder började du skolan?
+adult>Every child must come with an *adult*.>Varje barn måste komma med en vuxen.
+feeling>I have a good *feeling* about this.>Jag har en bra känsla för det här.
+joy>The children shouted with *joy*.>Barnen skrek av glädje.
+angry>Why are you *angry* with me?>Varför är du arg på mig?
+pleased>The teacher was *pleased* with us.>Läraren var nöjd med oss.
+nervous>I'm always *nervous* before an exam.>Jag är alltid nervös före ett prov.
+calm>Stay *calm* and listen to me.>Håll dig lugn och lyssna på mig.
+worried>I'm *worried* about my cat.>Jag är orolig för min katt.
+surprised>We were *surprised* by the news.>Vi blev förvånade över nyheten.
+proud>Your parents are *proud* of you.>Dina föräldrar är stolta över dig.
+sure>Are you *sure* about that?>Är du säker på det?
+safe>This is a *safe* place.>Det här är en trygg plats.
+dangerous>It is *dangerous* to swim here.>Det är farligt att bada här.
+possible>Is it *possible* to pay by card?>Är det möjligt att betala med kort?
+impossible>Nothing is *impossible*.>Ingenting är omöjligt.
+necessary>It is *necessary* to have a passport.>Det är nödvändigt att ha pass.
+normal>It was a *normal* day at work.>Det var en normal dag på jobbet.
+special>Today is a *special* day.>Idag är en speciell dag.
+different>Your brother and you are very *different*.>Du och din bror är väldigt olika.
+similar>Our jackets are very *similar*.>Våra jackor är väldigt lika varandra.
+own>I have my *own* room.>Jag har ett eget rum.
+free>Are you *free* on Saturday?>Är du ledig på lördag?
+busy>I'm *busy* right now.>Jag är upptagen just nu.
+ready>Are you *ready* to go?>Är du redo att gå?
+correct>Your answer is *correct*.>Ditt svar är rätt.
+wrong>I got on the *wrong* bus.>Jag klev på fel buss.
+true>Is it *true* that you are moving?>Är det sant att du ska flytta?
+false>The story was *false*.>Historien var falsk.
+public>The park is open to the *public*.>Parken är öppen för allmänheten.
+private>This is a *private* beach.>Det här är en privat strand.
+modern>They live in a *modern* house.>De bor i ett modernt hus.
+ancient>We saw an *ancient* temple in Greece.>Vi såg ett forntida tempel i Grekland.
+famous>She is a *famous* singer.>Hon är en berömd sångerska.
+popular>Football is a *popular* sport.>Fotboll är en populär sport.
+comfortable>These shoes are very *comfortable*.>De här skorna är väldigt bekväma.
+traditional>We eat *traditional* food at Christmas.>Vi äter traditionell mat på julen.
+main>The *main* entrance is over there.>Huvudingången är där borta.
+general>In *general*, people are friendly here.>I allmänhet är folk vänliga här.
+real>Is that a *real* diamond?>Är det där en äkta diamant?
+next>The *next* train leaves at nine.>Nästa tåg går klockan nio.
+past>You can't change the *past*.>Man kan inte ändra det förflutna.
+future>Nobody knows the *future*.>Ingen känner till framtiden.
+century>We live in the 21st *century*.>Vi lever i det tjugoförsta århundradet.
+date>What is the *date* today?>Vad är det för datum idag?
+appointment>I have an *appointment* with the dentist.>Jag har en tid hos tandläkaren.
+meeting>The *meeting* starts at nine.>Mötet börjar klockan nio.
+timetable>Our *timetable* is on the wall.>Vårt schema sitter på väggen.
+midday>It is very hot at *midday*.>Det är väldigt varmt mitt på dagen.
+midnight>The party ended at *midnight*.>Festen slutade vid midnatt.
+suddenly>*Suddenly* it started to rain.>Plötsligt började det regna.
+again>Can you say that *again*?>Kan du säga det igen?
+together>We always eat lunch *together*.>Vi äter alltid lunch tillsammans.
+besides>*Besides*, it is too expensive.>Dessutom är det för dyrt.
+however>*However*, there is one problem.>Det finns dock ett problem.
+therefore>He is ill and *therefore* at home.>Han är sjuk och därför hemma.
+for example>I like fruit, for example apples.>Jag gillar frukt, till exempel äpplen.
+although>We went out *although* it was raining.>Vi gick ut även om det regnade.
+while>I read *while* you cook.>Jag läser medan du lagar mat.
+according to>According to my teacher, it is easy.>Enligt min lärare är det lätt.
+against>We are playing *against* a good team.>Vi spelar mot ett bra lag.
+towards>The dog ran *towards* me.>Hunden sprang mot mig.
+about>The book is *about* a young girl.>Boken handlar om en ung flicka.
+around>We walked *around* the lake.>Vi gick runt sjön.
+often>I *often* go to the cinema.>Jag går ofta på bio.
+usually>I *usually* have tea for breakfast.>Jag dricker vanligtvis te till frukost.
+really>I *really* like your new jacket.>Jag gillar verkligen din nya jacka.
+probably>It will *probably* rain tomorrow.>Det kommer förmodligen att regna imorgon.
+exactly>That is *exactly* what I mean.>Det är exakt vad jag menar.
+especially>I love fruit, *especially* bananas.>Jag älskar frukt, särskilt bananer.
+finally>We *finally* found the hotel.>Vi hittade till slut hotellet.
+quickly>He ate his food very *quickly*.>Han åt sin mat väldigt snabbt.
+slowly>Can you speak more *slowly*?>Kan du prata långsammare?
+none>*None* of my friends can come.>Ingen av mina vänner kan komma.
+any>Do you have *any* questions?>Har du några frågor?
+several>I have called him *several* times.>Jag har ringt honom flera gånger.
+both>*Both* my parents work.>Båda mina föräldrar jobbar.
+million>Over a *million* people live here.>Över en miljon människor bor här.
+thirty>There are *thirty* days in June.>Det är trettio dagar i juni.
+forty>My father is *forty* years old.>Min pappa är fyrtio år.
+fifty>The shirt costs *fifty* pounds.>Skjortan kostar femtio pund.
+sixty>An hour has *sixty* minutes.>En timme har sextio minuter.
+seventy>My grandmother is *seventy* today.>Min mormor fyller sjuttio idag.
+eighty>We drove *eighty* kilometres.>Vi körde åttio kilometer.
+ninety>A football match lasts *ninety* minutes.>En fotbollsmatch varar i nittio minuter.
+thirteen>My brother is *thirteen* years old.>Min bror är tretton år.
+fourteen>Two weeks is *fourteen* days.>Två veckor är fjorton dagar.
+fifteen>The train leaves in *fifteen* minutes.>Tåget går om femton minuter.
+sixteen>My sister is *sixteen* today.>Min syster fyller sexton idag.
+seventeen>The book costs *seventeen* pounds.>Boken kostar sjutton pund.
+eighteen>You can vote when you are *eighteen*.>Man får rösta när man är arton.
+nineteen>There are *nineteen* students here.>Det är nitton elever här.
+zero>It is *zero* degrees outside.>Det är noll grader ute.
+third>This is my *third* cup of coffee.>Det här är min tredje kopp kaffe.
+fourth>We live on the *fourth* floor.>Vi bor på fjärde våningen.
+quarter>It is a *quarter* past two.>Klockan är kvart över två.
+kilo>I'd like a *kilo* of oranges.>Jag skulle vilja ha ett kilo apelsiner.
+metre>The table is one *metre* long.>Bordet är en meter långt.
+litre>Can you buy a *litre* of milk?>Kan du köpa en liter mjölk?
+coin>I found a *coin* on the street.>Jag hittade ett mynt på gatan.
+card>I pay for the food by *card*.>Jag betalar maten med kort.
+cash>They only take *cash* here.>De tar bara kontanter här.
+cashier>The *cashier* gave me the wrong change.>Kassören gav mig fel växel.
+receipt>Would you like a *receipt*?>Vill du ha kvittot?
+tax>We pay *tax* on our salary.>Vi betalar skatt på vår lön.
+salary>My *salary* is quite low.>Min lön är ganska låg.
+contract>I signed the *contract* yesterday.>Jag skrev på kontraktet igår.
+interview>I have a job *interview* tomorrow.>Jag har en jobbintervju imorgon.
+experience>She has a lot of *experience*.>Hon har mycket erfarenhet.
+knowledge>He has a good *knowledge* of history.>Han har god kunskap om historia.
+skill>Reading is an important *skill*.>Att läsa är en viktig färdighet.
+career>She wants a *career* in music.>Hon vill ha en karriär inom musik.
+opinion>What is your *opinion*?>Vad är din åsikt?
+I think that>I think that you should call her.>Jag tycker att du borde ringa henne.
+argument>That is a good *argument*.>Det där är ett bra argument.
+conclusion>What is your *conclusion*?>Vad är din slutsats?
+cause>Nobody knows the *cause* of the fire.>Ingen vet orsaken till branden.
+consequence>Every choice has a *consequence*.>Varje val har en följd.
+solution>We have to find a *solution*.>Vi måste hitta en lösning.
+law>You must follow the *law*.>Man måste följa lagen.
+right (noun)>You have the *right* to say no.>Du har rätt att säga nej.
+duty>It is my *duty* to help you.>Det är min plikt att hjälpa dig.
+freedom>*Freedom* is important to everyone.>Frihet är viktigt för alla.
+equality>She fights for *equality*.>Hon kämpar för jämlikhet.
+peace>We all want *peace*.>Vi vill alla ha fred.
+war>Nobody wants a new *war*.>Ingen vill ha ett nytt krig.
+culture>I'm interested in Spanish *culture*.>Jag är intresserad av spansk kultur.
+custom>It is an old *custom* in our village.>Det är en gammal sed i vår by.
+tradition>It is a *tradition* in my family.>Det är en tradition i min familj.
+religion>We learn about *religion* at school.>Vi lär oss om religion i skolan.
+foreign>I want to learn a *foreign* language.>Jag vill lära mig ett utländskt språk.
+foreigner>I felt like a *foreigner* at first.>Jag kände mig som en utlänning i början.
+tourist>The *tourist* asks for the way.>Turisten frågar efter vägen.
+passport>Don't forget your *passport*!>Glöm inte ditt pass!
+suitcase>My *suitcase* is very heavy.>Min resväska är väldigt tung.
+border>We crossed the *border* at night.>Vi passerade gränsen på natten.
+accommodation>We are looking for cheap *accommodation*.>Vi letar efter ett billigt boende.
+landscape>The *landscape* here is beautiful.>Landskapet här är vackert.
+museum>The *museum* is free on Sundays.>Museet är gratis på söndagar.
+theatre>We are going to the *theatre* tonight.>Vi ska gå på teater ikväll.
+cinema>Let's go to the *cinema*!>Vi går på bio!
+concert>The *concert* starts at eight.>Konserten börjar klockan åtta.
+exhibition>There is an *exhibition* at the museum.>Det är en utställning på museet.
+entrance>Let's meet at the *entrance*.>Vi ses vid ingången.
+exit>Where is the *exit*?>Var är utgången?
+arrival>The *arrival* time is six o'clock.>Ankomsttiden är klockan sex.
+departure>Our *departure* is at nine.>Vår avgång är klockan nio.
+delay>There is a *delay* of one hour.>Det är en försening på en timme.
+flight>The *flight* takes three hours.>Flyget tar tre timmar.
+seat>Is this *seat* free?>Är den här platsen ledig?
+platform>The train leaves from *platform* two.>Tåget går från perrong två.
+map>Do you have a *map* of the city?>Har du en karta över staden?
+address>What is your *address*?>Vad är din adress?
+direction>We are going in the wrong *direction*.>Vi går åt fel riktning.
+way>Can you show me the *way*?>Kan du visa mig vägen?
+road>This *road* goes to the beach.>Den här vägen går till stranden.
+traffic>There is a lot of *traffic* today.>Det är mycket trafik idag.
+accident>There was an *accident* on the road.>Det var en olycka på vägen.
+danger>The animals are in *danger*.>Djuren är i fara.
+emergency>Call this number in an *emergency*.>Ring det här numret i en nödsituation.
+smell>What is that *smell*?>Vad är det för lukt?
+taste>I like the *taste* of coffee.>Jag gillar smaken av kaffe.
+noise>What is that *noise*?>Vad är det för oljud?
+silence>I love the *silence* in the forest.>Jag älskar tystnaden i skogen.
+voice>She has a beautiful *voice*.>Hon har en vacker röst.
+light>Turn on the *light*, please.>Tänd ljuset, tack.
+shadow>The tree has a long *shadow*.>Trädet har en lång skugga.
+stone>He threw a *stone* into the water.>Han kastade en sten i vattnet.
+wood>The chair is made of *wood*.>Stolen är gjord av trä.
+metal>The box is made of *metal*.>Lådan är gjord av metall.
+plastic>We use too much *plastic*.>Vi använder för mycket plast.
+cotton>The shirt is made of *cotton*.>Skjortan är gjord av bomull.
+gold>This ring is made of *gold*.>Den här ringen är gjord av guld.
+silver>Our team won a *silver* medal.>Vårt lag vann en silvermedalj.
+leather>He has a black *leather* jacket.>Han har en svart läderjacka.
+across>We walked *across* the street.>Vi gick tvärs över gatan.
+actually>I *actually* like maths.>Jag gillar faktiskt matte.
+add>*Add* some salt to the soup.>Lägg till lite salt i soppan.
+area>This is a quiet *area*.>Det här är ett lugnt område.
+attention>Can I have your *attention*, please?>Kan jag få er uppmärksamhet, tack?
+available>The room is *available* from Monday.>Rummet är tillgängligt från måndag.
+avoid>I try to *avoid* sugar.>Jag försöker undvika socker.
+aware>Are you *aware* of the problem?>Är du medveten om problemet?
+become>She wants to *become* a teacher.>Hon vill bli lärare.
+behaviour>His *behaviour* is strange.>Hans beteende är konstigt.
+belong>These books *belong* to me.>De här böckerna tillhör mig.
+benefit>What is the *benefit* of this plan?>Vad är nyttan med den här planen?
+borrow>Can I *borrow* your pen?>Kan jag få låna din penna?
+lend>Can you *lend* me ten pounds?>Kan du låna ut tio pund till mig?
+brave>You are very *brave*.>Du är väldigt modig.
+careful>Be *careful* on the ice.>Var försiktig på isen.
+certain>I'm not *certain* about the date.>Jag är inte säker på datumet.
+cheerful>She is always *cheerful* in the morning.>Hon är alltid glad på morgonen.
+community>It is a small *community*.>Det är en liten gemenskap.
+compare>You can't *compare* them.>Man kan inte jämföra dem.
+complain>Guests rarely *complain* about the food.>Gästerna klagar sällan på maten.
+condition>The car is in good *condition*.>Bilen är i bra skick.
+continue>We *continue* after lunch.>Vi fortsätter efter lunch.
+control>You must *control* your dog.>Du måste ha kontroll på din hund.
+conversation>We had a long *conversation*.>Vi hade ett långt samtal.
+crowded>The bus is always *crowded* in the morning.>Det är alltid trångt på bussen på morgonen.
+damage>The storm caused a lot of *damage*.>Stormen orsakade stor skada.
+deal with>How do you deal with stress?>Hur hanterar du stress?
+depend>The answers *depend* on the question.>Svaren beror på frågan.
+describe>Can you *describe* the man?>Kan du beskriva mannen?
+difference>What is the *difference* between them?>Vad är skillnaden mellan dem?
+discover>I want to *discover* new places.>Jag vill upptäcka nya platser.
+discuss>We have to *discuss* the plan.>Vi måste diskutera planen.
+effect>The medicine has no *effect*.>Medicinen har ingen effekt.
+effort>It takes a lot of *effort*.>Det kräver mycket ansträngning.
+else>Do you want anything *else*?>Vill du ha något annat?
+encourage>My parents always *encourage* me.>Mina föräldrar uppmuntrar mig alltid.
+enjoy>I hope you *enjoy* the film.>Jag hoppas att du gillar filmen.
+event>The *event* starts at noon.>Evenemanget börjar klockan tolv.
+everyone>*Everyone* is here now.>Alla är här nu.
+everything>*Everything* is ready for the party.>Allt är klart för festen.
+everywhere>I have looked *everywhere*.>Jag har letat överallt.
+expect>I *expect* a lot from this trip.>Jag förväntar mig mycket av den här resan.
+fail>I don't want to *fail* the exam.>Jag vill inte misslyckas på provet.
+fair>That is not *fair*!>Det är inte rättvist!
+fit>These shoes don't *fit* me.>De här skorna passar mig inte.
+focus>I need to *focus* on my studies.>Jag behöver fokusera på mina studier.
+gain>You can *gain* a lot of experience here.>Man kan få mycket erfarenhet här.
+guess>Can you *guess* my age?>Kan du gissa min ålder?
+hard>The bed is too *hard*.>Sängen är för hård.
+honest>Be *honest* with me.>Var ärlig mot mig.
+imagine>I can't *imagine* life without music.>Jag kan inte föreställa mig ett liv utan musik.
+include>Does the price *include* breakfast?>Inkluderar priset frukost?
+instead>We can walk *instead*.>Vi kan gå i stället.
+join>Do you want to *join* our team?>Vill du gå med i vårt lag?
+journey>It was a long *journey*.>Det var en lång resa.
+lack>There is a *lack* of water here.>Det råder brist på vatten här.
+likely>It is *likely* to rain tonight.>Det är troligt att det regnar ikväll.
+manage>I can *manage* it alone.>Jag klarar av det ensam.
+mean>What does that sign *mean*?>Vad betyder den där skylten?
+measure>Can you *measure* the table?>Kan du mäta bordet?
+mention>Did he *mention* my name?>Nämnde han mitt namn?
+mind>Do you *mind* if I sit here?>Har du något emot att jag sitter här?
+notice>Did you *notice* the new sign?>Märkte du den nya skylten?
+obvious>The answer is *obvious*.>Svaret är uppenbart.
+own (verb)>They *own* a big house.>De äger ett stort hus.
+patient>You have to be *patient* with children.>Man måste vara tålmodig med barn.
+perhaps>*Perhaps* we can meet later.>Vi kanske kan träffas senare.
+prepare>We have to *prepare* for the exam.>Vi måste förbereda oss för provet.
+pretend>The children *pretend* to be asleep.>Barnen låtsas att de sover.
+prevent>We must *prevent* accidents.>Vi måste förhindra olyckor.
+promise>I *promise* to call you.>Jag lovar att ringa dig.
+protect>We must *protect* the animals.>Vi måste skydda djuren.
+provide>They *provide* food and water.>De tillhandahåller mat och vatten.
+quiet>Please be *quiet* in here.>Var tyst här inne, tack.
+realise>I didn't *realise* it was so late.>Jag insåg inte att det var så sent.
+recommend>Can you *recommend* a good book?>Kan du rekommendera en bra bok?
+reduce>We must *reduce* our waste.>Vi måste minska vårt avfall.
+refuse>I *refuse* to pay so much.>Jag vägrar att betala så mycket.
+relax>I *relax* with a good book.>Jag slappnar av med en bra bok.
+rely on>You can rely on me.>Du kan lita på mig.
+replace>We have to *replace* the old lamp.>Vi måste ersätta den gamla lampan.
+require>Some jobs *require* a lot of experience.>Vissa jobb kräver mycket erfarenhet.
+research>They do *research* on cancer.>De bedriver forskning om cancer.
+rest>You need to *rest* now.>Du behöver vila nu.
+rule>It is an important *rule*.>Det är en viktig regel.
+search>You can *search* for it online.>Du kan söka efter det på nätet.
+shy>My little brother is very *shy*.>Min lillebror är väldigt blyg.
+solve>Can you *solve* this problem?>Kan du lösa det här problemet?
+suggest>I *suggest* that we take a taxi.>Jag föreslår att vi tar en taxi.
+support>My friends always *support* me.>Mina vänner stöttar mig alltid.
+suppose>I *suppose* you are right.>Jag antar att du har rätt.
+surprise>What a nice *surprise*!>Vilken trevlig överraskning!
+wonder>I *wonder* where he is.>Jag undrar var han är.
+worth>The painting is *worth* a lot of money.>Tavlan är värd mycket pengar.

@@ -1,0 +1,1000 @@
+ciao>*Ciao*, mi chiamo Anna!>Hej, jag heter Anna!
+buongiorno>*Buongiorno*, come sta?>God morgon, hur mår ni?
+arrivederci>*Arrivederci* e buon viaggio!>Hej då och trevlig resa!
+sì>*Sì*, abbiamo un cane.>Ja, vi har en hund.
+no>*No*, non mangio carne.>Nej, jag äter inte kött.
+grazie>*Grazie* per il tuo aiuto!>Tack för din hjälp!
+per favore>Chiudi la porta, per favore.>Stäng dörren, snälla.
+scusa>*Scusa*, sono in ritardo.>Förlåt, jag är sen.
+io>*Io* vengo dalla Svezia.>Jag kommer från Sverige.
+tu>*Tu* parli italiano?>Pratar du italienska?
+lui>*Lui* gioca a calcio.>Han spelar fotboll.
+lei>*Lei* è la mia migliore amica.>Hon är min bästa vän.
+noi>*Noi* abbiamo un nuovo professore.>Vi har en ny lärare.
+voi>*Voi* abitate a Roma?>Bor ni i Rom?
+loro>*Loro* hanno due figli.>De har två barn.
+essere>Voglio solo *essere* felice.>Jag vill bara vara lycklig.
+avere>*Abbiamo* un grande giardino.>Vi har en stor trädgård.
+fare>Che cosa *fai* stasera?>Vad gör du ikväll?
+andare>*Vado* a scuola in autobus.>Jag åker buss till skolan.
+potere>*Puoi* aprire la finestra?>Kan du öppna fönstret?
+volere>*Voglio* una bicicletta nuova.>Jag vill ha en ny cykel.
+dovere>*Devo* fare i compiti.>Jag måste göra läxorna.
+dire>Mia madre *dice* sempre la verità.>Min mamma säger alltid sanningen.
+vedere>Non *vedo* la lavagna.>Jag ser inte tavlan.
+dare>Il professore ci *dà* un libro.>Läraren ger oss en bok.
+sapere>Non *so* la risposta.>Jag vet inte svaret.
+venire>I miei amici *vengono* a casa mia.>Mina vänner kommer hem till mig.
+parlare>*Parlo* un po' di italiano.>Jag pratar lite italienska.
+mangiare>La domenica *mangiamo* il pollo.>På söndagar äter vi kyckling.
+bere>Mio padre *beve* il caffè la mattina.>Min pappa dricker kaffe på morgonen.
+abitare>I miei nonni *abitano* in un paese.>Mina morföräldrar bor i en by.
+vivere>Loro *vivono* vicino al mare.>De lever nära havet.
+chiamarsi>Il mio cane si *chiama* Max.>Min hund heter Max.
+e>Ho un fratello *e* una sorella.>Jag har en bror och en syster.
+o>Vuoi tè *o* caffè?>Vill du ha te eller kaffe?
+ma>È caro, *ma* molto buono.>Det är dyrt men väldigt gott.
+perché>*Perché* sei triste?>Varför är du ledsen?
+che cosa>Che cosa vuoi mangiare?>Vad vill du äta?
+chi>*Chi* è quella ragazza?>Vem är den där tjejen?
+dove>*Dove* è la stazione?>Var ligger stationen?
+quando>*Quando* comincia il film?>När börjar filmen?
+come>*Come* sta tua madre?>Hur mår din mamma?
+quanto>*Quanto* costa questa maglietta?>Hur mycket kostar den här t-shirten?
+quale>*Quale* colore preferisci?>Vilken färg föredrar du?
+di>Sono *di* Stoccolma.>Jag är från Stockholm.
+in>Abitiamo *in* Svezia.>Vi bor i Sverige.
+su>C'è un gatto *su* quella sedia.>Det är en katt på den där stolen.
+a>Andiamo *a* Roma in treno.>Vi åker till Rom med tåg.
+con>Abito *con* i miei genitori.>Jag bor med mina föräldrar.
+senza>Bevo il caffè *senza* zucchero.>Jag dricker kaffet utan socker.
+per>Questo regalo è *per* te.>Den här presenten är för dig.
+da>Il treno arriva *da* Milano.>Tåget kommer från Milano.
+molto>L'esame è *molto* difficile.>Provet är mycket svårt.
+più>Vorrei *più* pane.>Jag skulle vilja ha mer bröd.
+meno>Oggi ho *meno* compiti.>Idag har jag mindre läxor.
+bene>Mia nonna cucina molto *bene*.>Min mormor lagar mat väldigt bra.
+male>Canto molto *male*.>Jag sjunger väldigt dåligt.
+anche>*Anche* mio fratello studia italiano.>Min bror läser också italienska.
+qui>Il mio migliore amico abita *qui*.>Min bästa vän bor här.
+lì>La mia macchina è *lì*.>Min bil står där.
+adesso>Devo andare *adesso*.>Jag måste gå nu.
+oggi>*Oggi* non c'è scuola.>Idag är det ingen skola.
+domani>*Domani* partiamo per Napoli.>Imorgon åker vi till Neapel.
+ieri>*Ieri* faceva molto freddo.>Igår var det väldigt kallt.
+sempre>È *sempre* in ritardo.>Han är alltid sen.
+mai>Non bevo *mai* il latte.>Jag dricker aldrig mjölk.
+a volte>A volte vado a scuola a piedi.>Ibland går jag till skolan.
+già>Ho *già* mangiato.>Jag har redan ätit.
+ancora>Piove *ancora*.>Det regnar fortfarande.
+uno>Quanti libri hai? *Uno*.>Hur många böcker har du? En.
+due>Ho *due* fratelli.>Jag har två bröder.
+tre>Mia sorella ha *tre* anni.>Min syster är tre år.
+quattro>Un cavallo ha *quattro* gambe.>En häst har fyra ben.
+cinque>L'autobus arriva tra *cinque* minuti.>Bussen kommer om fem minuter.
+sei>Mi alzo alle *sei*.>Jag går upp klockan sex.
+sette>Una settimana ha *sette* giorni.>En vecka har sju dagar.
+otto>La scuola comincia alle *otto*.>Skolan börjar klockan åtta.
+nove>Il negozio apre alle *nove*.>Affären öppnar klockan nio.
+dieci>Ho *dieci* euro.>Jag har tio euro.
+undici>Ci sono *undici* giocatori in squadra.>Det är elva spelare i laget.
+dodici>Un anno ha *dodici* mesi.>Ett år har tolv månader.
+venti>Il biglietto costa *venti* euro.>Biljetten kostar tjugo euro.
+cento>Il libro ha *cento* pagine.>Boken har hundra sidor.
+mille>Il computer costa *mille* euro.>Datorn kostar tusen euro.
+casa>La loro *casa* è gialla.>Deras hus är gult.
+acqua>Vorrei un bicchiere d'*acqua*.>Jag skulle vilja ha ett glas vatten.
+cibo>Il *cibo* qui è molto buono.>Maten här är väldigt god.
+giorno>Oggi è un bel *giorno*.>Idag är en fin dag.
+notte>La *notte* era molto fredda.>Natten var väldigt kall.
+tempo>Oggi non ho *tempo*.>Idag har jag inte tid.
+anno>Buon *anno*!>Gott nytt år!
+mese>Il mio compleanno è il *mese* prossimo.>Min födelsedag är nästa månad.
+settimana>La *settimana* prossima sono in vacanza.>Nästa vecka har jag semester.
+ora>Il film dura un'*ora*.>Filmen är en timme lång.
+minuto>Aspetta un *minuto*, per favore.>Vänta en minut, tack.
+uomo>Quell'*uomo* è mio zio.>Den där mannen är min farbror.
+donna>Quella *donna* lavora in banca.>Den där kvinnan arbetar på banken.
+bambino>Il *bambino* gioca in giardino.>Barnet leker i trädgården.
+ragazzo>Il *ragazzo* cerca le sue scarpe.>Pojken letar efter sina skor.
+ragazza>La *ragazza* ha un piccolo cane.>Flickan har en liten hund.
+amico>Il mio *amico* abita a Torino.>Min vän bor i Turin.
+famiglia>La mia *famiglia* è molto grande.>Min familj är väldigt stor.
+padre>Mio *padre* lavora molto.>Min pappa arbetar mycket.
+madre>Mia *madre* è finlandese.>Min mamma är finländsk.
+fratello>Mio *fratello* è più alto di me.>Min bror är längre än jag.
+sorella>Hai una *sorella*?>Har du en syster?
+figlio>Il loro *figlio* va già a scuola.>Deras son går redan i skolan.
+figlia>Mia *figlia* ha cinque anni.>Min dotter är fem år.
+nome>Qual è il tuo *nome*?>Vad är ditt namn?
+persona>È una *persona* molto gentile.>Det är en väldigt snäll person.
+gente>C'è molta *gente* in spiaggia.>Det är mycket folk på stranden.
+grande>Roma è una città molto *grande*.>Rom är en väldigt stor stad.
+piccolo>Abbiamo un *piccolo* giardino.>Vi har en liten trädgård.
+nuovo>È *nuovo* il tuo cellulare?>Är din mobil ny?
+vecchio>La mia macchina è *vecchia*.>Min bil är gammal.
+giovane>Il nostro professore è ancora *giovane*.>Vår lärare är fortfarande ung.
+bello>Il mare oggi è molto *bello*.>Havet är väldigt vackert idag.
+felice>Con te sono *felice*.>Med dig är jag lycklig.
+contento>Sono *contento* di vederti.>Jag är glad att se dig.
+triste>Perché lei è così *triste*?>Varför är hon så ledsen?
+stanco>Il lunedì sono sempre *stanco*.>På måndagar är jag alltid trött.
+tanto>Ho *tanto* lavoro oggi.>Jag har mycket jobb idag.
+poco>Dormo molto *poco*.>Jag sover väldigt lite.
+tutto>Va *tutto* bene?>Är allt bra?
+niente>Non c'è *niente* nel frigorifero.>Det finns ingenting i kylskåpet.
+qualcosa>Vuoi bere *qualcosa*?>Vill du ha något att dricka?
+qualcuno>C'è *qualcuno* alla porta.>Det är någon vid dörren.
+nessuno>*Nessuno* conosce la risposta.>Ingen vet svaret.
+altro>Cerco un *altro* libro.>Jag letar efter en annan bok.
+stesso>Abitiamo nello *stesso* paese.>Vi bor i samma by.
+questo>*Questo* film è molto interessante.>Den här filmen är väldigt intressant.
+quello>*Quello* zaino è mio.>Den där ryggsäcken är min.
+mio>Il *mio* gatto dorme sul divano.>Min katt sover i soffan.
+tuo>Dov'è il *tuo* zaino?>Var är din ryggsäck?
+suo>Il *suo* cane è molto simpatico.>Hennes hund är väldigt trevlig.
+nostro>Il *nostro* professore è molto gentile.>Vår lärare är väldigt snäll.
+lavorare>I miei genitori *lavorano* molto.>Mina föräldrar arbetar mycket.
+studiare>Mia sorella *studia* a Bologna.>Min syster studerar i Bologna.
+imparare>Voglio *imparare* a nuotare.>Jag vill lära mig att simma.
+capire>Non *capisco* questa parola.>Jag förstår inte det här ordet.
+scrivere>Anna *scrive* una lunga lettera.>Anna skriver ett långt brev.
+leggere>*Leggo* un libro ogni settimana.>Jag läser en bok varje vecka.
+ascoltare>*Ascoltiamo* la musica in macchina.>Vi lyssnar på musik i bilen.
+guardare>I bambini *guardano* la televisione.>Barnen tittar på tv.
+cercare>*Cerco* le mie chiavi.>Jag letar efter mina nycklar.
+trovare>Non *trovo* il mio cellulare.>Jag hittar inte min mobil.
+comprare>Dobbiamo *comprare* il latte.>Vi måste köpa mjölk.
+pagare>Posso *pagare* con la carta?>Kan jag betala med kort?
+aprire>Puoi *aprire* la porta?>Kan du öppna dörren?
+chiudere>Il negozio *chiude* alle otto.>Affären stänger klockan åtta.
+cominciare>La lezione *comincia* alle dieci.>Lektionen börjar klockan tio.
+finire>Devo *finire* i compiti.>Jag måste bli klar med läxorna.
+arrivare>Il treno *arriva* a mezzogiorno.>Tåget kommer fram klockan tolv.
+partire>*Partiamo* per le vacanze domani.>Vi åker på semester imorgon.
+entrare>Il gatto *entra* dalla finestra.>Katten går in genom fönstret.
+uscire>Stasera voglio *uscire* con gli amici.>Ikväll vill jag gå ut med vännerna.
+tornare>Mio padre *torna* a casa alle sei.>Min pappa kommer hem klockan sex.
+aspettare>*Aspettiamo* l'autobus.>Vi väntar på bussen.
+sperare>*Speriamo* di vincere la partita.>Vi hoppas vinna matchen.
+aiutare>Voglio *aiutare* mia madre.>Jag vill hjälpa min mamma.
+pensare>*Penso* spesso a te.>Jag tänker ofta på dig.
+credere>Non ti *credo*.>Jag tror dig inte.
+conoscere>*Conosci* mio fratello?>Känner du min bror?
+portare>Puoi *portare* la mia borsa?>Kan du bära min väska?
+mettere>*Metto* la lampada sul tavolo.>Jag sätter lampan på bordet.
+dormire>Il neonato *dorme* nel suo letto.>Bebisen sover i sin säng.
+giocare>Il sabato *giochiamo* a calcio.>På lördagar spelar vi fotboll.
+correre>Il cane *corre* sulla spiaggia.>Hunden springer på stranden.
+camminare>*Camminiamo* nel bosco.>Vi går i skogen.
+viaggiare>Voglio *viaggiare* in Italia.>Jag vill resa i Italien.
+cucinare>Mio padre *cucina* la domenica.>Min pappa lagar mat på söndagar.
+chiamare>Devo *chiamare* mia nonna.>Jag måste ringa min mormor.
+chiedere>Posso *chiedere* una cosa?>Får jag fråga en sak?
+rispondere>Devi *rispondere* alla domanda.>Du måste svara på frågan.
+usare>Posso *usare* il tuo computer?>Får jag använda din dator?
+vendere>Vogliono *vendere* la casa.>De vill sälja huset.
+cambiare>Voglio *cambiare* la mia password.>Jag vill byta mitt lösenord.
+perdere>Non voglio *perdere* le chiavi.>Jag vill inte tappa bort nycklarna.
+vincere>La nostra squadra può *vincere* stasera.>Vårt lag kan vinna ikväll.
+sentire>*Senti* la musica?>Hör du musiken?
+sembrare>*Sembri* un po' stanco.>Du verkar lite trött.
+restare>Stasera *resto* a casa.>Ikväll stannar jag hemma.
+passare>L'autobus *passa* davanti alla scuola.>Bussen passerar framför skolan.
+seguire>Il cane ci *segue* dappertutto.>Hunden följer efter oss överallt.
+lasciare>*Lascio* le scarpe qui.>Jag lämnar skorna här.
+mostrare>Mi puoi *mostrare* la foto?>Kan du visa mig fotot?
+ricordare>Non *ricordo* il suo nome.>Jag kommer inte ihåg hans namn.
+dimenticare>Non *dimenticare* le chiavi!>Glöm inte nycklarna!
+scuola>La mia *scuola* è lontana.>Min skola ligger långt bort.
+lezione>La *lezione* di italiano è divertente.>Italiensklektionen är rolig.
+classe>Ci sono trenta studenti nella mia *classe*.>Det är trettio elever i min klass.
+professore>Il *professore* parla quattro lingue.>Läraren pratar fyra språk.
+studente>Lo *studente* abita a Firenze.>Studenten bor i Florens.
+libro>Questo *libro* è molto bello.>Den här boken är väldigt fin.
+quaderno>Scrivo le parole nel mio *quaderno*.>Jag skriver orden i mitt skrivhäfte.
+matita>Hai una *matita*?>Har du en blyertspenna?
+penna>La mia *penna* non funziona più.>Min penna fungerar inte längre.
+carta>Mi serve un foglio di *carta*.>Jag behöver ett papper.
+tavolo>Il gatto è sotto il *tavolo*.>Katten är under bordet.
+sedia>Questa *sedia* è molto comoda.>Den här stolen är väldigt bekväm.
+porta>La *porta* è aperta.>Dörren är öppen.
+finestra>C'è un uccello alla *finestra*.>Det är en fågel vid fönstret.
+letto>Il mio *letto* è troppo piccolo.>Min säng är för liten.
+cucina>La mamma è in *cucina*.>Mamma är i köket.
+bagno>Dov'è il *bagno*?>Var är badrummet?
+stanza>La mia *stanza* ha due finestre.>Mitt rum har två fönster.
+camera>La *camera* è al primo piano.>Sovrummet är på första våningen.
+strada>Abitiamo in una *strada* tranquilla.>Vi bor på en lugn gata.
+città>Firenze è una bella *città*.>Florens är en vacker stad.
+paese>L'Italia è un *paese* bellissimo.>Italien är ett jättevackert land.
+mondo>Voglio vedere tutto il *mondo*.>Jag vill se hela världen.
+negozio>Il *negozio* è chiuso la domenica.>Affären är stängd på söndagar.
+mercato>Compriamo la frutta al *mercato*.>Vi köper frukt på marknaden.
+ristorante>Il *ristorante* è pieno stasera.>Restaurangen är full ikväll.
+bar>Ci vediamo al *bar*.>Vi ses på kaféet.
+caffè>Vuoi un *caffè*?>Vill du ha en kaffe?
+albergo>Il nostro *albergo* ha una piscina.>Vårt hotell har en pool.
+ospedale>Mio nonno è in *ospedale*.>Min morfar är på sjukhuset.
+banca>La *banca* apre alle nove.>Banken öppnar klockan nio.
+chiesa>La *chiesa* è molto antica.>Kyrkan är väldigt gammal.
+parco>Ci sono molti alberi nel *parco*.>Det finns många träd i parken.
+spiaggia>D'estate andiamo in *spiaggia*.>På sommaren går vi till stranden.
+mare>Il *mare* è freddo oggi.>Havet är kallt idag.
+fiume>Il *fiume* attraversa la città.>Floden rinner genom staden.
+montagna>C'è neve sulla *montagna*.>Det ligger snö på berget.
+campagna>Mia zia abita in *campagna*.>Min moster bor på landsbygden.
+macchina>Mio padre lava la *macchina*.>Min pappa tvättar bilen.
+autobus>L'*autobus* è ancora in ritardo.>Bussen är sen igen.
+treno>Il *treno* parte alle sette.>Tåget går klockan sju.
+aereo>Il nostro *aereo* arriva a mezzogiorno.>Vårt flygplan kommer fram klockan tolv.
+bicicletta>Vado al lavoro in *bicicletta*.>Jag cyklar till jobbet.
+barca>Andiamo sull'isola in *barca*.>Vi åker till ön med båt.
+stazione>La *stazione* è vicina all'albergo.>Stationen ligger nära hotellet.
+aeroporto>L'*aeroporto* è lontano dal centro.>Flygplatsen ligger långt från centrum.
+biglietto>Vorrei un *biglietto* per Milano.>Jag skulle vilja ha en biljett till Milano.
+soldi>Non ho abbastanza *soldi*.>Jag har inte tillräckligt med pengar.
+prezzo>Il *prezzo* è troppo alto.>Priset är för högt.
+lavoro>Mia sorella cerca *lavoro*.>Min syster söker arbete.
+ufficio>Mio padre è ancora in *ufficio*.>Min pappa är kvar på kontoret.
+azienda>L'*azienda* vende vestiti.>Företaget säljer kläder.
+pane>Compro il *pane* ogni mattina.>Jag köper bröd varje morgon.
+latte>Il gatto beve il *latte*.>Katten dricker mjölken.
+tè>Mia madre beve il *tè* con il limone.>Min mamma dricker te med citron.
+succo>Vorrei un *succo* d'arancia.>Jag skulle vilja ha en apelsinjuice.
+vino>I miei genitori bevono *vino* rosso.>Mina föräldrar dricker rött vin.
+birra>Una *birra* fredda, per favore.>En kall öl, tack.
+carne>Mia sorella non mangia la *carne*.>Min syster äter inte kött.
+pollo>Il *pollo* è nel forno.>Kycklingen är i ugnen.
+pesce>Il venerdì mangiamo il *pesce*.>På fredagar äter vi fisk.
+uovo>Mangio un *uovo* a colazione.>Jag äter ett ägg till frukost.
+formaggio>Vorrei un panino al *formaggio*.>Jag skulle vilja ha en ostsmörgås.
+riso>Oggi c'è *riso* con verdure.>Idag blir det ris med grönsaker.
+frutta>Mangio la *frutta* ogni giorno.>Jag äter frukt varje dag.
+mela>La *mela* è rossa.>Äpplet är rött.
+arancia>Vuoi un'*arancia*?>Vill du ha en apelsin?
+banana>La scimmia mangia una *banana*.>Apan äter en banan.
+verdura>La *verdura* fa bene alla salute.>Grönsaker är bra för hälsan.
+patata>Vuoi un'altra *patata*?>Vill du ha en potatis till?
+pomodoro>Il *pomodoro* è rosso.>Tomaten är röd.
+insalata>Prendo l'*insalata*, grazie.>Jag tar salladen, tack.
+zuppa>La *zuppa* è molto calda.>Soppan är väldigt varm.
+zucchero>C'è troppo *zucchero* in questa torta.>Det är för mycket socker i den här tårtan.
+sale>Manca il *sale* nella zuppa.>Det saknas salt i soppan.
+colazione>La *colazione* è pronta!>Frukosten är klar!
+pranzo>Il *pranzo* è a mezzogiorno.>Lunchen är klockan tolv.
+cena>Mio padre prepara la *cena*.>Min pappa lagar middagen.
+rosso>Il vestito *rosso* è molto bello.>Den röda klänningen är väldigt fin.
+blu>Il cielo è molto *blu* oggi.>Himlen är väldigt blå idag.
+verde>Mi piace il tè *verde*.>Jag tycker om grönt te.
+giallo>Il limone è *giallo*.>Citronen är gul.
+nero>Ho un gatto *nero*.>Jag har en svart katt.
+bianco>Il cavallo *bianco* è bellissimo.>Den vita hästen är jättevacker.
+grigio>Oggi il cielo è *grigio*.>Idag är himlen grå.
+marrone>Il mio cappotto è *marrone*.>Min kappa är brun.
+rosa>Mia sorella porta una gonna *rosa*.>Min syster har en rosa kjol på sig.
+lunedì>*Lunedì* ho lezione di musica.>På måndag har jag musiklektion.
+martedì>*Martedì* andiamo al museo.>På tisdag går vi till museet.
+mercoledì>*Mercoledì* c'è una partita.>På onsdag är det en match.
+giovedì>*Giovedì* mangio da mia nonna.>På torsdag äter jag hos min mormor.
+venerdì>*Venerdì* partiamo per un viaggio.>På fredag åker vi iväg på resa.
+sabato>Il *sabato* dormo fino a tardi.>På lördagar sover jag länge.
+domenica>La *domenica* non lavoro.>På söndagar jobbar jag inte.
+gennaio>A *gennaio* fa molto freddo.>I januari är det väldigt kallt.
+febbraio>*Febbraio* è un mese corto.>Februari är en kort månad.
+marzo>La primavera comincia a *marzo*.>Våren börjar i mars.
+aprile>Ad *aprile* piove molto.>I april regnar det mycket.
+maggio>Il mio compleanno è a *maggio*.>Min födelsedag är i maj.
+giugno>La scuola finisce a *giugno*.>Skolan slutar i juni.
+luglio>A *luglio* andiamo al mare.>I juli åker vi till havet.
+agosto>Ad *agosto* fa caldo in Italia.>I augusti är det varmt i Italien.
+settembre>Le lezioni cominciano a *settembre*.>Lektionerna börjar i september.
+ottobre>A *ottobre* c'è molto vento.>I oktober blåser det mycket.
+novembre>*Novembre* è un mese buio.>November är en mörk månad.
+dicembre>A *dicembre* festeggiamo il Natale.>I december firar vi jul.
+primavera>In *primavera* ci sono molti fiori.>På våren finns det många blommor.
+estate>In *estate* non c'è scuola.>På sommaren är det ingen skola.
+autunno>In *autunno* gli alberi sono rossi.>På hösten är träden röda.
+inverno>In *inverno* nevica molto.>På vintern snöar det mycket.
+testa>Mi fa male la *testa*.>Jag har ont i huvudet.
+faccia>Hai la *faccia* sporca.>Du är smutsig i ansiktet.
+occhio>Ho qualcosa nell'*occhio*.>Jag har något i ögat.
+naso>Ho il *naso* freddo.>Jag är kall om näsan.
+bocca>Apri la *bocca*, per favore.>Öppna munnen, tack.
+orecchio>Il cane ha un *orecchio* nero.>Hunden har ett svart öra.
+capelli>Mia sorella ha i *capelli* lunghi.>Min syster har långt hår.
+mano>Dammi la *mano*.>Ge mig handen.
+braccio>Mi fa male il *braccio*.>Jag har ont i armen.
+gamba>Si è rotto la *gamba*.>Han har brutit benet.
+piede>Mi fa male il *piede* sinistro.>Jag har ont i vänster fot.
+cuore>Il mio *cuore* batte forte.>Mitt hjärta slår hårt.
+corpo>Il *corpo* ha bisogno di acqua.>Kroppen behöver vatten.
+dente>Il bambino ha perso un *dente*.>Barnet har tappat en tand.
+schiena>Mi fa male la *schiena*.>Jag har ont i ryggen.
+pancia>Ho mal di *pancia*.>Jag har ont i magen.
+vestiti>Compro i *vestiti* su internet.>Jag köper kläder på internet.
+camicia>Porta una *camicia* bianca.>Han har på sig en vit skjorta.
+maglietta>Questa *maglietta* è troppo grande.>Den här t-shirten är för stor.
+pantaloni>I *pantaloni* sono troppo corti.>Byxorna är för korta.
+gonna>La *gonna* blu è molto bella.>Den blå kjolen är väldigt fin.
+vestito>Anna porta un *vestito* rosso.>Anna har på sig en röd klänning.
+scarpe>Le mie *scarpe* sono sporche.>Mina skor är smutsiga.
+giacca>Non trovo la mia *giacca*.>Jag hittar inte min jacka.
+cappotto>Fa freddo, mettiti il *cappotto*.>Det är kallt, ta på dig kappan.
+cappello>Mio nonno porta sempre il *cappello*.>Min farfar har alltid hatt.
+cane>Il *cane* dorme in giardino.>Hunden sover i trädgården.
+gatto>Il *gatto* mangia il pesce.>Katten äter fisken.
+cavallo>Lei ha un *cavallo* bianco.>Hon har en vit häst.
+uccello>Un piccolo *uccello* canta.>En liten fågel sjunger.
+mucca>La *mucca* mangia l'erba.>Kon äter gräset.
+maiale>Il *maiale* è rosa.>Grisen är rosa.
+animale>Qual è il tuo *animale* preferito?>Vilket är ditt favoritdjur?
+albero>C'è un grande *albero* davanti alla casa.>Det står ett stort träd framför huset.
+fiore>Le regala un *fiore*.>Han ger henne en blomma.
+sole>Oggi c'è il *sole*.>Idag skiner solen.
+luna>La *luna* è molto grande stasera.>Månen är väldigt stor ikväll.
+stella>Vedi quella *stella*?>Ser du den där stjärnan?
+cielo>Non ci sono nuvole nel *cielo*.>Det finns inga moln på himlen.
+pioggia>Non mi piace la *pioggia*.>Jag tycker inte om regnet.
+neve>I bambini giocano nella *neve*.>Barnen leker i snön.
+vento>Il *vento* è molto forte oggi.>Vinden är väldigt stark idag.
+caldo>Il tè è ancora *caldo*.>Teet är fortfarande varmt.
+freddo>Il mio caffè è *freddo*.>Mitt kaffe är kallt.
+fa caldo>Fa caldo in Spagna.>Det är varmt i Spanien.
+fa freddo>Fa freddo stamattina.>Det är kallt nu på morgonen.
+piove>Prendi l'ombrello, *piove*.>Ta paraplyet, det regnar.
+facile>L'esame era *facile*.>Provet var lätt.
+difficile>La matematica è *difficile* per me.>Matte är svårt för mig.
+veloce>Questa macchina è molto *veloce*.>Den här bilen är väldigt snabb.
+lento>Il mio computer è troppo *lento*.>Min dator är för långsam.
+alto>Mio fratello è molto *alto*.>Min bror är väldigt lång.
+basso>Il tavolo è troppo *basso*.>Bordet är för lågt.
+lungo>Il viaggio è molto *lungo*.>Resan är väldigt lång.
+corto>Il vestito è troppo *corto*.>Klänningen är för kort.
+grasso>Il nostro gatto è un po' *grasso*.>Vår katt är lite tjock.
+magro>Mio fratello è alto e *magro*.>Min bror är lång och smal.
+forte>Sei molto *forte*!>Du är väldigt stark!
+debole>Mi sento ancora *debole*.>Jag känner mig fortfarande svag.
+ricco>Vuole diventare *ricco*.>Han vill bli rik.
+povero>Il paese era molto *povero*.>Landet var väldigt fattigt.
+caro>Questo ristorante è troppo *caro*.>Den här restaurangen är för dyr.
+economico>L'albergo è molto *economico*.>Hotellet är väldigt billigt.
+pulito>Il bagno è *pulito*.>Badrummet är rent.
+sporco>Il pavimento è molto *sporco*.>Golvet är väldigt smutsigt.
+pieno>L'autobus è *pieno*.>Bussen är full.
+vuoto>Il frigorifero è *vuoto*.>Kylskåpet är tomt.
+aperto>Il negozio è ancora *aperto*.>Affären är fortfarande öppen.
+chiuso>Il museo è *chiuso* oggi.>Museet är stängt idag.
+importante>È una domanda *importante*.>Det är en viktig fråga.
+interessante>Questo libro è molto *interessante*.>Den här boken är väldigt intressant.
+noioso>Il film era davvero *noioso*.>Filmen var verkligen tråkig.
+divertente>Mio zio è molto *divertente*.>Min farbror är väldigt rolig.
+gentile>Tuo fratello è molto *gentile*.>Din bror är väldigt snäll.
+simpatico>Il nostro vicino è *simpatico*.>Vår granne är trevlig.
+intelligente>Mia cugina è molto *intelligente*.>Min kusin är väldigt smart.
+brutto>Questo divano è proprio *brutto*.>Den här soffan är verkligen ful.
+migliore>Il tuo italiano è *migliore* del mio.>Din italienska är bättre än min.
+peggiore>Il tempo è *peggiore* oggi.>Vädret är sämre idag.
+primo>È il mio *primo* giorno qui.>Det är min första dag här.
+secondo>È il mio *secondo* caffè.>Det är min andra kaffe.
+ultimo>È l'*ultimo* autobus.>Det är den sista bussen.
+vicino>Il mare è molto *vicino*.>Havet ligger väldigt nära.
+lontano>Il centro è *lontano* da qui.>Centrum ligger långt härifrån.
+dentro>Fa più caldo *dentro*.>Det är varmare inne.
+fuori>I bambini giocano *fuori*.>Barnen leker ute.
+sopra>Il libro è *sopra* il tavolo.>Boken ligger ovanpå bordet.
+sotto>La palla è *sotto* il letto.>Bollen är under sängen.
+davanti>La macchina è *davanti* alla casa.>Bilen står framför huset.
+dietro>Il giardino è *dietro* la casa.>Trädgården ligger bakom huset.
+accanto>La banca è *accanto* alla stazione.>Banken ligger bredvid stationen.
+tra>Il bar è *tra* due negozi.>Baren ligger mellan två affärer.
+fino a>Lavoro fino a tardi.>Jag jobbar till sent.
+dopo>*Dopo* la scuola giochiamo a calcio.>Efter skolan spelar vi fotboll.
+prima>Lavati le mani *prima* di cena.>Tvätta händerna före middagen.
+poi>Mangiamo e *poi* usciamo.>Vi äter och sedan går vi ut.
+presto>Mi alzo *presto* ogni giorno.>Jag går upp tidigt varje dag.
+tardi>È già molto *tardi*.>Det är redan väldigt sent.
+mattina>Faccio la doccia la *mattina*.>Jag duschar på morgonen.
+pomeriggio>Oggi *pomeriggio* ho matematica.>I eftermiddag har jag matte.
+sera>La *sera* guardiamo la televisione.>På kvällen tittar vi på tv.
+buonasera>*Buonasera*, un tavolo per due?>God kväll, ett bord för två?
+buonanotte>*Buonanotte*, dormi bene!>God natt, sov gott!
+come stai?>Ciao Marco, come stai?>Hej Marco, hur mår du?
+piacere>*Piacere*, mi chiamo Luca.>Trevligt att träffas, jag heter Luca.
+prego>Grazie mille! *Prego*.>Tack så mycket! Varsågod.
+non lo so>Dov'è Paolo? Non lo so.>Var är Paolo? Jag vet inte.
+non capisco>Scusi, non capisco.>Ursäkta, jag förstår inte.
+quanto costa?>Bella questa borsa. Quanto costa?>Vilken fin väska. Vad kostar den?
+mi chiamo>Buongiorno, mi chiamo Sara.>God dag, jag heter Sara.
+c'è>*C'è* un bar vicino alla stazione.>Det finns ett kafé nära stationen.
+certo>*Certo*, puoi venire con noi.>Självklart, du kan följa med oss.
+va bene>Va bene, andiamo!>Okej, då går vi!
+forse>*Forse* domani nevica.>Kanske snöar det imorgon.
+ogni>*Ogni* studente ha un libro.>Varje elev har en bok.
+solo>Ho *solo* cinque euro.>Jag har bara fem euro.
+quasi>Siamo *quasi* arrivati.>Vi är nästan framme.
+abbastanza>Il libro è *abbastanza* buono.>Boken är ganska bra.
+troppo>Questa zuppa è *troppo* salata.>Den här soppan är för salt.
+se>Chiamami *se* hai bisogno di aiuto.>Ring mig om du behöver hjälp.
+che>So *che* hai ragione.>Jag vet att du har rätt.
+cosa>È una *cosa* importante.>Det är en viktig sak.
+problema>Abbiamo un piccolo *problema*.>Vi har ett litet problem.
+idea>È una buona *idea*!>Det är en bra idé!
+domanda>Ho una *domanda*.>Jag har en fråga.
+risposta>Conosci la *risposta*?>Vet du svaret?
+parola>Che cosa significa questa *parola*?>Vad betyder det här ordet?
+frase>Scrivi una *frase* breve.>Skriv en kort mening.
+lingua>Lo spagnolo è una bella *lingua*.>Spanska är ett vackert språk.
+italiano>Studiamo *italiano* a scuola.>Vi läser italienska i skolan.
+svedese>Capisci lo *svedese*?>Förstår du svenska?
+inglese>Al lavoro parliamo *inglese*.>På jobbet pratar vi engelska.
+storia>Raccontami una *storia*!>Berätta en historia för mig!
+musica>Che *musica* ti piace?>Vilken musik tycker du om?
+canzone>È la mia *canzone* preferita.>Det är min favoritsång.
+film>Il *film* comincia alle otto.>Filmen börjar klockan åtta.
+gioco>È un *gioco* divertente.>Det är ett roligt spel.
+sport>Che *sport* fai?>Vilken sport håller du på med?
+calcio>Gioca a *calcio* nel parco.>Han spelar fotboll i parken.
+squadra>La nostra *squadra* ha vinto ieri.>Vårt lag vann igår.
+partita>La *partita* comincia alle sette.>Matchen börjar klockan sju.
+festa>Vieni alla *festa*?>Kommer du på festen?
+compleanno>Buon *compleanno*!>Grattis på födelsedagen!
+regalo>Ho un *regalo* per te.>Jag har en present till dig.
+vacanze>Le *vacanze* cominciano presto.>Lovet börjar snart.
+viaggio>Il *viaggio* dura tre ore.>Resan tar tre timmar.
+foto>Ci puoi fare una *foto*?>Kan du ta ett foto av oss?
+telefono>Il *telefono* squilla.>Telefonen ringer.
+cellulare>Ho perso il *cellulare*.>Jag har tappat bort mobilen.
+computer>Il mio *computer* è molto vecchio.>Min dator är väldigt gammal.
+email>Ti mando un'*email*.>Jag skickar ett mejl till dig.
+messaggio>Hai ricevuto il mio *messaggio*?>Har du fått mitt meddelande?
+lettera>Scrive una lunga *lettera* alla nonna.>Hon skriver ett långt brev till mormor.
+notizia>Ho una buona *notizia*!>Jag har en god nyhet!
+giornale>Mio nonno legge il *giornale*.>Min farfar läser tidningen.
+televisione>La *televisione* non funziona più.>Tv:n fungerar inte längre.
+chiave>Ho perso la *chiave*.>Jag har tappat bort nyckeln.
+borsa>La sua *borsa* è molto pesante.>Hennes väska är väldigt tung.
+zaino>Il mio *zaino* è pieno di libri.>Min ryggsäck är full av böcker.
+orologio>L'*orologio* è sul muro.>Klockan hänger på väggen.
+occhiali>Non vedo niente senza *occhiali*.>Jag ser ingenting utan glasögon.
+ombrello>Prendi un *ombrello*, piove.>Ta ett paraply, det regnar.
+numero>Qual è il tuo *numero*?>Vad är ditt nummer?
+colore>Di che *colore* è la tua macchina?>Vilken färg har din bil?
+forma>La torta ha la *forma* di un cuore.>Tårtan har formen av ett hjärta.
+lato>L'albergo è dall'altro *lato* della strada.>Hotellet ligger på andra sidan gatan.
+parte>La prima *parte* era la migliore.>Den första delen var den bästa.
+posto>È libero questo *posto*?>Är den här platsen ledig?
+momento>Un *momento*, per favore.>Ett ögonblick, tack.
+volta>È la mia prima *volta* a Roma.>Det är min första gång i Rom.
+inizio>Ho perso l'*inizio* del film.>Jag missade början av filmen.
+fine>La *fine* del libro è triste.>Slutet på boken är sorgligt.
+fine settimana>Cosa fai questo fine settimana?>Vad gör du i helgen?
+mezzo>Vorrei *mezzo* chilo di pane.>Jag skulle vilja ha ett halvt kilo bröd.
+metà>La *metà* della classe è malata.>Hälften av klassen är sjuk.
+nonno>Mio *nonno* ha ottant'anni.>Min farfar är åttio år.
+nonna>Mia *nonna* fa torte buonissime.>Min mormor bakar jättegoda tårtor.
+zio>Mio *zio* abita in Norvegia.>Min farbror bor i Norge.
+zia>Mia *zia* ha tre figli.>Min moster har tre barn.
+cugino>Mio *cugino* ha la mia età.>Min kusin är lika gammal som jag.
+fidanzato>Il suo *fidanzato* è spagnolo.>Hennes pojkvän är spansk.
+fidanzata>La sua *fidanzata* si chiama Lisa.>Hans flickvän heter Lisa.
+marito>Suo *marito* lavora molto.>Hennes make arbetar mycket.
+moglie>Sua *moglie* è insegnante.>Hans fru är lärare.
+neonato>Il *neonato* dorme finalmente.>Bebisen sover äntligen.
+vicino di casa>Il nostro vicino di casa ha due cani.>Vår granne har två hundar.
+capo>Il mio *capo* è molto severo.>Min chef är väldigt sträng.
+medico>Il *medico* è molto gentile.>Läkaren är väldigt snäll.
+infermiere>Mio fratello è *infermiere*.>Min bror är sjuksköterska.
+polizia>Chiamate la *polizia*!>Ring polisen!
+cameriere>Il *cameriere* porta il menù.>Servitören kommer med menyn.
+cuoco>Mio padre è un bravo *cuoco*.>Min pappa är en bra kock.
+avvocato>Ha bisogno di un buon *avvocato*.>Hon behöver en bra advokat.
+ingegnere>Mio fratello è *ingegnere*.>Min bror är ingenjör.
+esame>Lunedì abbiamo un *esame*.>På måndag har vi ett prov.
+voto>Ho preso un bel *voto* in inglese.>Jag fick ett bra betyg i engelska.
+compiti>Hai fatto i *compiti*?>Har du gjort läxorna?
+materia>Qual è la tua *materia* preferita?>Vilket är ditt favoritämne?
+matematica>La *matematica* mi piace molto.>Jag tycker mycket om matematik.
+scienza>La *scienza* fa progressi.>Vetenskapen gör framsteg.
+arte>Lei ama l'*arte* moderna.>Hon älskar modern konst.
+università>Mia sorella va all'*università*.>Min syster går på universitetet.
+liceo>Ho sedici anni e vado al *liceo*.>Jag är sexton år och går på gymnasiet.
+biblioteca>Prendo i libri in *biblioteca*.>Jag lånar böcker på biblioteket.
+lavagna>Il professore scrive alla *lavagna*.>Läraren skriver på tavlan.
+esercizio>Fate il primo *esercizio*.>Gör den första övningen.
+esempio>Mi puoi fare un *esempio*?>Kan du ge mig ett exempel?
+errore>Ho fatto un grande *errore*.>Jag har gjort ett stort misstag.
+verità>Dimmi la *verità*!>Säg mig sanningen!
+bugia>È una *bugia*!>Det är en lögn!
+ragione>Qual è la *ragione* del ritardo?>Vad är anledningen till förseningen?
+avere ragione>Non si può sempre avere ragione.>Man kan inte alltid ha rätt.
+avere fame>Devi avere fame dopo la partita.>Du måste vara hungrig efter matchen.
+avere sete>Con questo caldo puoi avere sete.>I den här värmen kan du bli törstig.
+avere paura>Non devi avere paura del buio.>Du behöver inte vara rädd för mörkret.
+avere freddo>Metti una giacca per non avere freddo.>Ta på dig en jacka så att du inte fryser.
+avere fretta>Non mi piace avere fretta.>Jag tycker inte om att ha bråttom.
+bisogna>*Bisogna* mangiare la verdura.>Man måste äta grönsaker.
+fame>Ho molta *fame* stasera.>Jag är väldigt hungrig ikväll.
+sete>Hai *sete*?>Är du törstig?
+paura>Ha *paura* dei ragni.>Hon är rädd för spindlar.
+sogno>Ho fatto un *sogno* strano.>Jag hade en konstig dröm.
+salute>Lo sport fa bene alla *salute*.>Sport är bra för hälsan.
+malato>Paolo è *malato* oggi.>Paolo är sjuk idag.
+dolore>Il *dolore* è molto forte.>Smärtan är väldigt stark.
+fare male>Il dente può fare male di notte.>Tanden kan göra ont på natten.
+medicina>Prenda questa *medicina* due volte al giorno.>Ta den här medicinen två gånger om dagen.
+farmacia>C'è una *farmacia* qui vicino?>Finns det ett apotek i närheten?
+prendersi cura>Deve prendersi cura del fratellino.>Hon måste ta hand om sin lillebror.
+lavare>Devo *lavare* i vestiti.>Jag måste tvätta kläderna.
+pulire>Il sabato dobbiamo *pulire* la casa.>På lördagar måste vi städa huset.
+fare la doccia>Voglio fare la doccia prima di cena.>Jag vill duscha före middagen.
+alzarsi>Domani devo *alzarmi* alle sei.>Imorgon måste jag gå upp klockan sex.
+andare a letto>I bambini devono andare a letto.>Barnen måste gå och lägga sig.
+svegliarsi>Mi *sveglio* sempre presto.>Jag vaknar alltid tidigt.
+vestirsi>Si *veste* molto in fretta.>Han klär på sig väldigt fort.
+sedersi>Posso *sedermi* qui?>Får jag sätta mig här?
+togliere>Devi *togliere* le scarpe qui.>Du måste ta av dig skorna här.
+salire>Dobbiamo *salire* sull'autobus.>Vi måste stiga på bussen.
+scendere>Dobbiamo *scendere* alla prossima fermata.>Vi måste gå av vid nästa hållplats.
+girare>Qui devi *girare* a sinistra.>Här måste du svänga vänster.
+attraversare>Attento quando *attraversi* la strada.>Var försiktig när du korsar gatan.
+prendere>*Prendo* il treno delle nove.>Jag tar tåget klockan nio.
+mandare>Ti posso *mandare* le foto stasera.>Jag kan skicka fotona till dig ikväll.
+ricevere>*Ricevo* molti messaggi.>Jag får många meddelanden.
+spiegare>Mi puoi *spiegare* le regole?>Kan du förklara reglerna för mig?
+insegnare>Mio zio *insegna* musica.>Min farbror undervisar i musik.
+contare>Mio figlio sa *contare* fino a venti.>Min son kan räkna till tjugo.
+raccontare>Alla nonna piace *raccontare* storie.>Mormor tycker om att berätta historier.
+ripetere>Può *ripetere*, per favore?>Kan ni upprepa, tack?
+esercitarsi>Devo *esercitarmi* al pianoforte.>Jag måste öva på piano.
+provare>Devi *provare* questa torta!>Du måste prova den här tårtan!
+decidere>Devi *decidere* adesso.>Du måste bestämma dig nu.
+scegliere>Puoi *scegliere* un colore.>Du får välja en färg.
+preferire>*Preferisco* il tè al caffè.>Jag föredrar te framför kaffe.
+odiare>Il mio gatto *odia* l'acqua.>Min katt hatar vatten.
+amare>I miei figli *amano* il cioccolato.>Mina barn älskar choklad.
+baciare>Si *baciano* sotto l'albero.>De kysser varandra under trädet.
+abbracciare>Mia nonna mi vuole sempre *abbracciare*.>Min mormor vill alltid krama mig.
+sorridere>Il neonato comincia a *sorridere*.>Bebisen börjar le.
+ridere>Mi fai sempre *ridere*.>Du får mig alltid att skratta.
+piangere>Perché *piange* il bambino?>Varför gråter barnet?
+gridare>Non devi *gridare* così forte.>Du behöver inte skrika så högt.
+cantare>*Cantiamo* in un coro.>Vi sjunger i en kör.
+ballare>Vuoi *ballare* con me?>Vill du dansa med mig?
+nuotare>D'estate *nuotiamo* nel lago.>På sommaren simmar vi i sjön.
+guidare>Mia sorella impara a *guidare*.>Min syster lär sig att köra bil.
+disegnare>Ai bambini piace *disegnare*.>Barnen tycker om att rita.
+dipingere>Vogliamo *dipingere* le pareti.>Vi vill måla väggarna.
+toccare>Non *toccare* i quadri!>Rör inte tavlorna!
+guadagnare>Quanto *guadagni* al mese?>Hur mycket tjänar du i månaden?
+spendere>Non voglio *spendere* troppi soldi.>Jag vill inte spendera för mycket pengar.
+risparmiare>Voglio *risparmiare* per un viaggio.>Jag vill spara till en resa.
+costare>Quanto *costano* queste scarpe?>Hur mycket kostar de här skorna?
+affittare>Vogliamo *affittare* una casa al mare.>Vi vill hyra ett hus vid havet.
+traslocare>Ad agosto vogliamo *traslocare*.>I augusti vill vi flytta.
+visitare>Vorrei *visitare* il Colosseo.>Jag skulle vilja besöka Colosseum.
+invitare>Voglio *invitare* tutta la classe.>Jag vill bjuda in hela klassen.
+festeggiare>Oggi *festeggiamo* il mio compleanno.>Idag firar vi min födelsedag.
+condividere>Possiamo *condividere* una pizza.>Vi kan dela på en pizza.
+offrire>Posso *offrire* un caffè?>Får jag bjuda på en kaffe?
+ordinare>Volete *ordinare*?>Vill ni beställa?
+servire>*Servono* la colazione fino alle dieci.>De serverar frukost till klockan tio.
+prenotare>Vorrei *prenotare* un tavolo.>Jag skulle vilja boka ett bord.
+mancare>Qui *manca* una sedia.>Här saknas en stol.
+bastare>Una pizza può *bastare*.>En pizza kan räcka.
+disturbare>Scusi, posso *disturbare*?>Ursäkta, får jag störa?
+preoccuparsi>Mia madre si *preoccupa* sempre.>Min mamma oroar sig alltid.
+esistere>I draghi non *esistono*.>Drakar finns inte.
+succedere>Che cosa può *succedere* adesso?>Vad kan hända nu?
+crescere>I bambini *crescono* in fretta.>Barn växer fort.
+nascere>Molti bambini *nascono* in estate.>Många barn föds på sommaren.
+morire>Senz'acqua i fiori *muoiono*.>Utan vatten dör blommorna.
+uccidere>Alcuni serpenti possono *uccidere*.>Vissa ormar kan döda.
+rompere>Attento a non *rompere* la sedia!>Akta så att du inte har sönder stolen!
+riparare>Mio padre può *riparare* la bicicletta.>Min pappa kan laga cykeln.
+costruire>Vogliono *costruire* una scuola.>De vill bygga en skola.
+creare>Voglio *creare* un gioco nuovo.>Jag vill skapa ett nytt spel.
+produrre>L'Italia *produce* molto vino.>Italien producerar mycket vin.
+sviluppare>Lei vuole *sviluppare* un'app.>Hon vill utveckla en app.
+migliorare>Voglio *migliorare* il mio italiano.>Jag vill förbättra min italienska.
+aumentare>I prezzi *aumentano* ogni anno.>Priserna ökar varje år.
+riempire>Puoi *riempire* la bottiglia?>Kan du fylla flaskan?
+tenere>Puoi *tenere* il libro.>Du kan behålla boken.
+permettere>I miei genitori non lo possono *permettere*.>Mina föräldrar kan inte tillåta det.
+vietare>Vogliono *vietare* i cellulari a scuola.>De vill förbjuda mobiler i skolan.
+essere d'accordo>Tutti devono essere d'accordo.>Alla måste hålla med.
+d'accordo>*D'accordo*, ci vediamo domani.>Okej, vi ses imorgon.
+occasione>È una buona *occasione*.>Det är ett bra tillfälle.
+possibilità>C'è un'altra *possibilità*.>Det finns en annan möjlighet.
+situazione>È una *situazione* difficile.>Det är en svår situation.
+società>Viviamo in una *società* moderna.>Vi lever i ett modernt samhälle.
+governo>Il *governo* cambia la legge.>Regeringen ändrar lagen.
+politica>I miei genitori parlano spesso di *politica*.>Mina föräldrar pratar ofta om politik.
+economia>Il paese ha un'*economia* forte.>Landet har en stark ekonomi.
+affari>Mio zio fa *affari* in Cina.>Min farbror gör affärer i Kina.
+cliente>Il *cliente* vuole pagare con la carta.>Kunden vill betala med kort.
+prodotto>Questo *prodotto* è molto popolare.>Den här produkten är väldigt populär.
+servizio>Il *servizio* qui è ottimo.>Servicen här är utmärkt.
+qualità>Le scarpe sono di buona *qualità*.>Skorna är av bra kvalitet.
+quantità>Buttiamo una grande *quantità* di cibo.>Vi slänger en stor mängd mat.
+informazione>Questa *informazione* è importante.>Den här informationen är viktig.
+sistema>Il nuovo *sistema* funziona bene.>Det nya systemet fungerar bra.
+progetto>Lavoriamo a un *progetto*.>Vi arbetar med ett projekt.
+piano>Abbiamo bisogno di un nuovo *piano*.>Vi behöver en ny plan.
+obiettivo>Il mio *obiettivo* è parlare italiano.>Mitt mål är att prata italienska.
+risultato>Qual è il *risultato* della partita?>Vad blev resultatet av matchen?
+successo>Il concerto è stato un grande *successo*.>Konserten var en stor framgång.
+vantaggio>Parlare due lingue è un *vantaggio*.>Att prata två språk är en fördel.
+svantaggio>Ogni piano ha uno *svantaggio*.>Varje plan har en nackdel.
+sviluppo>Lo *sviluppo* della città è rapido.>Stadens utveckling går fort.
+ambiente>Dobbiamo proteggere l'*ambiente*.>Vi måste skydda miljön.
+natura>Mi piace stare nella *natura*.>Jag tycker om att vara ute i naturen.
+terra>La *Terra* gira intorno al sole.>Jorden rör sig runt solen.
+aria>L'*aria* è fresca al mare.>Luften är frisk vid havet.
+fuoco>Siamo seduti intorno al *fuoco*.>Vi sitter runt elden.
+energia>I bambini hanno molta *energia*.>Barn har mycket energi.
+spazzatura>Puoi portare fuori la *spazzatura*?>Kan du gå ut med soporna?
+riciclare>Dobbiamo *riciclare* il vetro.>Vi måste återvinna glas.
+inquinamento>L'*inquinamento* è un grande problema.>Föroreningar är ett stort problem.
+clima>Il *clima* sta cambiando.>Klimatet håller på att förändras.
+temperatura>La *temperatura* è sotto zero.>Temperaturen är under noll.
+grado>La temperatura è salita di un *grado*.>Temperaturen har stigit en grad.
+temporale>Il mio cane ha paura del *temporale*.>Min hund är rädd för åskvädret.
+nuvola>C'è una *nuvola* nel cielo.>Det finns ett moln på himlen.
+isola>Abitano su una piccola *isola*.>De bor på en liten ö.
+lago>Nuotiamo nel *lago*.>Vi simmar i sjön.
+bosco>Il *bosco* è molto silenzioso.>Skogen är väldigt tyst.
+costa>Guidiamo lungo la *costa*.>Vi kör längs kusten.
+nord>Milano è nel *nord* Italia.>Milano ligger i norra Italien.
+sud>Napoli è nel *sud* Italia.>Neapel ligger i södra Italien.
+est>Il sole sorge a *est*.>Solen går upp i öster.
+ovest>Il sole tramonta a *ovest*.>Solen går ner i väster.
+destra>La posta è a *destra*.>Posten ligger till höger.
+sinistra>La cucina è a *sinistra*.>Köket är till vänster.
+dritto>Vada sempre *dritto* fino alla chiesa.>Gå rakt fram till kyrkan.
+angolo>C'è un bar all'*angolo*.>Det finns ett kafé på hörnet.
+piazza>Il mercato è in *piazza*.>Marknaden är på torget.
+ponte>Camminiamo sul *ponte*.>Vi går på bron.
+edificio>Questo *edificio* ha cento anni.>Den här byggnaden är hundra år.
+appartamento>Il nostro *appartamento* ha tre stanze.>Vår lägenhet har tre rum.
+giardino>Mia madre lavora in *giardino*.>Min mamma arbetar i trädgården.
+muro>C'è una foto sul *muro*.>Det hänger ett foto på väggen.
+pavimento>Il cane dorme sul *pavimento*.>Hunden sover på golvet.
+tetto>C'è un gatto sul *tetto*.>Det är en katt på taket.
+scala>Non correre sulla *scala*!>Spring inte i trappan!
+ascensore>L'*ascensore* non funziona.>Hissen fungerar inte.
+divano>Papà dorme sul *divano*.>Pappa sover i soffan.
+armadio>La giacca è nell'*armadio*.>Jackan är i garderoben.
+scaffale>Il libro è sullo *scaffale*.>Boken står på hyllan.
+lampada>Puoi spegnere la *lampada*?>Kan du släcka lampan?
+specchio>Si guarda nello *specchio*.>Hon tittar på sig själv i spegeln.
+frigorifero>Il latte è nel *frigorifero*.>Mjölken är i kylskåpet.
+forno>La pizza è nel *forno*.>Pizzan är i ugnen.
+piatto>Mi passi un *piatto*, per favore?>Kan du räcka mig en tallrik, tack?
+bicchiere>Bevo un *bicchiere* di latte.>Jag dricker ett glas mjölk.
+tazza>Vuoi una *tazza* di tè?>Vill du ha en kopp te?
+coltello>Attento con quel *coltello*!>Försiktigt med den där kniven!
+forchetta>La pasta si mangia con la *forchetta*.>Pasta äter man med gaffel.
+cucchiaio>Mi serve un *cucchiaio* per la zuppa.>Jag behöver en sked till soppan.
+bottiglia>Ho una *bottiglia* d'acqua nello zaino.>Jag har en flaska vatten i ryggsäcken.
+scatola>Le foto sono in una *scatola*.>Fotona ligger i en låda.
+conto>Il *conto*, per favore!>Notan, tack!
+mancia>Lasciamo la *mancia* al cameriere?>Ska vi lämna dricks till servitören?
+menù>Posso vedere il *menù*?>Kan jag få se menyn?
+dolce>Come *dolce* prendo un gelato.>Till efterrätt tar jag en glass.
+panino>Mangio un *panino* a pranzo.>Jag äter en smörgås till lunch.
+prosciutto>Vorrei un panino con il *prosciutto*.>Jag skulle vilja ha en smörgås med skinka.
+burro>Mi piace il pane con il *burro*.>Jag gillar bröd med smör.
+olio>Ci vuole un po' di *olio*.>Det behövs lite olja.
+gelato>Vuoi un *gelato*?>Vill du ha en glass?
+cioccolato>Preferisco il *cioccolato* nero.>Jag föredrar mörk choklad.
+torta>Mia zia fa una *torta*.>Min faster bakar en tårta.
+biscotto>Vuoi un *biscotto* con il tè?>Vill du ha ett kex till teet?
+uva>L'*uva* è molto dolce.>Vindruvorna är väldigt söta.
+limone>Bevo l'acqua con il *limone*.>Jag dricker vatten med citron.
+fragola>C'è una *fragola* sulla torta.>Det är en jordgubbe på tårtan.
+cipolla>Piango quando taglio una *cipolla*.>Jag gråter när jag skär en lök.
+aglio>C'è troppo *aglio* nella salsa.>Det är för mycket vitlök i såsen.
+carota>Il coniglio mangia una *carota*.>Kaninen äter en morot.
+pepe>Il sale e il *pepe* sono sul tavolo.>Salt och peppar står på bordet.
+buono>Questo gelato è molto *buono*!>Den här glassen är väldigt god!
+salato>Il formaggio è molto *salato*.>Osten är väldigt salt.
+piccante>Questo piatto è troppo *piccante*.>Den här rätten är för stark.
+fresco>Il pane è ancora *fresco*.>Brödet är fortfarande färskt.
+coppia>Sono una *coppia* molto simpatica.>De är ett väldigt trevligt par.
+amicizia>La nostra *amicizia* è importante.>Vår vänskap är viktig.
+amore>È una bella storia d'*amore*.>Det är en vacker kärlekshistoria.
+rapporto>Hanno un buon *rapporto*.>De har en bra relation.
+matrimonio>Il *matrimonio* è a giugno.>Bröllopet är i juni.
+vita>La *vita* è bella!>Livet är underbart!
+morte>Molte persone hanno paura della *morte*.>Många människor är rädda för döden.
+infanzia>Ha avuto un'*infanzia* felice.>Hon hade en lycklig barndom.
+età>Alla mia *età* si dorme molto.>I min ålder sover man mycket.
+adulto>Un *adulto* paga dieci euro.>En vuxen betalar tio euro.
+sentimento>È un bel *sentimento*.>Det är en skön känsla.
+gioia>I bambini gridano di *gioia*.>Barnen skriker av glädje.
+arrabbiato>Perché sei *arrabbiato*?>Varför är du arg?
+soddisfatto>Il professore è *soddisfatto* di noi.>Läraren är nöjd med oss.
+nervoso>Sono *nervoso* prima di un esame.>Jag är nervös före ett prov.
+tranquillo>Il mare oggi è *tranquillo*.>Havet är lugnt idag.
+preoccupato>Mio padre è *preoccupato* per me.>Min pappa är orolig för mig.
+sorpreso>Sono *sorpreso* di vederti qui.>Jag är förvånad över att se dig här.
+orgoglioso>Tuo padre è *orgoglioso* di te.>Din pappa är stolt över dig.
+sicuro>Sei *sicuro* della tua risposta?>Är du säker på ditt svar?
+pericoloso>È *pericoloso* nuotare qui.>Det är farligt att simma här.
+possibile>È *possibile* pagare con la carta?>Är det möjligt att betala med kort?
+impossibile>Niente è *impossibile*.>Ingenting är omöjligt.
+necessario>È *necessario* avere il passaporto.>Det är nödvändigt att ha pass.
+normale>Era un giorno *normale*.>Det var en normal dag.
+speciale>Oggi è un giorno *speciale*.>Idag är en speciell dag.
+diverso>Mio fratello è molto *diverso* da me.>Min bror är väldigt olik mig.
+simile>La tua borsa è *simile* alla mia.>Din väska liknar min.
+proprio>Ognuno ha il *proprio* computer.>Var och en har sin egen dator.
+libero>Sei *libero* sabato?>Är du ledig på lördag?
+occupato>Adesso sono *occupato*.>Jag är upptagen nu.
+pronto>Il pranzo è *pronto*!>Lunchen är klar!
+giusto>Bravo, è *giusto*!>Bra, det är rätt!
+sbagliato>Il numero è *sbagliato*.>Numret är fel.
+vero>È *vero* che cambi scuola?>Är det sant att du ska byta skola?
+falso>Il documento è *falso*.>Dokumentet är falskt.
+pubblico>Il giardino è *pubblico*.>Trädgården är offentlig.
+privato>È un parcheggio *privato*.>Det är en privat parkering.
+moderno>Hanno un appartamento *moderno*.>De har en modern lägenhet.
+antico>Abbiamo visto un tempio *antico*.>Vi har sett ett forntida tempel.
+famoso>È un cantante *famoso*.>Det är en berömd sångare.
+popolare>Il calcio è molto *popolare* qui.>Fotboll är väldigt populärt här.
+comodo>Questo letto è molto *comodo*.>Den här sängen är väldigt bekväm.
+principale>Dov'è l'ingresso *principale*?>Var är huvudingången?
+generale>È un problema *generale*.>Det är ett allmänt problem.
+reale>È una storia *reale*.>Det är en verklig historia.
+prossimo>Il *prossimo* treno parte alle nove.>Nästa tåg går klockan nio.
+passato>Non si può cambiare il *passato*.>Man kan inte ändra det förflutna.
+futuro>Nessuno conosce il *futuro*.>Ingen känner till framtiden.
+presente>Bisogna vivere nel *presente*.>Man måste leva i nuet.
+secolo>Viviamo nel ventunesimo *secolo*.>Vi lever i det tjugoförsta århundradet.
+data>Qual è la *data* di oggi?>Vad är det för datum idag?
+appuntamento>Ho un *appuntamento* dal dentista.>Jag har en tid hos tandläkaren.
+riunione>La *riunione* comincia alle nove.>Mötet börjar klockan nio.
+orario>Hai il nostro *orario*?>Har du vårt schema?
+mezzogiorno>Mangiamo a *mezzogiorno*.>Vi äter klockan tolv.
+mezzanotte>La festa finisce a *mezzanotte*.>Festen slutar vid midnatt.
+all'improvviso>Ha cominciato a piovere all'improvviso.>Det började plötsligt regna.
+di nuovo>Puoi dirlo di nuovo?>Kan du säga det igen?
+insieme>Mangiamo sempre *insieme*.>Vi äter alltid tillsammans.
+inoltre>È bello e *inoltre* costa poco.>Den är fin och dessutom kostar den lite.
+però>Mi piace, *però* è troppo caro.>Jag gillar den, men den är för dyr.
+quindi>Piove, *quindi* resto a casa.>Det regnar, därför stannar jag hemma.
+per esempio>Mi piace la frutta, per esempio le mele.>Jag gillar frukt, till exempel äpplen.
+anche se>Usciamo anche se piove.>Vi går ut även om det regnar.
+mentre>Leggo *mentre* tu cucini.>Jag läser medan du lagar mat.
+secondo me>Secondo me è una buona idea.>Enligt mig är det en bra idé.
+contro>Giochiamo *contro* una buona squadra.>Vi spelar mot ett bra lag.
+verso>Il cane corre *verso* di me.>Hunden springer mot mig.
+intorno>Camminiamo *intorno* al lago.>Vi går runt sjön.
+spesso>Vado *spesso* al cinema.>Jag går ofta på bio.
+di solito>Di solito prendo l'autobus.>Vanligtvis tar jag bussen.
+davvero>È *davvero* tuo fratello?>Är det där verkligen din bror?
+probabilmente>*Probabilmente* domani piove.>Imorgon regnar det förmodligen.
+esattamente>È *esattamente* il mio problema.>Det är exakt mitt problem.
+soprattutto>Mi piacciono *soprattutto* le banane.>Jag tycker framför allt om bananer.
+finalmente>*Finalmente* è sabato!>Äntligen är det lördag!
+velocemente>Mangia troppo *velocemente*.>Han äter för snabbt.
+lentamente>Può parlare più *lentamente*?>Kan ni prata långsammare?
+alcuni>*Alcuni* studenti sono malati.>Några elever är sjuka.
+parecchi>Ho *parecchi* amici in Italia.>Jag har flera vänner i Italien.
+entrambi>*Entrambi* i genitori lavorano.>Båda föräldrarna arbetar.
+milione>Un *milione* di persone vive qui.>En miljon människor bor här.
+trenta>Giugno ha *trenta* giorni.>Juni har trettio dagar.
+quaranta>Mio padre ha *quaranta* anni.>Min pappa är fyrtio år.
+cinquanta>La camicia costa *cinquanta* euro.>Skjortan kostar femtio euro.
+sessanta>Un'ora ha *sessanta* minuti.>En timme har sextio minuter.
+settanta>Mia nonna ha *settanta* anni.>Min mormor är sjuttio år.
+ottanta>Il libro ha *ottanta* pagine.>Boken har åttio sidor.
+novanta>Una partita dura *novanta* minuti.>En match varar i nittio minuter.
+tredici>Mio fratello ha *tredici* anni.>Min bror är tretton år.
+quattordici>Due settimane sono *quattordici* giorni.>Två veckor är fjorton dagar.
+quindici>Il treno parte tra *quindici* minuti.>Tåget går om femton minuter.
+sedici>Oggi mia sorella compie *sedici* anni.>Idag fyller min syster sexton år.
+diciassette>Il libro costa *diciassette* euro.>Boken kostar sjutton euro.
+diciotto>Si può votare a *diciotto* anni.>Man får rösta när man är arton år.
+diciannove>Ci sono *diciannove* studenti in classe.>Det är nitton elever i klassen.
+zero>Fuori ci sono *zero* gradi.>Det är noll grader ute.
+terzo>È il *terzo* messaggio di oggi.>Det är det tredje meddelandet idag.
+quarto>Sono le due e un *quarto*.>Klockan är kvart över två.
+chilo>Vorrei un *chilo* di arance.>Jag skulle vilja ha ett kilo apelsiner.
+metro>Il tavolo è lungo un *metro*.>Bordet är en meter långt.
+litro>Compro un *litro* di latte.>Jag köper en liter mjölk.
+euro>Il caffè costa un *euro*.>Kaffet kostar en euro.
+corona>Una *corona* svedese non è molto.>En svensk krona är inte mycket.
+moneta>Ho una *moneta* da due euro.>Jag har ett mynt på två euro.
+carta di credito>Posso pagare con la carta di credito?>Kan jag betala med kreditkort?
+contanti>Qui si paga solo in *contanti*.>Här betalar man bara kontant.
+cassa>Si paga alla *cassa*.>Man betalar i kassan.
+tassa>Questa *tassa* è molto alta.>Den här skatten är väldigt hög.
+stipendio>Il mio *stipendio* non è molto alto.>Min lön är inte så hög.
+contratto>Domani firmo il *contratto*.>Imorgon skriver jag på kontraktet.
+colloquio>Domani ho un *colloquio* di lavoro.>Imorgon har jag en jobbintervju.
+esperienza>Lei ha molta *esperienza*.>Hon har mycket erfarenhet.
+conoscenza>La *conoscenza* delle lingue è utile.>Kunskap i språk är användbart.
+mestiere>Qual è il tuo *mestiere*?>Vad är ditt yrke?
+opinione>Qual è la tua *opinione*?>Vad är din åsikt?
+penso che>Penso che sia una buona idea.>Jag tycker att det är en bra idé.
+argomento>È un *argomento* interessante.>Det är ett intressant ämne.
+conclusione>Qual è la tua *conclusione*?>Vad är din slutsats?
+causa>Nessuno conosce la *causa* del problema.>Ingen vet orsaken till problemet.
+conseguenza>Ogni scelta ha una *conseguenza*.>Varje val har en följd.
+soluzione>Dobbiamo trovare una *soluzione*.>Vi måste hitta en lösning.
+diritto>Hai il *diritto* di dire no.>Du har rättighet att säga nej.
+legge>Bisogna rispettare la *legge*.>Man måste följa lagen.
+dovere (nome)>È mio *dovere* aiutarti.>Det är min plikt att hjälpa dig.
+libertà>La *libertà* è importante per tutti.>Frihet är viktigt för alla.
+uguaglianza>Lotta per l'*uguaglianza*.>Hon kämpar för jämlikhet.
+pace>Tutti vogliono la *pace*.>Alla vill ha fred.
+guerra>Nessuno vuole una nuova *guerra*.>Ingen vill ha ett nytt krig.
+cultura>Mi piace la *cultura* italiana.>Jag tycker om den italienska kulturen.
+usanza>È una vecchia *usanza* del paese.>Det är en gammal sed i byn.
+tradizione>È una *tradizione* della mia famiglia.>Det är en tradition i min familj.
+religione>A scuola parliamo di *religione*.>I skolan pratar vi om religion.
+straniero>È un film *straniero*.>Det är en utländsk film.
+turista>Il *turista* chiede la strada.>Turisten frågar efter vägen.
+passaporto>Non dimenticare il *passaporto*!>Glöm inte passet!
+valigia>La mia *valigia* è molto pesante.>Min resväska är väldigt tung.
+confine>Bisogna aspettare al *confine*.>Man måste vänta vid gränsen.
+alloggio>Cerchiamo un *alloggio* economico.>Vi letar efter ett billigt boende.
+gita>Domani facciamo una *gita*.>Imorgon gör vi en utflykt.
+paesaggio>Il *paesaggio* è bellissimo.>Landskapet är jättevackert.
+museo>Il *museo* è gratis la domenica.>Museet är gratis på söndagar.
+teatro>Stasera andiamo a *teatro*.>Ikväll går vi på teater.
+cinema>Vieni al *cinema* con noi?>Följer du med oss på bio?
+concerto>Il *concerto* comincia alle otto.>Konserten börjar klockan åtta.
+mostra>C'è una *mostra* al museo.>Det är en utställning på museet.
+ingresso>Ci vediamo all'*ingresso*.>Vi ses vid ingången.
+uscita>Dov'è l'*uscita*?>Var är utgången?
+arrivo>L'*arrivo* è alle sei.>Ankomsten är klockan sex.
+partenza>La *partenza* è alle nove.>Avgången är klockan nio.
+ritardo>Il treno ha un'ora di *ritardo*.>Tåget är en timme försenat.
+volo>Il *volo* dura tre ore.>Flyget tar tre timmar.
+sedile>Questo *sedile* è libero?>Är det här sätet ledigt?
+binario>Il treno parte dal *binario* due.>Tåget går från spår två.
+mappa>Ha una *mappa* della città?>Har ni en karta över staden?
+indirizzo>Qual è il tuo *indirizzo*?>Vad är din adress?
+direzione>Andiamo nella *direzione* sbagliata.>Vi går åt fel riktning.
+cammino>Il *cammino* è ancora lungo.>Vägen är fortfarande lång.
+traffico>Oggi c'è molto *traffico*.>Idag är det mycket trafik.
+incidente>C'è stato un *incidente* sulla strada.>Det har varit en olycka på vägen.
+pericolo>Gli animali sono in *pericolo*.>Djuren är i fara.
+aiuto>Ho bisogno di *aiuto*.>Jag behöver hjälp.
+emergenza>È un'*emergenza*, chiama un medico!>Det är en nödsituation, ring en läkare!
+vigili del fuoco>I vigili del fuoco arrivano subito.>Brandkåren kommer genast.
+odore>Che cos'è questo *odore*?>Vad är det för lukt?
+sapore>Mi piace il *sapore* del caffè.>Jag gillar smaken av kaffe.
+rumore>Che cos'è questo *rumore*?>Vad är det för oljud?
+silenzio>Mi piace il *silenzio* del bosco.>Jag gillar tystnaden i skogen.
+voce>Lei ha una bella *voce*.>Hon har en vacker röst.
+luce>Accendi la *luce*, per favore.>Tänd ljuset, tack.
+ombra>Siamo seduti all'*ombra*.>Vi sitter i skuggan.
+pietra>Getta una *pietra* nell'acqua.>Han kastar en sten i vattnet.
+legno>La sedia è di *legno*.>Stolen är av trä.
+metallo>La porta è di *metallo*.>Dörren är av metall.
+plastica>Usiamo troppa *plastica*.>Vi använder för mycket plast.
+oro>Ha un anello d'*oro*.>Hon har en ring av guld.
+argento>Il cucchiaio è d'*argento*.>Skeden är av silver.
+pelle>Porta una giacca di *pelle*.>Han har på sig en läderjacka.
+accettare>*Accettate* le carte?>Accepterar ni kort?
+aggiungere>Bisogna *aggiungere* un po' di sale.>Man måste lägga till lite salt.
+divertirsi>I bambini si *divertono* in giardino.>Barnen har roligt i trädgården.
+annoiarsi>A scuola si *annoia* un po'.>I skolan har han lite tråkigt.
+fermarsi>L'autobus si *ferma* davanti alla scuola.>Bussen stannar framför skolan.
+attenzione>*Attenzione*, il pavimento è bagnato!>Se upp, golvet är blött!
+bisogno>Le piante hanno *bisogno* di acqua.>Växterna behöver vatten.
+avere bisogno di>Puoi avere bisogno di un ombrello.>Du kan behöva ett paraply.
+avere voglia di>Devi avere voglia di imparare.>Du måste ha lust att lära dig.
+voglia>Ho *voglia* di uscire stasera.>Jag har lust att gå ut ikväll.
+muoversi>Con questa neve è difficile *muoversi*.>Med den här snön är det svårt att röra sig.
+coraggioso>Sei molto *coraggioso*!>Du är väldigt modig!
+consiglio>Mi puoi dare un *consiglio*?>Kan du ge mig ett råd?
+continuare>Possiamo *continuare* dopo pranzo.>Vi kan fortsätta efter lunch.
+ogni tanto>Ogni tanto andiamo a teatro.>Då och då går vi på teater.
+descrivere>Può *descrivere* quell'uomo?>Kan ni beskriva den där mannen?
+scoprire>Voglio *scoprire* nuovi paesi.>Jag vill upptäcka nya länder.
+difendere>Bisogna *difendere* gli amici.>Man måste försvara sina vänner.
+dipendere>Il prezzo può *dipendere* dalla stagione.>Priset kan bero på säsongen.
+mi dispiace>Mi dispiace per il ritardo.>Jag är ledsen för förseningen.
+indovinare>Puoi *indovinare* la mia età?>Kan du gissa min ålder?
+diventare>Mio fratello vuole *diventare* medico.>Min bror vill bli läkare.
+differenza>Qual è la *differenza*?>Vad är skillnaden?
+discutere>Dobbiamo *discutere* del progetto.>Vi måste diskutera projektet.
+sparire>Le mie chiavi non possono *sparire*!>Mina nycklar kan inte försvinna!
+morbido>Questo maglione è molto *morbido*.>Den här tröjan är väldigt mjuk.
+durare>La riunione può *durare* un'ora.>Mötet kan hålla på i en timme.
+abitudine>È una brutta *abitudine*.>Det är en dålig vana.
+abituarsi>Bisogna *abituarsi* al freddo.>Man måste vänja sig vid kylan.
+per fortuna>Per fortuna non piove.>Lyckligtvis regnar det inte.
+onesto>Il mio amico è molto *onesto*.>Min vän är väldigt ärlig.
+immaginare>Puoi *immaginare* una vita senza musica?>Kan du föreställa dig ett liv utan musik?
+circa>Il viaggio dura *circa* un'ora.>Resan tar ungefär en timme.
+evitare>Voglio *evitare* i problemi.>Jag vill undvika problem.
+facilmente>Impara *facilmente* le lingue.>Han lär sig lätt språk.
+laggiù>La stazione è *laggiù*.>Stationen är där borta.
+a lungo>Abbiamo aspettato a lungo.>Vi väntade länge.
+pesante>Lo zaino è troppo *pesante*.>Ryggsäcken är för tung.
+leggero>Il mio computer nuovo è *leggero*.>Min nya dator är lätt.
+purtroppo>*Purtroppo* sono malato.>Tyvärr är jag sjuk.
+cattivo>Oggi c'è *cattivo* tempo.>Idag är det dåligt väder.
+meritare>Devi *meritare* la vittoria.>Du måste förtjäna segern.
+medio>Il prezzo *medio* è dieci euro.>Medelpriset är tio euro.
+numeroso>Il gruppo è molto *numeroso*.>Gruppen är väldigt stor.
+osare>Bisogna *osare* fare domande.>Man måste våga ställa frågor.
+dappertutto>Ho cercato *dappertutto*.>Jag har letat överallt.
+paziente>Bisogna essere *paziente* con i bambini.>Man måste vara tålmodig med barn.
+piuttosto>Non è blu, è *piuttosto* verde.>Det är inte blått, det är snarare grönt.
+spingere>Per aprire la porta devi *spingere*.>För att öppna dörren måste du knuffa.
+pratico>Questo zaino è molto *pratico*.>Den här ryggsäcken är väldigt praktisk.
+promettere>Ti posso *promettere* una cosa.>Jag kan lova dig en sak.
+proteggere>Dobbiamo *proteggere* gli animali.>Vi måste skydda djuren.
+qualche volta>Qualche volta mangiamo al ristorante.>Ibland äter vi på restaurang.
+rapido>Il treno è molto *rapido*.>Tåget är väldigt snabbt.
+riconoscere>Posso *riconoscere* la sua voce.>Jag kan känna igen hennes röst.
+riflettere>Devo ancora *riflettere*.>Jag måste fundera lite till.
+rifiutare>Puoi *rifiutare* di rispondere.>Du kan vägra att svara.
+rimpiangere>Non lo devi *rimpiangere*.>Du ska inte ångra det.
+incontrare>Voglio *incontrare* i tuoi amici.>Jag vill träffa dina vänner.
+restituire>Domani devo *restituire* il libro.>Imorgon måste jag lämna tillbaka boken.
+riuscire>Sono sicuro di *riuscire* a finire oggi.>Jag är säker på att lyckas bli klar idag.
+sognare>Mi piace *sognare* di viaggiare.>Jag tycker om att drömma om att resa.
+tranne>Ci sono tutti *tranne* Paolo.>Alla är här utom Paolo.
+sicurezza>La *sicurezza* è importante.>Säkerheten är viktig.
+serio>Il mio capo è molto *serio*.>Min chef är väldigt seriös.
+altrimenti>Sbrigati, *altrimenti* perdiamo il treno!>Skynda dig, annars missar vi tåget!
+cura>Lavora con molta *cura*.>Han arbetar med stor omsorg.
+tirare>Per aprire devi *tirare* la porta.>För att öppna måste du dra i dörren.
+cadere>Attento a non *cadere*!>Akta så att du inte ramlar!
+tradurre>Puoi *tradurre* questo testo?>Kan du översätta den här texten?
+utile>Questo libro è molto *utile*.>Den här boken är väldigt användbar.
+chiaro>Il testo è molto *chiaro*.>Texten är väldigt tydlig.
+scuro>Il bosco è molto *scuro*.>Skogen är väldigt mörk.
+largo>Il fiume è molto *largo* qui.>Floden är väldigt bred här.
+stretto>Il corridoio è troppo *stretto*.>Korridoren är för smal.
+profondo>Il lago è molto *profondo*.>Sjön är väldigt djup.
+bagnato>Il mio cappotto è tutto *bagnato*.>Min kappa är alldeles blöt.
+secco>Il pane è troppo *secco*.>Brödet är för torrt.
+felicità>I soldi non fanno la *felicità*.>Pengar ger inte lycka.
+speranza>C'è ancora *speranza*.>Det finns fortfarande hopp.
+ricordo>È un bel *ricordo* d'infanzia.>Det är ett fint barndomsminne.
+umorismo>Lei ha un grande senso dell'*umorismo*.>Hon har ett stort sinne för humor.
+tristezza>Parla con *tristezza*.>Han pratar med sorg i rösten.
+silenzioso>Il bosco di notte è *silenzioso*.>Skogen är tyst på natten.
+venditore>Il *venditore* è molto simpatico.>Försäljaren är väldigt trevlig.
+annoiare>Non voglio *annoiare* nessuno.>Jag vill inte tråka ut någon.
+scherzo>Era solo uno *scherzo*!>Det var bara ett skämt!
+scherzare>A mio nonno piace *scherzare*.>Min morfar tycker om att skämta.
+fortuna>Buona *fortuna* per l'esame!>Lycka till på provet!
+sfortuna>Che *sfortuna*, piove di nuovo!>Vilken otur, det regnar igen!
+regola>È una *regola* importante.>Det är en viktig regel.
+lettura>La *lettura* è il mio hobby.>Läsning är min hobby.
+scrittura>La sua *scrittura* è molto bella.>Hennes skrift är väldigt fin.
+calma>Devi fare tutto con *calma*.>Du måste göra allt i lugn och ro.
+rischio>C'è il *rischio* di pioggia.>Det finns risk för regn.
+scelta>È una *scelta* difficile.>Det är ett svårt val.
+uso>L'*uso* del cellulare è vietato.>Användning av mobil är förbjuden.
+legare>Devo *legare* il cane all'albero.>Jag måste binda hunden vid trädet.
+saltare>Ai bambini piace *saltare*.>Barnen tycker om att hoppa.
+stare>Voglio *stare* con te.>Jag vill vara med dig.
+sedere>Posso *sedere* accanto a te?>Får jag sitta bredvid dig?
+domandare>Vorrei *domandare* una cosa.>Jag skulle vilja fråga en sak.
+sbagliare>Tutti possono *sbagliare*.>Alla kan göra fel.
+smettere>Devi *smettere* di gridare!>Du måste sluta skrika!
+iniziare>Possiamo *iniziare* la lezione.>Vi kan börja lektionen.
+pagina>L'esercizio è a *pagina* dieci.>Övningen är på sidan tio.
+foglio>Prendi un *foglio* e scrivi.>Ta ett papper och skriv.
+gruppo>Lavoriamo in un piccolo *gruppo*.>Vi arbetar i en liten grupp.
+paio>Mi serve un *paio* di scarpe.>Jag behöver ett par skor.
+pezzo>Vuoi un *pezzo* di torta?>Vill du ha en bit tårta?
+mezz'ora>Il treno parte tra *mezz'ora*.>Tåget går om en halvtimme.
+tanti auguri>Tanti auguri, Anna!>Grattis, Anna!
+buon appetito>La cena è pronta, buon appetito!>Middagen är klar, smaklig måltid!
+salve>*Salve*, posso aiutarla?>Hej, kan jag hjälpa er?
+a presto>Ciao, a presto!>Hej då, vi ses snart!
+benvenuto>*Benvenuto* a casa nostra!>Välkommen hem till oss!
+complimenti>*Complimenti*, parli benissimo!>Bra jobbat, du pratar jättebra!
+colpa>Non è *colpa* tua.>Det är inte ditt fel.

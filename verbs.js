@@ -1,4 +1,5 @@
-// Verbböjning för spanska (används av övningssättet "Verbböjning").
+// Oregelbundna spanska verb – används av kanda.js (minnesregeln "oregelbundet: tengo, tienes").
+// Verbtränaren har egna, större tabeller: verb/<språk>.json (se verbtran.js).
 // Regelbundna former räknas ut. Oregelbundna former står uttryckligen nedan.
 // Personer i ordning: yo, tú, él/ella/usted, nosotros, vosotros, ellos/ellas/ustedes
 

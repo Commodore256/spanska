@@ -302,7 +302,7 @@ function showKlEdit(id, parentId) {
   $("#keHead").textContent = existing ? `Ändra ${existing.name}` : parent ? `Ny underkortlek i ${parent.name}` : "Ny kortlek";
   const name = $("#keName");
   name.value = draft.name;
-  name.placeholder = parent ? "t.ex. Avsnitt 1.2 eller Verbböjning" : "t.ex. Kapitel 3 eller Avtalsrätt";
+  name.placeholder = parent ? "t.ex. Avsnitt 1.2 eller Verb" : "t.ex. Kapitel 3 eller Avtalsrätt";
 
   const preview = $("#kePreview");
   function drawPreview() {

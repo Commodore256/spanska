@@ -174,7 +174,7 @@ Stäng och öppna appen på enheterna för att få den nya versionen.
 - **🧠 Smart pluggande sparar omgången** (`smartRun` i `smart.js`, samma regler som `advRun`): efter 2 svar sparas hela
   läget (köer, steg, statistik) efter varje steg, per kortlek. "Fortsätt där du var" / "Börja om med en ny omgång".
 - **▶ Öva** öppnar en meny med sätt att öva: Flashcards, Flerval (felsvaren liknar det rätta), Skrivförhör, Memory,
-  Lyssna och skriv, Uttal (mikrofon, Chrome) och Verbböjning (spanska, 39 verb i presens/preteritum/imperfekt/futurum
+  Lyssna och skriv, Uttal (mikrofon, Chrome) och Verbtränare (alla sex språken, se längst ner; ersatte Verbböjning, som bara fanns för spanska med 39 verb i fyra tider
   – finns i `verbs.js`). Nya sätt läggs till i listan `MODES` i `app.js`.
 - **🔥 Streak** (dagar i rad) och **🎯 dagsmål** (tryck på ringen eller ändra under ⚙) på startsidan.
 - **Combo**: 5 rätt i rad ger ×2 XP, 10 rätt i rad ×3 XP.
@@ -629,3 +629,23 @@ Startsidans knappar har alla samma färg (mörkgrå i mörkt läge, vita i ljust
 
 ### 🧪 Beta (`konto.js`: `BETAS`, `showBeta`)
 ⚙ → Beta syns bara på ägarens konto (`ktAdmin()`). Klassrummet ligger där (`showClassroom` i `teacher.js`) och är borta från svepet, startsidans pratbubbla, kalendern, provplaneraren, Provläget och widgets. `TCH_BETA = false` i `teacher.js` tar tillbaka allt. Chattens hjälptext nämner klassrummet bara för ägaren (`chatGuide`).
+
+### 📗 Exempelmeningar för alla sex språken (`top1000/<språk>-meningar.txt`, `kanda.js`)
+1 000 meningar per språk (en per ord i topplistan) med svensk översättning: `ordet>meningen med *ordet som övas*>översättningen`. Används i Äventyret och Uttalsträning utan AI. `kwFits` ser till att fel alternativ passar det som står före luckan (l'/le, a/an), `kwForm` väljer alternativ med samma ändelse, `kwKeepCase` behåller stor bokstav på tyska substantiv och `KW_AMB2` är ord med flera betydelser som bara får sin egen mening. Stjärnorna måste stå runt ett enda ord.
+
+## 🔤 Verbtränare (2026-12-23)
+`verbtran.js` + `verb/<språk>.json` (es, en, de, fr, it, pt). Ersätter Verbböjning och har samma id i MODES (`verbs`), så favoriter, märket Böjningskung och startguiden fungerar som förut. `MODES[].show(cfg)` avgör om en övning visas i Öva.
+- **Data**: 120–140 verb per språk, 8–12 tider, färdiga former (ingen AI). Byggs av `verktyg/verb/bygg.js` (ligger bredvid app-mappen, inte i appen): en motor per språk (`es.js`, `en.js` …) + undantag + `sv.js` (svenska former). Kör `node bygg.js ../../app/verb`. Lägg till ett verb i listan `V` i språkets fil, längst fram = vanligast (de 40 första är gruppen Vanligaste).
+- **Format**: `v[].f[tid]` = former per person med `;` emellan, `/` = också rätt, `{o|a}` = han/hon-form (andato/a). `v[].n` = koder till regeltexterna i `n`. `t[]` = tiderna med användning, hur de bildas, ändelser, signalord och undantag.
+- **Sparas** i `lsKey("vt")`: `b["hablar|pres"] = "01-3--"` (en siffra per person, 0–5) och `o` = senaste valen. Det som övats i gamla Verbböjning (`stats.vbox`) följer med första gången.
+- `vtPick` väljer det du kan sämst och sprider på tider och verb, `vtWrong` gör felsvar (regelbunden form, fel person, fel tid, fel hjälpverb), `vtCheck` rättar (person före formen, engelska kortformer och alla godkända varianter räknas; bara accent fel = "Nästan").
+
+## 🧪 Temat Labb (2026-12-23)
+Ett extra tema att prova: hela appen i samma stil som Färgglads startsida (Y8). De andra temana är kvar som de var. Välj under ⚙ → Tema → Startsida → Labb. Sparas som `app.homeTpl = "labb"`.
+- **`labb.js`**: sätter `data-labb` på `<html>` (i `fgApplyRoot`). `homeTpl()` svarar fortfarande `"farg"`, så all kod som gäller Färgglad gäller även Labb. Knapptemana (`skin.js`) är av, men mätningen av knapparnas färg är på: `data-sk="1"` + `data-skb` (0–7) blir ikonens och rubrikens färg (`--lc`) i `labb.css`.
+- **Emojis → ikoner**: `lbWalk` + en MutationObserver lägger `<span class="lb-i"><svg>…</svg><span class="lb-t">emoji</span></span>` runt emojis som finns i `LB_EMO` (`labb-ikoner.js`). `textContent` är oförändrad. Text som användaren eller AI:n skrivit hoppas över (`LB_SKIP`). Nya ikoner läggs i `LB_IC` (24×24, två toner).
+- **`labb.css`**: allt ligger under `html[data-labb]`. Lägger du till en ny ruta med egen färg i appen: ge den `background: var(--card)` där, annars sticker den ut. Knappar i en ruta har `--lb-btn`, flytande saker `--y-float`, fält `--field`.
+- **Inställningarna** blir block (`lbGroups` ger raderna `lb-row lb-first lb-last`). Titeln i toppraden krymper om den inte får plats (`lbFit`).
+- **Mobil**: anteckningarna till vänster och chatten till höger längst ner, `#view` har mindre tomrum. **Liggande mobil** (`max-height: 480px`): matten visar frågan till vänster och knappsatsen till höger, samtalet har allt i en rad, chatten och anteckningarna använder hela höjden.
+- **Ska temat bort?** Ta bort `labb.js`, `labb.css`, `labb-ikoner.js`, raderna i `index.html` och `sw.js`, och raden `["labb", …]` i `wgTplPicker` (`fargtest.js`). Den som har valt Labb får Färgglad.
+- Rättat för alla temana samtidigt: chattknappen låg över Kontrollera i Färgglad, Kontrollera låg till vänster på breda skärmar, sidorna Steg för steg, Ändra ämne och Äventyr gick att dra i sidled på smala mobiler, och Fortsätt i startguiden hamnade utanför skärmen på liggande mobil.
