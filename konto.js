@@ -551,13 +551,64 @@ async function showKonto() {
     const t = el("div"); t.append(el("b", "", name), el("span", "", max === null ? `${n} st` : `${n} av ${max}`));
     row.append(t); if (max !== null) row.append(bar); row.append(el("small", "muted", info + (r.more?.[id] ? ` · ${id === "import" ? "en" : "ett"} till ${ktWhen(r.more[id])}` : ""))); week.append(row);
   }
-  week.append(el("p", "muted small", me.role === "admin" ? "Du är ägare och har inget eget tak. Taket för hela appen gäller även dig." : `Antalen fylls också på lite varje natt. Ord, chatt och rättningar räknas bara i Veckans AI.`));
+  week.append(el("p", "muted small", me.role === "admin" ? "Du är ägare och har inget eget tak. Taket för hela appen gäller även dig." : `Antalen fylls också på lite varje natt. Ord, chatt och rättningar räknas bara i Veckans AI.`), ktBtn("Se planerna", "", () => showPlans()));
   dev.replaceChildren(el("h3", "", "Enheter"), el("p", "", r.devices === 1 ? "Du är bara inloggad här." : `Du är inloggad på ${r.devices} enheter.`));
   if (r.devices > 1) dev.append(ktRowOf(ktBtn("Logga ut de andra", "", async e => {
     const b = e.currentTarget; b.disabled = true;
     try { await ktApi({ mode: "logoutOthers" }); toast("De andra enheterna är utloggade"); showKonto(); } catch (x) { toast("⚠ " + x.message); b.disabled = false; }
   })));
   if (r.copy) data.querySelector(".kt-row").append(ktBtn("Ladda ner kopian från " + new Date(r.copy).toLocaleDateString("sv-SE", { day: "numeric", month: "short" }).replace(".", ""), "", ktOldCopy));
+}
+
+// ---------- Planerna: Basic och Premium bredvid varandra ----------
+// Antalen och priset kommer från servern (ägarsidan → Tak och pris per vecka), så att de alltid stämmer.
+const PL_ICON = {
+  basic: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="15" y="12" width="34" height="42" rx="7"/><path d="M24 25h16M24 34h16M24 43h9"/></svg>',
+  premium: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 17.5 27 11h22a7 7 0 0 1 7 7v26a7 7 0 0 1-6 6.9"/><rect x="9" y="17" width="34" height="38" rx="7"/><path class="f" d="m26 25 3.3 6.9 7.5 1-5.5 5.2 1.4 7.5L26 42l-6.7 3.6 1.4-7.5-5.5-5.2 7.5-1Z"/></svg>'
+};
+const PL_CHECK = '<svg class="pl-ok" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="m7.2 12.4 3.2 3.2 6.4-6.8"/></svg>';
+function plRow(num, text, info) {
+  const li = el("li"), t = el("span"); li.innerHTML = PL_CHECK;
+  if (num) t.append(el("b", "", num), " "); t.append(text); if (info) t.append(el("small", "", info));
+  li.append(t); return li;
+}
+function plCard(id, P, mine) {
+  const p = P[id], card = el("section", "pl-card " + id + (mine === id ? " mine" : "")), ic = el("span", "pl-ic"), price = el("div", "pl-price"), ul = el("ul"), st = (n, a, b) => n === 1 ? a : b;
+  ic.innerHTML = PL_ICON[id];
+  card.append(ic, el("h2", "", KT_TIER[id]), el("p", "pl-sub", id === "basic" ? "För vardagens plugg" : "För dig som använder AI mycket"));
+  // Har man Premium visas inget pris på Premium
+  if (id === "premium" && mine === "premium") price.append(el("b", "", "Du har Premium"), el("small", "", "Allt här nedanför ingår"));
+  else if (p.price) price.append(el("b", "", "$" + (p.price % 1 ? p.price.toFixed(2).replace(".", ",") : p.price)), el("small", "", `per vecka, ungefär ${Math.round(p.price * P.kr)} kr`));
+  else price.append(el("b", "", "Pris kommer"), el("small", "", "Det är inte bestämt än"));
+  card.append(price);
+  if (mine === id) card.append(el("span", "pl-mine", "Din plan"));
+  else if (id === "premium") {
+    const b = el("button", "pl-go", "Jag vill ha Premium"); b.type = "button"; card.append(b);
+    b.onclick = () => { if (!FB_DRAFT.text.trim()) { FB_DRAFT.kind = "ide"; FB_DRAFT.text = "Jag vill byta till Premium."; } showFeedback(); };
+  }
+  else card.append(el("span", "pl-mine off", "Ingår i Premium"));
+  if (id === "premium") card.append(el("h3", "", "Allt i Basic, men med:"));
+  ul.append(plRow(p.foto, st(p.foto, "foto", "foton") + " i veckan", "Fota en text och få den översatt"), plRow(p.import, st(p.import, "import", "importer") + " i veckan", "Gör kort av böcker, bilder och filer"), plRow(p.prov, "prov i veckan", "AI gör provet och rättar det"));
+  if (id === "premium") {
+    if (P.times > 1) ul.append(plRow(String(P.times).replace(".", ","), "gånger högre AI-gräns", "För chatt, rättningar, matte och allt annat med AI"));
+    ul.append(plRow("", "En starkare AI på nästan allt", "I Basic tar den bara det svåra"));
+  } else ul.append(plRow("", "Chatt, ord och rättningar med AI"), plRow("", "Alla övningar, spel och Äventyr"), plRow("", "Samma kort på mobil och dator"));
+  card.append(ul); return card;
+}
+async function showPlans(as = null) {
+  const me = ktMe(); if (!me) return showSettings();
+  titleEl.textContent = "Planer";
+  render("tpl-konto", "planer");
+  goBack = showKonto; reopen = showPlans;
+  const v = view.querySelector(".kt"), own = me.role === "admin", wait = el("p", "muted", "Hämtar …"); v.classList.add("pl"); v.append(wait);
+  let P;
+  try { P = (await ktApi({ mode: "me" })).plans; } catch (e) { wait.textContent = "⚠ " + e.message; return; }
+  if (!document.contains(wait)) return;
+  if (!P) { wait.textContent = own ? "Servern är inte uppdaterad än. Klistra in nya worker.js i Cloudflare och tryck Deploy." : "Planerna går inte att visa just nu. Försök igen senare."; return; }
+  const draw = mine => { const g = el("div", "pl-grid"); g.append(plCard("basic", P, mine), plCard("premium", P, mine)); return g; };
+  let grid = draw(own ? "basic" : me.tier); wait.remove();
+  if (own) v.append(el("p", "muted small", "Du är ägare. Välj vems sida du vill se."), ktSeg([["basic", "Har Basic"], ["premium", "Har Premium"]], "basic", id => { const g = draw(id); grid.replaceWith(g); grid = g; }));
+  v.append(grid, el("p", "muted small pl-note", "Antalen är det mesta du kan göra på en vecka. All AI delar också på en gemensam gräns, så använder du mycket av en sak kan det bli mindre av en annan. Varje natt får du tillbaka en sjundedel."));
 }
 function ktRowOf(...b) { const r = el("div", "kt-row"); r.append(...b); return r; }
 async function ktChangePass() {
