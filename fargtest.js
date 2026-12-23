@@ -1211,13 +1211,13 @@ wgTplPicker = function () {
   box.append(el("h2", "", "Startsida"));
   const list = el("div", "tpl-list");
   const TPLS = [
-    [TST_ID, "Färgglad", "Originalet. En stor Öva-knapp, Alla mina kort, Smart import, kalendern och ligan. Lugna knappar där färgen finns i ikonerna."],
+    ["labb", "Minimalist (original)", "Hela appen i samma lugna stil: enfärgade knappar, ritade ikoner och färg bara i ikoner och rubriker."],
+    [TST_ID, "Färgglad", "Samma startsida, men med färgglada knappar i resten av appen."],
     ["classic", "Klassisk", "Panelen med nivå, XP, räknare och dagsmål"],
-    ["widgets", "Widgets", "Som hemskärmen på en mobil: aktivitetsringar, streak, nedräkning till provet, läxan och dagens ord. Dra för att flytta."],
-    ["labb", "Labb", "Test: hela appen i samma lugna stil som startsidan i Färgglad, med ritade ikoner överallt. Ändrar bara utseendet."]
+    ["widgets", "Widgets", "Som hemskärmen på en mobil: aktivitetsringar, streak, nedräkning till provet, läxan och dagens ord. Dra för att flytta."]
   ];
-  const now = () => (load("app.homeTpl", null) === "labb" ? "labb" : homeTpl());   // Labb räknas som Färgglad i resten av appen
-  const TOAST = { classic: "🏠 Startsidan är nu klassisk", widgets: "📱 Startsidan visar nu widgets", labb: "🧪 Labb är på. Titta runt i appen!", [TST_ID]: "🌈 Startsidan är Färgglad igen" };
+  const now = () => (lbOn() ? "labb" : homeTpl());   // Minimalist räknas som Färgglad i resten av appen
+  const TOAST = { classic: "🏠 Startsidan är nu klassisk", widgets: "📱 Startsidan visar nu widgets", labb: "Minimalist är på", [TST_ID]: "🌈 Färgglad är på" };
   const draw = () => {
     list.replaceChildren();
     for (const [id, name, desc] of TPLS) {

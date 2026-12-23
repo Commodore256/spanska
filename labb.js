@@ -1,12 +1,12 @@
 "use strict";
 // =====================================================================
-//  🧪 Labb – ett extra tema att prova (⚙ → Tema → Startsida → Labb). Sparas i "app.homeTpl" = "labb".
+//  Minimalist – originaltemat (hette Labb förut). ⚙ → Tema → Startsida. "app.homeTpl" = "labb", eller inget valt.
 //  Allt i appen får samma lugna stil som startsidan i Färgglad: enfärgade ytor, och färgen bara i ikoner och rubriker.
 //  · Räknas som Färgglad i resten av koden (homeTpl() svarar "farg"), så alla funktioner fungerar likadant.
 //  · Utseendet ligger i labb.css och gäller bara när <html> har data-labb. De andra temana ändras inte.
 //  · Emojis i menyer och på knappar visas som ritade ikoner (labb-ikoner.js). Texten ligger kvar, dold.
 // =====================================================================
-function lbOn() { return load("app.homeTpl", null) === "labb"; }
+function lbOn() { return !["farg", "classic", "widgets"].includes(load("app.homeTpl", null)); }   // även för alla som inte har valt något
 let lbWas = false;
 
 // ---------- På och av ----------
@@ -146,7 +146,7 @@ function lbSkinNote() {
   const page = view.querySelector(".skin-page"); if (!page) return;
   page.querySelector(".lb-note")?.remove();
   page.classList.toggle("lb-nosk", lbOn());
-  if (lbOn()) page.querySelector(".tpl-box")?.after(el("p", "lb-note", "Labb har sina egna knappar. Knapptemana här under märks först när du väljer ett annat tema på startsidan."));
+  if (lbOn()) page.querySelector(".tpl-box")?.after(el("p", "lb-note", "Minimalist har sina egna knappar. Knapptemana här under märks först när du väljer ett annat tema på startsidan."));
 }
 // Stora ikoner som var egna bilder i en vit ruta: vår ikon läggs bredvid och den gamla göms (labb.css)
 function lbBig(list, root = view) {
