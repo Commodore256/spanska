@@ -2132,6 +2132,11 @@ body.has-bg .lead, body.has-bg .home > .muted, body.has-bg h2, body.has-bg h3 { 
 /* Färdiga bakgrunder, och rörlig bakgrund (video) */
 #bgLayer video, .bgp-fill video, .bg-preset-swatch video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 #bgLayer > i { z-index: 1; }
+/* Video: klar på startsidan. På andra sidor ligger en slöja i temats färg över, så att text direkt på bakgrunden går att läsa. */
+body.bg-video #bgLayer::after { content: ""; position: absolute; inset: 0; background: rgba(8,10,16,.12); transition: background .35s; }
+body.bg-video:not(:has(#view .home)) #bgLayer::after { background: color-mix(in srgb, var(--bg) 84%, transparent); }
+[data-theme="dark"] body.bg-video:not(:has(#view .home)) #bgLayer::after { background: color-mix(in srgb, var(--bg) 70%, transparent); }
+body.bg-video .fg-on .hm-bubble, body.bg-video .mview .mv-body > p { color: #f4f5fa !important; background: rgba(12,14,20,.62); padding: 8px 12px; border-radius: 14px; }
 .bgp-fill { overflow: hidden; }
 .bg-presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px; }
 .bg-preset { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 7px 7px 9px; border-radius: 18px; cursor: pointer; font: inherit;

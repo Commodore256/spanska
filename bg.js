@@ -90,6 +90,7 @@ function applyBg() {
   const space = on && !!preset?.space;
   layer.classList.toggle("space", space);
   document.body.classList.toggle("bg-space", space);
+  document.body.classList.toggle("bg-video", on && !!preset?.video);
   if (space && !layer.querySelector(".bg-shoot")) { const sh = document.createElement("b"); sh.className = "bg-shoot"; layer.append(sh); }
   // Rörlig bakgrund: en video utan ljud som går runt i en loop
   let vid = layer.querySelector("video");
