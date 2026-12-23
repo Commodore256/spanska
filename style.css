@@ -10366,6 +10366,8 @@ button.vn-row { cursor: pointer; } button.vn-row:hover { background: rgba(127,12
 .vn-go { flex: none; color: var(--muted); font-size: 1.4rem; }
 .vn-sub, .kt-info .vn-sub { margin: 6px 0 0; color: var(--muted); font-weight: 700; font-size: .9rem; } .kt-info .vn-sub { margin: 14px 0 2px; } .kt-info .vn-tip { margin: 14px 0 0; }
 .vn-sw { display: flex; align-items: center; gap: 14px; min-height: 52px; cursor: pointer; } .vn-decks .vn-sw + .vn-sw { border-top: 1px solid var(--border); } .vn-sw input:disabled + .slider { opacity: .5; }
+.vn-all { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 52px; } .vn-all .vn-nm { flex: 1 1 130px; } .vn-all .kt-b { flex: none; }
+.vn-words { list-style: none; margin: 0; padding: 0; } .vn-words li { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 11px 0; border-bottom: 1px solid rgba(127,127,127,.22); line-height: 1.35; } .vn-words li:last-child { border-bottom: 0; } .vn-words li > * { min-width: 0; overflow-wrap: anywhere; }
 .vn-empty { display: flex; align-items: center; gap: 16px; } .vn-empty p { margin: 0; line-height: 1.45; } .vn-owl { flex: none; width: 92px; }
 .kt-box.vn-head { flex-direction: row; align-items: center; } .vn-head .lg-av { width: 64px; height: 64px; } .vn-head .lg-av .mascot { left: -14px; top: -6px; width: 92px; } .vn-head .vn-nm b { font-size: 1.3rem; }
 .vn-ic { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; color: #fff; background: linear-gradient(135deg, var(--k1), var(--k2)); } .vn-ic svg { width: 22px; height: 22px; }

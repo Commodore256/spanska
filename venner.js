@@ -142,8 +142,21 @@ async function showFriends(back, keepY = 0) {
   const see = ktBox("Det här ser dina vänner", el("p", "muted small", "Ditt namn och din uggla syns alltid. Allt annat är dolt tills du slår på det."));
   see.append(vnSwitch("Min plugg-tid i dag", "Då är du med i topplistan", r.me.stats, async to => { await vnApi("stats", { on: to }); vnKeep({ stats: to }); vnSent = -1; if (to) await vnTick(true); again(); }));
   const mine = vnMyDecks(), shown = new Set(r.me.decks.map(d => d.deck)), lost = r.me.decks.filter(d => !mine.some(x => x.d.id === d.deck));
-  const dt = el("details", "kt-info vn-decks"), sum = el("summary"), draw = () => { sum.textContent = `Kortlekar (${shown.size ? shown.size + " syns" : "ingen syns"})`; }; dt.append(sum); draw();
+  const dt = el("details", "kt-info vn-decks"), sum = el("summary"), draw = () => { sum.textContent = `Välj själv (${shown.size ? shown.size + " syns" : "ingen syns"})`; }; dt.append(sum); draw();
   const flip = async (id, to, pack) => { if (to) { await vnApi("show", { deckId: id, deck: pack }); shown.add(id); } else { await vnApi("hide", { decks: [id] }); shown.delete(id); } vnKeep({ decks: [...shown], h: { ...vnMem().h, [id]: pack ? vnHash(JSON.stringify(pack)) : "" } }); draw(); };
+  // Ett tryck: visa eller dölj alla. En lek man gör efteråt är dold tills man visar den.
+  const can = mine.filter(x => x.n), left = can.filter(x => !shown.has(x.d.id)), bar = el("div", "vn-all"), info = vnName("Kortlekar", null, !can.length ? "Du har inga kortlekar med kort än" : !shown.size ? "Ingen syns" : !left.length ? "Alla syns" : `${shown.size} av ${can.length + lost.length} syns`), sm = info.querySelector("small");
+  const lock = on => { for (const x of see.querySelectorAll(".vn-all button, .vn-decks input")) x.disabled = on; };
+  const showAll = async () => {
+    lock(true); let k = 0, err = "";
+    for (const { d, c } of left) { sm.textContent = `Visar ${k + 1} av ${left.length} …`; try { await flip(d.id, true, dlPack(d.id, c)); k++; } catch (e) { err = `”${d.name}”: ${e.message}`; if (e.status !== 413) break; } }
+    toast(err ? `⚠ ${k} av ${left.length} visas. ${err}` : "Dina vänner ser alla dina kortlekar nu"); if (see.isConnected) again();
+  };
+  const hideAll = async () => {
+    lock(true); const ids = [...shown];
+    try { await vnApi("hide", { decks: ids }); vnKeep({ decks: [], h: {} }); toast("Dina vänner ser inga kortlekar nu"); if (see.isConnected) again(); } catch (e) { toast("⚠ " + e.message); lock(false); }
+  };
+  bar.append(info); if (left.length) bar.append(ktBtn("Visa alla", "go", showAll)); if (shown.size) bar.append(ktBtn("Dölj alla", "", hideAll)); see.append(bar);
   if (!mine.length && !lost.length) dt.append(el("p", "", "Du har inga kortlekar än. Du gör dem under Alla mina kort."));
   for (const c of configs) {
     const ds = mine.filter(x => x.c.id === c.id); if (!ds.length) continue;
@@ -188,20 +201,49 @@ async function showFriend(f, back) {
   for (const cfgName of [...new Set(r.decks.map(d => d.cfg))]) {
     box.append(el("p", "vn-sub", cfgName));
     for (const d of r.decks.filter(x => x.cfg === cfgName)) {
-      const row = el("div", "vn-row"), ic = klPaint(el("span", "vn-ic"), /^#[0-9a-f]{6}$/i.test(d.look.color) ? d.look.color : KL_COLORS[0]), get = ktBtn("Hämta kopia", "go", async () => {
-        get.disabled = true;
-        try { const x = await vnApi("deck", { id: f.id, deckId: d.deck }); await dlPreview(x.deck); } catch (e) { toast("⚠ " + e.message); }
-        get.disabled = false;
-      });
-      ic.append(klIconEl(KL_SVG[d.look.icon] || KL_EMOJI[d.look.icon] ? d.look.icon : "book"));
-      row.append(ic, vnName(d.name, null, `${d.n === 1 ? "1 kort" : d.n + " kort"}${d.look.subs ? ` · ${d.look.subs} ${d.look.subs === 1 ? "underlek" : "underlekar"}` : ""}`), get); box.append(row);
+      box.append(vnDeckRow(d.look, d.name, `${vnCards(d.n)}${d.look.subs ? ` · ${vnSubs(d.look.subs)}` : ""}`, () => showFriendDeck(f, d, back)));
     }
   }
+}
+const vnCards = n => (n === 1 ? "1 kort" : n + " kort"), vnSubs = n => (n === 1 ? "1 underkortlek" : n + " underkortlekar");
+function vnDeckIcon(look) {
+  const ic = klPaint(el("span", "vn-ic"), /^#[0-9a-f]{6}$/i.test(look.color) ? look.color : KL_COLORS[0]);
+  ic.append(klIconEl(KL_SVG[look.icon] || KL_EMOJI[look.icon] ? look.icon : "book")); return ic;
+}
+function vnDeckRow(look, name, small, fn) { const row = el("button", "vn-row"); row.type = "button"; row.onclick = fn; row.append(vnDeckIcon(look), vnName(name, null, small), el("span", "vn-go", "›")); return row; }
+// Orden i en lek, 100 i taget
+function vnWords(title, cards) {
+  const box = ktBox(title), ul = el("ul", "vn-words"); let at = 0; box.append(ul);
+  const more = ktBtn("Visa fler", "", () => add()), add = () => {
+    for (const c of cards.slice(at, at + 100)) { const li = el("li"); li.append(el("b", "", c.sv || "—"), el("span", "", c.es || "—")); ul.append(li); }
+    at += 100; if (at < cards.length) { more.textContent = `Visa fler (${cards.length - at} kvar)`; if (!more.isConnected) box.append(more); } else more.remove();
+  };
+  if (cards.length) add(); else box.append(el("p", "muted", "Här finns inga kort.")); return box;
+}
+// ---------- En väns kortlek: underkortlekar först, annars orden direkt. Inget hamnar hos en själv förrän man hämtar en kopia. ----------
+async function showFriendDeck(f, d, back, pack = null, sub = 0) {   // sub = 0: hela leken, 1 och uppåt: en underkortlek
+  const top = () => showFriendDeck(f, d, back, pack), s = pack && sub ? pack.subs[sub - 1] : null;
+  titleEl.textContent = s ? s.name : d.name;
+  render("tpl-konto", "frienddeck");
+  goBack = sub ? top : () => showFriend(f, back); reopen = () => showFriendDeck(f, d, back, pack, sub);
+  const v = view.querySelector(".kt"); v.classList.add("vn");
+  if (!pack) {
+    const wait = ktBox("", el("p", "muted", "Hämtar …")); v.append(wait);
+    try { pack = (await vnApi("deck", { id: f.id, deckId: d.deck })).deck; } catch (e) { if (wait.isConnected) wait.replaceChildren(el("p", "muted", "⚠ " + e.message)); return; }
+    if (!wait.isConnected) return; wait.remove();
+  }
+  const part = i => pack.cards.filter(c => (c.k || 0) === i), head = el("div", "kt-box vn-head"), take = s ? { ...pack, ...s, subs: [], cards: part(sub).map(({ sv, es }) => ({ sv, es })) } : pack;
+  head.append(vnDeckIcon(s || pack), vnName(take.name, null, s ? `${vnCards(take.cards.length)} · i ${pack.name}` : `${vnCards(take.cards.length)}${pack.subs.length ? ` · ${vnSubs(pack.subs.length)}` : ""} · från ${f.name}`));
+  v.append(head);
+  if (take.cards.length) v.append(ktBtn(s ? "Hämta bara den här underkortleken" : pack.subs.length ? "Hämta kopia av hela kortleken" : "Hämta kopia", "go wide", () => dlPreview(take)));
+  if (s || !pack.subs.length) { v.append(vnWords("Orden", take.cards)); return; }
+  const box = ktBox("Underkortlekar"), own = part(0); pack.subs.forEach((x, i) => box.append(vnDeckRow(x, x.name, vnCards(part(i + 1).length), () => showFriendDeck(f, d, back, pack, i + 1)))); v.append(box);
+  if (own.length) v.append(vnWords("Ord utan underkortlek", own));
 }
 
 // ---------- Start ----------
 (function vnStart() {
-  for (const n of ["friends", "friend"]) { KIND_KEEP_VIEWS.add(n); if (typeof MASCOT_CALM !== "undefined") MASCOT_CALM.add(n); if (typeof LG_CALM !== "undefined") LG_CALM.add(n); }
+  for (const n of ["friends", "friend", "frienddeck"]) { KIND_KEEP_VIEWS.add(n); if (typeof MASCOT_CALM !== "undefined") MASCOT_CALM.add(n); if (typeof LG_CALM !== "undefined") LG_CALM.add(n); }
   const d0 = saveKlDecks, c0 = saveKlCards; saveKlDecks = function (d) { d0(d); vnTouch(); }; saveKlCards = function (c) { c0(c); vnTouch(); };
   // En vänlänk: koden sparas tills man är inloggad
   const m = /[#&]van=([A-Za-z0-9-]{6,20})/.exec(location.hash);
