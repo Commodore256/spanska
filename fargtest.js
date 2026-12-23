@@ -70,6 +70,9 @@ fgDrawMain = function (wrap) {
   // 9: ett Framsteg-kort i stället för etiketterna Nivå, Dagsmål och Dagar i rad
   const chips = wrap.querySelector(".fg-chips"), card = tstProgressCard();
   if (chips) chips.replaceWith(card); else wrap.prepend(card);
+  // Öva: gröna kort med en play-knapp, och raden under utan emojis
+  const ova = wrap.querySelector(".fg-ova");
+  if (ova) { ova.querySelector(".fg-ova-ic").innerHTML = y8Svg("play"); const t = ova.querySelector("small"); t.textContent = t.textContent.replace(/\p{Extended_Pictographic}\uFE0F?\s*/gu, ""); }
   // Valen: Lägga till ord, Kalender och Andra funktioner (inga dubbletter)
   let words = null;
   wrap.querySelectorAll(".fg-choice").forEach(b => {
@@ -126,6 +129,16 @@ function tstRing(cls, pct) {
   requestAnimationFrame(() => requestAnimationFrame(() => s.querySelector(".tst-ring")?.setAttribute("stroke-dasharray", `${pct} 100`)));
   return s;
 }
+// ---------- Ikonerna på startsidan (Y8): färgerna sätts i style.css med --y1 till --y4 ----------
+const Y8_IC = {
+  play: () => `<rect x="16" y="26" width="46" height="56" rx="12" fill="var(--y2)" transform="rotate(-12 40 70)"/><rect x="25" y="15" width="54" height="64" rx="14" fill="var(--y1)"/><path d="M44 36.5c0-3 2.6-4.2 5-2.7l16 10.3c2.2 1.5 2.2 4.3 0 5.8L49 60.2c-2.4 1.5-5 .3-5-2.7z" fill="var(--y3)"/>`,
+  cards: () => `<rect x="19" y="24" width="38" height="50" rx="9" fill="var(--y3)" transform="rotate(-17 40 72)"/><rect x="27" y="20" width="40" height="54" rx="9" fill="var(--y2)" transform="rotate(-5 46 66)"/><g transform="rotate(8 56 60)"><rect x="35" y="17" width="43" height="58" rx="10" fill="var(--y1)"/><rect x="43" y="31" width="27" height="7" rx="3.5" fill="var(--y4)"/><rect x="49" y="45" width="15" height="2.6" rx="1.3" fill="var(--y3)" fill-opacity=".45"/><rect x="46" y="55" width="21" height="5.6" rx="2.8" fill="var(--y2)"/></g>`,
+  cal: () => `<rect x="15" y="22" width="66" height="62" rx="15" fill="var(--y3)"/><rect x="15" y="18" width="66" height="62" rx="15" fill="var(--y1)"/><path d="M15 39v-6a15 15 0 0 1 15-15h36a15 15 0 0 1 15 15v6z" fill="var(--y2)"/><rect x="29" y="10" width="8" height="17" rx="4" fill="var(--y3)"/><rect x="59" y="10" width="8" height="17" rx="4" fill="var(--y3)"/><text x="48" y="70" text-anchor="middle" font-size="29" font-weight="800" fill="#2a2430" font-family="system-ui, sans-serif">${new Date().getDate()}</text>`,
+  target: () => `<circle cx="46" cy="50" r="36" fill="var(--y2)"/><circle cx="46" cy="50" r="25" fill="var(--y1)"/><circle cx="46" cy="50" r="14" fill="var(--y2)"/><path d="M46 50l26-26" stroke="var(--y4)" stroke-width="6" stroke-linecap="round"/><path d="M70 12v14h14l8-9-13-1-1-12z" fill="var(--y3)"/>`,
+  flame: () => `<path d="M51 7c4 17 26 26 26 50a29 29 0 0 1-58 0c0-13 8-20 11-31 7 4 9.5 9 9.5 15.5C48.5 35 53 22 51 7z" fill="var(--y3)"/><path d="M50 45c3 9 13.5 12 13.5 23a15 15 0 0 1-30 0c0-9.5 11-12 16.5-23z" fill="var(--y1)"/>`,
+  clock: () => `<rect x="41" y="5" width="14" height="13" rx="4" fill="var(--y2)"/><circle cx="48" cy="52" r="36" fill="var(--y3)"/><circle cx="48" cy="52" r="27" fill="var(--y1)"/><path d="M48 35v18l11 7" fill="none" stroke="var(--y4)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`
+};
+const y8Svg = n => `<svg class="y8-ic y8-${n}" viewBox="0 0 96 96" aria-hidden="true">${Y8_IC[n]()}</svg>`;
 function tstProgressCard() {
   const N = tstNums();
   const b = el("button", "tst-prog"); b.type = "button";
@@ -140,9 +153,9 @@ function tstProgressCard() {
     return s;
   };
   stats.append(
-    pill("tps-goal" + (N.G.done ? " done" : ""), N.G.done ? "✅" : "🎯", N.G.text.replace(" min", ""), `${N.G.word} idag`),
-    pill("tps-fire" + (N.n ? "" : " cold"), TST_FLAME, String(N.streak), N.streak === 1 ? "dag i rad" : "dagar i rad"),
-    pill("tps-time", "⏱️", tstDur(N.sec), "idag"));
+    pill("tps-goal" + (N.G.done ? " done" : ""), y8Svg("target"), N.G.text.replace(" min", ""), `${N.G.word} idag`),
+    pill("tps-fire" + (N.n ? "" : " cold"), y8Svg("flame"), String(N.streak), N.streak === 1 ? "dag i rad" : "dagar i rad"),
+    pill("tps-time", y8Svg("clock"), tstDur(N.sec), "idag"));
   b.append(tstLevelPath(N, true), stats);
   if (N.claim) { b.append(el("span", "fg-dot tst-prog-dot")); b.title = "Det finns en daglig belöning att hämta"; }
   b.onclick = () => { tstSfx("tap"); fgOpen("tprogress"); };
@@ -183,21 +196,18 @@ function tstTiles() {
   if (!tstLive() || typeof showInbox !== "function") { grid.append(w, k); return grid; }
   // Alla mina kort + Smart import, och kalendern som en bred rad under
   plus.remove();
-  // R11: strålar bakom ett kort i mitten, och antalet kort och kortlekar i två rosagrå brickor
-  w.classList.add("rays"); fan.replaceChildren(top);
-  const pills = el("span", "tst-pills"), num = n => n.toLocaleString("sv-SE");
-  pills.append(el("span", "", `${num(cards.length)} kort`));
-  const pd = nDecks ? el("span", "", `${num(nDecks)} ${nDecks === 1 ? "kortlek" : "kortlekar"}`) : null; if (pd) pills.append(pd);
-  w.querySelector(".tst-tile-s").replaceWith(pills);
-  // Får de inte plats bredvid varandra kortas "kortlekar" till "lekar"
-  if (pd) requestAnimationFrame(() => { if (pills.scrollWidth > pills.clientWidth + 1) pd.textContent = `${num(nDecks)} ${nDecks === 1 ? "lek" : "lekar"}`; });
+  // Y8: mörkgrå rutor där färgen bara finns i ikonen och rubriken
+  const icon = (b, n) => { const x = el("span", "y8-box"); x.setAttribute("aria-hidden", "true"); if (n) x.innerHTML = y8Svg(n); b.prepend(x); return x; };
+  fan.remove(); icon(w, "cards");
+  const num = n => n.toLocaleString("sv-SE");
+  w.querySelector(".tst-tile-s").textContent = `${num(cards.length)} kort` + (nDecks ? ` · ${num(nDecks)} ${nDecks === 1 ? "kortlek" : "kortlekar"}` : "");
   const s = el("button", "tst-tile tst-smart"); s.type = "button";
-  const orb = el("span", "tst-orb"); orb.setAttribute("aria-hidden", "true");
-  orb.append(ibPortalEl("ib-portal sm"), ...["📷", "📄", "🔗", "✍️"].map((x, i) => el("i", "o" + (i + 1), x)));
-  const wait = el("small", "tst-tile-s", "Foto, PDF, text, länk eller skriv själv");
-  s.append(orb, el("b", "tst-tile-n", "Smart import"), wait);
+  const wait = el("small", "tst-tile-s", "Foto, PDF, text, länk");
+  s.append(el("b", "tst-tile-n", "Smart import"), wait);
+  icon(s).append(ibPortalEl("ib-portal sm"));
   s.onclick = () => { tstSfx("tap"); tstOpenInbox(showHome); };
-  if (typeof ibKorgLoad === "function") ibKorgLoad().then(() => { const n = IB.items.length; if (n && wait.isConnected) wait.textContent = `🧺 ${n} ${n === 1 ? "sak" : "saker"} väntar i korgen`; }).catch(() => {});
+  if (typeof ibKorgLoad === "function") ibKorgLoad().then(() => { const n = IB.items.length; if (n && wait.isConnected) wait.textContent = `${n} ${n === 1 ? "sak" : "saker"} väntar i korgen`; }).catch(() => {});
+  pad.remove(); icon(k, "cal");
   k.classList.add("wide");
   const kt = el("span", "tst-cal-tx"); kt.append(k.querySelector(".tst-tile-n"), chip); k.append(kt, el("span", "tst-cal-go", "›"));
   grid.append(w, s, k);
@@ -212,7 +222,7 @@ function tstLigaBtn() {
     b.type = "button";
     b.style.setProperty("--c1", d.c1); b.style.setProperty("--c2", d.c2);
     b.innerHTML = `<span class="lg-home-emb">${lgEmblem(st.div)}</span>
-      <span class="lg-home-tx"><b>${d.league}</b><small>${lgOrd(tb.rank)} plats · ${tb.me.xp} XP · ${lgLeftShort(st.week)} kvar</small></span>
+      <span class="lg-home-tx"><b>${d.league}</b><small>${lgOrd(tb.rank)} plats · ${lgLeftShort(st.week)} kvar</small></span>
       ${z === "up" ? `<span class="lg-chip up">Upp!</span>` : z === "down" ? `<span class="lg-chip down">Farozon</span>` : ""}
       ${st.seen ? "" : `<span class="lg-chip new">NY</span>`}<span class="lg-home-go" aria-hidden="true">›</span>`;
     b.onclick = () => { tstSfx("tap"); showLeague(showHome); };
@@ -1200,7 +1210,7 @@ wgTplPicker = function () {
   box.append(el("h2", "", "Startsida"));
   const list = el("div", "tpl-list");
   const TPLS = [
-    [TST_ID, "Färgglad", "Originalet. En stor Öva-knapp, Alla mina kort, Smart import, kalendern och ligan. Lila topprad."],
+    [TST_ID, "Färgglad", "Originalet. En stor Öva-knapp, Alla mina kort, Smart import, kalendern och ligan. Lugna knappar där färgen finns i ikonerna."],
     ["classic", "Klassisk", "Panelen med nivå, XP, räknare och dagsmål"],
     ["widgets", "Widgets", "Som hemskärmen på en mobil: aktivitetsringar, streak, nedräkning till provet, läxan och dagens ord. Dra för att flytta."]
   ];
@@ -1288,3 +1298,10 @@ function tstSheet({ icon, title, cls = "", build, done = "Klar", onClose }) {
   window.addEventListener("storage", e => { if (e.key && e.key.endsWith("app.homeTpl")) fgApplyRoot(); });
   setTimeout(() => { fgApplyRoot(); if (currentView === "home" && typeof fgRender === "function") fgRender(); }, 0);
 })();
+
+// Mobilens egen list högst upp får samma färg som toppraden i Färgglad
+function y8Meta() { if (tstOn()) document.querySelector('meta[name="theme-color"]')?.setAttribute("content", currentTheme() === "dark" ? "#19191b" : "#f3f3f5"); }
+{ const a = paintTopbar, b = setTheme;
+  paintTopbar = function () { a.apply(this, arguments); y8Meta(); };
+  setTheme = function () { b.apply(this, arguments); y8Meta(); }; }
+y8Meta();
