@@ -423,7 +423,7 @@ function advAddPlatformCard(units = null) {
   const step = advNextStep();
   box.append(el("div", "adv-addplat-icon", "✨"), el("b", "", "Fler plattformar"));
   if (!aiEnabled()) {
-    box.append(el("p", "", "Dina egna kort blir plattformar av sig själva (en per kategori). Koppla in AI i Inställningar, så kan den skapa nya plattformar med nya ord när korten inte räcker."));
+    box.append(el("p", "", "Dina egna kort blir plattformar av sig själva (en per kategori). " + (ktFree() ? "Nya plattformar med AI ingår i Basic." : "Koppla in AI i Inställningar, så kan den skapa nya plattformar med nya ord när korten inte räcker.")));
     box.append(advHardSection(units));
     return box;
   }

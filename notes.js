@@ -556,7 +556,7 @@ const notesUI = (function () {
     ai.querySelector(".nt-ai-chips").append(c);
   }
   function aiOpen(focus = true) {
-    if (!aiEnabled()) { toast("AI:n är inte kopplad – logga in eller fyll i AI-koppling under ⚙"); return; }
+    if (!aiEnabled()) { aiStop("AI:n är inte kopplad – logga in eller fyll i AI-koppling under ⚙", "AI i anteckningar"); return; }
     ai.classList.remove("hidden"); panel.classList.add("ai-on");
     panel.querySelector(".nt-ai-btn").classList.add("on");
     if (!aiLog.childElementCount) aiMsg("ai", `Fråga mig om det du skriver! Allt jag ändrar blir **förslag** – du godkänner med ✓ eller avvisar med ✗. Markera text först om det gäller en viss del.`);

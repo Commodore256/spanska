@@ -1180,7 +1180,7 @@ function ibHomeIcon() {
   if (!ibOn()) return;
   const b = el("button", "ib-home"); b.id = "ibHome"; b.type = "button";
   b.append(ibPortalEl("ib-portal xs"));
-  const sub = el("small", "", "Lägg in allt – appen gör resten");
+  const sub = el("small", "", ktFree() ? "🔒 Ingår i Basic" : "Lägg in allt – appen gör resten");
   const tx = el("span", "ib-home-tx"); tx.append(el("b", "", "Smart import"), sub);
   b.append(tx, el("span", "ib-beta", "Beta"));
   b.onclick = () => { playClass(b, "pop"); showInbox(); };

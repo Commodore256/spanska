@@ -17,7 +17,11 @@ const ktMust = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } c
 function ktMe() { return syncOn() && syncToken() ? load("sync.me", null) : null; }
 function ktAdmin() { return ktMe()?.role === "admin"; }
 function ktPlain() { const me = ktMe(); return !!me && me.role !== "admin"; }   // vanligt konto: ser inte ägarens AI-inställningar
-const KT_TIER = { basic: "Basic", premium: "Premium" };
+const KT_TIER = { free: "Gratis", basic: "Basic", premium: "Premium" };
+// Gratis: ingen AI alls (gratis.js). Ägaren kan prova hur det ser ut under Inställningar → AI-modeller.
+function ktFree() { return typeof aiTier === "function" && aiTier() === "free"; }
+function ktTrial(me = ktMe()) { return me && me.tier === "basic" && Number(me.trial) > Date.now() ? Number(me.trial) : 0; }   // provdagar: när de tar slut
+function ktNowFree() { const me = ktMe(); if (me && me.role !== "admin" && me.tier !== "free") ktPut("sync.me", { ...me, tier: "free" }); }   // servern säger att AI:n är av
 
 // Ett id per foto, import och prov, så att servern vet vilka AI-anrop som hör ihop
 const KT_JOBS = {};
@@ -530,7 +534,7 @@ async function showKonto() {
   render("tpl-konto", "konto");
   goBack = showSettings; reopen = showKonto;
   const v = view.querySelector(".kt"), head = el("div", "kt-head " + (me.role === "admin" ? "admin" : me.tier)), tx = el("div");
-  tx.append(el("h2", "", me.name), el("span", "kt-badge", me.role === "admin" ? "Ägare" : KT_TIER[me.tier]), el("small", "", "Hämtar …"));
+  tx.append(el("h2", "", me.name), el("span", "kt-badge", me.role === "admin" ? "Ägare" : (ktTrial(me) ? "Testar " : "") + KT_TIER[me.tier]), el("small", "", "Hämtar …"));
   head.append(el("span", "kt-av", [...me.name][0].toUpperCase()), tx);
   const week = ktBox("AI den här veckan", el("p", "muted", "Hämtar …"));
   const pass = ktBox("Lösenord", el("p", "muted small", "Byter du lösenord loggas dina andra enheter ut, och du får en ny återställningskod."), ktRowOf(ktBtn("Byt lösenord", "go", ktChangePass), ktBtn("Ny återställningskod", "", ktNewRec)));
@@ -541,10 +545,13 @@ async function showKonto() {
   let r;
   try { r = await ktApi({ mode: "me" }); } catch (e) { if (document.contains(week)) week.replaceChildren(el("h3", "", "AI den här veckan"), el("p", "muted", "⚠ " + e.message)); return; }
   if (!document.contains(week)) return;
-  ktPut("sync.me", { id: r.me.id, name: r.me.name, tier: r.me.tier, role: r.me.role });
+  ktPut("sync.me", { id: r.me.id, name: r.me.name, tier: r.me.tier, role: r.me.role, ...(r.me.trial ? { trial: r.me.trial } : {}) });
   if (r.me.tier !== me.tier && me.role !== "admin") return showKonto();   // nivån har ändrats
   tx.querySelector("small").textContent = r.me.created ? "Konto sedan " + ktDate(r.me.created) : "";
-  week.replaceChildren(el("h3", "", me.role === "admin" ? "AI den här veckan" : "Din AI"), ...(r.ai ? [ktMeter(r.ai, r.more)] : []));
+  const free = me.role !== "admin" && r.me.tier === "free", trial = ktTrial(r.me);
+  if (free) week.replaceChildren(el("h3", "", "Din plan"), el("p", "", "Du har Gratis. Öva så mycket du vill, skriv egna kort och hämta kortlekar av dina vänner."), el("p", "muted", "AI:n och importen ingår i Basic och Premium."), ktBtn("Se planerna", "go", () => showPlans()));
+  else {
+  week.replaceChildren(el("h3", "", me.role === "admin" ? "AI den här veckan" : "Din AI"), ...(trial ? [el("p", "gr-trial", `Basic gratis till och med ${grDate(trial)}`)] : []), ...(r.ai ? [ktMeter(r.ai, r.more)] : []));
   for (const [id, name, info] of KT_AREAS) {
     const [n, max] = r.use[id] || [0, 0], row = el("div", "kt-use"), bar = el("div", "kt-bar"), fill = el("i");
     fill.style.width = (max ? Math.min(100, 100 * n / max) : 0) + "%"; bar.append(fill); if (max !== null && n >= max) row.classList.add("full");
@@ -552,6 +559,7 @@ async function showKonto() {
     row.append(t); if (max !== null) row.append(bar); row.append(el("small", "muted", info + (r.more?.[id] ? ` · ${id === "import" ? "en" : "ett"} till ${ktWhen(r.more[id])}` : ""))); week.append(row);
   }
   week.append(el("p", "muted small", me.role === "admin" ? "Du är ägare och har inget eget tak. Taket för hela appen gäller även dig." : `Antalen fylls också på lite varje natt. Ord, chatt och rättningar räknas bara i Veckans AI.`), ktBtn("Se planerna", "", () => showPlans()));
+  }
   dev.replaceChildren(el("h3", "", "Enheter"), el("p", "", r.devices === 1 ? "Du är bara inloggad här." : `Du är inloggad på ${r.devices} enheter.`));
   if (r.devices > 1) dev.append(ktRowOf(ktBtn("Logga ut de andra", "", async e => {
     const b = e.currentTarget; b.disabled = true;
@@ -563,6 +571,7 @@ async function showKonto() {
 // ---------- Planerna: Basic och Premium bredvid varandra ----------
 // Antalen och priset kommer från servern (ägarsidan → Tak och pris per vecka), så att de alltid stämmer.
 const PL_ICON = {
+  free: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="20" width="30" height="36" rx="6"/><path d="M22 20v-3a6 6 0 0 1 6-6h18a6 6 0 0 1 6 6v25a6 6 0 0 1-6 6h-4"/><path d="m20 39 5 5 9-10"/></svg>',
   basic: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="15" y="12" width="34" height="42" rx="7"/><path d="M24 25h16M24 34h16M24 43h9"/></svg>',
   premium: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 17.5 27 11h22a7 7 0 0 1 7 7v26a7 7 0 0 1-6 6.9"/><rect x="9" y="17" width="34" height="38" rx="7"/><path class="f" d="m26 25 3.3 6.9 7.5 1-5.5 5.2 1.4 7.5L26 42l-6.7 3.6 1.4-7.5-5.5-5.2 7.5-1Z"/></svg>'
 };
@@ -573,26 +582,32 @@ function plRow(num, text, info) {
   li.append(t); return li;
 }
 function plCard(id, P, mine) {
-  const p = P[id], card = el("section", "pl-card " + id + (mine === id ? " mine" : "")), ic = el("span", "pl-ic"), price = el("div", "pl-price"), ul = el("ul"), st = (n, a, b) => n === 1 ? a : b;
+  const p = P[id] || {}, card = el("section", "pl-card " + id + (mine === id ? " mine" : "")), ic = el("span", "pl-ic"), price = el("div", "pl-price"), ul = el("ul"), st = (n, a, b) => n === 1 ? a : b;
   ic.innerHTML = PL_ICON[id];
-  card.append(ic, el("h2", "", KT_TIER[id]), el("p", "pl-sub", id === "basic" ? "För vardagens plugg" : "För dig som använder AI mycket"));
+  card.append(ic, el("h2", "", KT_TIER[id]), el("p", "pl-sub", id === "free" ? "Plugga utan AI" : id === "basic" ? "För vardagens plugg" : "För dig som använder AI mycket"));
+  if (id === "free") {
+    card.append(price); price.append(el("b", "", "0 kr"), el("small", "", "Så länge du vill"));
+    card.append(el("span", "pl-mine" + (mine === "free" ? "" : " off"), mine === "free" ? "Din plan" : "Ingår i alla planer"));
+    ul.append(plRow("", "Alla övningar, spel och Äventyr"), plRow("", "Skriv in hur många kort du vill"), plRow("", "Smart pluggande"), plRow("", "Vänner och liga", "Du kan hämta dina vänners kortlekar"), plRow("", "Samma kort på mobil och dator"));
+    card.append(ul, el("p", "pl-no", "Ingen AI och ingen import")); return card;
+  }
   // Har man Premium visas inget pris på Premium
   if (id === "premium" && mine === "premium") price.append(el("b", "", "Du har Premium"), el("small", "", "Allt här nedanför ingår"));
   else if (p.price) price.append(el("b", "", "$" + (p.price % 1 ? p.price.toFixed(2).replace(".", ",") : p.price)), el("small", "", `per vecka, ungefär ${Math.round(p.price * P.kr)} kr`));
   else price.append(el("b", "", "Pris kommer"), el("small", "", "Det är inte bestämt än"));
   card.append(price);
-  if (mine === id) card.append(el("span", "pl-mine", "Din plan"));
-  else if (id === "premium") {
-    const b = el("button", "pl-go", "Jag vill ha Premium"); b.type = "button"; card.append(b);
-    b.onclick = () => { if (!FB_DRAFT.text.trim()) { FB_DRAFT.kind = "ide"; FB_DRAFT.text = "Jag vill byta till Premium."; } showFeedback(); };
+  if (mine === id) card.append(el("span", "pl-mine", id === "basic" && ktTrial() ? `Din plan till ${grWhen(ktTrial())}` : "Din plan"));
+  else if (id === "premium" || mine === "free") {
+    const b = el("button", "pl-go", `Jag vill ha ${KT_TIER[id]}`); b.type = "button"; card.append(b);
+    b.onclick = () => { if (!FB_DRAFT.text.trim()) { FB_DRAFT.kind = "ide"; FB_DRAFT.text = `Jag vill byta till ${KT_TIER[id]}.`; } showFeedback(); };
   }
   else card.append(el("span", "pl-mine off", "Ingår i Premium"));
-  if (id === "premium") card.append(el("h3", "", "Allt i Basic, men med:"));
+  card.append(el("h3", "", id === "premium" ? "Allt i Basic, men med:" : P.free ? "Allt i Gratis, och dessutom:" : "Det här ingår:"));
   ul.append(plRow(p.foto, st(p.foto, "foto", "foton") + " i veckan", "Fota en text och få den översatt"), plRow(p.import, st(p.import, "import", "importer") + " i veckan", "Gör kort av böcker, bilder och filer"), plRow(p.prov, "prov i veckan", "AI gör provet och rättar det"));
   if (id === "premium") {
     if (P.times > 1) ul.append(plRow(String(P.times).replace(".", ","), "gånger högre AI-gräns", "För chatt, rättningar, matte och allt annat med AI"));
     ul.append(plRow("", "En starkare AI på nästan allt", "I Basic tar den bara det svåra"));
-  } else ul.append(plRow("", "Chatt, ord och rättningar med AI"), plRow("", "Alla övningar, spel och Äventyr"), plRow("", "Samma kort på mobil och dator"));
+  } else ul.append(plRow("", "Chatt, ord och rättningar med AI"), ...(P.free ? [plRow("", "Samtal, skrivuppgifter och nya texter med AI")] : [plRow("", "Alla övningar, spel och Äventyr"), plRow("", "Samma kort på mobil och dator")]));
   card.append(ul); return card;
 }
 async function showPlans(as = null) {
@@ -605,9 +620,9 @@ async function showPlans(as = null) {
   try { P = (await ktApi({ mode: "me" })).plans; } catch (e) { wait.textContent = "⚠ " + e.message; return; }
   if (!document.contains(wait)) return;
   if (!P) { wait.textContent = own ? "Servern är inte uppdaterad än. Klistra in nya worker.js i Cloudflare och tryck Deploy." : "Planerna går inte att visa just nu. Försök igen senare."; return; }
-  const draw = mine => { const g = el("div", "pl-grid"); g.append(plCard("basic", P, mine), plCard("premium", P, mine)); return g; };
+  const draw = mine => { const g = el("div", "pl-grid"); g.append(...(P.free ? [plCard("free", P, mine)] : []), plCard("basic", P, mine), plCard("premium", P, mine)); return g; };
   let grid = draw(own ? "basic" : me.tier); wait.remove();
-  if (own) v.append(el("p", "muted small", "Du är ägare. Välj vems sida du vill se."), ktSeg([["basic", "Har Basic"], ["premium", "Har Premium"]], "basic", id => { const g = draw(id); grid.replaceWith(g); grid = g; }));
+  if (own) v.append(el("p", "muted small", "Du är ägare. Välj vems sida du vill se."), ktSeg([...(P.free ? [["free", "Har Gratis"]] : []), ["basic", "Har Basic"], ["premium", "Har Premium"]], "basic", id => { const g = draw(id); grid.replaceWith(g); grid = g; }));
   v.append(grid, el("p", "muted small pl-note", "Antalen är det mesta du kan göra på en vecka. All AI delar också på en gemensam gräns, så använder du mycket av en sak kan det bli mindre av en annan. Varje natt får du tillbaka en sjundedel."));
 }
 function ktRowOf(...b) { const r = el("div", "kt-row"); r.append(...b); return r; }
@@ -708,32 +723,34 @@ async function ktAdminDraw(v, note = null) {
   const sum = el("div", "kt-sum"); for (const [a, b] of [["I dag", acMoney(d.today)], ["Totalt", acMoney(d.users.reduce((s, u) => s + u.usd, 0))], ["Konton", String(d.users.length)]]) { const x = el("div"); x.append(el("small", "", a), el("b", "", b)); sum.append(x); }
   cost.append(use, sum);
   // Bjud in
-  const inv = ktBox("Bjud in"), tier = ktSeg([["basic", "Basic"], ["premium", "Premium"]], "basic"), num = ktInput("Hur många ska använda koden?", { type: "number", name: "n", value: "1" }), who = ktInput("Anteckning till dig själv", { name: "note", max: 60, hint: "Till exempel: Klassen, eller ett namn" });
+  const inv = ktBox("Bjud in"), tier = ktSeg([...(d.free ? [["free", `Testa ${d.free} dagar`]] : []), ["basic", "Basic"], ["premium", "Premium"]], d.free ? "free" : "basic"), num = ktInput("Hur många ska använda koden?", { type: "number", name: "n", value: "1" }), who = ktInput("Anteckning till dig själv", { name: "note", max: 60, hint: "Till exempel: Klassen, eller ett namn" });
   num._in.min = 1; num._in.max = 50; num._in.inputMode = "numeric";
-  inv.append(tier, num, who, ktBtn("Skapa inbjudan", "go wide", async e => {
+  inv.append(tier, ...(d.free ? [el("p", "muted small", `Testa ger Basic i ${d.free} dagar. Sedan blir kontot Gratis av sig självt, utan AI. Basic och Premium gäller tills du ändrar.`)] : []), num, who, ktBtn("Skapa inbjudan", "go wide", async e => {
     const b = e.currentTarget; b.disabled = true;
     try { const r = await ktAdm("code", { tier: tier._val, uses: num._in.value, note: who._in.value }); await again(r.code); } catch (x) { toast("⚠ " + x.message); b.disabled = false; }
   }));
   if (note) { const n = el("div", "kt-new"), c = ktBtn("Kopiera inbjudan", "go", async () => { await ktCopy(ktInviteText(note)); c.textContent = "✓ Kopierad"; }); n.append(el("small", "", "Ny kod"), el("code", "", note), c); inv.append(n); }
   const live = d.codes.filter(c => c.used < c.uses);
   for (const c of live) {
-    const row = el("div", "kt-code"), tx = el("div"); tx.append(el("code", "", c.code), el("small", "muted", [KT_TIER[c.tier], c.uses > 1 ? `${c.used} av ${c.uses} använda` : "inte använd", c.note].filter(Boolean).join(" · ")));
+    const row = el("div", "kt-code"), tx = el("div"); tx.append(el("code", "", c.code), el("small", "muted", [c.tier === "free" ? `Testa ${d.free} dagar` : KT_TIER[c.tier], c.uses > 1 ? `${c.used} av ${c.uses} använda` : "inte använd", c.note].filter(Boolean).join(" · ")));
     row.append(tx, ktRowOf(ktBtn("Kopiera", "", async e => { const b = e.currentTarget; await ktCopy(ktInviteText(c.code)); b.textContent = "✓"; }), ktBtn("Ta bort", "bad", act(() => ktAdm("uncode", { code: c.code }), "Koden är borttagen")))); inv.append(row);
   }
   // Konton
   const list = ktBox(`Konton (${d.users.length})`);
   for (const u of d.users) {
-    const c = el("article", "kt-user" + (u.off ? " off" : "")), h = el("div", "kt-uh"), tx = el("div"), L = d.limits[u.tier];
+    const c = el("article", "kt-user" + (u.off ? " off" : "")), h = el("div", "kt-uh"), tx = el("div"), L = d.limits[u.tier], trial = ktTrial(u);
     tx.append(el("b", "", u.name), el("small", "muted", `${u.off ? "Avstängt · " : ""}Aktiv ${ktAgo(u.seen)}${u.note ? " · " + u.note : ""}`));
     h.append(el("span", "kt-av small " + (u.role === "admin" ? "admin" : u.tier), [...u.name][0].toUpperCase()), tx, el("strong", "", acMoney(u.week))); c.append(h);
-    c.append(el("p", "kt-nums", (u.role === "admin" ? KT_AREAS.map(([a, n]) => `${n} ${u.use[a] || 0}`) : KT_AREAS.map(([a, n]) => `${n} ${u.q?.[a] ?? (u.use[a] || 0)}/${L[a]}`)).join(" · ") + (u.role === "admin" ? "" : ` · Saldo använt ${acMoney(u.q?.usd ?? u.week)} av ${acMoney(L.usd * 1e6)}`) + ` · Totalt ${acMoney(u.usd)}`));
+    if (trial) c.append(el("p", "gr-trial", `Testar Basic till och med ${grDate(trial)}`));
+    c.append(el("p", "kt-nums", !L ? `Ingen AI på Gratis · Totalt ${acMoney(u.usd)}` : (u.role === "admin" ? KT_AREAS.map(([a, n]) => `${n} ${u.use[a] || 0}`) : KT_AREAS.map(([a, n]) => `${n} ${u.q?.[a] ?? (u.use[a] || 0)}/${L[a]}`)).join(" · ") + (u.role === "admin" ? "" : ` · Saldo använt ${acMoney(u.q?.usd ?? u.week)} av ${acMoney(L.usd * 1e6)}`) + ` · Totalt ${acMoney(u.usd)}`));
     if (u.areas.length) {
       const dt = el("details", "kt-info"), ul = el("ul", "kt-areas"); dt.append(el("summary", "", "Veckan per funktion"));
       for (const [a, n, usd] of u.areas.slice().sort((x, y) => y[2] - x[2])) { const li = el("li"); li.append(el("span", "", AC_AREAS[a] || a), el("small", "muted", n + " svar"), el("b", "", acMoney(usd))); ul.append(li); }
       dt.append(ul); c.append(dt);
     }
     if (u.role !== "admin") {
-      const seg = ktSeg([["basic", "Basic"], ["premium", "Premium"]], u.tier, (id, s) => act(() => ktAdm("set", { id: u.id, tier: id }), `${u.name} har nu ${KT_TIER[id]}`)({ currentTarget: s }));
+      const seg = ktSeg([...(d.free ? [["free", "Gratis"]] : []), ["basic", "Basic"], ["premium", "Premium"]], u.tier, (id, s) => act(() => ktAdm("set", { id: u.id, tier: id }), `${u.name} har nu ${KT_TIER[id]}`)({ currentTarget: s }));
+      if (trial) c.append(ktBtn("Låt kontot behålla Basic", "", act(() => ktAdm("set", { id: u.id, tier: "basic" }), `${u.name} har Basic tills du ändrar`)));
       c.append(seg, ktRowOf(ktBtn("Ny återställningskod", "", async () => {
         if (!await confirmDialog({ title: `Ny kod till ${u.name}?`, icon: "🔑", ok: "Skapa kod", text: "Använd det här om personen har glömt både lösenordet och koden. Den gamla koden slutar gälla. Ge koden bara till personen själv." })) return;
         try { const r = await ktAdm("rec", { id: u.id }); ktRecDialog("Kod till " + u.name, r.rec, u.name, "Personen väljer Glömt lösenordet på inloggningen och skriver koden där. Den visas bara nu."); } catch (x) { toast("⚠ " + x.message); }
@@ -781,7 +798,7 @@ async function ktAdminDraw(v, note = null) {
     }
     const n = t => d.users.filter(u => u.role !== "admin" && !u.off && u.tier === t).length, app = val("weekUsd"), sumAll = n("basic") * worst.basic + n("premium") * worst.premium, pay = n("basic") * val("basic.price") + n("premium") * val("premium.price");
     if (![app, sumAll, pay].some(Number.isNaN)) {
-      const box = el("section", "kt-cb"); box.append(el("h4", "", "Dina konton nu"), row("Basic och Premium", `${n("basic")} och ${n("premium")} st`), row("Mest de kan kosta tillsammans", $$(sumAll)));
+      const box = el("section", "kt-cb"); box.append(el("h4", "", "Dina konton nu"), row(d.free ? "Gratis, Basic och Premium" : "Basic och Premium", `${d.free ? n("free") + ", " : ""}${n("basic")} och ${n("premium")} st`), row("Mest de kan kosta tillsammans", $$(sumAll)));
       if (pay) box.append(row("Alla betalar tillsammans", $$(pay)));
       if (sumAll > app) box.append(el("p", "small kt-warn", "Taket för hela appen är lägre än så. AI:n kan alltså ta slut för alla innan var och en har använt sin del."));
       out.append(box);

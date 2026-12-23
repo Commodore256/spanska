@@ -202,11 +202,11 @@ function tstTiles() {
   const num = n => n.toLocaleString("sv-SE");
   w.querySelector(".tst-tile-s").textContent = `${num(cards.length)} kort` + (nDecks ? ` · ${num(nDecks)} ${nDecks === 1 ? "kortlek" : "kortlekar"}` : "");
   const s = el("button", "tst-tile tst-smart"); s.type = "button";
-  const wait = el("small", "tst-tile-s", "Foto, PDF, text, länk");
+  const wait = el("small", "tst-tile-s", ktFree() ? "🔒 Ingår i Basic" : "Foto, PDF, text, länk");
   s.append(el("b", "tst-tile-n", "Smart import"), wait);
   icon(s).append(ibPortalEl("ib-portal sm"));
   s.onclick = () => { tstSfx("tap"); tstOpenInbox(showHome); };
-  if (typeof ibKorgLoad === "function") ibKorgLoad().then(() => { const n = IB.items.length; if (n && wait.isConnected) wait.textContent = `${n} ${n === 1 ? "sak" : "saker"} väntar i korgen`; }).catch(() => {});
+  if (typeof ibKorgLoad === "function" && !ktFree()) ibKorgLoad().then(() => { const n = IB.items.length; if (n && wait.isConnected) wait.textContent = `${n} ${n === 1 ? "sak" : "saker"} väntar i korgen`; }).catch(() => {});
   pad.remove(); icon(k, "cal");
   k.classList.add("wide");
   const kt = el("span", "tst-cal-tx"); kt.append(k.querySelector(".tst-tile-n"), chip); k.append(kt, el("span", "tst-cal-go", "›"));
@@ -796,7 +796,7 @@ function tstKlImport() {
   const sec = view.querySelector("section.kli"), id = tstKlId;
   if (!sec || !id || sec.classList.contains("tst-on")) return;
   sec.classList.add("tst-on");
-  const b = tstImportButton("Foto, PDF, text eller länk – välj den här kortleken på slutet", () => tstOpenInbox(() => showKlImport(id), id));
+  const b = tstImportButton(ktFree() ? "🔒 Ingår i Basic" : "Foto, PDF, text eller länk – välj den här kortleken på slutet", () => tstOpenInbox(() => showKlImport(id), id));
   sec.querySelector(".kli-actions")?.prepend(b);
 }
 function tstInbox() {

@@ -4,7 +4,7 @@
 //  Workern räknar vad varje svar kostade och skickar det i svarshuvudet X-AI-Use. fetchJson() lämnar det till acNote().
 //  Räknaren sparas per enhet och vecka ("app.aiCost.<enhet>") och synkas, så att alla enheter kan läggas ihop utan krockar.
 // =====================================================================
-const AC_TIERS = [["basic", "Basic", "Gratis-AI och Haiku. Sonnet tar det svåra"], ["premium", "Premium", "Sonnet på nästan allt, som det var förut"]];
+const AC_TIERS = [["free", "Gratis", "Ingen AI. Så ser appen ut utan plan"], ["basic", "Basic", "Gratis-AI och Haiku. Sonnet tar det svåra"], ["premium", "Premium", "Sonnet på nästan allt, som det var förut"]];
 const AC_AREAS = { ord: "Ord och begrepp", chatt: "Chatten", rattning: "Rättningar", foto: "Fota och översätt", import: "Smart import", prov: "Prov",
   uppsats: "Uppsatser", matte: "Matte", prata: "Prata och uttal", larare: "Läraren", lasning: "Läsförståelse", aventyr: "Äventyr",
   anteckning: "Anteckningar", hjarna: "Hjärnan", ovrigt: "Övrigt", test: "Testsidan" };
@@ -15,7 +15,7 @@ function aiTier() {
   const me = typeof ktMe === "function" ? ktMe() : null;
   if (me && me.role !== "admin") return me.tier;   // vanliga konton: servern bestämmer, det här är bara till för visningen
   const t = load("app.aiTier", null);
-  if (t === "basic" || t === "premium") return t;
+  if (t === "basic" || t === "premium" || t === "free") return t;
   return load("app.aiFirst", "free") === "claude" ? "premium" : "basic";   // det gamla valet "Gratis-AI först" = av
 }
 
@@ -79,7 +79,7 @@ function showAiCost() {
     [...tabs.children].forEach((b, j) => { b.classList.toggle("on", i === j); b.setAttribute("aria-pressed", i === j); });
     const d = acSum(spans[i][1]);
     sum.innerHTML = ""; list.innerHTML = "";
-    for (const [id, name] of AC_TIERS) {
+    for (const [id, name] of AC_TIERS.slice(1)) {
       const [n, c] = total(d[id]), box = el("div", "ac-sum " + id);
       box.append(el("b", "", name), el("strong", "", acMoney(c)), el("small", "", n === 1 ? "1 AI-svar" : `${n} AI-svar`));
       sum.append(box);

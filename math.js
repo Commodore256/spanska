@@ -73,7 +73,7 @@ function mathFindTpl(ch, tid) {
 
 // ---------- AI ----------
 async function mathAi(mode, payload, timeout = 120000) {
-  if (!aiEnabled()) throw new Error("AI:n är inte kopplad – logga in eller fyll i AI-koppling under ⚙");
+  if (!aiEnabled()) throw new Error(ktFree() ? "Det här ingår i Basic" : "AI:n är inte kopplad – logga in eller fyll i AI-koppling under ⚙");
   const ai = aiConfig();
   return fetchJson(ai.url.replace(/\/+$/, ""), {
     method: "POST", headers: aiHeaders(ai), body: JSON.stringify({ mode, cfg: aiCfgPayload(), ...payload })
@@ -511,7 +511,7 @@ function mathNodePop(wrap, ch, n, state, root) {
     if (k.insight) add("adv-pop-sub mm-insight", "🦉 " + k.insight);
     const ready = mathTpls(k).length;
     const b = el("button", "adv-btn", state === "done" ? "TRÄNA IGEN +XP" : "STARTA +XP"); b.type = "button";
-    if (!ready && !aiEnabled()) { b.disabled = true; b.textContent = "AI:N BEHÖVS"; add("adv-pop-sub", "Uppgifterna skapas av AI:n. Logga in eller koppla AI under ⚙."); }
+    if (!ready && !aiEnabled()) { b.disabled = true; b.textContent = ktFree() ? "INGÅR I BASIC" : "AI:N BEHÖVS"; add("adv-pop-sub", ktFree() ? "Nya uppgifter skapas av AI:n. De du redan har kan du öva på." : "Uppgifterna skapas av AI:n. Logga in eller koppla AI under ⚙."); }
     b.onclick = e => { e.stopPropagation(); mathFromPager = !!root.closest(".pager"); mathStartNode(ch.id, n.id); };
     pop.append(b);
   } else {
@@ -813,7 +813,7 @@ async function mathStart(ctx) {
   const secs = ctx.kind === "skill" ? [mathFindSkill(ch, ctx.sid)?.sec] : ctx.kind === "test" ? [ch.sections.find(s => s.id === ctx.secId)] : ctx.kind === "final" ? ch.sections : [];
   const missing = secs.filter(Boolean).filter(s => s.skills.some(k => !mathTpls(k).length));
   if (missing.length && (ctx.kind === "skill" || ctx.kind === "test")) {
-    if (!aiEnabled()) { toast("Uppgifterna skapas av AI:n – logga in eller koppla AI under ⚙"); return; }
+    if (!aiEnabled()) { aiStop("Uppgifterna skapas av AI:n – logga in eller koppla AI under ⚙", "Nya uppgifter"); return; }
     const w = mathWaitOverlay(`${mName()} skapar uppgifter till ${missing[0].title} …`);
     let cancelled = false;
     w.cancel.onclick = () => { cancelled = true; w.close(); };
@@ -1137,7 +1137,7 @@ function mathInkPad(host, { onText, onClose, task }) {
   }
   bGo.onclick = async () => {
     if (!strokes.length || busy) return;
-    if (!aiEnabled()) { toast("Handskriften läses av AI:n – logga in eller koppla AI under ⚙"); return; }
+    if (!aiEnabled()) { aiStop("Handskriften läses av AI:n – logga in eller koppla AI under ⚙", "Handskrift"); return; }
     busy = true; redraw();
     bGo.textContent = "⏳ Läser …"; wrap.classList.add("busy");
     try {

@@ -75,7 +75,7 @@ async function clCall(batch, ref) {
 function clShort(c) { return (clTerm(c) + " = " + clText(c)).slice(0, 50); }
 
 async function cleanCards(scope, btn) {
-  if (!aiEnabled()) { toast("Koppla in AI:n i Inställningar först"); return; }
+  if (!aiEnabled()) { aiStop("Koppla in AI:n i Inställningar först", "Städa kort"); return; }
   if (!navigator.onLine) { toast("Du är offline – AI:n behöver internet"); return; }
   const P = clPlan(scope);
   const nFix = P.send.filter(c => P.fix.has(c.id)).length, nSim = P.send.filter(c => P.similar.has(c.id)).length;

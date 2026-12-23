@@ -31,7 +31,7 @@ function grLobbyRow() {
 
 // ---------- Klassrummet för provet ----------
 function grOpen() {
-  if (!aiEnabled()) { toast("Generalrepetitionen behöver AI:n"); return null; }
+  if (!aiEnabled()) { aiStop("Generalrepetitionen behöver AI:n", "Generalrepetitionen"); return null; }
   titleEl.textContent = "Klassrummet";
   goBack = grQuit; reopen = null;
   render("tpl-teach", "teach");
@@ -635,7 +635,7 @@ async function grFinal() {
       b.type = "button";
       b.innerHTML = `<span class="pv-cl-ic">🎓</span><span class="pv-cl-tx"><b>Skriv provet i klassrummet</b><small>Samma prov – på pappret på bänken, och läraren rättar med rödpenna</small></span><span class="pv-cl-go">›</span>`;
       b.onclick = () => {
-        if (!aiEnabled()) { toast("Provläget behöver AI:n – logga in eller fyll i AI-koppling under ⚙"); return; }
+        if (!aiEnabled()) { aiStop("Provläget behöver AI:n – logga in eller fyll i AI-koppling under ⚙", "Provläget"); return; }
         const p = examPrefs();
         grSetup({ go: true, len: p.len, timed: p.timed !== false, focus: p.focusBy?.cfg || "mixed", wish: p.wishBy?.cfg || "" });
       };

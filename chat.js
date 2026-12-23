@@ -78,6 +78,7 @@ Klassrummet (🎓, en beta som bara ägaren ser: ⚙ Inställningar → Beta →
 Lucktexter i provläget: dra ett ord från ordbanken till en lucka, eller tryck på ordet så hamnar det i den markerade luckan. Man kan också skriva själv.
 Skrivsvar: text inom parentes i kortets svar behöver man inte skriva – "(inte med i materialet) ett AB är aktiebolag" är rätt även om man bara skriver "ett AB är aktiebolag".
 Äventyr: en stig med delar (plattformar): Grundord och Spanska steg 3 (i Spanska), en del per kategori i Mina kort, och sist delar som AI har skapat. Varje nivå är kort (2–4 ord, ungefär 4–6 övningar) och kontrollpunkten 🏆 ligger i slutet av varje del. Tryck på en nivå → Starta. När en nivå är klar finns knappen "Nästa nivå ▶" (eller "Nästa plattform ▶" / "Till kontrollpunkten ▶") som startar nästa nivå direkt, och "Till stigen". Progressen inne i en nivå sparas när man har gjort minst 2 övningar: går man ut fortsätter man där man var nästa gång (popupen på nivån visar "💾 Sparad" med "Fortsätt där du var" och "Börja om"). Det sparas bara på den enheten, i 7 dagar. Fler plattformar: längst ner på stigen finns "＋ Skapa ny plattform" (kräver AI) – AI:n gör en ny del med 2 kapitel och 20 nya ord som man inte redan har, ett steg svårare för varje ny plattform (språk: A1 → A2 → B1 → B2 → C1; i Spanska börjar AI-plattformarna på A2 eftersom Grundord och steg 3 finns). Man väljer nivå (språk: A1, A2, B1, B2, C1 – ämnen: Grund, E, C, A; förvalt är nästa steg i kurvan, märkt "nästa") och skriver själv ett område, t.ex. "verb", "oregelbundna verb i dåtid", "mat" eller "bolagsformer" (tomt = AI:n väljer). Bannern visar t.ex. "✨ AI · A2 · verb". När allt är klart erbjuder klar-skärmen "✨ Ny plattform ▶". 🗑 i bannern tar bort en AI-plattform (med Ångra). "⏩ Hoppa hit" på en låst del ger ett test med 3 hjärtan. Övningarna i Äventyr (som i Duolingo): flerval (vad betyder ordet, hur säger man det), lyssna och välj, skriv, para ihop (svenska till vänster, målspråket till höger – i varje lektion, fylls på med andra ord ur delen), prata in ordet, och i språk även övningar med hela meningar: "Översätt till spanska" och "Översätt till svenska" med ordbrickor (tryck på orden i rätt ordning, med några luriga extra ord), "Tryck på det du hör" (meningen läses upp, bygg den med ordbrickor, 🐢 = långsamt), "Välj ordet som saknas", "Skriv ordet som saknas", "Vad betyder det markerade ordet?", "Vad betyder meningen?", "Vad hör du?", "Skriv det du hör" och "Läs meningen högt". Lyssna-övningarna kommer bara när ljudet är på (🔊 uppe till höger i lektionen) och prata-övningarna bara när mikrofonen är på (🎤). Meningarna skrivs av AI:n (2 per ord, billigaste modellen, hämtas i förväg och sparas) – utan AI används kort som redan är meningar, annars blir det vanliga ordövningar. Lägger man ordbrickorna i en annan ordning som också är rätt (t.ex. "Jag äter idag" i stället för "Idag äter jag") avgör AI:n. Ordbrickorna har fasta platser: tar man ett ord ligger en mörkare plats kvar i samma storlek, så att de andra orden inte flyttar sig, och trycker man på ordet i svaret går det tillbaka till sin plats. Medan frågan läses upp läses ordbrickor och svar man trycker på inte upp (och frågan avbryts inte) – annars läses de upp som vanligt. Efter rättningen av ett flerval blir rätt svar grönt och ett fel rött. Svåra ord: ord och begrepp man har svarat fel på minst 3 gånger (i alla övningar) räknas som svåra tills man har svarat rätt 4 gånger i rad. I Äventyret blandas 1–2 svåra ord från andra plattformar in i varje lektion och kontrollpunkt (märkta "🔁 Svårt ord – övas extra"), och svarar man fel på ett svårt ord kommer det tillbaka redan efter ett par övningar. Längst ner under Fler plattformar finns "🔁 Dina svåraste ord" (ingen AI behövs): en knapp som gör en plattform av de (upp till 15) ord man har svarat fel på flest gånger i äventyret. Den plattformen är alltid öppen (låser inte och låses inte av resten), bannern visar "🔁 Svåra ord · alltid öppen", och det man klarar där räknas på orden på de vanliga plattformarna också. 🗑 tar bort den. Appen väljer den mest naturliga rösten som finns på enheten (bäst: Edge med "Natural"-röster, Google-röster i Chrome/Android, eller en "Förbättrad" röst på iPhone – den kan laddas ner under Inställningar → Hjälpmedel → Talat innehåll → Röster).
+Planer (⚙ → Mitt konto → Se planerna): Gratis har alla övningar, egna kort, Äventyr och vänner men ingen AI och ingen import. Basic och Premium har AI. Nya konton kan få Basic gratis i 7 dagar och blir sedan Gratis; kort och framsteg finns kvar.
 Smart pluggande och svåra ord (minst 3 fel): de märks "🔁 Svårt ord · X fel", kommer tillbaka tidigare efter ett fel och får fler försök, måste vara rätt två gånger (med några kort emellan, "🔁 Svårt ord – en gång till") innan de räknas som inlärda, får en extra repetition i omgången, kommer först bland repetitionerna och repeteras senast efter ett dygn tills de sitter. Smart pluggande sparar också omgången på samma sätt som Äventyr: efter 2 svar sparas den efter varje steg. Går man ut står det "💾 Fortsätt där du var" på Smart pluggande i Öva-menyn, och startknappen heter "Fortsätt där du var" (med "Börja om med en ny omgång" under). Bara på den enheten, i 7 dagar.
 Flerval (även i Smart pluggande och Äventyr): appen visar aldrig två svarsalternativ som betyder samma sak (samma ord med/utan artikel, böjning eller annan ordning, förklaringar som säger samma sak, och kort som AI:n har grupperat), och ordet som frågas om döljs med "–" i förklaringarna – bara ord som är samma som begreppet (också böjt, t.ex. aktiebolag/aktiebolaget), inte delar av andra ord eller ord som bara liknar det, så att texten går att förstå (t.ex. "Aktiebolag är ett bolag …" visas som "Ett bolag …"). I själva frågan döljs bara exakt begreppet, om svaret står i den. Alla alternativ har samma form som rätt svar: är svaret en fråga (?/¿) är alla alternativ frågor, är det en hel mening är alla meningar, ett ord ger ord, och artikel (el/la, en/ett) ger artikel. Finns det för få sådana kort i ämnet gör appen egna felsvar av rätt svar genom att byta ett ord (ett annat frågeord, en annan verbform, ett annat substantiv med samma genus) – utan AI. Felsvar av ungefär samma längd väljs först. Bara det som visas ändras – korten är som de är.
 🧹 Städa korten (Mina kort, bredvid Hitta dubletter – och "Städa korten med AI" i varje kortlek, kräver AI): appen letar själv upp kort vars förklaring innehåller sitt eget ord och kort som liknar varandra, och skickar bara dem till AI:n (billigaste modellen, 40 per anrop, övriga kort bara i kort form för jämförelse). AI:n skriver om förklaringarna utan ordet och grupperar kort som betyder samma sak, så att de aldrig blir svarsalternativ till varandra. Ett kollat kort skickas inte igen förrän det ändras. Efteråt visas vad som ändrades, med "↩ Ångra ändringarna". Nya förklaringar som AI:n skriver innehåller aldrig själva ordet.
@@ -452,7 +453,8 @@ const chatUI = (() => {
     msgsEl.innerHTML = "";
     if (!aiEnabled()) {
       const w = el("div", "chat-welcome");
-      w.append(owlHead("sad", "welcome-owl"), el("b", "", "AI:n är inte kopplad"), el("p", "", "Logga in, eller fyll i AI-koppling under ⚙ Inställningar, så kan du chatta med mig."));
+      w.append(owlHead("sad", "welcome-owl"), el("b", "", ktFree() ? "Chatten ingår i Basic" : "AI:n är inte kopplad"), el("p", "", ktFree() ? "Då kan jag förklara ord, förhöra dig och hjälpa dig med läxan." : "Logga in, eller fyll i AI-koppling under ⚙ Inställningar, så kan du chatta med mig."));
+      if (ktFree()) { const b = el("button", "btn good", "Se planerna"); b.type = "button"; b.onclick = () => { close(); grPlans(); }; w.append(b); }
       msgsEl.append(w);
     } else if (!list.length) msgsEl.append(welcome());
     else list.forEach(m => msgsEl.append(bubbleEl(m)));
@@ -522,7 +524,7 @@ const chatUI = (() => {
   async function makeChatCard() {
     const chat = cur();
     if (!chat || cardBusy) return;
-    if (!aiEnabled()) { toast("AI:n är inte kopplad"); return; }
+    if (!aiEnabled()) { aiStop("AI:n är inte kopplad", "Chatten"); return; }
     const forCfg = activeId, msgs = chat.msgs.filter(m => !m.error).slice(-14).map(m => ({ role: m.role, text: m.text }));
     cardBusy = { cfg: forCfg, chat: chat.id };
     pendingCard = { cfg: forCfg, chat: chat.id, loading: true };
@@ -705,7 +707,7 @@ const chatUI = (() => {
     chatSetCur(null);
     hideList();
     if (opts.text) {
-      if (!aiEnabled()) { toast("AI:n är inte kopplad – logga in eller fyll i AI-koppling under ⚙"); if (!open) show(); else draw(); return; }
+      if (!aiEnabled()) { aiStop("AI:n är inte kopplad – logga in eller fyll i AI-koppling under ⚙", "Chatten"); if (!open) show(); else draw(); return; }
       if (busy) { toast(`Vänta tills ${mName()} har svarat klart`); if (!open) show(); return; }
       const id = createChat(opts.title, [{ id: chatId(), role: "user", text: opts.text, at: Date.now(), ...(opts.kind ? { kind: opts.kind } : {}) }], opts.autoTitle);
       if (!open) show(); else draw();
@@ -842,7 +844,7 @@ const chatUI = (() => {
     const text = input.value.trim();
     if (!text) return;
     if (busy) { toast(`Vänta tills ${mName()} har svarat klart`); return; }
-    if (!aiEnabled()) { toast("AI:n är inte kopplad – logga in eller fyll i AI-koppling under ⚙"); return; }
+    if (!aiEnabled()) { aiStop("AI:n är inte kopplad – logga in eller fyll i AI-koppling under ⚙", "Chatten"); return; }
     const id = addMsg({ id: chatId(), role: "user", text, at: Date.now() });
     input.value = ""; autosize();
     ask(id);
@@ -852,7 +854,7 @@ const chatUI = (() => {
   input.addEventListener("input", autosize);
   // 📷 Läs av en bild direkt i chatten: texten läggs in i samtalet, sen skriver du vad du vill (t.ex. "sammanfatta")
   const cam = panel.querySelector(".chat-cam"), file = panel.querySelector(".chat-file");
-  cam.onclick = () => { if (!aiEnabled()) { toast("AI:n är inte kopplad"); return; } file.click(); };
+  cam.onclick = () => { if (!aiEnabled()) { aiStop("AI:n är inte kopplad", "Chatten"); return; } file.click(); };
   file.onchange = async () => {
     const files = [...file.files].slice(0, 4); file.value = "";
     if (!files.length || busy || typeof photoOcr !== "function") return;
@@ -874,7 +876,7 @@ const chatUI = (() => {
   function addContext(text) { addMsg({ id: chatId(), role: "user", kind: "ocr", text: "📷 Text från bild/PDF:\n\n" + text, at: Date.now() }); }
   // Skickar ett meddelande som om du skrivit det (i den öppna chatten)
   function sendText(text) {
-    if (!aiEnabled()) { toast("AI:n är inte kopplad – logga in eller fyll i AI-koppling under ⚙"); return; }
+    if (!aiEnabled()) { aiStop("AI:n är inte kopplad – logga in eller fyll i AI-koppling under ⚙", "Chatten"); return; }
     if (busy) { toast(`Vänta tills ${mName()} har svarat klart`); if (!open) show(); return; }
     const id = addMsg({ id: chatId(), role: "user", text, at: Date.now() });
     if (!open) show(); else draw();

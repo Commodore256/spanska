@@ -388,7 +388,7 @@ function showExamSetup(scope = { kind: "cfg" }, back = null) {
     $("#exScope").textContent = scope.kind === "deck"
       ? `${n} kort i ${info.name}${klChildren(scope.id).length ? " med underkortlekar" : ""}`
       : `${n} kort i ${info.name}`;
-    $("#exStartSub").textContent = n < 3 ? "Lägg till minst 3 kort först" : !aiEnabled() ? "Provläget behöver AI:n" : `${EXAM_LENS.find(l => l.id === prefs.len).time} min · ${n} kort som underlag`;
+    $("#exStartSub").textContent = n < 3 ? "Lägg till minst 3 kort först" : !aiEnabled() ? ktFree() ? "🔒 Ingår i Basic" : "Provläget behöver AI:n" : `${EXAM_LENS.find(l => l.id === prefs.len).time} min · ${n} kort som underlag`;
     $("#exStart").disabled = n < 3 || !aiEnabled();
   };
   $("#exStart").after(ktLeftNote("prov"));
@@ -468,7 +468,7 @@ function showExamSetup(scope = { kind: "cfg" }, back = null) {
   $("#exStart").onclick = () => {
     const material = [...info.cards, ...(deckOnly.checked ? info.deckOnly : [])];
     if (material.length < 3) { toast("Lägg till minst 3 kort först"); return; }
-    if (!aiEnabled()) { toast("Provläget behöver AI:n – logga in eller fyll i AI-koppling under ⚙"); return; }
+    if (!aiEnabled()) { aiStop("Provläget behöver AI:n – logga in eller fyll i AI-koppling under ⚙", "Provläget"); return; }
     examGenerate({ scope, info, material, len: prefs.len, focus: prefs.focus, timed: timed.checked, back, wish: wish.value.trim().slice(0, 600), criteria: crit.value.trim().slice(0, 8000) });
   };
   // Tidigare prov
@@ -1256,7 +1256,7 @@ function examWhyChat(ex, q, i, r) {
     chatUI.importChat({ title: `📝 Fråga ${i + 1}: ${q.q.slice(0, 30)}`, msgs: list });
     close();
   };
-  if (!aiEnabled()) bubble("assistant", "AI:n är inte kopplad – logga in eller fyll i AI-koppling under ⚙.", true);
+  if (!aiEnabled()) bubble("assistant", ktFree() ? "Att fråga om provet ingår i Basic." : "AI:n är inte kopplad – logga in eller fyll i AI-koppling under ⚙.", true);
   else ask();
 }
 
@@ -1295,6 +1295,7 @@ function examOnPractice(deck) {
   const scope = deck && deck.klId && typeof klDeck === "function" && klDeck(deck.klId) ? { kind: "deck", id: deck.klId } : { kind: "cfg" };
   const h = examHist().find(x => scope.kind === "deck" ? x.scope?.kind === "deck" && x.scope.id === scope.id : true);
   if (h) b.querySelector("small").textContent = `Senast: betyg ${h.grade} (${examFmt(h.points)}/${examFmt(h.max)} p) – testa dig igen`;
+  if (ktFree()) b.querySelector("small").textContent = "🔒 Ingår i Basic";
   b.onclick = () => showExamSetup(scope, () => showPracticeMenu(deck));
 }
 (function examPracticeHook() {

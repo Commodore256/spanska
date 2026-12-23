@@ -450,7 +450,7 @@ function aiConfig() {
   if (typeof syncOn === "function" && syncOn() && syncToken()) return { url: WORKER_URL, key: "", token: syncToken() };
   return load(LS_AI, { url: "", key: "" }) || {};
 }
-function aiEnabled() { const c = aiConfig(); return !!(c.url && (c.key || c.token)); }
+function aiEnabled() { if (typeof ktFree === "function" && ktFree()) return false; const c = aiConfig(); return !!(c.url && (c.key || c.token)); }
 function aiHeaders(c) {
   return c.key ? { "Content-Type": "application/json", "X-App-Key": c.key }
                : { "Content-Type": "application/json", "Authorization": "Bearer " + c.token };
@@ -466,6 +466,7 @@ async function fetchJson(url, options = {}, timeoutMs = 20000) {
       // Ta med serverns felmeddelande, så att det går att se vad som gick fel
       let msg = "HTTP " + resp.status, code = null;
       try { const d = await resp.json(); if (d && d.error) { msg = d.error + (d.detail ? " – " + String(d.detail).slice(0, 160) : ""); code = d.code || null; } } catch { /* inget JSON */ }
+      if (code === "free") { ktNowFree(); code = "limit"; }   // kontot har ingen AI längre (konto.js)
       const err = new Error(msg); err.status = resp.status; err.code = code; throw err;   // code "limit" = veckans eller dagens tak är nått
     }
     const data = await resp.json();
@@ -615,7 +616,7 @@ async function processCard(card, c = cfg()) {
     const missing = !card.sv || !card.es;
     const what = isLanguage(c) ? "Översättning saknas" : `${sideLabels(c).es} saknas`;
     card.check = missing
-      ? { status: "warn", note: `${what} – skriv in den själv (eller koppla AI under ⚙).` }
+      ? { status: "warn", note: `${what} – skriv in den själv${ktFree() ? "" : " (eller koppla AI under ⚙)"}.` }
       : { status: "unchecked" };
   }
 }
@@ -1270,7 +1271,7 @@ function updateAiStatus() {
   const s = view.querySelector("#aiStatus");
   if (!s) return;
   const pending = cards.filter(c => c.check?.status === "pending").length;
-  if (!aiEnabled()) s.textContent = "🤖 AI ej kopplad (⚙)";
+  if (!aiEnabled()) s.textContent = ktFree() ? "🔒 AI ingår i Basic" : "🤖 AI ej kopplad (⚙)";
   else if (!navigator.onLine) s.textContent = pending ? `📴 Offline – ${pending} väntar` : "📴 Offline";
   else s.textContent = pending ? `🤖 Kontrollerar ${pending}…` : "🤖 AI kopplad";
 }
@@ -1692,7 +1693,7 @@ function showDupes(doScan = false) {
   }
 
   async function scan() {
-    if (!aiEnabled()) { info.textContent = "AI:n är inte kopplad – logga in eller fyll i AI-koppling under ⚙."; return; }
+    if (!aiEnabled()) { info.textContent = ktFree() ? "🔒 Det här ingår i Basic." : "AI:n är inte kopplad – logga in eller fyll i AI-koppling under ⚙."; return; }
     if (!navigator.onLine) { info.textContent = "Du är offline – AI:n kan inte skanna just nu."; return; }
     const usable = cards.filter(c => c.sv || c.es);
     if (usable.length < 2) { info.textContent = "Du behöver minst två kort."; return; }
@@ -3051,7 +3052,7 @@ function runSentence(deck) {
     if (busy) return;
     const sentence = input.value.trim();
     if (!sentence) { toast("Skriv en mening först"); input.focus(); return; }
-    if (!aiEnabled() || !navigator.onLine) { toast(navigator.onLine ? "Meningsbyggaren behöver AI-kopplingen" : "Ingen internetanslutning – AI:n behövs för att rätta"); return; }
+    if (!aiEnabled() || !navigator.onLine) { aiStop(navigator.onLine ? "Meningsbyggaren behöver AI-kopplingen" : "Ingen internetanslutning – AI:n behövs för att rätta", "Meningsbyggaren"); return; }
     busy = true; input.disabled = true;
     const sub = form.querySelector("button[type=submit]"); sub.disabled = true;
     result.className = "sb-result pending"; result.textContent = "🤖 AI:n läser din mening…";
@@ -3160,14 +3161,15 @@ function showPracticeMenu(deck) {
     if (!m.noDeck && n < (m.min || 1)) why = n ? `Behöver minst ${m.min} kort` : "Lägg till kort först";
     if (m.mic && !speechRecognitionClass()) why = "Stöds inte i den här webbläsaren – prova Chrome";
     if (m.tts && !("speechSynthesis" in window)) why = "Uppläsning stöds inte här";
-    if (m.ai && !aiEnabled()) why = "Behöver AI-kopplingen (logga in eller ⚙ Inställningar)";
+    const locked = m.ai && ktFree();   // Gratis: går att trycka på, men visar planerna
+    if (m.ai && !aiEnabled()) why = locked ? "🔒 Ingår i Basic" : "Behöver AI-kopplingen (logga in eller ⚙ Inställningar)";
     const b = el("button", "pm-mode");
     b.style.setProperty("--i", i);
     b.dataset.mode = m.id;
-    b.append(el("span", "pm-icon", m.icon), el("b", "", m.name), el("small", "", why || m.desc));
+    b.append(el("span", "pm-icon", m.icon), el("b", "", m.name), el("small", "", why || (ktFree() ? m.desc.replace(". AI:n rättar långa svar", "") : m.desc)));
     if (!why && RECOMMENDED.includes(m.id)) { b.classList.add("recommended"); b.append(el("span", "pm-rec", "★ Passar kortleken")); }
-    if (why) { b.disabled = true; b.classList.add("off"); }
-    b.onclick = () => m.run(sub);
+    if (why) { b.disabled = !locked; b.classList.add("off"); if (locked) b.classList.add("gr-lock"); }
+    b.onclick = () => locked ? grUpsell(m.name) : m.run(sub);
     grid.append(b);
   });
 }
@@ -3291,7 +3293,7 @@ function runHard(deck) {
     $("#progress").textContent = `${total - queue.length} / ${total}`;
     setPbar(done, total);
     $("#promptLang").textContent = promptLabel(cur.showSv);
-    $("#hardKind").textContent = cur.kind === "flash" ? "🃏 Flashcard" : isLongAnswer(facit()) ? "✍️ Skriv – AI:n rättar" : "⌨️ Skriv";
+    $("#hardKind").textContent = cur.kind === "flash" ? "🃏 Flashcard" : isLongAnswer(facit()) ? aiEnabled() ? "✍️ Skriv – AI:n rättar" : "✍️ Skriv" : "⌨️ Skriv";
     $("#prompt").textContent = q();
     $("#prompt").classList.toggle("long", q().length > 60);
     $("#btnSpeakQ").classList.toggle("hidden", !isLanguage() || cur.showSv);
@@ -3405,7 +3407,7 @@ function runHard(deck) {
         showFacit("almost", "AI:n kunde inte rätta just nu – jämför själv med facit:", String(err.message || err));
       }
     } else {
-      showFacit("almost", "Jämför ditt svar med facit:", aiEnabled() ? "Du är offline, så AI:n kan inte rätta." : "Koppla AI:n för att få långa svar rättade automatiskt.");
+      showFacit("almost", "Jämför ditt svar med facit:", ktFree() ? "Var det rätt med andra ord? Tryck på Jag hade rätt." : aiEnabled() ? "Du är offline, så AI:n kan inte rätta." : "Koppla AI:n för att få långa svar rättade automatiskt.");
     }
     $("#judgeRow").classList.remove("hidden");
     $("#btnJudgeYes").focus();

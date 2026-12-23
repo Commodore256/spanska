@@ -96,7 +96,7 @@ function showEssay(deck) {
     const cache = load(lsKey("essayTasks"), null);
     if (!fresh && cache && cache.level === lvNow && Array.isArray(cache.tasks) && cache.tasks.length) return showTasks(cache.tasks);
     box.innerHTML = "";
-    if (!aiEnabled()) { box.append(el("p", "muted es-empty", "Förslagen skrivs av AI:n – logga in, eller skriv en egen uppgift nedan.")); return; }
+    if (!aiEnabled()) { box.append(el("p", "muted es-empty", ktFree() ? "Förslagen ingår i Basic." : "Förslagen skrivs av AI:n – logga in, eller skriv en egen uppgift nedan.")); return; }
     const wait = el("div", "es-wait");
     wait.append(el("span", "pr-dots", ""), el("span", "", `${mName()} hittar på uppgifter …`));
     box.append(wait);

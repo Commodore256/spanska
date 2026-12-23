@@ -1448,7 +1448,7 @@ function gxCreate(ctx0, mode0, opts = {}) {
       return;
     }
     if (D.pending && D.nodes.length >= 3 && (typeof aiEnabled !== "function" || !aiEnabled())) {
-      aiChip.textContent = "Sorterat utan AI – koppla AI:n för bättre kategorier";
+      aiChip.textContent = ktFree() ? "Sorterat utan AI" : "Sorterat utan AI – koppla AI:n för bättre kategorier";
       aiChip.classList.add("quiet");
       return;
     }

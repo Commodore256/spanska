@@ -97,7 +97,7 @@ function showReading(deck) {
 function rdGenCard(level) {
   const box = el("div", "rd-gen");
   box.append(el("b", "rd-gen-h", `✨ Skriv en ny text på ${level}`));
-  if (!aiEnabled()) { box.append(el("p", "", "Koppla AI:n under ⚙ Inställningar, så kan den skriva nya texter på din nivå – om vad du vill.")); return box; }
+  if (!aiEnabled()) { box.append(el("p", "", ktFree() ? "🔒 Nya texter skrivna av AI:n ingår i Basic. Texterna i listan är gratis." : "Koppla AI:n under ⚙ Inställningar, så kan den skriva nya texter på din nivå – om vad du vill.")); return box; }
   box.append(el("p", "", "AI:n skriver en ny text med frågor och ordlista. Den använder gärna ord du redan kan."));
   const row = el("div", "rd-gen-row");
   const inp = el("input", "rd-gen-in"); inp.type = "text"; inp.maxLength = 80;

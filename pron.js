@@ -295,7 +295,7 @@ async function prStart(deck, kind) {
     items.filter(it => wordCount(it.es) >= 3).forEach(it => list.push({ text: clean(it.es), sv: clean(it.sv) }));
     const seen = new Set();
     queue = shuffle(list).filter(x => { const k = prNorm(x.text); if (!k || seen.has(k)) return false; seen.add(k); return true; }).slice(0, 8);
-    if (!queue.length) { toast(aiEnabled() ? "Kunde inte hämta några meningar just nu – prova ord eller svåra ljud" : "Meningarna skrivs av AI:n – logga in, eller prova ord eller svåra ljud"); return showPron(deck, "words"); }
+    if (!queue.length) { toast(aiEnabled() ? "Kunde inte hämta några meningar just nu – prova ord eller svåra ljud" : ktFree() ? "Nya meningar ingår i Basic – prova ord eller svåra ljud" : "Meningarna skrivs av AI:n – logga in, eller prova ord eller svåra ljud"); return showPron(deck, "words"); }
   } else {
     const d = PR_DRILLS[cfg().lang] || [];
     const words = shuffle(d.filter(x => wordCount(x[0]) < 3)).slice(0, 6), sents = shuffle(d.filter(x => wordCount(x[0]) >= 3)).slice(0, 3);

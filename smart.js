@@ -646,7 +646,7 @@ function showSmartMap(deck) {
     const box = $("#smAi");
     if (!box) return;
     box.innerHTML = "";
-    if (!aiEnabled()) { box.append(el("small", "muted", "Koppla AI:n under ⚙ så hittar Elliot också samband som inte står ordagrant i korten.")); return; }
+    if (!aiEnabled()) { if (!ktFree()) box.append(el("small", "muted", "Koppla AI:n under ⚙ så hittar Elliot också samband som inte står ordagrant i korten.")); return; }
     if (smAiRunning) { box.append(el("span", "sm-ai-spin"), el("small", "", `🤖 ${mName()} läser korten och letar efter dolda samband…`)); return; }
     const own = smAiCards(ctx.list).length;
     if (own < 5) { box.append(el("small", "muted", lang1() && ctx.list.length > own ? "✓ Sambanden mellan de vanligaste orden finns redan i appen" : "Lägg till några kort till, så kan AI:n leta efter samband mellan dem.")); return; }
