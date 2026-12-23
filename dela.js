@@ -24,11 +24,11 @@ function dlTile(grid) {
   b.onclick = dlFetch; grid.append(b);
 }
 const dlIsLang = c => c.type !== "subject" && c.type !== "math";
-function dlPack(id) {
-  const d = klDeck(id), c = cfg(), subs = klChildren(id), look = x => ({ name: x.name, kind: x.kind, color: x.color, icon: x.icon });
+function dlPack(id, c = cfg()) {   // c = ämnet leken ligger i
+  const all = load(keyFor(c.id, "kldecks"), []) || [], d = all.find(x => x.id === id), subs = all.filter(x => x.parent === id), look = x => ({ name: x.name, kind: x.kind, color: x.color, icon: x.icon });
   const at = new Map([[id, 0], ...subs.map((s, i) => [s.id, i + 1])]);
   return { ...look(d), type: dlIsLang(c) ? "language" : "subject", lang: dlIsLang(c) ? c.lang || "es" : "", cfg: c.name, subs: subs.map(look),
-    cards: klDeckCards(id).filter(k => k.sv || k.es).map(k => ({ sv: k.sv, es: k.es, k: at.get(k.deck) || 0 })) };
+    cards: (load(keyFor(c.id, "klcards"), []) || []).filter(k => at.has(k.deck) && (k.sv || k.es)).map(k => ({ sv: k.sv, es: k.es, k: at.get(k.deck) || 0 })) };
 }
 
 // ---------- Visa koden ----------

@@ -51,7 +51,7 @@ const FG_FN = {
     show: () => typeof prpPanel === "function" && typeof upcomingExams === "function", run: () => fgOpenPlan() },
   exam: { name: "Provläge", icon: "📋", c: "#364fc7", d: () => "Testa dig som på ett riktigt prov", run: () => fgPractice("pm:exam") },
   adv: { name: "Äventyr", icon: "🗺️", c: "#7950f2", d: () => "Fortsätt där du var", run: () => showAdventure({ back: showHome }) },
-  liga: { name: "Veckoligan", icon: "🏆", c: "#1e2a4a", d: () => FG_TXT(".lg-home small") || "Tävla varje vecka", show: () => typeof showLeague === "function", run: () => showLeague(showHome) },
+  liga: { name: "Veckoligan", icon: "🏆", c: "#1e2a4a", d: () => FG_TXT(".lg-home small") || "Tävla varje vecka", show: () => typeof showLeague === "function", run: () => showLeague(showHome, "liga") },
   memory: { name: "Memory", icon: "🧠", c: "#d6336c", d: () => "Vänd två kort och hitta paren", run: () => fgPractice("pm:memory") },
   cardgame: { name: "Kasinot", icon: "🃏", c: "#1c7ed6", d: () => "Blackjack, Texas Hold'em, Högre eller lägre och kortspelet", show: () => typeof MODES !== "undefined" && MODES.some(m => m.id === "cardgame"), run: () => fgPractice("pm:cardgame") },
   ach: { name: "Märken och statistik", icon: "🏅", c: "#1c7ed6", d: () => "Nivå, XP, kort övade och dagar i rad", run: () => showAch() },

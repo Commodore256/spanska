@@ -478,10 +478,11 @@ function lgHome() {
   const b = el("button", "lg-home" + (z ? " z-" + z : "") + (st.div === LG_LAST ? " cosmic" : ""));
   b.type = "button";
   b.style.setProperty("--c1", d.c1); b.style.setProperty("--c2", d.c2);
+  const ht = typeof vnHomeText === "function" ? vnHomeText(d.league, `${lgOrd(tb.rank)} plats · ${tb.me.xp} XP · ${lgLeftShort(st.week)} kvar`) : { b: d.league, s: `${lgOrd(tb.rank)} plats · ${tb.me.xp} XP · ${lgLeftShort(st.week)} kvar` }, dot = typeof vnHomeDot === "function" ? vnHomeDot() : "";
   b.innerHTML = `<span class="lg-home-emb">${lgEmblem(st.div)}</span>
-    <span class="lg-home-tx"><b>${d.league}</b><small>${lgOrd(tb.rank)} plats · ${tb.me.xp} XP · ${lgLeftShort(st.week)} kvar</small></span>
-    ${z === "up" ? `<span class="lg-chip up">Upp!</span>` : z === "down" ? `<span class="lg-chip down">Farozon</span>` : ""}
-    ${st.seen ? "" : `<span class="lg-chip new">NY</span>`}<span class="lg-home-go" aria-hidden="true">›</span>`;
+    <span class="lg-home-tx"><b>${ht.b}</b><small>${ht.s}</small></span>${dot}
+    ${dot ? "" : z === "up" ? `<span class="lg-chip up">Upp!</span>` : z === "down" ? `<span class="lg-chip down">Farozon</span>` : ""}
+    ${st.seen || dot ? "" : `<span class="lg-chip new">NY</span>`}<span class="lg-home-go" aria-hidden="true">›</span>`;
   b.onclick = () => { sfx("tap"); showLeague(showHome); };
   const after = home.querySelector(".stats-panel");
   if (after) after.after(b); else home.prepend(b);
@@ -618,7 +619,7 @@ if (typeof WG_ALL !== "undefined" && typeof WG_BUILD !== "undefined") {
     const dots = tb.all.map(r => `<i class="${r.me ? "me" : ""} ${lgZone(r.rank, st.div)}"></i>`).join("");
     w.innerHTML = `<small class="wg-lab">VECKOLIGA</small><span class="wg-lg">${lgEmblem(st.div)}<span class="wg-lgtx"><b>${d.league}</b><span class="wg-lgr"><b>${lgOrd(tb.rank)}</b> plats</span>
       <span class="wg-sub">${tb.me.xp} XP · ${lgLeftShort(st.week)} kvar${z === "up" ? " · uppflyttning!" : z === "down" ? " · farozon!" : ""}</span></span></span><span class="wg-lgtrack" aria-hidden="true">${dots}</span>`;
-    return () => showLeague(showHome);
+    return () => showLeague(showHome, "liga");
   };
 }
 

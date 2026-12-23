@@ -221,10 +221,11 @@ function tstLigaBtn() {
     const b = el("button", "lg-home tst-liga" + (z ? " z-" + z : "") + (st.div === LG_LAST ? " cosmic" : ""));
     b.type = "button";
     b.style.setProperty("--c1", d.c1); b.style.setProperty("--c2", d.c2);
+    const ht = typeof vnHomeText === "function" ? vnHomeText(d.league, `${lgOrd(tb.rank)} plats · ${lgLeftShort(st.week)} kvar`) : { b: d.league, s: `${lgOrd(tb.rank)} plats · ${lgLeftShort(st.week)} kvar` }, dot = typeof vnHomeDot === "function" ? vnHomeDot() : "";
     b.innerHTML = `<span class="lg-home-emb">${lgEmblem(st.div)}</span>
-      <span class="lg-home-tx"><b>${d.league}</b><small>${lgOrd(tb.rank)} plats · ${lgLeftShort(st.week)} kvar</small></span>
-      ${z === "up" ? `<span class="lg-chip up">Upp!</span>` : z === "down" ? `<span class="lg-chip down">Farozon</span>` : ""}
-      ${st.seen ? "" : `<span class="lg-chip new">NY</span>`}<span class="lg-home-go" aria-hidden="true">›</span>`;
+      <span class="lg-home-tx"><b>${ht.b}</b><small>${ht.s}</small></span>${dot}
+      ${dot ? "" : z === "up" ? `<span class="lg-chip up">Upp!</span>` : z === "down" ? `<span class="lg-chip down">Farozon</span>` : ""}
+      ${st.seen || dot ? "" : `<span class="lg-chip new">NY</span>`}<span class="lg-home-go" aria-hidden="true">›</span>`;
     b.onclick = () => { tstSfx("tap"); showLeague(showHome); };
     return b;
   } catch (e) { console.warn("Veckoligan:", e); return null; }

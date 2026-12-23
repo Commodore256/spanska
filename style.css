@@ -10352,3 +10352,22 @@ html[data-home="farg"] .vt-hero-ic { color: var(--y-gold); background: var(--y-s
 html[data-home="farg"] .vt-hero-tx b { color: var(--y-gold); } html[data-home="farg"] .vt-hero-tx small { color: var(--muted); }
 /* Mattens startsida på mobil: Märken får en egen rad i stället för att klippas av */
 @media (max-width: 480px) { .sp-row.has-timer { display: grid; grid-template-columns: 1fr auto; } .sp-row.has-timer .sp-ach { grid-column: 1 / -1; } }
+
+/* ---------- Vänner ---------- */
+.vn-tabs { margin-bottom: 14px; } .vn .vn-tabs { margin-bottom: 0; }
+.kt-s.van.on, .kt-s.liga.on { background: #1c7f4d; box-shadow: 0 3px 0 #115534; }
+.vn-list { display: flex; flex-direction: column; gap: 8px; }
+.vn-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 8px 12px; border: 0; border-radius: 16px; background: rgba(127,127,127,.12); color: var(--text); font: inherit; text-align: left; box-sizing: border-box; }
+button.vn-row { cursor: pointer; } button.vn-row:hover { background: rgba(127,127,127,.2); } .vn-row.me { box-shadow: inset 0 0 0 2px var(--good); }
+.vn-row > strong { flex: none; font-variant-numeric: tabular-nums; } .vn-row > .kt-b { flex: none; } .vn-row .lg-rk, .vn-row .lg-av { flex: none; } .vn-row .lg-rk:not(.m1):not(.m2):not(.m3) { background: none; color: var(--muted); }
+.vn .lg-av { background: rgba(127,127,127,.2); }
+.vn-nm { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; overflow-wrap: anywhere; } .vn-nm b { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; font-size: 1.05rem; line-height: 1.25; } .vn-nm small { font-size: .88rem; line-height: 1.35; }
+.vn-badge { padding: 1px 9px; border-radius: 99px; font-size: .74rem; font-weight: 800; color: #fff; background: #7a46c9; } .vn-badge.admin { background: #b3261e; }
+.vn-go { flex: none; color: var(--muted); font-size: 1.4rem; }
+.vn-sub, .kt-info .vn-sub { margin: 6px 0 0; color: var(--muted); font-weight: 700; font-size: .9rem; } .kt-info .vn-sub { margin: 14px 0 2px; } .kt-info .vn-tip { margin: 14px 0 0; }
+.vn-sw { display: flex; align-items: center; gap: 14px; min-height: 52px; cursor: pointer; } .vn-decks .vn-sw + .vn-sw { border-top: 1px solid var(--border); } .vn-sw input:disabled + .slider { opacity: .5; }
+.vn-empty { display: flex; align-items: center; gap: 16px; } .vn-empty p { margin: 0; line-height: 1.45; } .vn-owl { flex: none; width: 92px; }
+.kt-box.vn-head { flex-direction: row; align-items: center; } .vn-head .lg-av { width: 64px; height: 64px; } .vn-head .lg-av .mascot { left: -14px; top: -6px; width: 92px; } .vn-head .vn-nm b { font-size: 1.3rem; }
+.vn-ic { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; color: #fff; background: linear-gradient(135deg, var(--k1), var(--k2)); } .vn-ic svg { width: 22px; height: 22px; }
+.vn-dot { flex: none; display: grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; box-sizing: border-box; border-radius: 99px; background: #e03131; color: #fff; font-size: .85rem; font-weight: 800; }
+@media (max-width: 420px) { .vn-row:has(> .kt-b) { flex-wrap: wrap; } .vn-row > .kt-b { margin-left: auto; } }

@@ -378,6 +378,7 @@ function showKlEdit(id, parentId) {
     });
     if (!yes) return;
     const ids = new Set(klIds(id));
+    if (typeof vnGone === "function") vnGone([...ids]);
     saveKlDecks(klDecks().filter(d => !ids.has(d.id)));
     saveKlCards(klCards().filter(c => !ids.has(c.deck)));
     toast("🗑 Kortleken är borttagen");
