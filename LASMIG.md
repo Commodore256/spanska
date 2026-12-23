@@ -261,7 +261,7 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
 | `essay.js` | 📝 Skrivuppgift med AI-bedömning (språk och ämnen) |
 | `mathtools.js` | 🧮 Kalkylatorn, 📈 koordinatsystemet (redigerbara funktioner, mattetangenter, exempelgrafer, obegränsad zoom) och 🟰 ekvationslösaren bredvid matteuppgifterna (påslagna per kapitel) |
 | `mathsteps.js` | 📸 Steg för steg: fota/skriv ett mattetal och lös det med en ledtråd i taget |
-| `pager.js` | Startsidans fyra sidor (garderob ← hem → klassrummet → äventyr) och svepet |
+| `pager.js` | Startsidans tre sidor (garderob ← hem → äventyr) och svepet |
 | `teacher.js` | 🎓 Klassrummet: läraren (ugglan vid tavlan), planen, lektionerna, pratbubblan på startsidan och läraren under provet i kalendern |
 | `larare/` | Klassrummets bild (`klassrum.jpg` + suddig kopia), bänken (`bord.jpg`) och reservtypsnittet för kritan (`tavla-reserv.woff`, Comic Relief, OFL) |
 | `studytime.js` | Plugg-tiden: räknar tiden i övningarna och ritar diagrammet |
@@ -626,3 +626,6 @@ Utan databasen, eller innan ägaren har skapat sitt konto, gäller den gamla del
 
 ### Färgglad har nytt utseende (Y8)
 Startsidans knappar har alla samma färg (mörkgrå i mörkt läge, vita i ljust). Färgen finns i ikonerna och rubrikerna: Nivå gul, Öva grön, Alla mina kort blå, Smart import regnbåge, Kalender röd ikon. Ligan får färgen på den liga man är i (`LG_DIVS` i `league.js`). Ikonerna ritas av `Y8_IC` i `fargtest.js`, färgerna står sist i `style.css` under "Färgglad (Y8)".
+
+### 🧪 Beta (`konto.js`: `BETAS`, `showBeta`)
+⚙ → Beta syns bara på ägarens konto (`ktAdmin()`). Klassrummet ligger där (`showClassroom` i `teacher.js`) och är borta från svepet, startsidans pratbubbla, kalendern, provplaneraren, Provläget och widgets. `TCH_BETA = false` i `teacher.js` tar tillbaka allt. Chattens hjälptext nämner klassrummet bara för ägaren (`chatGuide`).

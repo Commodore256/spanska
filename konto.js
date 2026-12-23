@@ -461,6 +461,8 @@ function setupAccountSettings() {
   $("#btnLogout").onclick = logout;
   $("#btnAcct").onclick = showKonto;
   $("#btnAdmin").onclick = showAdmin;
+  $("#betaRow").classList.toggle("hidden", !ktAdmin());
+  $("#btnBeta").onclick = showBeta;
   $("#fbRow").classList.toggle("hidden", !me);
   $("#btnFeedback").onclick = showFeedback;
   const meter = $("#aiMeter");
@@ -603,6 +605,24 @@ function ktSeg(opts, val, fn) {
 }
 const ktInviteUrl = code => location.origin + location.pathname + "#kod=" + code;
 const ktInviteText = code => `Du är inbjuden till Spanska-appen!\n1. Öppna ${ktInviteUrl(code)}\n2. Välj användarnamn och lösenord.\n3. Spara återställningskoden du får.\nInbjudningskoden är ${code}`;
+// ---------- 🧪 Beta: funktioner som bara ägaren ser (⚙ → Beta). Lägg till en rad här för varje ny beta ----------
+const BETAS = [
+  { id: "klassrum", icon: "🎓", name: "Klassrummet", d: "Ugglan är lärare vid tavlan: lektioner, läxor, generalrepetition och samtal", ok: () => cfg().type !== "math", no: "Finns för språk och skolämnen, inte för matte. Byt ämne i ☰.", go: () => showClassroom() }
+];
+function showBeta() {
+  if (!ktAdmin()) return showSettings();
+  titleEl.textContent = "Beta";
+  render("tpl-admin", "beta");
+  goBack = showSettings; reopen = showBeta;
+  const list = BETAS.map(x => {
+    const ok = x.ok(), b = el("button", "beta-row"); b.type = "button"; b.disabled = !ok;
+    const tx = el("span", "beta-tx"); tx.append(el("b", "", x.name), el("small", "muted", ok ? x.d : x.no));
+    b.append(el("span", "beta-ic", x.icon), tx, el("span", "beta-go", ok ? "›" : ""));
+    b.onclick = x.go;
+    return b;
+  });
+  view.querySelector(".kt").append(el("p", "muted", "Funktioner som inte är klara än. Bara du ser dem, inga andra konton."), ...list);
+}
 async function showAdmin() {
   if (!ktAdmin()) return showSettings();
   titleEl.textContent = "Konton";

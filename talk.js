@@ -61,8 +61,7 @@ function tkQuit() {
   if (TK && !TK.ended && TK.hist.some(t => t.who === "me")) tkReward(true);
   TK = null;
   document.body.classList.remove("tk-talk");
-  if (typeof pgStart !== "undefined") pgStart = "teach";
-  showHome();
+  showClassroom();
 }
 // Startskärmen: nivå och ämne
 function tkSetup() {

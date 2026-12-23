@@ -1,10 +1,10 @@
 "use strict";
 // =====================================================================
-//  Startsidan som sidor bredvid varandra: 👕 garderob & butik ← 🏠 Hem → 🎓 Klassrummet → 🗺️ Äventyr
+//  Startsidan som sidor bredvid varandra: 👕 garderob & butik ← 🏠 Hem → 🗺️ Äventyr
 // =====================================================================
-// Svep åt vänster för klassrummet (läraren, teacher.js) och äventyret, åt höger för garderoben. Sidorna finns
+// Svep åt vänster för äventyret, åt höger för garderoben. Sidorna finns
 // redan där bredvid varandra, så de följer fingret när du sveper. Menyn längst ner visar var du är (och går att trycka på).
-// I Matte finns inget klassrum (än) – då är det tre sidor.
+// Klassrummet (teacher.js) är en beta och ligger under ⚙ → Beta. tchOut() säger om det ska vara en sida här.
 
 const PG_ALL = [
   { id: "mascot", name: "Garderob & butik", icon: "👕" },
@@ -15,7 +15,7 @@ const PG_ALL = [
 const PG_PAGES = PG_ALL.slice();
 // Vilka sidor som finns i den här konfigen (samma objekt, så att namnbyten följer med)
 function pgSetPages() {
-  const list = PG_ALL.filter(p => p.id !== "teach" || cfg().type !== "math");
+  const list = PG_ALL.filter(p => p.id !== "teach" || (typeof tchOut === "function" && tchOut()));
   PG_PAGES.length = 0; PG_PAGES.push(...list);
 }
 function pgIdx(id) { return PG_PAGES.findIndex(p => p.id === id); }

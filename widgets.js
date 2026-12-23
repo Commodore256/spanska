@@ -38,7 +38,7 @@ function wgNextExam() {
 }
 // Vad "Fortsätt" gör: en påbörjad lektion i klassrummet, annars nästa nivå i äventyret
 function wgContinue() {
-  const cur = typeof tchCurLoad === "function" ? tchCurLoad() : null;
+  const cur = typeof tchOut === "function" && tchOut() ? tchCurLoad() : null;
   if (cur && cur.cfg === activeId && cur.pos > 0 && Date.now() - (cur.at || 0) < 5 * 864e5 && !cur.homework)
     return { kind: "teach", title: cur.title || "Lektionen", sub: "Lektion i klassrummet", go: () => wgGoPage("teach") };
   if (typeof advUnits === "function") {

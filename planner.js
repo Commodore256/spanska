@@ -52,7 +52,7 @@ function prpDidLesson(ex, k) {
 }
 function prpTeacher(ex) {
   const c = configs.find(x => x.id === ex.cfg);
-  return !!c && typeof tchOn === "function" && tchOn(c) && aiEnabled();
+  return !!c && typeof tchOut === "function" && tchOut(c) && aiEnabled();
 }
 
 // ---------- Planen ----------

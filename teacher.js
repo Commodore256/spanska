@@ -1,6 +1,6 @@
 "use strict";
 // =====================================================================
-//  🎓 Läraren – ugglan undervisar i ett klassrum (en egen sida bredvid startsidan)
+//  🎓 Läraren – ugglan undervisar i ett klassrum. BETA: öppnas från ⚙ → Beta, bara på ägarens konto (konto.js)
 // =====================================================================
 // • Går igenom kalendern: proven i den här konfigen och betyget du siktar på (sparas på provet: ex.grade),
 //   och gör en lektionsplan som börjar från grunden och bygger uppåt (AI-läget "teachPlan").
@@ -29,7 +29,11 @@ const tchPick = a => a[Math.floor(Math.random() * a.length)];
 const tchCut = (s, n) => { s = String(s ?? "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s; };
 const tchEsc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const tchCap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
-function tchOn(c = cfg()) { return !!c && !(typeof isMath === "function" && isMath(c)); }
+function tchOn(c = cfg()) { return !!c && typeof ktAdmin === "function" && ktAdmin() && !(typeof isMath === "function" && isMath(c)); }
+// Så länge klassrummet är en beta finns det bara under ⚙ → Beta. false = länkarna från startsidan, kalendern, provplaneraren,
+// Provläget och widgets kommer tillbaka, och klassrummet blir en egen sida bredvid startsidan igen (då ska ktAdmin() bort här ovanför).
+const TCH_BETA = true;
+function tchOut(c = cfg()) { return !TCH_BETA && tchOn(c); }
 
 // ---------- Sparat ----------
 function tchData(cfgId = activeId) {
@@ -451,7 +455,7 @@ function tchBoard(S, items, opt = {}) {
 function tchVisible(S) {
   if (document.hidden || !S.sc.isConnected) return false;
   if (S.sc.closest(".tch-view")) return !S.down;
-  return document.body.dataset.pgPage === "teach" && currentView === "home";
+  return tchPageActive();
 }
 function tchAdd(S, items, { instant = false } = {}) {
   if (S.writeDone) S.writeDone();
@@ -1627,7 +1631,17 @@ function tchDoneCtl() {
 //  Sidan bredvid startsidan: klassrummet med planen
 // =====================================================================
 let tchLob = null;   // { S, slide, busy, sig }
-function tchPageActive() { return currentView === "home" && document.body.dataset.pgPage === "teach"; }
+function tchPageActive() { return currentView === "klassrum" || (currentView === "home" && document.body.dataset.pgPage === "teach"); }
+// Klassrummet som en egen sida (från ⚙ → Beta)
+function showClassroom() {
+  if (!TCH_BETA) { pgStart = "teach"; showHome(); return; }
+  if (!ktAdmin()) { showHome(); return; }
+  if (!tchOn()) { toast("Klassrummet finns för språk och skolämnen, inte för matte"); showBeta(); return; }
+  titleEl.textContent = "Klassrummet";
+  goBack = showBeta; reopen = showClassroom;
+  render("tpl-teach", "klassrum");
+  tchLobbyBuild(view.querySelector(".tch-view"));
+}
 function tchLobbyBuild(slide) {
   slide.dataset.filled = "1";
   slide.replaceChildren();
@@ -2284,8 +2298,7 @@ function tchLeave() {
   if (L?.S?.navOut) document.removeEventListener("pointerdown", L.S.navOut, true);
   if (L?.cur && !L.finished && L.cur.pos > 0) toast("Lektionen är sparad – du kan fortsätta senare");
   tchL = null;
-  if (typeof pgStart !== "undefined") pgStart = "teach";
-  showHome();
+  showClassroom();
 }
 
 // =====================================================================
@@ -2293,7 +2306,7 @@ function tchLeave() {
 // =====================================================================
 function tchExamPanel(ex, onChange = () => {}) {
   const c = configs.find(x => x.id === ex.cfg);
-  if (!c || !tchOn(c)) return null;
+  if (!c || !tchOut(c)) return null;
   const ctx = tchGet(tchCtxId(ex), ex.cfg), grade = tchGrade(ex);
   const p = el("div", "tch-panel");
   const head = el("div", "tch-p-head");
@@ -2339,15 +2352,15 @@ function tchExamPanel(ex, onChange = () => {}) {
 }
 function tchGoClass(ex) {
   if (ex) save("app.tchSel", ex.id);
-  if (typeof pgStart !== "undefined") pgStart = "teach";
-  if (ex && ex.cfg !== activeId) switchConfig(ex.cfg); else showHome();
+  if (ex && ex.cfg !== activeId) switchConfig(ex.cfg);
+  showClassroom();
 }
 
 // =====================================================================
 //  Läraren tar initiativ: en pratbubbla med ugglan på startsidan ibland
 // =====================================================================
 function tchNudgeMsg() {
-  if (!tchOn()) return null;
+  if (!tchOut()) return null;
   const hw = tchHwPending().find(tchHwDue);
   if (hw) return { u: 3, hw: hw.id, text: `Glöm inte läxan! ${hw.items.length} begrepp från "${tchCut(hw.title, 34)}". Ett snabbt läxförhör tar bara ett par minuter – och ger bonus-XP.` };
   if (!aiEnabled()) return null;
@@ -2430,6 +2443,7 @@ function tchNudgeShow(text, hwId = null) {
   const prev = typeof klViewChange === "function" ? klViewChange : null;
   window.klViewChange = function (name) {
     if (prev) prev(name);
+    document.body.classList.toggle("tch-room", name === "klassrum");
     if (name !== "teach") { document.body.classList.remove("tch-lesson"); if (tchL && !view.querySelector(".tch-view")) tchL = null; }
     if (name !== "home") document.querySelector(".tch-nudge")?.remove();
     if (name === "home") setTimeout(() => { if (currentView === "home") tchNudgeCheck(); }, 4500);

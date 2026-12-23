@@ -630,7 +630,7 @@ async function grFinal() {
   showExamSetup = function (scope = { kind: "cfg" }, back = null) {
     const r = real.call(this, scope, back);
     const start = view.querySelector("#exStart");
-    if (start && scope.kind === "cfg" && grOk() && !view.querySelector(".pv-classroom")) {
+    if (start && scope.kind === "cfg" && grOk() && tchOut() && !view.querySelector(".pv-classroom")) {
       const b = el("button", "pv-classroom");
       b.type = "button";
       b.innerHTML = `<span class="pv-cl-ic">🎓</span><span class="pv-cl-tx"><b>Skriv provet i klassrummet</b><small>Samma prov – på pappret på bänken, och läraren rättar med rödpenna</small></span><span class="pv-cl-go">›</span>`;
