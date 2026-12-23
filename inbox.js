@@ -565,7 +565,7 @@ function ibDrawGrid() {
   if (!grid) return;
   grid.replaceChildren();
   IB_SRC.filter(s => !s.show || s.show()).forEach((s, i) => {
-    const b = el("button", "ib-src"); b.type = "button";
+    const b = el("button", "ib-src"); b.type = "button"; b.dataset.src = s.id;
     b.style.setProperty("--a", s.a); b.style.setProperty("--b", s.b); b.style.setProperty("--sh", s.sh); b.style.setProperty("--i", i);
     const n = IB.items.filter(it => it.src === s.id).length;
     b.append(el("span", "ib-src-ic", s.icon), el("b", "", s.name), el("small", "", s.desc));

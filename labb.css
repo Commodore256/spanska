@@ -50,17 +50,17 @@ html[data-labb] .topbar .sync-state { flex: none; font-size: .78rem; opacity: .6
 html[data-labb] .cfg-badge { background: none !important; border: 0 !important; box-shadow: none !important; color: var(--muted) !important; font-weight: 600; padding: 0 8px; min-height: 22px; }
 
 /* ---------- Knappar med bara text ---------- */
-html[data-labb] :is(.btn, .btn-small, .adv-btn, .kt-b, .at-go, .deck-btn, .import-btn) { border-radius: 14px; border-color: transparent; box-shadow: none; text-shadow: none; font-weight: 700; transition: transform .12s, background-color .15s; }
-html[data-labb] :is(.btn, .adv-btn, .at-go, .kt-b.wide) { border-radius: 16px; }
-html[data-labb] :is(.btn, .btn-small, .adv-btn, .kt-b, .at-go):active:not(:disabled) { transform: scale(.98); box-shadow: none; }
-html[data-labb] :is(.btn-small, .kt-b, .btn.secondary, .btn.ghost, .adv-btn.ghost) { background: var(--lb-btn) !important; color: var(--text) !important; }
-html[data-labb] :is(.btn.good, .btn-small.good, .adv-btn, .kt-b.go, .at-go, .ch-done-btn):not(:disabled) { background: var(--lb-btn) !important; color: var(--y-green) !important; }
-html[data-labb] :is(.btn.bad, .btn-small.bad, .adv-btn.bad, .kt-b.bad):not(:disabled) { background: var(--lb-btn) !important; color: var(--y-red) !important; }
+html[data-labb] :is(.btn, .btn-small, .adv-btn:not(:where(.adv-pop *)), .kt-b, .at-go, .deck-btn, .import-btn) { border-radius: 14px; border-color: transparent; box-shadow: none; text-shadow: none; font-weight: 700; transition: transform .12s, background-color .15s; }
+html[data-labb] :is(.btn, .adv-btn:not(:where(.adv-pop *)), .at-go, .kt-b.wide) { border-radius: 16px; }
+html[data-labb] :is(.btn, .btn-small, .adv-btn:not(:where(.adv-pop *)), .kt-b, .at-go):active:not(:disabled) { transform: scale(.98); box-shadow: none; }
+html[data-labb] :is(.btn-small, .kt-b, .btn.secondary, .btn.ghost, .adv-btn.ghost:not(:where(.adv-pop *))) { background: var(--lb-btn) !important; color: var(--text) !important; }
+html[data-labb] :is(.btn.good, .btn-small.good, .adv-btn:not(:where(.adv-pop *)), .kt-b.go, .at-go, .ch-done-btn):not(:disabled) { background: var(--lb-btn) !important; color: var(--y-green) !important; }
+html[data-labb] :is(.btn.bad, .btn-small.bad, .adv-btn.bad:not(:where(.adv-pop *)), .kt-b.bad):not(:disabled) { background: var(--lb-btn) !important; color: var(--y-red) !important; }
 html[data-labb] :is(#btnNext, .vt-next, .btn.secondary#btnNext) { color: var(--y-green) !important; }
-html[data-labb] :is(.btn, .btn-small, .adv-btn, .kt-b, .at-go):disabled { background: var(--y-soft) !important; color: var(--muted) !important; opacity: .55; }
-html[data-labb] :is(.btn, .adv-btn).big, html[data-labb] .adv-btn.big { min-height: 56px; font-size: 1.12rem; letter-spacing: .02em; }
+html[data-labb] :is(.btn, .btn-small, .adv-btn:not(:where(.adv-pop *)), .kt-b, .at-go):disabled { background: var(--y-soft) !important; color: var(--muted) !important; opacity: .55; }
+html[data-labb] :is(.btn, .adv-btn:not(:where(.adv-pop *))).big, html[data-labb] .adv-btn.big { min-height: 56px; font-size: 1.12rem; letter-spacing: .02em; }
 html[data-labb] :is(.write-form, .vt-form, .vt-fill, .add-form) .btn.good { min-height: 54px; font-size: 1.08rem; }
-@media (hover: hover) { html[data-labb] :is(.btn, .btn-small, .adv-btn, .kt-b, .at-go):not(:disabled):hover { background: color-mix(in srgb, var(--text) 8%, var(--lb-btn)) !important; } }
+@media (hover: hover) { html[data-labb] :is(.btn, .btn-small, .adv-btn:not(:where(.adv-pop *)), .kt-b, .at-go):not(:disabled):hover { background: color-mix(in srgb, var(--text) 8%, var(--lb-btn)) !important; } }
 html[data-labb] .btn.dontknow { border: 0; background: none !important; color: var(--muted) !important; min-height: 44px; margin: 4px auto 8px; }
 html[data-labb] :is(.cdlg, .tst-sheet, .drawer, .mpop) :is(.btn, .btn-small) { background: var(--lb-btn) !important; }
 
@@ -164,7 +164,7 @@ html[data-labb] .kd-btn-icon { width: 38px; height: 38px; background: none !impo
 html[data-labb] .kd-btn b { font-size: 1.08rem; font-weight: 700; } html[data-labb] .kd-btn small { font-weight: 500; }
 html[data-labb] .kd-actions { gap: 10px; }
 html[data-labb] .kd-h-ic { background: none !important; box-shadow: none !important; color: var(--y-purple) !important; width: 26px; height: 26px; } html[data-labb] .kd-h-ic svg { width: 24px; height: 24px; }
-html[data-labb] :is(.kd-card, .tsh-w, .crd, .cat-item, .tk-item, .ex-card, .rd-item, .es-task, .pr-kind, .sm-step, .ib-src, .ib-tray, .setting-row, .kt-box, .cal-box, .cal-sec, .ach-card, .lg-row, .config-item, .vt-frow, .vt-rule, .vt-vb, .vt-opt, .vt-chip, .vt-rules-btn, .vt-find, .verb-table, .vt-why, .vt-miss, .mc-opt, .adv-opt, .bk-form, .ph-phone, .stat-tile, .fx-stat, .tk-sec, .srs-levels, .srs-fore, .kl-hard, .tst-conv, .tst-cathint, .add-form, .card.static) { border: 0 !important; border-radius: 20px; background: var(--card) !important; box-shadow: var(--y-sh) !important; animation-duration: .01s; }
+html[data-labb] :is(.kd-card, .tsh-w, .crd, .cat-item, .tk-item, .ex-card, .rd-item, .es-task, .pr-kind, .sm-step, .ib-src, .ib-tray, .setting-row, .kt-box, .cal-box, .cal-sec, .ach-card, .lg-row, .config-item, .vt-frow, .vt-rule, .vt-vb, .vt-opt, .vt-chip, .vt-rules-btn, .vt-find, .verb-table, .vt-why, .vt-miss, .mc-opt, .adv-opt, .bk-form, .ph-phone, .stat-tile, .fx-stat, .tk-sec, .srs-levels, .srs-fore, .kl-hard, .tst-conv, .tst-cathint, .add-form, .card.static) { border: 0 !important; border-radius: 20px; background: var(--card) !important; box-shadow: var(--y-sh) !important; animation-duration: .01s; animation-iteration-count: 1; }
 html[data-labb] :is(.kd-card, .tsh-w, .crd)::before { display: none !important; }
 html[data-labb] :is(.kl-hard, .tst-conv, .tst-cathint) { color: var(--text) !important; } html[data-labb] :is(.kl-hard, .tst-conv, .tst-cathint) b { color: var(--y-gold); } html[data-labb] :is(.kl-hard, .tst-conv, .tst-cathint) small { color: var(--muted) !important; font-weight: 500; }
 html[data-labb] .kl-hard-ic { background: none !important; box-shadow: none !important; }
@@ -257,12 +257,8 @@ html[data-labb] .mt-face { border: 0 !important; } html[data-labb] .mt-back { ba
 html[data-labb] .ke-kind { border: 0 !important; background: var(--card) !important; box-shadow: var(--y-sh) !important; border-radius: 20px; } html[data-labb] .ke-kind.on { box-shadow: inset 0 0 0 2px var(--lc, var(--y-teal)) !important; outline: 0; } html[data-labb] .ke-kind .kl-ic { background: none !important; box-shadow: none !important; border: 0; color: var(--lc) !important; } html[data-labb] .ke-kind :is(small, li, p) { color: var(--muted) !important; font-weight: 500; }
 
 /* ---------- Äventyret ---------- */
-html[data-labb] body.adv-bg { background: var(--bg) !important; } html[data-labb] body.adv-bg::before { display: none !important; }
-html[data-labb] .adv-stats { background: var(--bg) !important; backdrop-filter: none !important; border: 0 !important; box-shadow: none; }
-html[data-labb] .adv-banner { background: var(--card) !important; color: var(--text) !important; border-radius: var(--lb-r); box-shadow: var(--y-sh) !important; } html[data-labb] .adv-banner-text b { color: color-mix(in srgb, var(--c) 70%, var(--text)); } html[data-labb] .adv-banner-text :is(small, span) { color: var(--muted); opacity: 1; }
-html[data-labb] .adv-label { background: none !important; border: 0 !important; color: var(--muted) !important; letter-spacing: 0; text-transform: none; }
-html[data-labb] .adv-node { background: color-mix(in srgb, var(--c) 78%, var(--card)); box-shadow: none !important; } html[data-labb] .adv-node:active { transform: scale(.96); } html[data-labb] .adv-node.done { background: #ffc94d; color: #4a3200; } html[data-labb] .adv-node.locked { background: var(--y-soft) !important; color: var(--muted); } html[data-labb] .adv-node.locked .lb-i { opacity: .55; } html[data-labb] .adv-node.chest { background: none !important; } html[data-labb] .adv-node.check.open { background: #ffc94d; }
-html[data-labb] .adv-pop { background: var(--y-float) !important; color: var(--text) !important; box-shadow: 0 10px 34px rgba(0,0,0,.35) !important; border-radius: 20px; } html[data-labb] .adv-pop::before, html[data-labb] .adv-pop::after { border-bottom-color: var(--y-float) !important; } html[data-labb] .adv-pop .adv-btn { background: var(--card) !important; }
+/* Kartan i Äventyret (stigen, rubrikerna, raden överst och rutan som öppnas) ser ut som i de andra temana. Bara lektionerna följer Labb. */
+html[data-labb] body.adv-bg.adv-lesson { background: var(--bg) !important; } html[data-labb] body.adv-bg.adv-lesson::before { display: none !important; }
 /* Lektionen */
 html[data-labb] .adv-top { gap: 8px; } html[data-labb] .adv-progress { background: var(--y-soft); box-shadow: none; } html[data-labb] .adv-progress i { background: #ffc94d !important; box-shadow: none !important; }
 html[data-labb] :is(.adv-toggle, .adv-x) { background: none !important; border: 0 !important; box-shadow: none !important; } html[data-labb] :is(.adv-new, .adv-retry) { background: none; padding-left: 0; letter-spacing: 0; color: var(--y-purple); }
@@ -276,10 +272,11 @@ html[data-labb] .fx-near-line { background: var(--card) !important; border: 0 !i
 
 /* ---------- Ugglan och butiken ---------- */
 html[data-labb] .m-stage { background: var(--card) !important; border: 0; box-shadow: var(--y-sh) !important; border-radius: 26px; } html[data-labb] .m-stage::before, html[data-labb] .m-stage::after { display: none !important; } html[data-labb] .m-name { color: var(--text) !important; text-shadow: none; }
-html[data-labb] .coin-chip { background: var(--y-soft) !important; color: var(--y-gold) !important; border: 0 !important; box-shadow: none !important; text-shadow: none; } html[data-labb] .inv-slot { background: var(--y-soft) !important; border: 0 !important; box-shadow: none !important; border-radius: 14px; } html[data-labb] .inv-slot small, html[data-labb] .inv-cell small { color: var(--muted); text-shadow: none; font-weight: 600; } html[data-labb] .slot-ghost { opacity: .9; }
+html[data-labb] .coin-chip { background: var(--y-soft) !important; color: var(--y-gold) !important; border: 0 !important; box-shadow: none !important; text-shadow: none; } html[data-labb] .inv-slot { background: var(--y-soft) !important; border: 0 !important; box-shadow: none !important; border-radius: 14px; } html[data-labb] .inv-slot small, html[data-labb] .inv-cell:not([class*=" r-"]) small { color: var(--muted); text-shadow: none; font-weight: 600; } html[data-labb] .slot-ghost { opacity: .9; }
 html[data-labb] .mv-tabs .chip { flex: 1; justify-content: center; min-height: 46px; border-radius: 16px; } html[data-labb] .shop-seg { background: var(--y-soft); border: 0; border-radius: 16px; box-shadow: none; } html[data-labb] .shop-seg-b { background: none !important; color: var(--muted) !important; box-shadow: none !important; } html[data-labb] .shop-seg-b.on { background: var(--lb-sel) !important; color: var(--text) !important; }
-html[data-labb] .inv-grid { background: none; border: 0; box-shadow: none; padding: 0; gap: 8px; } html[data-labb] .inv-cell { background: var(--card) !important; border: 0 !important; box-shadow: var(--y-sh) !important; border-radius: 14px; } html[data-labb] .inv-cell.on { outline: 2px solid var(--y-green); outline-offset: -2px; }
-html[data-labb] .shop-cell { background: var(--card) !important; border: 0 !important; box-shadow: var(--y-sh) !important; border-radius: 20px; color: var(--text); } html[data-labb] .shop-pic { background: var(--y-soft) !important; border-radius: 14px; box-shadow: none; }
+/* Garderoben: plaggens rutor har raritetens färg (samma regler som i de andra temana) */
+html[data-labb] .inv-grid { background: none; border: 0; box-shadow: none; padding: 0; gap: 8px; } html[data-labb] .inv-cell { border-radius: 14px; } html[data-labb] .inv-cell:not([class*=" r-"]) { background: var(--card) !important; border: 0 !important; box-shadow: var(--y-sh) !important; } html[data-labb] .inv-cell.on { outline: 2px solid var(--y-green); outline-offset: -2px; }
+html[data-labb] .shop-cell { background: var(--card) !important; border: 0 !important; box-shadow: var(--y-sh) !important; border-radius: 20px; color: var(--text); } html[data-labb] .shop-pic { border-radius: 14px; } html[data-labb] .shop-cell:not([class*=" r-"]) .shop-pic { background: var(--y-soft) !important; }
 
 /* ---------- Chatten och anteckningarna ---------- */
 html[data-labb] :is(.chat-panel, .notes-panel) { background: var(--card) !important; border: 0 !important; box-shadow: 0 14px 50px rgba(0,0,0,.4) !important; border-radius: 26px; }
@@ -498,8 +495,6 @@ html[data-labb] .rar-tag:not(.r-cosmic) { background: none !important; box-shado
 html[data-labb] .rar-tag.r-rare { color: var(--y-green); } html[data-labb] .rar-tag.r-super { color: var(--y-blue); } html[data-labb] .rar-tag.r-epic { color: var(--y-purple); } html[data-labb] .rar-tag.r-mythic { color: var(--y-red); } html[data-labb] .rar-tag.r-legendary { color: var(--y-gold); } html[data-labb] .chi-rar { gap: 4px 14px; } html[data-labb] .chi-rar .rar-tag { font-size: .86rem; }
 html[data-labb] .ch-bar.big { background: var(--y-soft); box-shadow: none; } html[data-labb] .ch-bar.big .ch-bar-tx { color: var(--text); text-shadow: none; } html[data-labb] .chi-kind, html[data-labb] .cdlg.chi .chi-k { background: var(--y-soft); border: 0; box-shadow: none; }
 html[data-labb] .dc-word { background: var(--y-soft); border: 0; color: var(--text); font-weight: 600; }
-html[data-labb]:not([data-theme="dark"]) .adv-stat.streak b { color: var(--y-orange); } html[data-labb]:not([data-theme="dark"]) .adv-stat:is(.level, .coins) b { color: var(--y-gold); } html[data-labb]:not([data-theme="dark"]) .adv-stat.xp b { color: var(--y-purple); }
-html[data-labb]:not([data-theme="dark"]) .adv-node:not(.locked):not(.chest):not(.done) { background: var(--c); } html[data-labb] .adv-bubble { color: color-mix(in srgb, var(--c) 72%, var(--text)); }
 html[data-labb] .bg-preset-tag .lb-s { color: #fff; } html[data-labb] .bg-preset-tag .lb-s * { fill: #fff !important; }
 html[data-labb] .rd-gen-btn, html[data-labb] .rd-btn { color: var(--text) !important; } html[data-labb] .rd-gen-btn { color: var(--y-purple) !important; }
 html[data-labb] .bk-go svg, html[data-labb] .ib-go svg { fill: var(--y-gold); } html[data-labb] .bk-go::after { display: none; } html[data-labb] .boost-chip { background: var(--card); color: var(--y-gold); box-shadow: none; }
@@ -511,7 +506,6 @@ html[data-labb] .fx-stat .fl-out { fill: var(--y-orange); } html[data-labb] .fx-
 html[data-labb] .ib-step.done .ib-step-dot { color: var(--y-green) !important; } html[data-labb] .ib-step.cur .ib-step-dot { color: var(--y-blue) !important; } html[data-labb] .ib-step.fail .ib-step-dot { color: var(--y-red) !important; }
 html[data-labb] .combo .fl-out { fill: var(--y-orange); } html[data-labb] .combo .fl-in { fill: var(--card); }
 html[data-labb] :is(.ph-mhead, .ph-mhead span, .ph-sum) { color: var(--text); } html[data-labb] :is(.ph-mcount, .ph-status, .ph-gsec h4, .ph-gtx small, .ph-total small, .ph-phtx small) { color: var(--muted) !important; opacity: 1; } html[data-labb] .ph-gsec h4 { letter-spacing: 0; text-transform: none; font-size: .92rem; font-weight: 700; }
-html[data-labb] .adv-jump { background: var(--y-soft) !important; color: var(--text) !important; border: 0 !important; box-shadow: none !important; }
 html[data-labb]:not([data-theme="dark"]) .prp-tag { color: color-mix(in srgb, var(--pz, var(--text)) 58%, #14141c); }
 html[data-labb] .kl-pm-ic { background: none !important; box-shadow: none !important; color: var(--y-blue) !important; } html[data-labb] .kl-pmbanner.kind-grammar .kl-pm-ic { color: var(--y-pink) !important; } html[data-labb] .kl-pmbanner.kind-exam .kl-pm-ic { color: var(--y-orange) !important; }
 html[data-labb] .mm-lv { box-shadow: none; } html[data-labb]:not([data-theme="dark"]) .mm-lv { filter: brightness(.8); }
@@ -600,9 +594,6 @@ html[data-labb][data-theme="dark"] .undo-btn { background: rgba(255,255,255,.1) 
 /* ---------- Mitt i knappen ---------- */
 /* Tecknen (✕ ‹ › ✓ …) är ritade. Utan radhöjd bestämmer bara ikonen var mitten är, inte typsnittet. */
 html[data-labb] .lb-gh { line-height: 0 !important; } html[data-labb] .lb-i.lb-g { width: 1.15em; height: 1.15em; vertical-align: middle; }
-/* Äventyret: platta runda knappar, så ringen runt nivån du är på ska ligga exakt runt om (den var gjord för 3D-knappen) */
-html[data-labb] .adv-node.lesson { width: 72px; height: 72px; } html[data-labb] .adv-node.check { width: 82px; height: 82px; } html[data-labb] .adv-node.current::before { inset: -11px; }
-html[data-labb] .adv-node-icon { text-shadow: none; } html[data-labb] .adv-node-icon.drawn { width: 1.25em; height: 1.25em; } html[data-labb] .adv-node-icon.drawn svg { filter: none; } html[data-labb] .adv-node-icon .lb-i { display: block; margin: 0 auto; }
 /* Kistorna: en nästan tom mätare ser inte avklippt ut, och KOSMISK ligger i mitten */
 html[data-labb] .ch-bar.big i { min-width: 22px; border-radius: 11px; } html[data-labb] .ch-bar.big i:is([style*="width: 0%"], [style*="width:0%"]) { min-width: 0; } html[data-labb] .chi-cos .rar-tag { display: table; margin: 0 auto 5px; }
 html[data-labb] .chi-cos { display: block; text-align: center; }
@@ -617,8 +608,7 @@ html[data-labb] .sp3 .sp-ic, html[data-labb] .sp-ach-ic { background: none !impo
 html[data-labb] .fx-streak svg { filter: none; } html[data-labb] .sp3 .sp-ic.fx-streak { width: 42px; height: 34px; } html[data-labb] .sp3 .sp-ic.fx-streak svg { width: 30px; height: 34px; }
 html[data-labb] .sp3 .level-badge { background: #ffc94d !important; color: #4a3200 !important; }
 html[data-labb] .ph-pause .ph-seg { margin-left: 0; margin-right: 0; }
-/* Rutan som öppnas på stigen: pilen har rutans färg */
-html[data-labb] .adv-pop::before { background: var(--y-float) !important; border: 0; } html[data-labb] .adv-progress i:not([style*="width: 0%"]):not([style*="width:0%"]):not(:not([style])) { min-width: 16px; }
+html[data-labb] .adv-progress i:not([style*="width: 0%"]):not([style*="width:0%"]):not(:not([style])) { min-width: 16px; }
 html[data-labb] .chal-row.done .chal-rew { box-shadow: none; background: none; }
 /* Smart import: korgen och knappen har luft emellan, och en nästan tom mätare är en prick */
 html[data-labb] .ib-go { margin-top: 12px; } @media (max-width: 700px) { html[data-labb] .ib-send.sticky { bottom: -12px; } } html[data-labb] .ib-meter i { background: var(--y-soft); } html[data-labb] .ib-meter em { min-width: 8px; } html[data-labb] .ib-meter b { color: var(--y-purple); }
@@ -629,3 +619,9 @@ html[data-labb] .kl-pmbanner { margin-bottom: 12px; }
 html[data-labb] .feedback:not(:has(.aifb)) .hard-facit { text-align: center; }
 /* Provplaneraren: kalenderikonen var vit på vitt i ljust läge */
 html[data-labb]:not([data-theme="dark"]) .prp-ic svg rect { fill: #fff; stroke: currentColor; stroke-width: 2; } html[data-labb]:not([data-theme="dark"]) .prp-ic svg path { stroke: currentColor; }
+/* Smart import: rutorna lyser upp lugnt en i taget (inte i den korta farten ovanför, då skakade de) */
+html[data-labb] .ib-grid.ib-hinting .ib-src { animation-duration: .42s, 4.5s; animation-iteration-count: 1, infinite; }
+/* Presentation har gul ikon */
+html[data-labb] .ib-src[data-src="pres"] .lb-s { --i1: #ffc94d; } html[data-labb]:not([data-theme="dark"]) .ib-src[data-src="pres"] .lb-s { --i1: #e5a50f; }
+/* Pratbubblorna på kartan har sin kant kvar */
+html[data-labb] .adv-path-col { --border: rgba(0,0,0,.2); } html[data-labb][data-theme="dark"] .adv-path-col { --border: rgba(255,255,255,.18); }

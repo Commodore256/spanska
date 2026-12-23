@@ -38,7 +38,7 @@ const LB_EMOT = new RegExp("[" + Object.keys(LB_EMO).join("") + "⌨]", "u"), LB
 const LB_GONE = new RegExp("^\\s*[" + Object.keys(LB_GLY).join("") + "]\\s*$", "u"), LB_GSKIP = ".mk, .mch-sym-b, .mp-tool, .ml, .kg, .cs-card, kbd, .box, .math, .mview, .mm-stars, svg";
 const lbLone = n => LB_GONE.test(n.nodeValue) && n.parentElement.childNodes.length === 1 && !n.parentElement.closest(LB_GSKIP);
 // Text som användaren eller AI:n har skrivit lämnas i fred
-const LB_SKIP = ".mk, script, style, textarea, input, select, title, svg, [contenteditable], .chat-bubble, .rd-text, .kt-rec, .ib-log-pre, .lb-i, .flag-ic, .fx-layer, .word-text, .card-text, .crd-t";
+const LB_SKIP = ".adv-path-col, .adv-stats, .adv-banner, .adv-label, .adv-pop, .mk, script, style, textarea, input, select, title, svg, [contenteditable], .chat-bubble, .rd-text, .kt-rec, .ib-log-pre, .lb-i, .flag-ic, .fx-layer, .word-text, .card-text, .crd-t";
 // Övningarna i Öva har egna ikoner (samma emoji används till flera av dem)
 const LB_MODE = { srs: "repeat:teal", cards: "cards", hard: "weight", mc: "choice", memory: "tiles", cardgame: "hand:red", write: "keys", sentence: "pen", verbs: "letters", essay: "note", listen: "phones", speak: "mic", phone: "phone", read: "book" };
 const LB_ALT = { "💪": "weight", "🎧": "phones" };
