@@ -9459,9 +9459,9 @@ button.tst-b:focus-visible { outline: 3px solid #4c3fd1; outline-offset: 3px; }
 .tst-stig-h small, .tst-stig-f { font-size: .84rem; font-weight: 800; }
 .tst-stig-f { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .tst-stig-go { padding: 4px 12px; border-radius: 99px; background: #ffd43b; color: #5c3a00; font-weight: 900; }
-.tst-stig-map svg { display: block; width: 100%; height: auto; margin: 6px 0 4px; }
+.tst-stig-map svg { display: block; width: 100%; height: auto; margin: 6px 0 4px; overflow: visible; }
 .tst-stig-bg, .tst-stig-on { fill: none; stroke-width: 8; stroke-linecap: round; }
-.tst-stig-bg { stroke: rgba(255,255,255,.28); stroke-dasharray: 2 14; }
+.tst-stig-bg { stroke: #6b6f78; }
 .tst-stig-on { stroke: #ffd43b; }
 .tst-stig-n text { font-weight: 900; font-size: 13px; fill: #5c3a00; }
 .tst-stig-n circle { fill: #ffd43b; }
@@ -10195,3 +10195,6 @@ html[data-home="farg"] .notes-fab-dot { border-color: var(--y-gold); }
 .beta-ic { flex: none; font-size: 1.9rem; line-height: 1; } .beta-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; } .beta-tx b { font-size: 1.1rem; } .beta-go { font-size: 1.6rem; line-height: 1; color: var(--muted); }
 body.tch-room main { position: relative; overflow: hidden; padding: 0; max-width: none; }
 body.tch-room .tch-view { position: absolute; z-index: auto; }
+/* Nivåkortet: skenet runt nivån och bokstäver som g får inte klippas av */
+.home.tst-on .tst-prog, .home.tst-on .tst-prog :is(.tst-stig, .tst-stig-map, .tst-ps) { overflow: visible; }
+.home.tst-on .tst-prog .tst-ps small { line-height: 1.4; } .home.tst-on .tst-prog .tst-ps b { line-height: 1.15; }
