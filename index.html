@@ -26,11 +26,11 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Patrick+Hand&display=swap" media="print" onload="this.media='all'">
   <script>
     // Sätt ljust/mörkt läge direkt, innan sidan ritas (ingen blinkning).
-    // Har du inte valt själv används enhetens inställning.
+    // Mörkt är originalet. Enhetens egen inställning används inte: då bytte appen utseende av sig själv på kvällen.
     (function () {
       var t = null;
       try { t = JSON.parse(localStorage.getItem("app.theme")); } catch (e) {}
-      if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      if (t !== "light" && t !== "dark") t = "dark";
       document.documentElement.dataset.theme = t;
       var a = null;
       try { a = JSON.parse(localStorage.getItem("app.anim")); } catch (e) {}
@@ -61,9 +61,9 @@
   </script>
   <header class="topbar">
     <button id="btnHome" class="icon-btn" title="Tillbaka" aria-label="Tillbaka">⌂</button>
-    <button id="btnMenu" class="icon-btn" title="Konfigar" aria-label="Konfigar">☰</button>
+    <button id="btnMenu" class="icon-btn" title="Ämnen" aria-label="Ämnen">☰</button>
     <h1><span class="title-row"><span id="title">¡Hola! Spanska</span> <small id="version" class="version"></small> <small id="syncState" class="sync-state"></small></span>
-      <button id="cfgBadge" class="cfg-badge" type="button" title="Byt konfig"></button></h1>
+      <button id="cfgBadge" class="cfg-badge" type="button" title="Byt ämne"></button></h1>
     <button id="btnSettings" class="icon-btn" title="Inställningar" aria-label="Inställningar">⚙</button>
     <button id="btnFull" class="icon-btn" title="Helskärm" aria-label="Helskärm">⛶</button>
   </header>
@@ -71,16 +71,16 @@
   <main id="view"></main>
   <div id="toast" class="toast"></div>
 
-  <!-- ☰ Konfig-menyn -->
+  <!-- ☰ Ämne-menyn -->
   <div id="drawerBg" class="drawer-bg"></div>
-  <aside id="drawer" class="drawer" aria-label="Konfigar">
+  <aside id="drawer" class="drawer" aria-label="Ämnen">
     <div class="drawer-head">
-      <b>Konfigar</b>
+      <b>Ämnen</b>
       <button id="btnCloseDrawer" class="icon-btn" title="Stäng" aria-label="Stäng">✕</button>
     </div>
-    <p class="muted small drawer-help">Varje konfig är ett språk eller ett ämne med egna kort och egen progress.</p>
+    <p class="muted small drawer-help">Varje ämne är ett språk eller ett skolämne, med egna kort och egna framsteg.</p>
     <ul id="configList" class="config-list"></ul>
-    <button id="btnNewConfig" class="btn good drawer-new">＋ Skapa ny konfig</button>
+    <button id="btnNewConfig" class="btn good drawer-new">＋ Skapa nytt ämne</button>
   </aside>
 
   <!-- Startsida -->
@@ -587,8 +587,8 @@
       </div>
 
       <div class="setting-row bg-scope">
-        <span class="setting-text"><b>🎯 Bara den här konfigen</b><small id="bgScopeText" class="muted"></small></span>
-        <label class="switch"><input id="bgScope" type="checkbox" role="switch" aria-label="Bara den här konfigen"><span class="slider"></span></label>
+        <span class="setting-text"><b>🎯 Bara det här ämnet</b><small id="bgScopeText" class="muted"></small></span>
+        <label class="switch"><input id="bgScope" type="checkbox" role="switch" aria-label="Bara det här ämnet"><span class="slider"></span></label>
       </div>
 
       <h3 class="bg-h">Färdiga bakgrunder</h3>
@@ -873,10 +873,10 @@
     </section>
   </template>
 
-  <!-- Skapa / ändra konfig -->
+  <!-- Skapa / ändra ämne -->
   <template id="tpl-config-edit">
     <section class="config-edit">
-      <h2 id="cfgTitle">Ny konfig</h2>
+      <h2 id="cfgTitle">Nytt ämne</h2>
       <label class="field">Namn<input id="cfgName" type="text" placeholder="t.ex. Engelska eller Företagsekonomi"></label>
       <div class="field">Ikon
         <div id="cfgIcons" class="cfg-icons" role="listbox" aria-label="Välj ikon"></div>
@@ -888,7 +888,7 @@
       <div class="field">Typ
         <div class="seg">
           <label><input type="radio" name="cfgType" value="language" checked> 🌍 Språk</label>
-          <label><input type="radio" name="cfgType" value="subject"> 📚 Ämne</label>
+          <label><input type="radio" name="cfgType" value="subject"> 📚 Skolämne</label>
           <label><input type="radio" name="cfgType" value="math"> 🧮 Matte</label>
         </div>
       </div>
@@ -907,10 +907,10 @@
         <p class="muted small">Lägg in kapitel ur matteboken – vad kapitlet går igenom och några exempeluppgifter (skriv eller fota).
           AI:n gör en karta med delkapitel och färdigheter, och du övar på uppgifter med nya tal varje gång. Svara med knappsatsen, tangentbordet eller genom att rita.</p>
       </div>
-      <p id="cfgLocked" class="muted small hidden">Typ och språk kan inte ändras eftersom konfigen redan har kort.</p>
+      <p id="cfgLocked" class="muted small hidden">Typ och språk kan inte ändras eftersom ämnet redan har kort.</p>
       <div class="row">
         <button id="btnSaveCfg" class="btn good">Spara</button>
-        <button id="btnDeleteCfg" class="btn bad hidden">🗑 Ta bort konfig</button>
+        <button id="btnDeleteCfg" class="btn bad hidden">🗑 Ta bort ämne</button>
       </div>
     </section>
   </template>
@@ -1061,7 +1061,7 @@
     <section class="ach">
       <div class="ticker" data-chart="xp">
         <div class="ticker-head">
-          <div><small class="muted">📈 XP-KURSEN · XP per dag och konfig</small><div class="ticker-val"><b id="tkVal" class="tk-val">0</b> <span class="tk-unit">XP idag</span></div></div>
+          <div><small class="muted">📈 XP-KURSEN · XP per dag och ämne</small><div class="ticker-val"><b id="tkVal" class="tk-val">0</b> <span class="tk-unit">XP idag</span></div></div>
           <div id="tkChange" class="tk-change"></div>
         </div>
         <div class="tk-ranges" role="group" aria-label="Tidsperiod">
@@ -1364,7 +1364,7 @@
         </div>
         <input id="exCritIn" type="file" hidden accept=".txt,.md,.docx,.pdf,application/pdf,image/*">
         <input id="exCritCam" type="file" hidden accept="image/*" capture="environment">
-        <small class="muted">AI:n skriver provet så att du får visa det kriterierna beskriver – och rättar dina svar mot dem. Sparas för den här kortleken/konfigen.</small>
+        <small class="muted">AI:n skriver provet så att du får visa det kriterierna beskriver – och rättar dina svar mot dem. Sparas för den här kortleken/ämnet.</small>
       </div>
       <div class="setting-row pv-timer">
         <span class="setting-text"><b>⏱ Tidsgräns</b><small class="muted">Provet lämnas in automatiskt när tiden är slut</small></span>

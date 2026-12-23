@@ -188,7 +188,7 @@ function mathHome() {
   if (tiles[0]) tiles[0].textContent = "uppgifter rätt";
   if (tiles[1]) tiles[1].textContent = "färdigheter klara";
   const tt = home.querySelectorAll(".sp-tile");
-  if (tt[0]) tt[0].title = "Matteuppgifter du har löst rätt i den här konfigen";
+  if (tt[0]) tt[0].title = "Matteuppgifter du har löst rätt i det här ämnet";
   if (tt[1]) { tt[1].title = "Färdigheter du har klarat på kartan"; const ic = tt[1].querySelector(".sp-ic"); if (ic) ic.textContent = "🧠"; }
   const ic0 = tt[0]?.querySelector(".sp-ic"); if (ic0) ic0.textContent = "✏️";
   const goalTx = home.querySelector(".sp-goal-tx small"); if (goalTx) goalTx.textContent = "uppgifter idag – tryck för att ändra";

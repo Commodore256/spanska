@@ -185,7 +185,7 @@ function obStart(opts = {}) {
     fresh: obIsFresh(), quizOnly, i: 0, dir: 1,
     ans: { ...(load(OB_ANS, {}) || {}) },
     steps: quizOnly ? ["past", "goal", "hard", "time", "analyze", "result"]
-      : ["welcome", "name", "lang", "subj", "words", "past", "goal", "hard", "time", "theme", "analyze", "result"]
+      : ["welcome", "look", "name", "lang", "subj", "words", "past", "goal", "hard", "time", "analyze", "result"]
   };
   const bg = el("div", "ob-bg"), blobs = el("div", "ob-blobs");
   blobs.innerHTML = "<i></i><i></i><i></i><i></i>";
@@ -298,6 +298,31 @@ function obOpts(list, picked, multi, onChange) {
 }
 function obH(text) { return el("h2", "ob-h", text); }
 
+// Mörkt eller ljust: två små bilder av appen. Bytet syns direkt.
+function obLook() {
+  const g = el("div", "ob-themes ob-looks");
+  [["dark", "Mörkt", "Originalet"], ["light", "Ljust", "Ljus bakgrund"]].forEach(([id, name, d], i) => {
+    const b = el("button", "ob-theme" + (currentTheme() === id ? " on" : ""));
+    b.type = "button"; b.style.setProperty("--i", i); b.setAttribute("aria-pressed", currentTheme() === id);
+    const pv = el("span", "ob-look " + id); pv.innerHTML = "<i class='t'></i><i class='a'></i><i class='b'></i><i class='b'></i><i class='b s'></i>";
+    b.append(pv, el("b", "", name), el("small", "", d));
+    b.addEventListener("animationend", e => { if (e.animationName === "ob-pop-in") b.classList.add("in"); });
+    b.onclick = () => { setTheme(id); g.querySelectorAll(".ob-theme").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); playClass(b, "ob-pop"); };
+    g.append(b);
+  });
+  return g;
+}
+// Har enheten aldrig fått frågan (guiden är redan gjord, men ljust eller mörkt är inte valt) kommer den som en liten ruta
+function obLookAsk() {
+  if (load("app.theme", null) || document.querySelector(".ob-look-bg")) return;
+  const bg = el("div", "cdlg-bg ob-look-bg"), box = el("div", "cdlg");
+  box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "Mörkt eller ljust?");
+  const ok = el("button", "btn good", "Klar"); ok.type = "button";
+  box.append(el("h3", "", "Mörkt eller ljust?"), obLook(), el("p", "", "Du kan byta när som helst under ⚙ Inställningar."), ok);
+  bg.append(box); document.body.append(bg); requestAnimationFrame(() => bg.classList.add("show"));
+  ok.onclick = () => { setTheme(currentTheme()); bg.classList.remove("show"); setTimeout(() => bg.remove(), 200); };
+}
+
 // ---------- Stegen ----------
 const OB_STEP = {
   welcome() {
@@ -358,7 +383,7 @@ const OB_STEP = {
     const picked = OB.ans.subj ? [...OB.ans.subj] : [];
     const list = OB_SUBJ.map(s => ({ id: s.name, label: `${s.icon} ${s.name}`, disabled: has(s), sub: has(s) ? "Finns redan" : "" }));
     n.append(obSay("Läser du fler ämnen? Jag gör en egen del för varje, så blandas inget ihop.", "happy"), obH("Vad läser du mer?"),
-      obOpts(list, picked, true, () => { OB.ans.subj = [...picked]; }), el("p", "ob-hint", "Valfritt – du kan alltid lägga till fler under ⚙ Konfigar."));
+      obOpts(list, picked, true, () => { OB.ans.subj = [...picked]; }), el("p", "ob-hint", "Valfritt – du kan alltid lägga till fler under ☰ Ämnen."));
     return {
       node: n, label: () => picked.length ? `Lägg till ${picked.length} ${picked.length === 1 ? "ämne" : "ämnen"}` : "Hoppa över",
       commit: () => {
@@ -408,7 +433,7 @@ const OB_STEP = {
       obRefresh();
     };
     rng.oninput = upd;
-    topLoad(c.lang).then(l => { list = l; upd(); }).catch(() => { prev.textContent = "Ordlistan gick inte att hämta just nu – du kan lägga till den senare under ⚙ Konfigar."; });
+    topLoad(c.lang).then(l => { list = l; upd(); }).catch(() => { prev.textContent = "Ordlistan gick inte att hämta just nu – du kan lägga till den senare under ☰ Ämnen."; });
     upd();
     return {
       node: n, label: () => val > have ? `Lägg till ${val - have} ord` : "Fortsätt utan nya ord",
@@ -424,30 +449,10 @@ const OB_STEP = {
   goal() { return obQuestion(OB_QS[1]); },
   hard() { return obQuestion(OB_QS[2]); },
   time() { return obQuestion(OB_QS[3]); },
-  theme() {
+  look() {
     const n = el("div");
-    const picked = [OB.ans.theme || (typeof homeTpl === "function" ? (homeTpl() === "farg" ? "farg" : "classic") : "farg")];
-    n.append(obSay("Sista frågan! Hur vill du att startsidan ska se ut?", "happy"), obH("Välj stil på startsidan"));
-    const g = el("div", "ob-themes");
-    [["farg", "Färgglad", "Originalet – stora färgglada knappar"], ["classic", "Klassisk", "Allt på en sida"]].forEach(([id, name, d], i) => {
-      const b = el("button", "ob-theme" + (picked[0] === id ? " on" : ""));
-      b.type = "button"; b.style.setProperty("--i", i);
-      const pv = el("span", "tpl-prev " + id);
-      pv.innerHTML = id === "classic" ? `<i class="c-panel"></i><i class="c-row"></i><i class="c-row"></i><i class="c-row short"></i>` : `<i class="f-top"></i><i class="f-ova"></i><i class="f-a"></i><i class="f-b"></i><i class="f-c"></i><i class="f-d"></i>`;
-      b.append(pv, el("b", "", name), el("small", "", d));
-      b.addEventListener("animationend", e => { if (e.animationName === "ob-pop-in") b.classList.add("in"); });
-      b.onclick = () => { picked[0] = id; OB.ans.theme = id; g.querySelectorAll(".ob-theme").forEach(x => x.classList.toggle("on", x === b)); playClass(b, "ob-pop"); };
-      g.append(b);
-    });
-    n.append(g, el("p", "ob-hint", "Går att byta när som helst under Tema → Startsida."));
-    return {
-      node: n, commit: () => {
-        if (typeof homeTpl !== "function" || homeTpl() === picked[0] || (picked[0] === "classic" && homeTpl() === "widgets")) return;
-        save("app.homeTpl", picked[0]);
-        if (typeof fgApplyRoot === "function") fgApplyRoot();
-        if (typeof fgChestHome === "function") fgChestHome();
-      }
-    };
+    n.append(obSay("Hur vill du att appen ska se ut?", "happy"), obH("Mörkt eller ljust?"), obLook(), el("p", "ob-hint", "Du kan byta när som helst under ⚙ Inställningar → Utseende."));
+    return { node: n, commit: () => setTheme(currentTheme()) };   // valet sparas även om man bara går vidare
   },
   analyze() {
     const n = el("div", "ob-an");
@@ -738,17 +743,19 @@ function obSettings() {
 // Visa guiden en gång: när startsidan syns och inga andra rutor är öppna
 let obTimer = 0;
 function obMaybeStart() {
-  if (obTimer || OB || load(OB_KEY, 0)) return;
+  const guide = !load(OB_KEY, 0);
+  if (obTimer || OB || (!guide && load("app.theme", null))) return;
   let tries = 0;
   obTimer = setInterval(() => {
     tries++;
     const stop = () => { clearInterval(obTimer); obTimer = 0; };
-    if (OB || load(OB_KEY, 0) || tries > 120) return stop();
+    const done = load(OB_KEY, 0);   // kan komma med synken
+    if (OB || (done && load("app.theme", null)) || tries > 120) return stop();
     if (tries < 3) return;   // låt synken hinna hämta kontot först
     if (document.body.classList.contains("login-mode") || currentView !== "home") return;
     if (document.querySelector(".mpop-bg, .cdlg-bg, .chest-bg, .lg-res-bg, .cos-bg, .srs-bg, .mwait-bg, .cs-sheet-bg, .chat-panel.open, .notes-panel.open")) return;
     stop();
-    obStart();
+    if (done) obLookAsk(); else obStart();
   }, 700);
 }
 obMaybeStart();

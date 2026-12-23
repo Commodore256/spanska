@@ -10085,3 +10085,12 @@ body.login-mode > :not(main):not(.toast):not(.cdlg-bg):not(#splash) { display: n
 .ib-cost-rows { display: grid; gap: 8px; } .ib-cost-rows > div { display: flex; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; }
 .ib-cost-rows i { flex: none; width: 18px; height: 18px; border-radius: 6px; } .ib-cost-rows span { flex: 1; min-width: 0; } .ib-cost-rows b { text-align: right; }
 .cdlg .ib-cost-note { margin: 0; text-align: left; line-height: 1.45; } .cdlg .ib-cost-note.over { font-weight: 700; color: var(--accent-text); }
+
+/* ---------- 🌙 Mörkt eller ljust när man börjar ---------- */
+.ob-look { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 130px; height: 150px; padding: 0 9px 9px; border-radius: 14px; overflow: hidden; background: #1d1b19; border: 1px solid #ffffff22; }
+.ob-look.light { background: #f3f1ff; border-color: #00000018; } .ob-look i { display: block; flex: none; border-radius: 7px; background: #2d2a27; }
+.ob-look.light i { background: #fff; box-shadow: 0 1px 3px #0002; } .ob-look i.t { height: 20px; margin: 0 -9px 3px; border-radius: 0; background: #5b3fd6; box-shadow: none; }
+.ob-look i.a { height: 30px; background: #1c7f4d; } .ob-look.light i.a { background: #2b9d64; } .ob-look i.b { height: 20px; } .ob-look i.s { width: 60%; }
+.cdlg .ob-themes { margin: 6px 0 14px; } .cdlg .ob-theme { color: inherit; } .ob-look-bg .btn { width: 100%; }
+html[data-theme="dark"] .ob-looks .ob-theme.on { border-color: #b197fc; box-shadow: 0 4px 0 #7048e8, 0 10px 24px rgba(112,72,232,.35); } .cdlg .ob-themes { margin-top: 18px; }
+.ob-looks .ob-theme { position: relative; } .ob-looks .ob-theme.on::after { content: "✓"; position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #7048e8; color: #fff; font: 800 15px/1 system-ui, sans-serif; }

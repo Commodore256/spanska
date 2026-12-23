@@ -420,7 +420,7 @@ const ACHIEVEMENTS = [
   { id: "verbs", icon: "🔤", name: "Böjningskung", desc: "50 rätt i Verbböjning", goal: 50, val: t => t.verbs },
   { id: "lvl5", icon: "⭐", name: "Nivå 5", desc: "Nå nivå 5", goal: 5, val: () => levelFromXP(getXP()) },
   { id: "lvl10", icon: "🌟", name: "Nivå 10", desc: "Nå nivå 10", goal: 10, val: () => levelFromXP(getXP()) },
-  { id: "poly", icon: "🌍", name: "Flerspråkig", desc: "Öva i två olika konfigar", goal: 2, val: t => Object.keys(t.configs || {}).length }
+  { id: "poly", icon: "🌍", name: "Flerspråkig", desc: "Öva i två olika ämnen", goal: 2, val: t => Object.keys(t.configs || {}).length }
 ];
 function unlockedAch() { return load("app.ach", {}) || {}; }
 // Låser upp märken som har nåtts. Returnerar de nya.
@@ -1015,7 +1015,7 @@ function renderStatsPanel() {
   requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = bar.dataset.w; }));
   countUp($("#cntStudied"), studiedCount());
   countUp($("#cntMastered"), masteredCount());
-  $("#statsScope").textContent = `Räknarna gäller ${cfg().icon || ""} ${cfg().name}. XP, streak och dagsmål gäller alla konfigar.`;
+  $("#statsScope").textContent = `Räknarna gäller ${cfg().icon || ""} ${cfg().name}. XP, streak och dagsmål gäller alla ämnen.`;
   // Streak
   const st = currentStreak(), practicedToday = todayCount() > 0;
   $("#streakNum").textContent = st;
@@ -4287,7 +4287,7 @@ function showAch() {
 // Aktie-liknande diagram per dag – en färgad linje per konfig. Samma diagram visar XP och plugg-tid.
 // M = vad som visas: val(konfigens siffror) → tal, total(dag) → tal, fmt(tal) → text, osv.
 const TK_XP = {
-  id: "xp", hidden: new Set(), label: "XP per dag och konfig",
+  id: "xp", hidden: new Set(), label: "XP per dag och ämne",
   val: v => v?.xp || 0, total: p => p.xp, fmt: v => `${v} XP`, head: v => [String(v), "XP idag"], axis: v => String(Math.round(v)),
   diff: d => `${d >= 0 ? (d > 0 ? "+" : "") : ""}${d} XP`, minTop: 10,
   table: ["Dag", "XP", "Kort övade", "Inlärda"], row: p => [p.xp, p.n, p.ms],
@@ -4385,7 +4385,7 @@ function drawDayChart(root, range, M) {
   const marks = shown.map(s => { const m = mk("circle", { r: 6.5, fill: s.color, stroke: "var(--card)", "stroke-width": 2.5, visibility: "hidden" }); svg.append(m); return m; });
   box.innerHTML = ""; box.append(svg);
   const tip = el("div", "tk-tip hidden"); box.append(tip);
-  if (!shown.length) { const e = el("p", "muted center tk-empty", "Alla konfiger är dolda – tryck på en i listan under."); box.append(e); }
+  if (!shown.length) { const e = el("p", "muted center tk-empty", "Alla ämnen är dolda – tryck på en i listan under."); box.append(e); }
 
   let cur = data.length - 1;
   const showAt = i => {
@@ -4598,7 +4598,7 @@ function renderConfigList() {
     pick.append(txt);
     if (c.id === activeId) pick.append(el("span", "config-check", "✓"));
     pick.onclick = () => switchConfig(c.id);
-    const edit = el("button", "config-edit-btn", "✏️"); edit.title = "Ändra konfig";
+    const edit = el("button", "config-edit-btn", "✏️"); edit.title = "Ändra ämne";
     edit.onclick = () => { closeDrawer(); showConfigEdit(c.id); };
     const decks = el("button", "config-edit-btn config-decks-btn", "🗂️"); decks.title = "Kortlekar i " + c.name;
     decks.onclick = () => { switchConfig(c.id); if (typeof showKortlekar === "function") showKortlekar(); };
@@ -4619,7 +4619,7 @@ function switchConfig(id) {
 
 function showConfigEdit(id) {
   const existing = configs.find(c => c.id === id);
-  titleEl.textContent = existing ? "Ändra konfig" : "Ny konfig";
+  titleEl.textContent = existing ? "Ändra ämne" : "Nytt ämne";
   goBack = reopen || showHome;
   render("tpl-config-edit", "config-edit");
   const name = $("#cfgName"), icon = $("#cfgIcon"), lang = $("#cfgLang"), front = $("#cfgFront"), back = $("#cfgBack");
@@ -4697,7 +4697,7 @@ function showConfigEdit(id) {
   $("#btnSaveCfg").onclick = () => {
     const type = view.querySelector('input[name="cfgType"]:checked').value;
     const n = name.value.trim();
-    if (!n) { name.focus(); toast("Ge konfigen ett namn"); return; }
+    if (!n) { name.focus(); toast("Ge ämnet ett namn"); return; }
     const data = {
       name: n, icon: icon.value.trim() || (type === "language" ? FLAGS[lang.value] : type === "math" ? "🧮" : "📚"), type,
       course: type === "math" ? ($("#cfgCourse")?.value.trim() || undefined) : undefined,
@@ -4722,7 +4722,7 @@ function showConfigEdit(id) {
   $("#btnDeleteCfg").onclick = () => {
     if (!existing || configs.length < 2) return;
     const n = (load(keyFor(existing.id, "cards"), []) || []).length;
-    if (!confirm(`Ta bort konfigen "${existing.name}" och alla dess ${n} kort? Det går inte att ångra.`)) return;
+    if (!confirm(`Ta bort ämnet "${existing.name}" och alla dess ${n} kort? Det går inte att ångra.`)) return;
     for (const base of ["cards", "progress", "hidden", "filter", "sort", "dir", "importDraft", "cats", "listCat", "stats"]) {
       try { localStorage.removeItem(keyFor(existing.id, base)); } catch { /* ignorera */ }
     }

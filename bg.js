@@ -164,7 +164,7 @@ function showBg() {
     prev.classList.toggle("flow", s.type === "gradient" && s.style === "flow");
     // Bara den här konfigen
     $("#bgScope").checked = !!bgPerConfig();
-    $("#bgScopeText").textContent = bgPerConfig() ? `Gäller bara ${c.name}. Andra konfiger har sin egen bakgrund.` : "Gäller alla konfiger. Slå på för att ge den här konfigen en egen bakgrund.";
+    $("#bgScopeText").textContent = bgPerConfig() ? `Gäller bara ${c.name}. Andra ämnen har sin egen bakgrund.` : "Gäller alla ämnen. Slå på för att ge det här ämnet en egen bakgrund.";
     // Typ
     view.querySelectorAll(".bg-type").forEach(b => b.classList.toggle("on", b.dataset.type === s.type));
     view.querySelectorAll(".bg-preset").forEach(b => b.classList.toggle("on", s.type === "preset" && b.dataset.preset === s.preset));
@@ -288,7 +288,7 @@ function showBg() {
     if (e.target.checked) save(lsKey("bg"), { ...bgSettings(), on: true });
     else save(lsKey("bg"), null);
     applyBg(); draw();
-    toast(e.target.checked ? `🎨 ${c.name} har nu en egen bakgrund` : "🎨 Bakgrunden gäller alla konfiger");
+    toast(e.target.checked ? `🎨 ${c.name} har nu en egen bakgrund` : "🎨 Bakgrunden gäller alla ämnen");
   };
   $("#bgReset").onclick = () => update({ ...BG_DEFAULT });
   if (typeof klFillIcons === "function") klFillIcons();

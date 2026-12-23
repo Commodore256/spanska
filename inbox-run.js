@@ -61,7 +61,7 @@ function ibLogStart(items) {
   IB_LOG.t0 = performance.now(); IB_LOG.lines = [];
   const c = cfg();
   ibLog(`Smart import · v${typeof APP_VERSION !== "undefined" ? APP_VERSION : "?"} · ${new Date().toLocaleString("sv-SE")}`);
-  ibLog(`Konfig: ${c.name} (${c.type || "language"}${c.lang ? ", " + c.lang : ""}) · ${cards.length} kort · AI ${aiEnabled() ? "kopplad" : "inte kopplad"} · ${navigator.onLine ? "online" : "OFFLINE"}`);
+  ibLog(`Ämne: ${c.name} (${c.type || "language"}${c.lang ? ", " + c.lang : ""}) · ${cards.length} kort · AI ${aiEnabled() ? "kopplad" : "inte kopplad"} · ${navigator.onLine ? "online" : "OFFLINE"}`);
   ibLog(`Enhet: ${innerWidth}×${innerHeight}, ${navigator.hardwareConcurrency || "?"} kärnor${document.documentElement.classList.contains("lite") ? ", lätt läge" : ""}`);
   items.forEach((it, i) => ibLog(`Del ${i + 1}: ${it.icon || ""} ${it.label} – ${it.kind}${it.sub ? " (" + String(it.sub).slice(0, 60) + ")" : ""}${it.data?.it?.size ? `, ${Math.round(it.data.it.size / 1024)} kB` : ""}${it.data?.text ? `, ${it.data.text.length} tecken` : ""}`));
 }
@@ -646,7 +646,7 @@ async function ibLangCheck(S, items, reads, dictP) {
   if (all) {
     if (target) options.push({ label: `${flag} Byt till ${target.name}`, value: "switch:" + target.id, sub: `Korten hamnar i ${target.name}` });
     else if (L !== "sv") options.push({ label: `➕ Skapa ${LANGS[L].name} i appen`, value: "create", sub: `Korten hamnar där i stället` });
-    subjects.forEach(x => options.push({ label: `📚 Byt till ${x.name}`, value: "switch:" + x.id, sub: "Korten hamnar i den konfigen" }));
+    subjects.forEach(x => options.push({ label: `📚 Byt till ${x.name}`, value: "switch:" + x.id, sub: "Korten hamnar i det ämnet" }));
     options.push({ label: `↪️ Fortsätt i ${c.name} ändå`, value: "keep", sub: "Det blir kort här som vanligt" });
     options.push({ label: "✋ Avbryt", value: "cancel", sub: "Inget läggs till – korgen finns kvar" });
   } else {

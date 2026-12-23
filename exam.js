@@ -81,7 +81,7 @@ function examScopeInfo(scope) {
     if ((raw?.src && ids.has(raw.src)) || seen.has(k)) continue;
     seen.add(k); deckOnly.push(c);
   }
-  return { name: cfg().name, what: "Hela konfigen", color: cfgColor(cfg()), kind: "mixed", cards: mine, deckOnly };
+  return { name: cfg().name, what: "Hela ämnet", color: cfgColor(cfg()), kind: "mixed", cards: mine, deckOnly };
 }
 
 // ---------- AI ----------
@@ -561,7 +561,7 @@ function showExamCover(ex) {
   if (typeof klPaint === "function") klPaint($("#excPaper"), ex.color);
   $("#excIcon").innerHTML = EXAM_ICON;
   $("#excTitle").textContent = ex.title;
-  $("#excMeta").textContent = `${ex.cfgName} · ${ex.scopeWhat === "Hela konfigen" ? "alla kort" : ex.scopeName} · ${new Date(ex.createdAt).toLocaleDateString("sv-SE", { day: "numeric", month: "long", year: "numeric" })}`;
+  $("#excMeta").textContent = `${ex.cfgName} · ${(ex.scopeWhat === "Hela ämnet" || ex.scopeWhat === "Hela konfigen") ? "alla kort" : ex.scopeName} · ${new Date(ex.createdAt).toLocaleDateString("sv-SE", { day: "numeric", month: "long", year: "numeric" })}`;
   const total = examPtsSum(ex.max);
   const facts = $("#excFacts");
   for (const [v, l] of [[ex.qs.length, "frågor"], [examFmt(total), "poäng"], [ex.timed ? ex.minutes + " min" : "Fri tid", "skrivtid"]]) {

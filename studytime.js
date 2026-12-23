@@ -92,7 +92,7 @@ function fmtDur(sec) {
 
 // ---------- Diagrammet (samma som XP-kursen, men med tid) ----------
 const TK_TIME = {
-  id: "time", hidden: new Set(), label: "Plugg-tid per dag och konfig", padLeft: 46,
+  id: "time", hidden: new Set(), label: "Plugg-tid per dag och ämne", padLeft: 46,
   val: v => (v?.t || 0) / 60, total: p => (p.t || 0) / 60,
   fmt: v => fmtDur(v * 60), head: v => [fmtDur(v * 60), "pluggat idag"],
   axis: v => !v ? "0" : v >= 60 ? `${String(+(v / 60).toFixed(v % 60 ? 1 : 0)).replace(".", ",")} h` : `${Math.round(v)} min`,
@@ -114,7 +114,7 @@ function timeChartEl() {
   box.innerHTML = `
     <div class="ticker-head">
       <div class="tt-headl"><span class="tt-badge">${TIME_ICON}</span>
-        <div><small class="muted">⏱ PLUGG-TID · tid i övningarna per konfig</small>
+        <div><small class="muted">⏱ PLUGG-TID · tid i övningarna per ämne</small>
         <div class="ticker-val"><b class="tk-val">0 min</b> <span class="tk-unit">pluggat idag</span></div></div></div>
       <div class="tk-change"></div>
     </div>

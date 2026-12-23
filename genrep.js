@@ -92,7 +92,7 @@ async function grQuit() {
 
 // ---------- 1. Välj prov ----------
 function grSetup(pre = null) {
-  if (!grOk()) { toast("Generalrepetitionen finns inte i den här konfigen"); return; }
+  if (!grOk()) { toast("Generalrepetitionen finns inte i det här ämnet"); return; }
   const S = grOpen();
   if (!S) return;
   const L = tchL, st = L.gr, prefs = examPrefs(), { material } = grMaterial();

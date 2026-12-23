@@ -70,7 +70,7 @@ const NOTES_DECK_VIEWS = new Set(["kl-deck", "kl-edit", "deck", "practice", "car
 function notesScope() {
   const d = notesDeck && typeof klDeck === "function" ? klDeck(notesDeck) : null;
   return d ? { id: d.id, deck: d, name: d.name, color: d.color, what: d.parent ? "Underkortlek" : "Kortlek" }
-           : { id: "cfg", deck: null, name: cfg().name, color: cfgColor(cfg()), what: "Konfig" };
+           : { id: "cfg", deck: null, name: cfg().name, color: cfgColor(cfg()), what: "Ämne" };
 }
 
 const NOTES_EMOJI = ["📝", "📚", "💡", "⭐", "🎯", "📌", "✏️", "🧠", "📅", "🔖", "❓", "✅", "🌍", "💰", "📈", "🏛️", "🔬", "🗣️", "🎨", "🎵", "⚽", "🔥", "💬", "📖"];

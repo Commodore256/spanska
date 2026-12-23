@@ -415,7 +415,7 @@ function showCalendar(selectKey) {
         deckBox.append(group);
       }
       deckBox.append(chip("📒 Alla kort i Mina kort", draft.all, null, () => { draft.all = !draft.all; drawDecks(); }));
-      if (!tops.length) deckBox.append(el("small", "muted ex-hint", "Den här konfigen har inga kortlekar än – välj Mina kort, eller skapa kortlekar under Kortlekar."));
+      if (!tops.length) deckBox.append(el("small", "muted ex-hint", "Det här ämnet har inga kortlekar än – välj Mina kort, eller skapa kortlekar under Kortlekar."));
     };
     drawCfgs(); drawDecks();
     f.append(deckBox);
