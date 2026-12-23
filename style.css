@@ -10109,7 +10109,7 @@ html[data-theme="dark"] .ob-looks .ob-theme.on { border-color: #b197fc; box-shad
 /* =====================================================================
    Färgglad (Y8): lugna knappar i en färg, färgen finns i ikonerna och rubrikerna
    ===================================================================== */
-html[data-home="farg"]:not([data-theme="dark"]) { --bg: #f3f3f5; --y-soft: #ececef; --y-float: #ffffff; --y-line: #c4c4cb; --y-green: #147a50; --y-blue: #1b66b8; --y-gold: #855800; --y-red: #b93029; --y-sh: 0 1px 2px rgba(20,20,30,.1); }
+html[data-home="farg"]:not([data-theme="dark"]) { --bg: #f3f3f5; --y-soft: #ececef; --y-float: #ffffff; --y-line: #c4c4cb; --y-green: #147a50; --y-blue: #1b66b8; --y-gold: #855800; --y-red: #b93029; --y-sh: 0 0 0 1px rgba(20,20,40,.05), 0 2px 4px rgba(20,20,40,.09), 0 8px 20px rgba(20,20,40,.13); }
 html[data-home="farg"][data-theme="dark"] { --bg: #19191b; --card: #262629; --text: #f5f5f6; --muted: #adadb4; --y-soft: #36363a; --y-float: #38383d; --y-line: #55534c; --y-green: #5fd6a4; --y-blue: #7cc0ff; --y-gold: #ffc94d; --y-red: #ff8a82; --y-sh: none; }
 /* Toppraden */
 html[data-home="farg"] .topbar:not(.clear) { background: var(--bg) !important; color: var(--text); border-bottom: 0; }
