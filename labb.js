@@ -130,13 +130,14 @@ addEventListener("resize", lbFit);
 // ---------- Sidorna ----------
 // Smart pluggande: regnbågsringen från Smart import med orden som sitter ihop i mitten
 const LB_SMART = `<span class="lb-ring" aria-hidden="true"><i></i><svg viewBox="0 0 64 64"><g transform="translate(32 33.5) scale(.7) translate(-32 -32)"><path d="M13 49L22 31L32 51L43 29L52 47M22 31L32 13L43 29"/><circle cx="13" cy="49" r="5.6"/><circle cx="22" cy="31" r="6.2"/><circle cx="32" cy="51" r="5.6"/><circle cx="43" cy="29" r="6.2"/><circle cx="52" cy="47" r="5.6"/><circle cx="32" cy="13" r="7.6"/></g></svg></span>`;
+function lbSmart(x) { if (x && lbOn() && !x.querySelector(".lb-ring")) x.insertAdjacentHTML("beforeend", LB_SMART); }
 function lbPage(name) {
   if (!lbOn()) return;
   document.body.dataset.lbv = name || ""; lbFit();
   if (name === "settings") lbGroups(view.querySelector("section.settings"));
   if (name === "skin") lbSkinNote();
   if (name === "practice") {
-    view.querySelectorAll(".sm-ic-wrap").forEach(x => { if (!x.querySelector(".lb-ring")) x.insertAdjacentHTML("beforeend", LB_SMART); });
+    view.querySelectorAll(".sm-ic-wrap").forEach(lbSmart);
     lbBig([[".pm-exam .pv-home-ic", "exam"], [".tst-pmhard .pv-home-ic", "redcard"]]);
   }
 }

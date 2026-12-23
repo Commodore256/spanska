@@ -61,7 +61,7 @@ function notesClean(html) {
 // Vilken kortlek är du i just nu? Sätts när du öppnar en kortlek och följer med när du övar på den.
 let notesDeck = null;
 const NOTES_DECK_VIEWS = new Set(["kl-deck", "kl-edit", "deck", "practice", "cards", "mc", "write", "listen", "speak", "memory", "hard", "done",
-  "import", "swipe", "swipe-done", "settings", "smart", "smart-play", "smart-done"]);
+  "import", "swipe", "swipe-done", "settings", "smart", "smart-map", "smart-play", "smart-done"]);
 (function trackDeck() {
   const sk = showKortlek, se = showKlEdit;
   showKortlek = function (id, ...rest) { notesDeck = id; return sk(id, ...rest); };

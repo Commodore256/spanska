@@ -83,7 +83,7 @@ function hkLinks(keys) {                       // keys: [ordet i kartan eller nu
 
 // ---------- Fråga innan hjärnan använder AI ----------
 // Ungefär vad det kostar, i miljondels dollar (lite i överkant)
-const HK_COST = { sort: 16, linkHaiku: 14, linkSonnet: 220 };
+const HK_COST = { sort: 16, linkHaiku: 14, linkSonnet: 220, oldHaiku: 8, oldSonnet: 24 };   // old = namnet på ett kort som redan är genomletat
 async function hkShare(micro) {                // "ungefär 2 % av veckans AI" (ägaren ser dollar)
   let ai = null; try { ai = (typeof ktUsage === "function" && await ktUsage())?.ai; } catch { ai = null; }
   if (ai && ai.pct !== undefined && ai.cap) {

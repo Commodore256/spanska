@@ -25,9 +25,9 @@ const SM_TARGET = 0.9;           // repetera när chansen att minnas har sjunkit
 const SM_LONG = 21;              // så många dagars stabilitet = "sitter långsiktigt"
 const SM_MAX_ACTIVE_NEW = 3;     // så många nya kort lär du in samtidigt (arbetsminnet rymmer bara några få)
 const SM_LENS = [
-  { id: "short", icon: "⚡", name: "Snabbt", time: "≈ 5 min", steps: 14, newMax: 4 },
-  { id: "normal", icon: "🎯", name: "Lagom", time: "≈ 10 min", steps: 28, newMax: 7 },
-  { id: "long", icon: "🔥", name: "Mycket", time: "≈ 20 min", steps: 55, newMax: 12 }
+  { id: "short", icon: "⚡", name: "Snabbt", steps: 14, newMax: 4 },
+  { id: "normal", icon: "🎯", name: "Lagom", steps: 28, newMax: 7 },
+  { id: "long", icon: "🔥", name: "Mycket", steps: 55, newMax: 12 }
 ];
 
 const smClampD = d => Math.min(10, Math.max(1, d));
@@ -217,45 +217,44 @@ function smLinks(edges, keys) {
 
 // ---------- AI:n hittar samband som inte syns i texten ----------
 function smGraphCache() { const c = load(lsKey("smartGraph"), null); return c && Array.isArray(c.links) ? c : null; }
-function smSig(nodes) {
-  let h = 5381;
-  for (const n of [...nodes].sort((a, b) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0)) {
-    const s = n.key + "|" + n.sv + "|" + n.es;
-    for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
-  }
-  return (h >>> 0).toString(36);
-}
 // Korten som AI:n behöver titta på: sambanden mellan de vanligaste orden finns redan (hjarnkarta.js)
 function smAiCards(nodes) { return isLanguage() ? nodes.filter(n => !hkFind(n.sv)) : nodes; }
-const smAiTried = new Map();
+const SM_AI_BATCH = 300, SM_AI_OLD = 400;   // så många kort läses åt gången, och så många gamla namn följer med
 let smAiRunning = null;
-function smAiWanted(all, force = false) {
-  const nodes = smAiCards(all);
-  if (!aiEnabled() || !navigator.onLine || nodes.length < 5 || smAiRunning) return false;
-  const sig = smSig(nodes), cache = smGraphCache();
-  if (cache && cache.sig === sig && !force) return false;
-  if (!force && Date.now() - (smAiTried.get(activeId + sig) || 0) < 10 * 60000) return false;
-  if (!cache || force) return true;
-  // Har bara några få kort ändrats sen sist räcker de gamla sambanden ett tag till
-  const old = new Set(cache.keys || []), fresh = nodes.filter(n => !old.has(n.key)).length;
-  return fresh >= 3 || fresh >= nodes.length * 0.1 || Date.now() - (cache.at || 0) > 14 * SM_DAY;
+// Vad ska läsas? Kort som redan är genomletade läses inte igen, bara deras namn skickas med. all = börja om från början.
+function smAiJob(list, all = false) {
+  const nodes = smAiCards(list), done = new Set(all ? [] : smGraphCache()?.keys || []);
+  const fresh = nodes.filter(n => !done.has(n.key));
+  // Korta kort först bland de gamla: det är de som brukar vara grunder till andra
+  const old = nodes.filter(n => done.has(n.key)).sort((a, b) => a.sv.length + a.es.length - b.sv.length - b.es.length);
+  const batches = []; for (let i = 0; i < fresh.length; i += SM_AI_BATCH) batches.push(fresh.slice(i, i + SM_AI_BATCH));
+  let micro = 0, before = old.length; const p = aiTier() === "premium";
+  for (const b of batches) { micro += 1500 + b.length * (p ? HK_COST.linkSonnet : HK_COST.linkHaiku) + Math.min(SM_AI_OLD, before) * (p ? HK_COST.oldSonnet : HK_COST.oldHaiku); before += b.length; }
+  return { nodes, fresh, old, batches, micro, all };
 }
-async function smAiGraph(all) {
-  const nodes = smAiCards(all);
-  const list = nodes.slice(0, 300), sig = smSig(nodes);
-  smAiTried.set(activeId + sig, Date.now());
-  const ai = aiConfig(), forCfg = activeId;
-  smAiRunning = fetchJson(ai.url.replace(/\/+$/, ""), {
-    method: "POST", headers: aiHeaders(ai),
-    body: JSON.stringify({ mode: "graph", cfg: aiCfgPayload(), cards: list.map((n, i) => ({ i, f: n.sv.slice(0, 160), b: n.es.slice(0, 220) })) })
-  }, 120000);
-  try {
-    const r = await smAiRunning;
-    const links = (Array.isArray(r.links) ? r.links : [])
-      .map(([b, a]) => [list[b]?.key, list[a]?.key]).filter(([b, a]) => a && b && a !== b);
-    save(keyFor(forCfg, "smartGraph"), { sig, keys: list.map(n => n.key), links, at: Date.now() });
-    return links.length;
-  } finally { smAiRunning = null; }
+// Läser bunt för bunt. Varje bunt sparas direkt, så att inget är förlorat om nätet försvinner mitt i. Svarar med antalet nya samband.
+async function smAiGraph(job) {
+  const ai = aiConfig(), forCfg = activeId, key = keyFor(forCfg, "smartGraph"), short = n => (isLanguage() ? n.sv + " = " + n.es : n.sv).slice(0, 60);
+  let old = job.old.slice(), first = job.all, found = 0;
+  const run = async () => {
+    for (const list of job.batches) {
+      const with0 = old.slice(0, SM_AI_OLD), at = list.length, node = i => i < at ? list[i] : with0[i - at];
+      const r = await fetchJson(ai.url.replace(/\/+$/, ""), {
+        method: "POST", headers: aiHeaders(ai),
+        body: JSON.stringify({ mode: "graph", cfg: aiCfgPayload(), cards: list.map((n, i) => ({ i, f: n.sv.slice(0, 160), b: n.es.slice(0, 220) })), old: with0.map((n, i) => [at + i, short(n)]) })
+      }, 120000);
+      if (with0.length && r.old === undefined) throw new Error("Servern är inte uppdaterad än");
+      const links = (Array.isArray(r.links) ? r.links : []).map(([b, a]) => [node(b)?.key, node(a)?.key]).filter(([b, a]) => a && b && a !== b);
+      const c = first ? null : load(key, null), have = Array.isArray(c?.links) ? c.links : [], seen = new Set(have.map(l => l.join("\n")));
+      const add = links.filter(l => !seen.has(l.join("\n")) && seen.add(l.join("\n")));
+      found += add.length; first = false;
+      save(key, { keys: [...new Set([...(c?.keys || []), ...list.map(n => n.key)])], links: [...have, ...add], at: Date.now() });
+      old = [...list, ...old].sort((a, b) => a.sv.length + a.es.length - b.sv.length - b.es.length);
+    }
+    return found;
+  };
+  smAiRunning = run();
+  try { return await smAiRunning; } finally { smAiRunning = null; }
 }
 
 // =====================================================================
@@ -293,9 +292,23 @@ function smBuild(deck) {
   for (const n of all) if (!keep.has(n.key)) nodes.delete(n.key);
   const list = all.filter(n => nodes.has(n.key));
   const links = smLinks(edges, list.map(n => n.key));
-  return { deck, lang, nodes, list, ...links, mem: smMemAll(), exam: smExamFor(deck), aiLinks: cache?.links?.length || 0, aiDone: !!cache,
-    aiFresh: !!cache && cache.sig === smSig(smAiCards(list)) };
+  return { deck, lang, nodes, list, ...links, mem: smMemAll(), exam: smExamFor(deck), aiLinks: cache?.links?.length || 0, aiDone: !!cache };
 }
+// Hur många steg blir det ungefär? Ett nytt kort tar minst tre (se, känna igen, skriva själv) och en del kommer tillbaka.
+function smEst(plan, len) {
+  const base = Math.min(len.steps * 1.3, plan.dueTake * 1.15 + plan.planned.length * 3.4), extra = Math.min(plan.known.length, Math.max(0, len.steps - Math.ceil(base)));
+  return { extra, cards: plan.dueTake + plan.planned.length + extra, steps: Math.max(1, Math.round(base + extra)) };
+}
+// Din egen takt: sekunder per steg i den här konfigen, mätt medan du övar (utan AI). Pauser räknas inte. null = för få svar än.
+const SM_PACE_MIN = 20, SM_PACE_KEEP = 80;
+function smPaceAll() { const p = load(lsKey("smartPace"), null); return Array.isArray(p) ? p.filter(x => x > 0) : []; }
+function smPaceAdd(sec) { if (sec >= 0.7) save(lsKey("smartPace"), [...smPaceAll(), Math.round(Math.min(sec, 180) * 10) / 10].slice(-SM_PACE_KEEP)); }
+function smPace() {
+  const p = smPaceAll().sort((a, b) => a - b); if (p.length < SM_PACE_MIN) return null;
+  const c = Math.floor(p.length / 10), m = p.slice(c, p.length - c);   // de snabbaste och långsammaste räknas inte
+  return m.reduce((a, b) => a + b, 0) / m.length;
+}
+function smTime(steps) { const s = smPace(); return s ? `${Math.max(1, Math.round(steps * s / 60))} min` : ""; }
 // Status för ett kort: long (sitter), ok (kan), due (snart glömt), fresh (nytt), locked (grunderna saknas)
 function smStatus(ctx, n, now = Date.now()) {
   const m = ctx.mem[n.key];
@@ -524,15 +537,14 @@ function showSmart(deck) {
   render("tpl-smart", "smart");
   let ctx = smBuild(deck);
   const L = sideLabels();
-  $("#smIcon").innerHTML = smIcon();
+  $("#smIcon").innerHTML = smIcon(); if (typeof lbSmart === "function") lbSmart($("#smIcon"));
   $("#smTitle").textContent = deck.name || "Mina kort";
   if (deck.color && typeof klPaint === "function") klPaint($("#smHero"), deck.color);
 
   function draw() {
     const len = smLen(), plan = smPlan(ctx, len), c = smCounts(ctx);
     const deckN = ctx.list.filter(n => n.inDeck).length;
-    $("#smSub").textContent = `${mName()} har läst igenom dina ${deckN} kort och gjort en plan` +
-      (ctx.edgeCount ? ` · ${ctx.edgeCount} samband` : "");
+    $("#smSub").textContent = `${deckN} kort` + (ctx.edgeCount ? ` · ${ctx.edgeCount} samband` : "");
     // Prov i kalendern
     const ex = $("#smExam");
     ex.classList.toggle("hidden", !ctx.exam);
@@ -542,54 +554,60 @@ function showSmart(deck) {
       ex.append(el("span", "sm-exam-ic", d === 0 ? "🍀" : "📅"),
         el("span", "", `${ctx.exam.ex.title || "Prov"} ${d === 0 ? "idag" : d === 1 ? "imorgon" : `om ${d} dagar`} – planen ser till att allt sitter på provdagen.`));
     }
-    // Dagens plan
-    const steps = $("#smSteps");
-    steps.innerHTML = "";
-    const lockedDeps = plan.locked.length;
-    const rows = [
-      { cls: "rev", icon: "🔁", n: plan.due.length, title: "Repetera först",
-        text: plan.due.length ? `${plan.due.length} kort håller på att glömmas – de stora korten först, då repeteras grunderna på köpet`
-          : "Inget håller på att glömmas just nu ✓" },
-      { cls: "base", icon: "🧱", n: plan.foundations.length, title: "Grunder först",
-        text: plan.foundations.length ? `${plan.foundations.length} ${lang1() ? "ord" : "begrepp"} som andra kort bygger på lärs in före resten`
-          : ctx.edgeCount ? "Grunderna sitter redan ✓" : "Inga kort bygger på varandra – allt övas blandat" },
-      { cls: "new", icon: "✨", n: plan.planned.length, title: "Nya kort",
-        text: plan.planned.length ? `${plan.planned.length} nya – först känna igen, sedan skriva själv, tills de sitter`
-          : plan.fresh.length ? "Grunderna behöver sitta innan nya kort kan börja" : "Alla kort är redan inlärda 🎉" },
-      { cls: "big", icon: "🏔️", n: plan.big.length + lockedDeps, title: "Stora frågor",
-        text: plan.big.length + lockedDeps ? `${plan.big.length ? plan.big.length + " i dag · " : ""}${lockedDeps ? lockedDeps + " låses upp när grunderna sitter" : "bygger på grunderna du kan"}`
-          : "Inga kort som kräver förkunskaper" }
-    ];
-    if (!plan.due.length && !plan.planned.length) rows.push({ cls: "extra", icon: "💪", n: plan.known.length, title: "Förstärk", text: "Inget är försenat – vi förstärker korten som sitter sämst" });
-    rows.forEach((r, i) => {
-      const row = el("div", `sm-step ${r.cls}` + (r.n ? "" : " zero"));
-      row.style.setProperty("--i", i);
-      const ic = el("span", "sm-step-ic", r.icon), tx = el("span", "sm-step-tx");
-      tx.append(el("b", "", r.title), el("small", "", r.text));
-      row.append(ic, tx, el("span", "sm-step-n", r.n ? String(r.n) : "–"));
-      steps.append(row);
-    });
-    // Hur länge?
-    const lens = $("#smLens");
+    // Hur mycket? Antalet kort, och tiden när appen vet hur snabb du är här
+    const lens = $("#smLens"), kort = n => n === 1 ? "1 kort" : n + " kort";
     lens.innerHTML = "";
     for (const l of SM_LENS) {
-      const b = el("button", "sm-len" + (l.id === len.id ? " on" : ""));
-      b.type = "button";
-      b.append(el("span", "sm-len-ic", l.icon), el("b", "", l.name), el("small", "", l.time));
+      const b = el("button", "sm-len" + (l.id === len.id ? " on" : "")), e = smEst(smPlan(ctx, l), l), t = smTime(e.steps);
+      b.type = "button"; b.setAttribute("aria-pressed", l.id === len.id);
+      b.append(el("span", "sm-len-ic", l.icon), el("b", "", l.name), el("small", "", kort(e.cards)));
+      if (t) b.append(el("small", "sm-len-t", "ca " + t));
       b.onclick = () => { save("app.smartLen", l.id); draw(); playClass(lens.querySelector(".on"), "pop"); };
       lens.append(b);
     }
+    // Dagens plan på en rad i knappen
+    const nNew = plan.planned.length, est = smEst(plan, len), t = smTime(est.steps);
     $("#smStart").disabled = deckN < 2;
     $("#smStartSub").textContent = deckN < 2 ? "Lägg till minst 2 kort först"
-      : `${plan.due.length ? Math.min(plan.dueTake, plan.due.length) + " repetitioner · " : ""}${plan.planned.length ? plan.planned.length + " nya · " : ""}${len.time}`;
+      : [plan.dueTake && `${plan.dueTake} att repetera`, nNew && (nNew === 1 ? "1 nytt kort" : `${nNew} nya kort`), est.extra && `${est.extra} att förstärka`, t && `ca ${t} för dig`].filter(Boolean).join(" · ") || "Inga kort att öva just nu";
+    // Det som är bra att veta om planen, i hela meningar
+    const nB = plan.foundations.length, nL = c.locked, info = $("#smPlan"), lines = [];
+    if (deckN >= 2) {
+      if (nB) lines.push(["🧱", nB === nNew ? (nNew === 1 ? "Det nya kortet är en grund som andra kort bygger på" : "Alla de nya är grunder som andra kort bygger på") : `${nB} av de nya är ${nB === 1 ? "en grund" : "grunder"} som andra kort bygger på`]);
+      if (nL) lines.push(["🔒", `${kort(nL)} låses upp när grunderna sitter`]);
+      if (!plan.dueTake && !nNew && !nL) lines.push(["💪", "Allt är inlärt. Du förstärker korten som sitter sämst"]);
+    }
+    info.replaceChildren(...lines.map(([ic, tx]) => { const p = el("p"); p.append(el("span", "sm-plan-ic", ic), el("span", "", tx)); return p; }));
+    info.classList.toggle("hidden", !lines.length);
     // Hur bra kan du korten?
     const mast = $("#smMastery");
     mast.innerHTML = ""; mast.append(smMasteryEl(ctx));
     if (typeof klHardButton === "function") { const hb = klHardButton(deck.name || "Mina kort", () => klHardFromDeck(deck)); if (hb) mast.append(hb); }
-    // Kunskapskartan: som platt karta eller i 3D (moln, galax eller hjärna – galaxy.js)
-    drawMap();
-    drawAi();
+    const mb = $("#smMapSub0"); if (mb) mb.textContent = ctx.edgeCount ? `Se hur korten hänger ihop · ${ctx.edgeCount} samband` : "Se hur korten hänger ihop";
   }
+  $("#smMapBtn").onclick = () => showSmartMap(deck);
+  $("#smStart").onclick = () => { if (ctx.list.length >= 2) smartPlay(deck, smLen(), ctx); };
+  draw();
+  const run = smRunGet(deck);
+  if (run && ctx.list.length >= 2) {
+    $("#smPlan").classList.add("hidden");
+    const L0 = SM_LENS.find(l => l.id === run.len), t0 = smTime(Math.max(1, (run.S.total || L0?.steps || 0) - run.S.step));
+    $("#smStart").querySelector("b").textContent = "Fortsätt där du var";
+    $("#smStartSub").textContent = `Steg ${run.S.step} av ungefär ${Math.max(run.S.step, run.S.total || (L0 ? L0.steps : 0))}` + (t0 ? ` · ca ${t0} kvar` : "");
+    const again = el("button", "sm-restart", "Börja om med en ny omgång");
+    again.type = "button";
+    again.onclick = () => smartPlay(deck, smLen(), ctx, { fresh: true });
+    $("#smStart").after(again);
+    $("#smLens").classList.add("sm-lens-off");
+  }
+}
+
+// ---------- Kunskapskartan (egen sida) ----------
+function showSmartMap(deck) {
+  titleEl.textContent = "Kunskapskarta";
+  goBack = () => showSmart(deck); reopen = () => showSmartMap(deck);
+  render("tpl-smart-map", "smart-map");
+  let ctx = smBuild(deck);
   let gx = null;
   function drawMap() {
     const v = smView(), seg = $("#smViews"), map = $("#smMap");
@@ -632,45 +650,32 @@ function showSmart(deck) {
     if (smAiRunning) { box.append(el("span", "sm-ai-spin"), el("small", "", `🤖 ${mName()} läser korten och letar efter dolda samband…`)); return; }
     const own = smAiCards(ctx.list).length;
     if (own < 5) { box.append(el("small", "muted", lang1() && ctx.list.length > own ? "✓ Sambanden mellan de vanligaste orden finns redan i appen" : "Lägg till några kort till, så kan AI:n leta efter samband mellan dem.")); return; }
-    const txt = !ctx.aiDone ? "🤖 AI:n har inte letat efter dolda samband än"
-      : (ctx.aiLinks ? `🤖 AI:n har hittat ${ctx.aiLinks} samband` : "🤖 AI:n har letat – inga dolda samband") + (ctx.aiFresh ? "" : " (några kort är nya sedan dess)");
-    box.append(el("small", "", txt));
-    const again = el("button", "btn-small sm-ai-btn", ctx.aiDone ? "🔄 Leta igen" : "🔍 Låt AI:n leta");
-    again.type = "button";
-    again.onclick = () => runAi(true);
-    box.append(again);
+    const left = smAiJob(ctx.list).fresh.length, had = ctx.aiLinks ? `AI:n har hittat ${ctx.aiLinks} samband` : "AI:n har letat och hittade inga dolda samband";
+    box.append(el("small", "", !ctx.aiDone ? "🤖 AI:n har inte letat efter dolda samband än" : `🤖 ${had}${left ? `. ${left === 1 ? "1 kort är nytt" : left + " kort är nya"} sedan dess` : ""}`));
+    const b = el("button", "btn-small sm-ai-btn", left === own ? "🔍 Låt AI:n leta" : left ? `🔍 Leta bland ${left === 1 ? "det nya kortet" : `de ${left} nya`}` : "🔄 Leta om i alla kort");
+    b.type = "button"; b.onclick = () => runAi(!left); box.append(b);
   }
-  async function runAi(force) {
-    if (!smAiWanted(ctx.list, force)) return;
-    const n = Math.min(300, smAiCards(ctx.list).length);
-    if (!await hkAsk({ title: "Får AI:n leta samband?", micro: 1500 + n * (aiTier() === "premium" ? HK_COST.linkSonnet : HK_COST.linkHaiku),
-      what: `AI:n läser ${n} kort och letar efter kort som bygger på varandra, så att Smart pluggande kan ta grunderna först. Samband som syns i orden hittar appen själv.` })) return;
-    if (currentView !== "smart" || !alive($("#smMap")) || !smAiWanted(ctx.list, true)) return;
-    const p = smAiGraph(ctx.list);
+  async function runAi(all) {
+    if (!aiEnabled() || smAiRunning) return;
+    if (!navigator.onLine) { toast("Du behöver vara ansluten till internet."); return; }
+    const job = smAiJob(ctx.list, all), n = job.fresh.length;
+    if (!n) return;
+    if (!await hkAsk({ title: "Får AI:n leta samband?", micro: job.micro,
+      what: `AI:n läser ${n === 1 ? "1 kort" : n + " kort"} och letar efter kort som bygger på varandra, så att Smart pluggande kan ta grunderna först.${job.old.length ? " Korten den redan har läst behöver den inte läsa igen." : ""} Samband som syns i orden hittar appen själv.` })) return;
+    if (currentView !== "smart-map" || !alive($("#smMap")) || smAiRunning) return;
+    const here = () => currentView === "smart-map" && alive($("#smMap"));
+    const p = smAiGraph(job);
     drawAi();
     try {
-      const n = await p;
-      if (currentView !== "smart" || !alive($("#smMap"))) return;
-      ctx = smBuild(deck);
-      draw();
-      toast(n ? `🤖 ${mName()} hittade ${n} samband mellan korten` : `🤖 ${mName()} hittade inga fler samband`);
+      const f = await p;
+      if (!here()) return;
+      ctx = smBuild(deck); drawMap(); drawAi();
+      toast(f ? `🤖 ${mName()} hittade ${f} ${all ? "" : "nya "}samband mellan korten` : `🤖 ${mName()} hittade inga fler samband`);
     } catch (e) {
-      if (currentView === "smart") { drawAi(); toast("⚠ AI:n kunde inte läsa korten: " + (e.message || e)); }
+      if (here()) { ctx = smBuild(deck); drawMap(); drawAi(); toast("⚠ AI:n kunde inte läsa korten: " + (e.message || e)); }
     }
   }
-  $("#smStart").onclick = () => { if (ctx.list.length >= 2) smartPlay(deck, smLen(), ctx); };
-  draw();
-  const run = smRunGet(deck);
-  if (run && ctx.list.length >= 2) {
-    const L0 = SM_LENS.find(l => l.id === run.len);
-    $("#smStart").querySelector("b").textContent = "Fortsätt där du var";
-    $("#smStartSub").textContent = `💾 Sparad omgång · steg ${run.S.step} av ≈ ${L0 ? L0.steps : "?"} · ${run.S.stats.answers} svar`;
-    const again = el("button", "sm-restart", "Börja om med en ny omgång");
-    again.type = "button";
-    again.onclick = () => smartPlay(deck, smLen(), ctx, { fresh: true });
-    $("#smStart").after(again);
-    $("#smLens").classList.add("sm-lens-off");
-  }
+  drawMap(); drawAi();
 }   // AI:n letar bara när du trycker på knappen
 
 // =====================================================================
@@ -721,13 +726,13 @@ function smartPlay(deck, len, ctx0, opts = {}) {
   const stage = $("#smStage");
   const S = {
     step: 0, pending: [], newQ: plan.fresh.map(n => n.key), dueQ: plan.due.map(n => n.key), extraQ: plan.known.map(n => n.key),
-    introduced: 0, reviewsDone: 0, newCap: plan.newCap, bonusNew: 0, ns: new Map(), cur: null, finished: false, credited: new Set(),
+    total: smEst(plan, len).steps, introduced: 0, reviewsDone: 0, newCap: plan.newCap, bonusNew: 0, ns: new Map(), cur: null, finished: false, credited: new Set(),
     stats: { learned: [], reviewed: new Set(), right: 0, answers: 0, implicit: new Set(), unlocked: [], firstOk: 0, firstN: 0, start: Date.now(), before: smCounts(ctx) }
   };
   // Fortsätt en sparad omgång
   if (saved) {
     const o = saved.S;
-    Object.assign(S, { step: o.step, pending: o.pending || [], newQ: o.newQ || [], dueQ: o.dueQ || [], extraQ: o.extraQ || [],
+    Object.assign(S, { step: o.step, total: o.total || len.steps, pending: o.pending || [], newQ: o.newQ || [], dueQ: o.dueQ || [], extraQ: o.extraQ || [],
       introduced: o.introduced || 0, reviewsDone: o.reviewsDone || 0, newCap: o.newCap ?? S.newCap, bonusNew: o.bonusNew || 0,
       ns: new Map(o.ns || []), credited: new Set(o.credited || []) });
     const t = o.stats || {};
@@ -740,11 +745,19 @@ function smartPlay(deck, len, ctx0, opts = {}) {
     toast(`💾 Du fortsätter där du var – steg ${S.step + 1}`);
   }
   // Sparar läget (när man har kommit en bit in i omgången). cur = steget som visas och inte är besvarat än
+  // Tiden för varje steg mäts medan man är aktiv (samma klocka som plugg-tiden: den stannar vid pauser)
+  let act = 0, tick = Date.now();
+  const clock = setInterval(() => {
+    const now = Date.now(), d = Math.min(1500, now - tick); tick = now;
+    if (!alive(stage)) return clearInterval(clock);
+    if (typeof studyActive !== "function" || studyActive(now)) act += d;
+  }, 500);
+  const lap = () => { if (S.cur) smPaceAdd(act / 1000); act = 0; tick = Date.now(); };
   function persist(cur) {
     if (S.finished || S.stats.answers < SM_RUN_MIN) return;
     const t = S.stats;
     smRunPut(deck, { len: len.id, ts: Date.now(), S: {
-      step: S.step, pending: S.pending, newQ: S.newQ, dueQ: S.dueQ, extraQ: S.extraQ, introduced: S.introduced,
+      step: S.step, total: S.total, pending: S.pending, newQ: S.newQ, dueQ: S.dueQ, extraQ: S.extraQ, introduced: S.introduced,
       reviewsDone: S.reviewsDone, newCap: S.newCap, bonusNew: S.bonusNew, ns: [...S.ns], credited: [...S.credited], cur: cur || null,
       stats: { learned: t.learned, reviewed: [...t.reviewed], right: t.right, answers: t.answers, implicit: [...t.implicit],
         unlocked: t.unlocked, firstOk: t.firstOk, firstN: t.firstN, elapsed: Date.now() - t.start, before: t.before } } });
@@ -815,11 +828,11 @@ function smartPlay(deck, len, ctx0, opts = {}) {
     }
     return null;
   }
-  const estTotal = () => Math.max(len.steps, S.step + S.pending.length);
+  const estTotal = () => Math.max(S.total, S.step + S.pending.length);
 
   function next() {
     if (!alive(stage)) return;
-    document.onkeydown = null;
+    document.onkeydown = null; lap();
     if (S.step > len.steps * 2 + 24) return finish();
     const st = pickNext();
     if (!st) return finish();
@@ -1374,6 +1387,6 @@ function smMenuButton(deck0) {
     orig(deck);
     try { smMenuButton(deck); } catch (e) { console.warn("Smart pluggande:", e); }
   };
-  ["smart", "smart-play", "smart-done"].forEach(v => KIND_KEEP_VIEWS.add(v));
-  if (typeof SYNC_SAFE_VIEWS !== "undefined") SYNC_SAFE_VIEWS.add("smart");
+  ["smart", "smart-map", "smart-play", "smart-done"].forEach(v => KIND_KEEP_VIEWS.add(v));
+  if (typeof SYNC_SAFE_VIEWS !== "undefined") { SYNC_SAFE_VIEWS.add("smart"); SYNC_SAFE_VIEWS.add("smart-map"); }
 })();

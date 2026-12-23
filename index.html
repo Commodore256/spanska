@@ -1236,18 +1236,12 @@
         <div class="sm-hero-text"><small class="sm-kicker">SMART PLUGGANDE</small><h2 id="smTitle"></h2><p id="smSub"></p></div>
       </div>
       <div id="smExam" class="sm-exam hidden"></div>
-      <h3 class="sm-h">Dagens plan</h3>
-      <div id="smSteps" class="sm-steps"></div>
-      <div id="smLens" class="sm-lens" role="group" aria-label="Hur länge vill du plugga?"></div>
+      <div id="smLens" class="sm-lens" role="group" aria-label="Hur mycket vill du plugga?"></div>
       <button id="smStart" class="sm-start" type="button"><span class="sm-start-ic">▶</span><span class="sm-start-tx"><b>Starta</b><small id="smStartSub"></small></span></button>
+      <div id="smPlan" class="sm-plan hidden"></div>
       <h3 class="sm-h">Hur bra kan du korten?</h3>
       <div id="smMastery"></div>
-      <div class="sm-maphead">
-        <h3 class="sm-h">Kunskapskarta <small id="smMapSub" class="muted">grunderna längst ner – det som bygger på dem ovanför</small></h3>
-        <div id="smViews" class="sm-views" role="group" aria-label="Hur kartan ska se ut"></div>
-      </div>
-      <div id="smMap"></div>
-      <div id="smAi" class="sm-ai"></div>
+      <button id="smMapBtn" class="sm-mapbtn" type="button"><span class="sm-mapbtn-ic">🗺️</span><span class="sm-mapbtn-tx"><b>Kunskapskarta</b><small id="smMapSub0"></small></span><span class="sm-mapbtn-go">›</span></button>
       <details class="sm-how">
         <summary>💡 Så funkar Smart pluggande – och varför</summary>
         <ul>
@@ -1260,6 +1254,18 @@
           <li><b>Prov i kalendern?</b> Då läggs repetitionerna så att allt sitter på provdagen (bästa mellanrummet är ungefär 15 % av tiden fram till provet, Cepeda m.fl. 2008).</li>
         </ul>
       </details>
+    </section>
+  </template>
+
+  <!-- 🧠 Smart pluggande: kunskapskartan -->
+  <template id="tpl-smart-map">
+    <section class="sm">
+      <div class="sm-maphead">
+        <h3 class="sm-h"><small id="smMapSub" class="muted"></small></h3>
+        <div id="smViews" class="sm-views" role="group" aria-label="Hur kartan ska se ut"></div>
+      </div>
+      <div id="smMap"></div>
+      <div id="smAi" class="sm-ai"></div>
     </section>
   </template>
 
