@@ -129,8 +129,8 @@ textarea {
   border: 2px solid var(--input-border); background: var(--card); color: var(--text);
 }
 code { background: rgba(127,127,127,.15); padding: 1px 5px; border-radius: 4px; }
-.done { text-align: center; }
-.done .big { font-size: 4rem; }
+section.done { text-align: center; }   /* bara slutsidan: "done" finns också på rader som är klara */
+section.done .big { font-size: 4rem; }
 
 /* ---------- Mina kort ---------- */
 .small { font-size: .85rem; }
@@ -710,7 +710,7 @@ html[data-theme="dark"] .float-xp { color: var(--yellow); text-shadow: 0 0 8px r
 
 /* ---------- Stigen ---------- */
 .adv-stats {
-  position: sticky; top: 0; z-index: 6; display: flex; justify-content: space-between; gap: 6px;
+  position: sticky; top: calc(0px - var(--adv-pad, 18px)); z-index: 6; display: flex; justify-content: space-between; gap: 6px;   /* sidans luft överst räknas annars med, och då syns innehållet ovanför raden */
   background: var(--bg); margin: -18px -18px 10px; padding: 12px 18px 10px; border-bottom: 2px solid var(--border);
 }
 .adv-stat { display: flex; align-items: center; gap: 5px; font-size: 1.05rem; font-weight: 700; }
@@ -726,7 +726,7 @@ html[data-theme="dark"] .adv-stat.level b { color: var(--yellow); }
 .adv-path { padding-bottom: 60px; }
 .adv-unit { margin-bottom: 26px; }
 .adv-banner {
-  position: sticky; top: 50px; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  position: sticky; top: calc(50px - var(--adv-pad, 18px)); z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 10px;
   background: var(--c); color: #fff; border-radius: 16px; padding: 14px 16px; box-shadow: 0 5px 0 var(--cd);
 }
 .adv-banner-text { display: flex; flex-direction: column; }
@@ -791,6 +791,7 @@ html[data-theme="dark"] .adv-stat.level b { color: var(--yellow); }
 }
 .adv-node:active { transform: translateY(6px); box-shadow: 0 2px 0 var(--cd); }
 .adv-node-icon { display: block; line-height: 1; text-shadow: 0 2px 0 rgba(0,0,0,.18); }
+.adv-node-icon.drawn { width: 1.12em; height: 1.12em; margin: 0 auto; } .adv-node-icon.drawn svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 2px 0 rgba(0,0,0,.18)); }
 .adv-node.done { background: linear-gradient(#ffd84d, #f5b700); box-shadow: 0 8px 0 #c99400; color: #fff; }
 .adv-node.locked { background: #dcdcdc; box-shadow: 0 8px 0 #b5b5b5; color: #9a9a9a; font-size: 1.5rem; }
 html[data-theme="dark"] .adv-node.locked { background: #4a4643; box-shadow: 0 8px 0 #34302d; color: #8d857c; }
@@ -3776,6 +3777,7 @@ html.lite #bgLayer.frost { filter: blur(14px) saturate(1.1); }
 .tm-ring-fg { stroke: #ffd43b; transition: stroke-dasharray .9s linear; }
 .tm-home-ic svg { width: 28px; height: 28px; display: block; }
 .tm-home.run .tm-home-ic, .tm-home.paused .tm-home-ic { display: none; }
+.tm-home-t:empty { display: none; }   /* annars hamnar klockan för högt i ringen */
 .tm-home-t { font-weight: 900; font-size: .9rem; font-variant-numeric: tabular-nums; }
 .tm-home.run { animation: tmBreath 2s ease-in-out infinite; }
 .tm-home.paused .tm-ring-fg { stroke: #adb5bd; }
@@ -4821,7 +4823,7 @@ body.kb-open .adv-footer { padding-top: 10px; padding-bottom: 10px; }
 body.kb-open:not(.chat-open):not(.notes-open) .chat-fab,
 body.kb-open:not(.chat-open):not(.notes-open) .notes-fab { display: none; }
 /* Nästa-bubblan på första nivån i ett kapitel ska inte täcka kapitelnamnet */
-.adv-label + .adv-node-wrap:has(.adv-bubble) { margin-top: 34px; }
+.adv-label + .adv-node-wrap:has(.adv-bubble), .adv-path-col > .adv-node-wrap:first-child:has(.adv-bubble) { margin-top: 34px; }
 
 /* =====================================================================
    Kistbubblan ovanför dokumentbubblan – som Brawl Box i Brawl Stars:
@@ -6812,7 +6814,7 @@ body.ph-calling .toast.show { transform: translate(-50%, 0); }
 .ph-ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--c1) 80%, #fff); opacity: 0; }
 .ph-call:not(.answered) .ph-ring { animation: ph-ring 2s ease-out infinite; }
 .ph-call:not(.answered) .ph-ring.r2 { animation-delay: .65s; } .ph-call:not(.answered) .ph-ring.r3 { animation-delay: 1.3s; }
-@keyframes ph-ring { from { transform: scale(1); opacity: .8; } to { transform: scale(1.9); opacity: 0; } }
+@keyframes ph-ring { from { transform: scale(1); opacity: .8; } to { transform: scale(1.3); opacity: 0; } }   /* större gick över "Ringer" och namnet */
 .ph-call.talking .ph-ring.r1 { animation: ph-talk 0.9s ease-in-out infinite alternate; }
 .ph-call.talking .ph-ring.r2 { animation: ph-talk 0.9s .3s ease-in-out infinite alternate; }
 @keyframes ph-talk { from { transform: scale(1.02); opacity: .7; } to { transform: scale(1.28); opacity: .15; } }
@@ -7950,7 +7952,7 @@ html[data-theme="dark"] .ob-bub { background: #3b3760; box-shadow: 0 4px 0 #2421
 /* Välkommen */
 .ob-hero { position: relative; display: grid; place-items: center; height: 170px; margin-top: 6px; }
 .ob-hero .ob-owl { position: relative; z-index: 1; animation: ob-float 3.2s ease-in-out infinite; }
-.ob-hero-ring { position: absolute; width: 160px; height: 160px; border-radius: 50%; background: conic-gradient(#20c997, #4dabf7, #9775fa, #f783ac, #ffd43b, #20c997);
+.ob-hero-ring { position: absolute; width: 112px; height: 112px; border-radius: 50%; background: conic-gradient(#20c997, #4dabf7, #9775fa, #f783ac, #ffd43b, #20c997);
   filter: blur(18px); opacity: .7; animation: ob-spin 6s linear infinite; }
 @keyframes ob-float { 50% { transform: translateY(-8px) rotate(-2deg); } }
 @keyframes ob-spin { to { transform: rotate(360deg); } }
@@ -10332,3 +10334,5 @@ html[data-theme="light"] .vt-end { color: #b45309; }
 html[data-home="farg"] .vt-hero { color: var(--text); background: var(--card); box-shadow: var(--y-sh); border-radius: 24px; }
 html[data-home="farg"] .vt-hero-ic { color: var(--y-gold); background: var(--y-soft); }
 html[data-home="farg"] .vt-hero-tx b { color: var(--y-gold); } html[data-home="farg"] .vt-hero-tx small { color: var(--muted); }
+/* Mattens startsida på mobil: Märken får en egen rad i stället för att klippas av */
+@media (max-width: 480px) { .sp-row.has-timer { display: grid; grid-template-columns: 1fr auto; } .sp-row.has-timer .sp-ach { grid-column: 1 / -1; } }

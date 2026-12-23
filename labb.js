@@ -33,9 +33,12 @@ skinApply = function () {
 
 // ---------- Emojis → ritade ikoner ----------
 const LB_RX = new RegExp("(?:" + Object.keys(LB_EMO).sort((a, b) => b.length - a.length).join("|") + ")[\\uFE0F\\u{1F3FB}-\\u{1F3FF}]*", "gu");
-const LB_TEST = new RegExp("[" + Object.keys(LB_EMO).join("") + "⌨]", "u");
+const LB_EMOT = new RegExp("[" + Object.keys(LB_EMO).join("") + "⌨]", "u"), LB_TEST = new RegExp("[" + Object.keys(LB_EMO).join("") + "⌨" + Object.keys(LB_GLY).join("") + "]", "u");
+// Ett ensamt tecken (✕ ‹ › ✓ …): bara när det är det enda i sin ruta. Matten och rättningen har tecken som är text.
+const LB_GONE = new RegExp("^\\s*[" + Object.keys(LB_GLY).join("") + "]\\s*$", "u"), LB_GSKIP = ".mk, .mch-sym-b, .mp-tool, .ml, .kg, .cs-card, kbd, .box, .math, .mview, .mm-stars, svg";
+const lbLone = n => LB_GONE.test(n.nodeValue) && n.parentElement.childNodes.length === 1 && !n.parentElement.closest(LB_GSKIP);
 // Text som användaren eller AI:n har skrivit lämnas i fred
-const LB_SKIP = "script, style, textarea, input, select, title, svg, [contenteditable], .chat-bubble, .rd-text, .kt-rec, .ib-log-pre, .lb-i, .flag-ic, .fx-layer, .word-text, .card-text, .crd-t";
+const LB_SKIP = ".mk, script, style, textarea, input, select, title, svg, [contenteditable], .chat-bubble, .rd-text, .kt-rec, .ib-log-pre, .lb-i, .flag-ic, .fx-layer, .word-text, .card-text, .crd-t";
 // Övningarna i Öva har egna ikoner (samma emoji används till flera av dem)
 const LB_MODE = { srs: "repeat:teal", cards: "cards", hard: "weight", mc: "choice", memory: "tiles", cardgame: "hand:red", write: "keys", sentence: "pen", verbs: "letters", essay: "note", listen: "phones", speak: "mic", phone: "phone", read: "book" };
 const LB_ALT = { "💪": "weight", "🎧": "phones" };
@@ -58,12 +61,17 @@ function lbWalk(root, now = false) {
     if (root.matches("." + LB_WAIT)) return;
   }
   const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-    acceptNode: n => LB_TEST.test(n.nodeValue) && !n.parentElement?.closest(LB_SKIP) && (now || !n.parentElement?.closest("." + LB_WAIT)) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT
+    acceptNode: n => (LB_EMOT.test(n.nodeValue) || lbLone(n)) && !n.parentElement?.closest(LB_SKIP) && (now || !n.parentElement?.closest("." + LB_WAIT)) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT
   });
   const nodes = [];
   while (tw.nextNode()) nodes.push(tw.currentNode);
   for (const n of nodes) {
     const txt = n.nodeValue, frag = document.createDocumentFragment(), host = n.parentElement;
+    if (lbLone(n)) {
+      const s = document.createElement("span"), t = document.createElement("span");
+      s.className = "lb-i lb-g"; s.innerHTML = lbGly(txt.trim()); t.className = "lb-t"; t.textContent = txt; s.append(t);
+      n.replaceWith(s); host.classList.add("lb-gh"); continue;
+    }
     let last = 0;
     for (const m of txt.matchAll(LB_RX)) {
       const name = lbName(m[0], host); if (!name) continue;
@@ -79,7 +87,7 @@ function lbWalk(root, now = false) {
 }
 function lbUnwrap() {
   lbSeen.disconnect(); document.querySelectorAll("." + LB_WAIT).forEach(r => r.classList.remove(LB_WAIT));
-  document.querySelectorAll(".lb-i").forEach(s => s.replaceWith(s.textContent));
+  document.querySelectorAll(".lb-i").forEach(s => s.replaceWith(s.textContent)); document.querySelectorAll(".lb-gh").forEach(x => x.classList.remove("lb-gh"));
   view.querySelectorAll(".lb-s").forEach(s => s.remove());
 }
 (function lbWatch() {
@@ -89,6 +97,7 @@ function lbUnwrap() {
     if (!lbWas) return;
     for (const m of list) {
       if (m.type === "characterData") { const p = m.target.parentElement; if (p && LB_TEST.test(m.target.nodeValue)) todo.add(p); continue; }
+      if (m.target.classList?.contains("lb-gh") && !m.target.querySelector(":scope > .lb-g")) m.target.classList.remove("lb-gh");
       for (const n of m.addedNodes) {
         if (n.nodeType === 3) { if (LB_TEST.test(n.nodeValue) && n.parentElement) todo.add(n.parentElement); }
         else if (n.nodeType === 1 && !n.classList.contains("lb-i") && LB_TEST.test(n.textContent)) todo.add(n);

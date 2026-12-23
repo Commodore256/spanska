@@ -597,3 +597,35 @@ html[data-labb] .toast { background: var(--y-float) !important; color: var(--tex
 /* Alla små meddelanderutor (också den med Ångra) har samma färg som det som svävar */
 html[data-labb] { --toast-bg: var(--y-float); --toast-text: var(--text); } html[data-labb] .undo-snack { border-radius: 16px; box-shadow: 0 8px 30px rgba(0,0,0,.35); }
 html[data-labb][data-theme="dark"] .undo-btn { background: rgba(255,255,255,.1) !important; }
+/* ---------- Mitt i knappen ---------- */
+/* Tecknen (✕ ‹ › ✓ …) är ritade. Utan radhöjd bestämmer bara ikonen var mitten är, inte typsnittet. */
+html[data-labb] .lb-gh { line-height: 0 !important; } html[data-labb] .lb-i.lb-g { width: 1.15em; height: 1.15em; vertical-align: middle; }
+/* Äventyret: platta runda knappar, så ringen runt nivån du är på ska ligga exakt runt om (den var gjord för 3D-knappen) */
+html[data-labb] .adv-node.lesson { width: 72px; height: 72px; } html[data-labb] .adv-node.check { width: 82px; height: 82px; } html[data-labb] .adv-node.current::before { inset: -11px; }
+html[data-labb] .adv-node-icon { text-shadow: none; } html[data-labb] .adv-node-icon.drawn { width: 1.25em; height: 1.25em; } html[data-labb] .adv-node-icon.drawn svg { filter: none; } html[data-labb] .adv-node-icon .lb-i { display: block; margin: 0 auto; }
+/* Kistorna: en nästan tom mätare ser inte avklippt ut, och KOSMISK ligger i mitten */
+html[data-labb] .ch-bar.big i { min-width: 22px; border-radius: 11px; } html[data-labb] .ch-bar.big i:is([style*="width: 0%"], [style*="width:0%"]) { min-width: 0; } html[data-labb] .chi-cos .rar-tag { display: table; margin: 0 auto 5px; }
+html[data-labb] .chi-cos { display: block; text-align: center; }
+/* Nästan tomma mätare: en rund prick i stället för en avklippt kant */
+html[data-labb] .kt-bar i { min-width: 14px; } html[data-labb] .kt-bar i:is([style*="width: 0%"], [style*="width:0%"], [style*="width: 0px"]) { min-width: 0; }
+/* Rundade hörn och mellanrum som saknades */
+html[data-labb] .at-tabs { gap: 4px; padding: 4px; border-radius: 18px; } html[data-labb] .pk-exam + .pv-scope { margin-top: 10px; } html[data-labb] .lb-note + h2 { margin-top: 24px; } html[data-labb] .ph-pause { justify-content: flex-start; }
+/* Klart-sidan: knapparna får plats mellan bubblorna */
+@media (max-width: 420px) { html[data-labb] :is(#btnAgain, #btnBack) { min-width: 0; width: 116px; padding-left: 8px; padding-right: 8px; } }
+/* Mattens startsida: samma rena ikoner som i resten av temat */
+html[data-labb] .sp3 .sp-ic, html[data-labb] .sp-ach-ic { background: none !important; box-shadow: none !important; border: 0; animation: none !important; transform: none; } html[data-labb] .sp3 .sp-tile { align-content: center; } html[data-labb] .sp3 .sp-ic { font-size: 1.9rem; } html[data-labb] .sp-ach-ic { font-size: 1.8rem; }
+html[data-labb] .fx-streak svg { filter: none; } html[data-labb] .sp3 .sp-ic.fx-streak { width: 42px; height: 34px; } html[data-labb] .sp3 .sp-ic.fx-streak svg { width: 30px; height: 34px; }
+html[data-labb] .sp3 .level-badge { background: #ffc94d !important; color: #4a3200 !important; }
+html[data-labb] .ph-pause .ph-seg { margin-left: 0; margin-right: 0; }
+/* Rutan som öppnas på stigen: pilen har rutans färg */
+html[data-labb] .adv-pop::before { background: var(--y-float) !important; border: 0; } html[data-labb] .adv-progress i:not([style*="width: 0%"]):not([style*="width:0%"]):not(:not([style])) { min-width: 16px; }
+html[data-labb] .chal-row.done .chal-rew { box-shadow: none; background: none; }
+/* Smart import: korgen och knappen har luft emellan, och en nästan tom mätare är en prick */
+html[data-labb] .ib-go { margin-top: 12px; } @media (max-width: 700px) { html[data-labb] .ib-send.sticky { bottom: -12px; } } html[data-labb] .ib-meter i { background: var(--y-soft); } html[data-labb] .ib-meter em { min-width: 8px; } html[data-labb] .ib-meter b { color: var(--y-purple); }
+html[data-labb] .kl-pmbanner { margin-bottom: 12px; }
+/* Skrivuppgiften: knappen får plats även när texten bredvid är lång */
+@media (max-width: 700px) { html[data-labb] .es-foot { width: auto; align-self: stretch; } html[data-labb] .es-foot .es-count { min-width: 0; flex: 1; } html[data-labb] .es-foot .es-send { flex: none; padding: 10px 12px; font-size: .94rem; letter-spacing: 0; } }
+/* Rätt svar står i mitten som resten av rutan */
+html[data-labb] .feedback:not(:has(.aifb)) .hard-facit { text-align: center; }
+/* Provplaneraren: kalenderikonen var vit på vitt i ljust läge */
+html[data-labb]:not([data-theme="dark"]) .prp-ic svg rect { fill: #fff; stroke: currentColor; stroke-width: 2; } html[data-labb]:not([data-theme="dark"]) .prp-ic svg path { stroke: currentColor; }

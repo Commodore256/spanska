@@ -261,6 +261,16 @@ function advStatus(units) {
 
 // ---------- Stigen ----------
 let advBack = null;
+// Stjärnan och bocken på stigen ritas. Som tecken hamnade de olika högt beroende på enhetens typsnitt.
+const ADV_NODE_SVG = {
+  "★": `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.00 2.85L14.44 9.09L21.13 9.48L15.95 13.73L17.64 20.22L12.00 16.60L6.36 20.22L8.05 13.73L2.87 9.48L9.56 9.09z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>`,
+  "✓": `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.400l4.600 4.700L19 6.900" fill="none" stroke="currentColor" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+};
+function advNodeIcon(icon) {
+  const s = el("span", "adv-node-icon");
+  if (ADV_NODE_SVG[icon]) { s.classList.add("drawn"); s.innerHTML = ADV_NODE_SVG[icon]; } else s.textContent = icon;
+  return s;
+}
 function showAdventure(opts = {}) {
   if (opts.back) advBack = opts.back;
   titleEl.textContent = "Äventyr";
@@ -357,7 +367,7 @@ function showAdventure(opts = {}) {
       const icon = n.type === "chest" ? (n.state === "done" ? "📭" : "🎁")
         : n.type === "check" ? "🏆" : n.type === "empty" ? "＋"
         : n.state === "done" ? "✓" : n.state === "locked" ? "🔒" : "★";
-      btn.append(el("span", "adv-node-icon", icon));
+      btn.append(advNodeIcon(icon));
       btn.setAttribute("aria-label", nodeLabel(n));
       if (n === current || n.ownCur) {
         btn.classList.add("current");

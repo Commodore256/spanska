@@ -137,3 +137,13 @@ const LB_EMO = {
 };
 const lbSvg = (n, cls = "") => { const [name, hue] = n.split(":"), d = LB_IC[name]; if (!d) return "";
   return `<svg class="lb-s lb-h-${hue || d[0]} ${cls}" viewBox="0 0 24 24" aria-hidden="true">${d[1].replace(/\bf([123])\b(?= |\/|>)/g, (m, k) => `fill="var(--i${k})"`).replace(/\bs([123])\b(?= |\/|>)/g, (m, k) => `fill="none" stroke="var(--i${k})" stroke-linecap="round" stroke-linejoin="round"`).replace(/ sw="/g, ' stroke-width="')}</svg>`; };
+// Tecken som står ensamma på en knapp (✕ ‹ › ✓ …). De ritas, så att de hamnar mitt i knappen på alla enheter. Färgen är textens.
+const LB_GLY = (() => {
+  const l = (d, w = 2.7) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`, f = d => `<path d="${d}" fill="currentColor" stroke="currentColor" stroke-width="1.600" stroke-linejoin="round"/>`;
+  const dots = v => [6, 12, 18].map(k => `<circle cx="${v ? 12 : k}" cy="${v ? k : 12}" r="1.900" fill="currentColor"/>`).join("");
+  const x = l("M6.500 6.500l11 11M17.500 6.500l-11 11"), ok = l("M5 12.400l4.600 4.700L19 6.900", 3), star = "M12.00 2.85L14.44 9.09L21.13 9.48L15.95 13.73L17.64 20.22L12.00 16.60L6.36 20.22L8.05 13.73L2.87 9.48L9.56 9.09z";
+  return { "✕": x, "✖": x, "✓": ok, "✔": ok, "★": f(star), "☆": l(star, 1.8), "›": l("M9.200 5.800l6.200 6.200-6.200 6.200"), "‹": l("M14.800 5.800L8.600 12l6.200 6.200"), "＋": l("M12 5v14M5 12h14"),
+    "▾": f("M7 9.500h10l-5 6z"), "▴": f("M7 14.500h10l-5-6z"), "▼": f("M5.500 8h13L12 16.500z"), "▲": f("M5.500 16h13L12 7.500z"), "⋮": dots(1), "⋯": dots(0),
+    "→": l("M4.500 12h15M13.500 6l6 6-6 6"), "←": l("M19.500 12h-15M10.500 6l-6 6 6 6"), "↶": l("M8.500 5L4.500 9l4 4M5 9h9a5 5 0 0 1 0 10h-4"), "↷": l("M15.500 5l4 4-4 4M19 9h-9a5 5 0 0 0 0 10h4") };
+})();
+const lbGly = g => `<svg class="lb-s" viewBox="0 0 24 24" aria-hidden="true">${LB_GLY[g]}</svg>`;

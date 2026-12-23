@@ -428,7 +428,7 @@ function showMathMap(opts = {}) {
       else if (n.type === "test") icon = state === "done" ? "🏆" : "🏆";
       else if (n.type === "final") icon = "🎓";
       else icon = state === "done" ? "✓" : state === "locked" ? "🔒" : "★";
-      btn.append(el("span", "adv-node-icon", icon));
+      btn.append(advNodeIcon(icon));
       if (n.type === "skill") {
         const lv = mathLvl(n.skill);
         btn.style.setProperty("--lc", MATH_LEVEL[lv].c);

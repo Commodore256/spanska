@@ -549,7 +549,7 @@ function showSmart(deck) {
     const rows = [
       { cls: "rev", icon: "🔁", n: plan.due.length, title: "Repetera först",
         text: plan.due.length ? `${plan.due.length} kort håller på att glömmas – de stora korten först, då repeteras grunderna på köpet`
-          : "Inget håller på att glömmas just nu ✓" },
+          : "Inget håller på att glömmas just nu ✓" },
       { cls: "base", icon: "🧱", n: plan.foundations.length, title: "Grunder först",
         text: plan.foundations.length ? `${plan.foundations.length} ${lang1() ? "ord" : "begrepp"} som andra kort bygger på lärs in före resten`
           : ctx.edgeCount ? "Grunderna sitter redan ✓" : "Inga kort bygger på varandra – allt övas blandat" },
