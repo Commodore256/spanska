@@ -10079,6 +10079,7 @@ body.login-mode > :not(main):not(.toast):not(.cdlg-bg):not(#splash) { display: n
 .kt-cb h4 { margin: 0 0 8px; font-size: 1.05rem; } .kt-cb p { margin: 10px 0 0; line-height: 1.4; }
 .kt-cr { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 5px 0; font-variant-numeric: tabular-nums; } .kt-cr span { min-width: 0; } .kt-cr b { text-align: right; }
 .kt-cr.sum { margin-top: 4px; padding-top: 9px; border-top: 1px solid var(--border); font-weight: 700; }
+.kt-cr.ask b { flex: none; } .kt-cr.ask.big b { font-size: 1.1rem; } .kt-cr.ask small { display: block; font-size: .82rem; font-weight: 500; color: var(--muted); } .kt-cb .kt-info { margin-top: 6px; } .kt-cb .kt-areas small { margin-left: auto; }
 .kt-cr.win, .kt-cr.loss { margin-top: 6px; padding: 9px 12px; border-radius: 11px; color: #fff; background: #1c7f4d; font-weight: 700; } .kt-cr.loss { background: #b3261e; }
 .kt-warn { font-weight: 700; color: var(--accent-text); }
 

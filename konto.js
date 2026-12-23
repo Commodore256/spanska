@@ -647,6 +647,18 @@ async function ktDelete() {
 // =====================================================================
 //  🛠️ Adminsidan (bara ägaren – servern kontrollerar)
 // =====================================================================
+// Vad en vanlig AI-fråga kostar i snitt på en nivå (allt utom foton, importer och prov, som har egna tak).
+// Summan av kostnaderna delat med antalet frågor: det man gör ofta väger alltså tyngst, och en dyr funktion som sällan används knappt alls.
+// Kontona de senaste fyra veckorna räknas. Finns det för få frågor där tas ägarens egna med (samma siffror som under Kostnad).
+const KT_MIX_USERS = 50, KT_MIX_MIN = 20;
+function ktMix(d, t) {
+  const sum = {}, add = o => { for (const [a, [n, usd]] of Object.entries(o || {})) if (!["foto", "import", "prov", "test"].includes(a) && n > 0) { const r = sum[a] ||= [0, 0]; r[0] += n; r[1] += usd; } };
+  const all = () => Object.values(sum).reduce((s, r) => [s[0] + r[0], s[1] + r[1]], [0, 0]);
+  add(d.mix?.[t]); const users = all()[0]; let own = false;
+  if (users < KT_MIX_USERS) { add(acSum()[t]); own = all()[0] > users; }
+  const [n, usd] = all();
+  return { n, users, own, avg: n >= KT_MIX_MIN ? usd / n / 1e6 : null, rows: Object.entries(sum).map(([a, [k, u]]) => ({ a, k, share: k / n, each: u / k })).sort((x, y) => y.k - x.k) };
+}
 const ktAdm = (act, more = {}) => ktApi({ mode: "adm", act, ...more });
 function ktSeg(opts, val, fn) {
   const s = el("div", "kt-seg"); s.setAttribute("role", "group");
@@ -742,6 +754,7 @@ async function ktAdminDraw(v, note = null) {
   g.append(el("span", "", "Pris för användaren ($)"), ...T.map(([t, N]) => cell(t + ".price", d.limits[t].price, `Pris i dollar per vecka för ${N}`)));
   const all = el("label", "kt-day"); all.append(el("span", "", "Högsta AI-kostnad för hela appen ($)"), cell("weekUsd", d.limits.weekUsd, "Högsta AI-kostnad i dollar per vecka för hela appen"));
   const $$ = usd => acMoney(usd * 1e6), row = (a, b, cls = "") => { const r = el("div", "kt-cr " + cls); r.append(el("span", "", a), el("b", "", b)); return r; };
+  const mix = { basic: ktMix(d, "basic"), premium: ktMix(d, "premium") }, mixOpen = {};
   function calc() {
     out.replaceChildren();
     const worst = {};
@@ -753,7 +766,17 @@ async function ktAdminDraw(v, note = null) {
       const total = parts.reduce((s, p) => s + p[2] * p[3], 0), left = price - cap; worst[t] = cap;
       box.append(row("Om alla antal används", $$(total), "sum"), row("Mest AI:n kan kosta (taket)", $$(cap)), row("Pris", price ? `${$$(price)} (ungefär ${(price * d.krPerUsd).toFixed(price * d.krPerUsd < 10 ? 1 : 0).replace(".", ",")} kr)` : "Inte satt"));
       if (price) box.append(row(left >= 0 ? "Kvar till dig om taket nås" : "Förlust om taket nås", $$(Math.abs(left)), left >= 0 ? "win" : "loss"));
-      box.append(el("p", "muted small", total > cap ? "Kostnadstaket nås innan alla antal är slut. Höj taket eller sänk antalen om alla ska gå att använda." : `${$$(cap - total)} blir över till chatt, ord och annat när alla antal är använda.`));
+      const rest = Math.max(0, cap - total), m = mix[t], ask = usd => { const k = Math.floor(usd / m.avg + 1e-9), w = k >= 1000 ? Math.floor(k / 100) * 100 : k >= 100 ? Math.floor(k / 10) * 10 : k; return [w, w === 1 ? "fråga" : "frågor", w >= 14 ? `${Math.floor(w / 7).toLocaleString("sv-SE")} om dagen` : ""]; },
+        askRow = (label, usd, cls) => { const [k, word, per] = ask(usd), r = row(label, `${k.toLocaleString("sv-SE")} ${word}`, "ask " + cls); if (per) r.lastChild.append(el("small", "", per)); return r; };
+      if (total > cap) box.append(el("p", "small kt-warn", "Kostnadstaket nås innan alla antal är slut. Höj taket eller sänk antalen om alla ska gå att använda."));
+      box.append(row("Blir över till chatt, ord och annat", $$(rest), "sum"));
+      if (m.avg) {
+        box.append(row("En AI-fråga kostar i snitt", $$(m.avg)), askRow("Det räcker till ungefär", rest, "big"), askRow("Utan foton, importer och prov", cap, ""));
+        const dt = el("details", "kt-info"), ul = el("ul", "kt-areas"); dt.open = !!mixOpen[t]; dt.ontoggle = () => { mixOpen[t] = dt.open; };
+        dt.append(el("summary", "", "Så är snittet räknat"), el("p", "", `Räknat på ${m.n.toLocaleString("sv-SE")} frågor ${!m.own ? "från dina konton de senaste fyra veckorna" : m.users ? `(${m.users} från dina konton, resten är dina egna)` : "som du själv har ställt, för kontona har inte använt AI:n på den här nivån än"}. Det som används oftast väger tyngst.`));
+        for (const r of m.rows) { const li = el("li"); li.append(el("span", "", AC_AREAS[r.a] || r.a), el("small", "muted", r.share < 0.01 ? "under 1 %" : Math.round(100 * r.share) + " %"), el("b", "", $$(r.each / 1e6))); ul.append(li); }
+        dt.append(ul); box.append(dt);
+      } else box.append(el("p", "muted small", d.mix ? `Antalet frågor visas när minst ${KT_MIX_MIN} har ställts i ${N}. Hittills: ${m.n}.` : "Klistra in nya worker.js i Cloudflare så visas hur många frågor det räcker till."));
       out.append(box);
     }
     const n = t => d.users.filter(u => u.role !== "admin" && !u.off && u.tier === t).length, app = val("weekUsd"), sumAll = n("basic") * worst.basic + n("premium") * worst.premium, pay = n("basic") * val("basic.price") + n("premium") * val("premium.price");
