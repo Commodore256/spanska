@@ -258,7 +258,6 @@ html[data-labb] .ke-kind { border: 0 !important; background: var(--card) !import
 
 /* ---------- Äventyret ---------- */
 /* Kartan i Äventyret (stigen, rubrikerna, raden överst och rutan som öppnas) ser ut som i de andra temana. Bara lektionerna följer Labb. */
-html[data-labb] body.adv-bg.adv-lesson { background: var(--bg) !important; } html[data-labb] body.adv-bg.adv-lesson::before { display: none !important; }
 /* Lektionen */
 html[data-labb] .adv-top { gap: 8px; } html[data-labb] .adv-progress { background: var(--y-soft); box-shadow: none; } html[data-labb] .adv-progress i { background: #ffc94d !important; box-shadow: none !important; }
 html[data-labb] :is(.adv-toggle, .adv-x) { background: none !important; border: 0 !important; box-shadow: none !important; } html[data-labb] :is(.adv-new, .adv-retry) { background: none; padding-left: 0; letter-spacing: 0; color: var(--y-purple); }
@@ -625,3 +624,8 @@ html[data-labb] .ib-grid.ib-hinting .ib-src { animation-duration: .42s, 4.5s; an
 html[data-labb] .ib-src[data-src="pres"] .lb-s { --i1: #ffc94d; } html[data-labb]:not([data-theme="dark"]) .ib-src[data-src="pres"] .lb-s { --i1: #e5a50f; }
 /* Pratbubblorna på kartan har sin kant kvar */
 html[data-labb] .adv-path-col { --border: rgba(0,0,0,.2); } html[data-labb][data-theme="dark"] .adv-path-col { --border: rgba(255,255,255,.18); }
+/* Övningarna i Äventyret har de andra temanas utseende (labb.js tar bort data-labb där). Bara ikonerna uppe till höger är kvar. */
+html[data-lbles] .lb-i { display: inline-block; width: 1.3em; height: 1.3em; vertical-align: -.29em; line-height: 0; flex: none; }
+html[data-lbles]:not([data-theme="dark"]) .lb-s { --i2: color-mix(in srgb, var(--i1) 30%, #fff); --i3: color-mix(in srgb, var(--i1) 62%, #14141c); }
+html[data-lbles] .adv-toggle { background: none !important; border: 0 !important; box-shadow: none !important; }
+html[data-lbles] :is(.fx-hud, .fx-xpfly, .an-coinpill) { background: var(--y-float) !important; color: var(--y-gold) !important; border: 0 !important; box-shadow: 0 6px 20px rgba(0,0,0,.3) !important; text-shadow: none; } html[data-lbles] .fx-hud { box-shadow: none !important; } html[data-lbles] .fx-hud-ic { background: none; color: var(--y-gold); }

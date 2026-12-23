@@ -14,13 +14,23 @@ const lbRealRoot = fgApplyRoot;
 fgApplyRoot = function () {
   lbRealRoot();
   const on = lbOn(), r = document.documentElement;
-  if (on) r.dataset.labb = "1"; else delete r.dataset.labb;
+  lbLesson();
   if (on === lbWas) return;
   lbWas = on;
   lbSkinNote(); requestAnimationFrame(lbFit);
   if (typeof skinApply === "function") skinApply();   // knapparna mäts (färgen blir ikonens och rubrikens färg)
   if (on) { lbWalk(document.body); lbPage(currentView); } else lbUnwrap();
 };
+// Övningarna i Äventyret ser ut som i de andra temana. Bara ikonerna uppe till höger (blixt, hoppa, ljud, mikrofon, XP) är Labbs.
+const LB_LES = ".adv-toggle, .fx-hud";
+const lbInLesson = () => document.body.classList.contains("adv-lesson");
+function lbLesson() {
+  const r = document.documentElement, on = lbOn(), les = on && lbInLesson(), had = r.hasAttribute("data-lbles");
+  if (on && !les) r.dataset.labb = "1"; else delete r.dataset.labb;
+  if (les) r.dataset.lbles = "1"; else delete r.dataset.lbles;
+  return had && on && !les;
+}
+new MutationObserver(() => { if (lbLesson()) lbWalk(document.body); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
 // Knapptemana (Midnatt, Pastell …) gäller inte i Labb. Mätningen av knapparnas färg måste däremot vara på.
 const lbRealSkin = skinTheme, lbRealApply = skinApply;
 skinTheme = function () { return lbOn() ? SKINS[0] : lbRealSkin(); };
@@ -63,8 +73,8 @@ function lbWalk(root, now = false) {
   const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode: n => (LB_EMOT.test(n.nodeValue) || lbLone(n)) && !n.parentElement?.closest(LB_SKIP) && (now || !n.parentElement?.closest("." + LB_WAIT)) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT
   });
-  const nodes = [];
-  while (tw.nextNode()) nodes.push(tw.currentNode);
+  const nodes = [], les = lbInLesson();
+  while (tw.nextNode()) if (!les || tw.currentNode.parentElement.closest(LB_LES)) nodes.push(tw.currentNode);
   for (const n of nodes) {
     const txt = n.nodeValue, frag = document.createDocumentFragment(), host = n.parentElement;
     if (lbLone(n)) {
