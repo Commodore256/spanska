@@ -530,7 +530,7 @@ function showMascot(tab = "inv") {
     const eq = getWardrobe().equip;
     for (const s of SLOTS) {
       const it = ITEM_BY_ID[eq[s.id]];
-      const b = el("button", "inv-slot" + (it ? " filled" : ""));
+      const b = el("button", "inv-slot" + (it ? " filled" + rarCls(it) : ""));
       b.title = it ? `${s.name}: ${it.name} – tryck för att ta av` : `${s.name}: tomt`;
       if (it) b.append(itemIcon(it)); else b.append(el("span", "slot-ghost", s.icon));
       b.append(el("small", "", s.name));

@@ -396,7 +396,7 @@ html[data-theme="dark"] .drawer-bg { background: rgba(0,0,0,.55); }
 .flipcard.out-left .card-face { box-shadow: 0 0 0 4px var(--bad), 0 10px 26px rgba(0,0,0,.16); }
 /* skakning vid fel */
 .shake { animation: shake .4s; }
-@keyframes shake { 0%,100% { transform: none; } 20% { transform: translateX(-10px) rotate(-1.5deg); } 40% { transform: translateX(9px) rotate(1deg); } 60% { transform: translateX(-6px); } 80% { transform: translateX(4px); } }
+@keyframes shake { 0%,100% { transform: none; } 20% { transform: translateX(-4px); } 40% { transform: translateX(4px); } 60% { transform: translateX(-2px); } 80% { transform: translateX(1px); } }   /* lugn: hela frågan skakar, så den ska inte luta eller hoppa långt */
 
 /* ---------- Förloppsstapel i övningarna ---------- */
 .pbar { height: 8px; border-radius: 99px; background: rgba(127,127,127,.2); overflow: hidden; margin: 0 2px 12px; }
@@ -1174,8 +1174,7 @@ button.adv-label:not(.can-repeat) { opacity: .85; }
   border: 3px solid; border-color: #fff #555 #555 #fff; }
 [data-theme="dark"] .inv-grid { background: #2b2825; border-color: #6b655e #111 #111 #6b655e; }
 .inv-cell.empty { cursor: default; }
-.inv-cell.on { outline: 3px solid #51cf66; outline-offset: -3px; background: #9fd3a8; }
-[data-theme="dark"] .inv-cell.on { background: #2f5e3a; }
+.inv-cell.on { outline: 3px solid #51cf66; outline-offset: -3px; }   /* grön kant, så att raritetens färg syns */
 .inv-cell.on::after { content: "✓"; position: absolute; top: 1px; right: 4px; font-weight: 900; color: #2b8a3e; font-size: .9rem; }
 .shop-h { margin: 16px 0 6px; }
 .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
@@ -3153,8 +3152,7 @@ html[data-theme="dark"] .cc-warn { color: #ffc078; }
 .mview .inv-cell:not(.empty):hover { transform: translateY(-3px) scale(1.05); z-index: 1; }
 .mview .inv-cell:not(.empty):hover .item-icon { animation: shop-bob .8s ease-in-out infinite; }
 .mview .inv-cell.empty { background: rgba(255,255,255,.07); box-shadow: inset 0 2px 4px rgba(0,0,0,.35); animation: none; }
-.mview .inv-cell.on { outline: 0; background: linear-gradient(160deg, #69db7c, #2f9e44); box-shadow: inset 0 -3px 0 rgba(0,0,0,.2), 0 0 0 3px #b2f2bb, 0 0 16px rgba(81,207,102,.6); }
-[data-theme="dark"] .mview .inv-cell.on { background: linear-gradient(160deg, #40c057, #2b8a3e); }
+.mview .inv-cell.on, .mview .inv-cell[class*=" r-"].on { outline: 3px solid #40c057 !important; outline-offset: 1px; }   /* outline: de kosmiska har en egen glöd i box-shadow */
 .mview .inv-cell.on::after { content: "✓"; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
   background: #fff; color: #2b8a3e; font-size: .75rem; box-shadow: 0 2px 0 rgba(0,0,0,.2); }
 
