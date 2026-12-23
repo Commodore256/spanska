@@ -10198,3 +10198,12 @@ body.tch-room .tch-view { position: absolute; z-index: auto; }
 /* Nivåkortet: skenet runt nivån och bokstäver som g får inte klippas av */
 .home.tst-on .tst-prog, .home.tst-on .tst-prog :is(.tst-stig, .tst-stig-map, .tst-ps) { overflow: visible; }
 .home.tst-on .tst-prog .tst-ps small { line-height: 1.4; } .home.tst-on .tst-prog .tst-ps b { line-height: 1.15; }
+
+/* Text i menyer och på knappar går inte att markera, och musen är en vanlig pil där.
+   Fält man skriver i, och text man kan vilja kopiera (chatten, lästexter, koder, feedback), fungerar som vanligt. */
+body { -webkit-user-select: none; user-select: none; cursor: default; }
+input, textarea, [contenteditable="true"], [contenteditable=""] { -webkit-user-select: text; user-select: text; cursor: text; }
+input:is([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"]) { cursor: pointer; }
+:is(.chat-bubble, .rd-text, .kt-rec, .kt-code, .dl-code, .fb-t, .ib-log-pre, .sn-errcode, .login-msg) { -webkit-user-select: text; user-select: text; cursor: auto; }
+:is(.chat-bubble, .rd-text, .kt-rec, .kt-code) button { -webkit-user-select: none; user-select: none; cursor: pointer; }
+button, a[href], select, summary, label, [role="button"] { cursor: pointer; }
