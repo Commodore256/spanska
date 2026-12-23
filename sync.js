@@ -154,7 +154,8 @@ async function syncNow({ force = false } = {}) {
       // Egna konton skickar datan som text (raw), det gamla delade kontot som objekt (state)
       // same: servern har samma version som den här enheten senast synkade, alltså sync.base
       const again = pull.data.same === true && !!have, own = again || typeof pull.data.raw === "string";
-      const remote = again ? known : own ? JSON.parse(pull.data.raw) : pull.data.state || {};
+      // Det som hör till enheten (tema, ljud …) tas aldrig emot, även om det ligger kvar i gammal data på kontot
+      const got = again ? known : own ? JSON.parse(pull.data.raw) : pull.data.state || {}, remote = Object.fromEntries(Object.entries(got).filter(([k]) => isSyncedKey(k)));
       let version = pull.data.version || 0;
       if (own && pull.data.me) { ktMust("sync.me", pull.data.me); ktMust("sync.owner", pull.data.me.id); ktOwnerHere = localStorage.getItem("sync.owner"); }
       if (own) fbBadge(pull.data.fb || 0);

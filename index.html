@@ -31,6 +31,9 @@
     (function () {
       var t = null;
       try { t = JSON.parse(localStorage.getItem("app.theme")); } catch (e) {}
+      // Det man själv har tryckt på ligger också i en kaka (setTheme i app.js) och gäller före allt annat.
+      var m = /(?:^|; )spanska_theme=(light|dark)/.exec(document.cookie);
+      if (m && m[1] !== t) { t = m[1]; try { localStorage.setItem("app.theme", JSON.stringify(t)); } catch (e) {} }
       if (t !== "light" && t !== "dark") t = "dark";
       document.documentElement.dataset.theme = t;
       var a = null;

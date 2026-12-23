@@ -4350,6 +4350,8 @@ function currentTheme() { return document.documentElement.dataset.theme === "dar
 function setTheme(theme) {
   document.documentElement.dataset.theme = theme;
   save("app.theme", theme);
+  // Även i en kaka: där skriver bara den här funktionen, så valet ligger kvar även om lagringen är full eller något annat ändrar den
+  try { document.cookie = `spanska_theme=${theme}; path=${location.pathname.replace(/[^/]*$/, "")}; max-age=31536000; samesite=lax`; } catch { /* kakor är avstängda */ }
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#8e2a20" : "#c0392b");
 }
 
