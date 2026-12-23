@@ -17,6 +17,7 @@ fgApplyRoot = function () {
   lbLesson();
   if (on === lbWas) return;
   lbWas = on;
+  if (typeof applyBg === "function") applyBg();   // toppraden kan vara genomskinlig i de andra temana, men aldrig här
   lbSkinNote(); requestAnimationFrame(lbFit);
   if (typeof skinApply === "function") skinApply();   // knapparna mäts (färgen blir ikonens och rubrikens färg)
   if (on) { lbWalk(document.body); lbPage(currentView); } else lbUnwrap();

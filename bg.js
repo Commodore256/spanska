@@ -30,6 +30,7 @@ const BG_PRESETS = [
   { id: "night", name: "Natthimmel", grad: ["#5f3dc4", "#0b1023"], style: "spot" },
   { id: "spain", name: "España", grad: ["#ffd43b", "#e03131"], style: "radial" }
 ];
+const bgClearTop = s => !!s.clearTop && !(typeof lbOn === "function" && lbOn());
 const BG_DEFAULT = { type: "none", c1: "#845ef7", c2: "#22b8cf", style: "diag", frost: false, img: null, clearTop: false, original: false };
 
 function bgCss(s) {
@@ -80,8 +81,8 @@ function applyBg() {
   // "Original bakgrund" på = visa appens vanliga bakgrund, men behåll dina val till nästa gång
   const on = !s.original && s.type !== "none" && !!css;
   document.body.classList.toggle("has-bg", on);
-  // Genomskinlig topplist: bakgrunden syns över hela skärmen
-  document.querySelector(".topbar")?.classList.toggle("clear", on && !!s.clearTop);
+  // Genomskinlig topplist: bakgrunden syns över hela skärmen (inte i Minimalist, där listen alltid är likadan)
+  document.querySelector(".topbar")?.classList.toggle("clear", on && bgClearTop(s));
   layer.classList.toggle("frost", on && !!s.frost);
   const preset = s.type === "preset" ? BG_PRESETS.find(x => x.id === s.preset) : null;
   layer.classList.toggle("flow", on && ((s.type === "gradient" && s.style === "flow") || (preset && !preset.video && preset.style === "flow")));
@@ -178,7 +179,7 @@ function showBg() {
     $("#bgClear").checked = !!s.clearTop;
     $("#bgOriginal").checked = !!s.original;
     view.querySelector(".bgv").classList.toggle("is-original", !!s.original);
-    prev.classList.toggle("clear-top", !!s.clearTop && s.type !== "none");
+    prev.classList.toggle("clear-top", bgClearTop(s) && s.type !== "none");
     prev.classList.toggle("original", !!s.original);
     // Färger
     view.querySelectorAll(".bg-sw[data-slot]").forEach(b => b.classList.toggle("on", b.dataset.c.toLowerCase() === (s[b.dataset.slot] || "").toLowerCase()));

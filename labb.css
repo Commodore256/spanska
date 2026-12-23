@@ -41,6 +41,7 @@ html[data-labb] [data-sk="1"] { transition: transform .12s, background-color .15
 html[data-labb] :is(button, [role="button"], a, summary, input, textarea, select):focus-visible { outline: 2.5px solid var(--y-blue); outline-offset: 2px; }
 
 /* ---------- Toppraden ---------- */
+html[data-labb] #bgClearRow { display: none !important; }   /* toppraden är alltid likadan i Minimalist */
 html[data-labb] .topbar { padding-left: 10px; padding-right: 10px; gap: 4px; }
 html[data-labb] .topbar h1 { min-width: 0; font-size: 1.14rem; }
 html[data-labb] .topbar .title-row { display: flex; align-items: center; justify-content: center; gap: 6px; max-width: 100%; min-width: 0; }
