@@ -335,7 +335,7 @@ const OB_STEP = {
         ? "Jag hjälper dig att plugga språk och ämnen. Svara på några snabba frågor så sätter jag ihop övningarna som passar just dig."
         : "Svara på några snabba frågor om hur du pluggar, så markerar jag övningarna som passar dig bäst. Det du redan har ändras inte."));
     const feats = el("div", "ob-feats");
-    [["🎯", "Personliga tips"], ["⏱️", "Tar 1 minut"], ["✨", "AI läser dina svar"]].forEach(([i, t], k) => { const f = el("span", "ob-feat", ""); f.style.setProperty("--i", k); f.append(el("b", "", i), document.createTextNode(t)); feats.append(f); });
+    [["🎯", "Personliga tips"], ["⏱️", "Tar 1 minut"], ...(aiEnabled() ? [["✨", "AI läser dina svar"]] : [])].forEach(([i, t], k) => { const f = el("span", "ob-feat", ""); f.style.setProperty("--i", k); f.append(el("b", "", i), document.createTextNode(t)); feats.append(f); });
     n.append(feats);
     return { node: n, label: () => "Kom igång" };
   },

@@ -1110,7 +1110,7 @@ function tstMyCards() {
   // 1: en knapp för allt material (Foto, Läroboken och Importera text göms)
   const form = sec.querySelector("#addForm");
   if (form && typeof showInbox === "function") {
-    form.after(tstImportButton("Foto, PDF, text, länk eller skriv själv", () => tstOpenInbox(showMyCards)));
+    form.after(tstImportButton(ktFree() ? "🔒 Ingår i Basic" : "Foto, PDF, text, länk eller skriv själv", () => tstOpenInbox(showMyCards)));
   }
   // 8: verktygen under ⋯
   tstMore(sec);

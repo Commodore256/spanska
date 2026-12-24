@@ -470,7 +470,7 @@ function setupAccountSettings() {
   $("#fbRow").classList.toggle("hidden", !me);
   $("#btnFeedback").onclick = showFeedback;
   const meter = $("#aiMeter");
-  if (me) { KT_USE = null; ktUsage().then(u => { if (u?.ai && document.contains(meter)) { meter.replaceChildren(ktMeter(u.ai, u.more)); meter.classList.remove("hidden"); } }); }
+  if (me && !(me.role !== "admin" && me.tier === "free")) { KT_USE = null; ktUsage().then(u => { if (u?.ai && document.contains(meter)) { meter.replaceChildren(ktMeter(u.ai, u.more)); meter.classList.remove("hidden"); } }); }
   if (ktAdmin()) $("#fbInfo").textContent = "Läs det andra har skrivit, svara och bocka av";
   fbBadge();
   // Ägarens AI-inställningar visas inte för vanliga konton, och den gamla AI-kopplingen bara utan konto

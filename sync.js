@@ -118,7 +118,7 @@ function accountText() {
   const when = last ? new Date(last).toLocaleString("sv-SE", { dateStyle: "short", timeStyle: "short" }) : "aldrig";
   const me = load("sync.me", null);
   return { busy: "Synkar…", offline: "Offline – synkar när du är online igen.", error: "Kunde inte synka senast. Försöker igen." }[syncStatus]
-    || `${me ? (me.role === "admin" ? "Ägare" : me.tier === "premium" ? "Premium" : "Basic") : "Inloggad på det delade kontot"} · senast synkat ${when}`;
+    || `${me ? (me.role === "admin" ? "Ägare" : (ktTrial(me) ? "Testar " : "") + (KT_TIER[me.tier] || "Basic")) : "Inloggad på det delade kontot"} · senast synkat ${when}`;
 }
 function scheduleSync(delay = 2500) {
   if (!syncOn() || !syncToken()) return;

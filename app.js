@@ -778,7 +778,7 @@ function addDontKnow(onClick) {
 // =====================================================================
 const view = document.getElementById("view");
 const titleEl = document.getElementById("title");
-let goBack = null;          // vad ⌂-knappen gör
+let goBack = null;          // vad ←-knappen gör (⌂ går alltid till startsidan)
 let reopen = null;          // hur man kommer tillbaka hit från Inställningar
 let currentView = "home";
 
@@ -1099,7 +1099,7 @@ function updateTrashButton() {
 // Be AI:n översätta/kontrollera kort på nytt. En sida som fyllts i av lexikon eller
 // maskinöversättning (📖/🌐) töms först, så att AI:n översätter den själv.
 function askAi(list) {
-  if (!aiEnabled()) { toast("AI:n är inte kopplad – logga in eller fyll i AI-koppling under ⚙"); return; }
+  if (!aiEnabled()) { aiStop("AI:n är inte kopplad – logga in eller fyll i AI-koppling under ⚙", "AI som översätter och kollar kort"); return; }
   let n = 0;
   for (const c of list) {
     if (!c.sv && !c.es) continue;
@@ -4361,7 +4361,8 @@ function setTheme(theme) {
 // gäller den sidan fortfarande, annars hamnar man i undermenyn igen.
 let settingsBack = null;
 function showSettings() {
-  if (goBack !== showSettings && currentView !== "settings") settingsBack = reopen;
+  // Från kontosidorna behålls det gamla målet, annars leder pilen runt mellan dem och Inställningar
+  if (goBack !== showSettings && !["settings", "konto", "planer", "admin"].includes(currentView)) settingsBack = reopen;
   const back = settingsBack || showHome;
   titleEl.textContent = "Inställningar";
   render("tpl-settings", "settings");
@@ -4630,7 +4631,20 @@ document.getElementById("btnNewConfig").onclick = () => { closeDrawer(); showCon
 // =====================================================================
 //  Topplisten
 // =====================================================================
-document.getElementById("btnHome").onclick = () => (goBack || showHome)();
+document.getElementById("btnNavBack").onclick = () => (goBack || showHome)();
+// ⌂ går alltid hem. Spel och omgångar lämnas först på sitt vanliga sätt, så att de hinner spara eller fråga.
+const NAV_LEAVE = new Set(["casino", "casino-game", "cardgame", "smart-play", "math-play", "exam-gen"]);
+async function navHome() {
+  for (let i = 0; i < 3 && goBack && NAV_LEAVE.has(currentView); i++) { const v = currentView, at = view.firstElementChild; await goBack(); if (currentView === v && view.firstElementChild === at) return; }   // man valde att stanna
+  if (typeof klPick !== "undefined") klPick = null;
+  if (typeof fgPanel !== "undefined") fgPanel = null;
+  showHome();
+}
+document.getElementById("btnHome").onclick = navHome;
+// Pilen syns när det finns något att gå tillbaka till
+function navBack() { document.getElementById("btnNavBack").classList.toggle("hidden", !goBack); }
+new MutationObserver(() => requestAnimationFrame(navBack)).observe(document.getElementById("title"), { childList: true, characterData: true, subtree: true });
+new MutationObserver(() => requestAnimationFrame(navBack)).observe(view, { childList: true });
 document.getElementById("btnSettings").onclick = () => { if (currentView !== "settings") showSettings(); };
 document.getElementById("btnFull").onclick = () => {
   if (document.fullscreenElement) document.exitFullscreen();
