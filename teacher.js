@@ -132,7 +132,7 @@ async function tchMakePlan(ex) {
   const id = tchCtxId(ex), ctx = tchGet(id), items = tchItems(ex);
   if (!items.length) throw new Error(ex ? "Provet har inga kort än – lägg till kortlekar till provet i kalendern." : "Det finns inga kort att plugga på än – lägg till kort eller kortlekar först.");
   const mat = tchPickMaterial(items);
-  const known = items.filter(it => (Number(it.box?.()) || 0) >= KNOWN_BOX).length;
+  const known = items.filter(it => knowsBox(it.box?.())).length;
   const r = await tchApi("teachPlan", {
     exam: tchExamInfo(ex), cards: tchCardsPayload(mat), notes: tchNotes(ex, 7000), known: { known, total: items.length },
     weak: tchWeakList(items), done: tchHistPayload(ctx, 10), wish: ctx.wish || ""

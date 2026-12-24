@@ -665,3 +665,8 @@ html[data-labb] .sm-mapbtn { border: 0; background: var(--card); box-shadow: var
 html[data-labb]:not([data-theme="dark"]) .settings .lb-row { box-shadow: var(--y-sh) !important; }
 html[data-labb]:not([data-theme="dark"]) .settings .lb-row:not(.lb-first) { clip-path: inset(0 -28px -30px -28px); }
 html[data-labb]:not([data-theme="dark"]) :is(.btn, .btn-small, .kt-b, .chip:not(.active), .tst-mine-acts button, .tier-b):not(:disabled) { box-shadow: 0 1px 2px rgba(20,20,40,.12), 0 3px 8px rgba(20,20,40,.12) !important; }
+
+/* Förhör mig och "När är provet?" */
+html[data-labb] .pv-home.pm-forhor { --lc: var(--y-green); } html[data-labb] .kd-btn.forhor { --lc: var(--y-green); } html[data-labb] .fh-hero { --lc: var(--y-green); }
+html[data-labb] #fhIcon .fh-ic { display: none; } html[data-labb] #fhIcon .lb-s { width: 66px; height: 66px; display: block; }
+html[data-labb] .fh-miss li { border: 0; box-shadow: var(--y-sh); } html[data-labb] .fh-bar { background: color-mix(in srgb, var(--y-red) 28%, var(--y-soft)); }

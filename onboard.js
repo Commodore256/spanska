@@ -1,5 +1,7 @@
 // =====================================================================
 //  Välkomstguiden och "Rekommenderat för dig"
+//  Nya konton får bara tre frågor (språk, mörkt eller ljust, vad vill du göra först) och börjar direkt.
+//  Resten kommer när första övningen är klar och kan hoppas över (OB_LATER).
 //  Visas en gång per konto (app.obDone synkas). Frågar hur eleven har pluggat,
 //  vad målet är, vad som är svårt och hur mycket tid hen har. Valen ger poäng åt
 //  övningarna; det eleven skriver med egna ord läses av AI:n (eller av enkla
@@ -7,6 +9,7 @@
 //  märken i Öva: Smart pluggande alltid, 2 "Starkt rekommenderat" och 3 "Även".
 //  Allt utom knappen man ska trycka på blir frostat (spotlight) i rundturen.
 // =====================================================================
+const OB_LATER = "app.obLater";   // 1 = de korta frågorna är klara, resten kommer efter första övningen. 2 = visade
 const OB_KEY = "app.obDone", OB_RECS = "app.obRecs", OB_ANS = "app.obAnswers";
 const OB_SPECIAL = {
   smart: { name: "Smart pluggande", icon: "✨", sel: ".pm-smart", desc: "Appen väljer rätt kort och rätt övning åt dig" },
@@ -180,11 +183,13 @@ function obIsFresh() {
 function obStart(opts = {}) {
   if (OB) return;
   document.querySelectorAll(".ob-spot-wrap").forEach(x => x.remove());
-  const quizOnly = !!opts.quiz;
+  const quizOnly = !!opts.quiz, later = !!opts.later, fresh = obIsFresh(), short = fresh && !opts.full && !quizOnly && !later;
   OB = {
-    fresh: obIsFresh(), quizOnly, i: 0, dir: 1,
+    fresh, quizOnly, later, short, i: 0, dir: 1,
     ans: { ...(load(OB_ANS, {}) || {}) },
-    steps: quizOnly ? ["past", "goal", "hard", "time", "analyze", "result"]
+    steps: short ? ["lang", "look", "first"]
+      : later ? ["more", "name", "subj", "past", "goal", "hard", "time", "analyze", "result"]
+      : quizOnly ? ["past", "goal", "hard", "time", "analyze", "result"]
       : ["welcome", "look", "name", "lang", "subj", "words", "past", "goal", "hard", "time", "analyze", "result"]
   };
   const bg = el("div", "ob-bg"), blobs = el("div", "ob-blobs");
@@ -214,7 +219,7 @@ function obStart(opts = {}) {
 async function obNext() {
   if (!OB || OB.busy) return;
   const s = OB.cur;
-  if (s && s.commit) { OB.busy = true; OB.next.classList.add("busy"); try { await s.commit(); } catch (e) { console.warn(e); } OB.busy = false; OB?.next.classList.remove("busy"); }
+  if (s && s.commit) { OB.busy = true; OB.next.classList.add("busy"); try { await s.commit(); } catch (e) { console.warn(e); } if (!OB) return; OB.busy = false; OB.next.classList.remove("busy"); }
   if (OB) obGo(1);
 }
 function obGo(d) {
@@ -229,7 +234,7 @@ function obShow() {
   const s = fn();
   OB.cur = s;
   const total = OB.steps.filter(x => x !== "analyze" && x !== "result").length;
-  OB.prog.firstChild.style.width = Math.min(100, Math.round(100 * Math.min(OB.i, total) / total)) + "%";
+  OB.prog.firstChild.style.width = Math.min(100, Math.round(100 * Math.min(OB.short ? OB.i + 1 : OB.i, total) / total)) + "%";
   OB.prog.classList.toggle("done", OB.i >= total);
   OB.back.classList.toggle("hidden", OB.i === 0 || id === "analyze" || id === "result");
   OB.skip.classList.toggle("hidden", id === "analyze" || id === "result");
@@ -339,6 +344,38 @@ const OB_STEP = {
     n.append(feats);
     return { node: n, label: () => "Kom igång" };
   },
+  // Tredje frågan för nya konton: vad vill du göra först?
+  first() {
+    const n = el("div"), L = LANGS[cfg().lang]?.name.toLowerCase() || "språket";
+    const ok = obIsLangCfg(cfg()) && typeof topLoad === "function" && typeof TOP_LANGS !== "undefined" && TOP_LANGS.includes(cfg().lang);
+    const picked = [];
+    n.append(obSay("Sista frågan! Vad vill du göra först?", "happy"), obH("Vad vill du göra först?"), obOpts([
+      { id: "own", label: "✏️ Skriva in glosor", sub: "Från läxan eller boken" },
+      ...(ok ? [{ id: "ready", label: "📚 Prova färdiga ord", sub: `De 20 vanligaste orden på ${L}` }] : [])
+    ], picked, false, () => { OB.first = picked[0]; setTimeout(() => { if (OB?.short && OB.steps[OB.i] === "first" && !OB.busy) obNext(); }, obAnimOn() ? 260 : 0); }), el("p", "ob-hint", "Du kan göra båda. Det här är bara var du börjar."));
+    return { node: n, noNext: true, commit: async () => {
+      const what = picked[0], opt = n.querySelectorAll(".ob-opt"); if (!what) return;
+      opt.forEach(b => { b.disabled = true; });
+      let list = null;
+      if (what === "ready") try { list = await topLoad(cfg().lang); topAdd(activeId, list.slice(0, 20)); } catch (e) { toast("Orden gick inte att hämta just nu. Skriv in ett eget så länge."); }
+      save(OB_LATER, 1);
+      obFinish(true);
+      const words = list ? new Set(list.slice(0, 10).map(w => w.w)) : null;
+      setTimeout(() => {
+        if (words) runMC({ ...myCardsDeck(cards.filter(c => words.has((c.es || "").trim()))), name: "Dina första ord", all: true, back: showHome });
+        else { showMyCards(); setTimeout(() => view.querySelector("#inSv")?.focus(), 80); }
+      }, 60);
+    } };
+  },
+  // Efter första övningen: resten av frågorna, om man vill
+  more() {
+    const n = el("div"), hero = el("div", "ob-hero");
+    hero.append(typeof mascotEl === "function" ? mascotEl("celebrate", "ob-owl big") : el("div"), el("div", "ob-hero-ring"));
+    n.append(hero, obH("Bra jobbat med första övningen!"), el("p", "ob-lead", "Vill du svara på några frågor om hur du pluggar? Då märker jag ut övningarna som passar dig. Det tar en minut."));
+    const no = el("button", "ob-klar", "Nej tack, inte nu"); no.type = "button"; no.onclick = () => obFinish(false);
+    n.append(no);
+    return { node: n, label: () => "Ja, kör" };
+  },
   name() {
     const n = el("div");
     const inp = el("input", "ob-input");
@@ -357,7 +394,7 @@ const OB_STEP = {
     const curLang = obIsLangCfg(cfg()) ? cfg().lang : (configs.find(obIsLangCfg)?.lang || "es");
     const picked = [OB.ans.lang || curLang];
     const list = Object.entries(LANGS).map(([k, L]) => ({ id: k, label: `${OB_FLAGS[k] || "🌍"} ${L.name}`, sub: L.native }));
-    n.append(obSay("Vilket språk pluggar du? Du kan lägga till fler senare.", "think"), obH("Vilket språk läser du?"), obOpts(list, picked, false, () => { OB.ans.lang = picked[0]; }));
+    n.append(obSay(OB.short ? `Hej! Jag är ${mName()} och hjälper dig att plugga. Tre snabba frågor, sedan kör vi.` : "Vilket språk pluggar du? Du kan lägga till fler senare.", OB.short ? "wave" : "think"), obH("Vilket språk läser du?"), obOpts(list, picked, false, () => { OB.ans.lang = picked[0]; }));
     n.lastChild.classList.add("flags");
     return {
       node: n, ready: () => !!picked[0], commit: () => {
@@ -535,7 +572,7 @@ const OB_STEP = {
     klar.type = "button"; klar.onclick = () => obFinish(true);
     btns.append(tour, go, klar);
     return { node: n, noNext: true, enter: () => {
-      OB.card.querySelector(".ob-foot").append(btns); if (OB.fresh && !load("app.obBonus", 0)) { save("app.obBonus", 1); addXP(50); setTimeout(() => toast("🎁 +50 XP i startbonus"), 900); } } };
+      OB.card.querySelector(".ob-foot").append(btns); if ((OB.fresh || OB.later) && !load("app.obBonus", 0)) { save("app.obBonus", 1); addXP(50); setTimeout(() => toast("🎁 +50 XP i startbonus"), 900); } } };
   }
 };
 function obQuestion(q) {
@@ -576,7 +613,8 @@ function obConfetti() {
 function obFinish(done) {
   if (!OB) return;
   save(OB_KEY, Date.now());
-  if (OB.steps[OB.i] !== "result" && OB.steps.includes("past") && OB.i > OB.steps.indexOf("past")) {
+  if (OB.later || (OB.short && !done)) save(OB_LATER, 2);
+  if (!OB.short && OB.steps[OB.i] !== "result" && OB.steps.includes("past") && OB.i > OB.steps.indexOf("past")) {
     // Hoppade över mitt i frågorna: räkna fram en plan av det som redan är besvarat
     save(OB_ANS, { ...OB.ans }); save(OB_RECS, { ...obScore(OB.ans, obAvail(), null), cfg: activeId, at: Date.now() });
   }
@@ -586,7 +624,7 @@ function obFinish(done) {
   bg.classList.remove("show"); bg.classList.add("hide");
   document.body.classList.remove("ob-open");
   setTimeout(() => bg.remove(), obAnimOn() ? 420 : 0);
-  if (!done) toast("Du kan göra guiden igen under ⚙ Inställningar");
+  if (!done) toast("Du hittar frågorna under ⚙ Inställningar → Övning");
   if (currentView === "home" && typeof showHome === "function") showHome();
 }
 
@@ -738,24 +776,24 @@ function obSettings() {
   if (!t || t._ob) return;
   t._ob = true;
   t.onclick = () => obStart({ quiz: true });
-  document.querySelector("#obGuide").onclick = () => obStart();
+  document.querySelector("#obGuide").onclick = () => obStart({ full: true });
 }
 // Visa guiden en gång: när startsidan syns och inga andra rutor är öppna
 let obTimer = 0;
 function obMaybeStart() {
-  const guide = !load(OB_KEY, 0);
-  if (obTimer || OB || (!guide && load("app.theme", null))) return;
+  const guide = !load(OB_KEY, 0), later = () => load(OB_LATER, 0) === 1 && getXP() > 0;
+  if (obTimer || OB || (!guide && !later() && load("app.theme", null))) return;
   let tries = 0;
   obTimer = setInterval(() => {
     tries++;
     const stop = () => { clearInterval(obTimer); obTimer = 0; };
     const done = load(OB_KEY, 0);   // kan komma med synken
-    if (OB || (done && load("app.theme", null)) || tries > 120) return stop();
+    if (OB || (done && !later() && load("app.theme", null)) || tries > 120) return stop();
     if (tries < 3) return;   // låt synken hinna hämta kontot först
     if (document.body.classList.contains("login-mode") || currentView !== "home") return;
     if (document.querySelector(".mpop-bg, .cdlg-bg, .chest-bg, .lg-res-bg, .cos-bg, .srs-bg, .mwait-bg, .cs-sheet-bg, .chat-panel.open, .notes-panel.open")) return;
     stop();
-    if (done) obLookAsk(); else obStart();
+    if (!done) obStart(); else if (later()) obStart({ later: true }); else obLookAsk();
   }, 700);
 }
 obMaybeStart();

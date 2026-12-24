@@ -139,7 +139,7 @@ function lbPage(name) {
   if (name === "skin") lbSkinNote();
   if (name === "practice") {
     view.querySelectorAll(".sm-ic-wrap").forEach(lbSmart);
-    lbBig([[".pm-exam .pv-home-ic", "exam"], [".tst-pmhard .pv-home-ic", "redcard"]]);
+    lbBig([[".pm-exam .pv-home-ic", "exam"], [".tst-pmhard .pv-home-ic", "redcard"], [".pm-forhor .pv-home-ic", "quiz"]]);
   }
 }
 // Temasidan: knapptemana (Midnatt, Pastell …) syns inte i Labb. Det står där, så att man inte undrar varför inget händer.

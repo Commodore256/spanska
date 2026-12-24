@@ -365,12 +365,13 @@ function drDecorate() {
 // "Nej" går att trycka på först efter 1 s. Frågan kommer högst en gång per dag och konfig.
 function dcHardest(n = 5) {
   const score = c => c.box * 2 - 3 * (c.wrong || 0) / Math.max(1, c.seen || 0) - (c.wrong || 0) * 0.05;
-  return cards.filter(c => c.sv && c.es && (c.seen || 0) > 0 && !isKnown(c)).sort((a, b) => score(a) - score(b)).slice(0, n);
+  return cards.filter(c => c.sv && c.es && isHardWord(c)).sort((a, b) => score(a) - score(b)).slice(0, n);
 }
 // Anropas när en övning är klar
 function dcMarkDone() { if (load(lsKey("dcAsked"), "") !== todayKey()) save(lsKey("dcPend"), todayKey()); }
 // Anropas när startsidan ritas
 function dcMaybeOffer() {
+  if (load("app.obLater", 0) === 1) return;   // de sista frågorna i välkomstguiden kommer först
   const t = todayKey();
   if (load(lsKey("dcPend"), "") !== t || load(lsKey("dcAsked"), "") === t) return;
   setTimeout(() => {

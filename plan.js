@@ -111,11 +111,11 @@ function examCards(ex) {
 // Hur långt du har kommit, och hur mycket du behöver öva per dag för att hinna
 function examProgress(ex) {
   const list = examCards(ex), n = list.length;
-  const known = list.filter(c => (c.box || 0) >= KNOWN_BOX).length;
+  const known = list.filter(isKnown).length;
   const steps = list.reduce((t, c) => t + Math.max(0, KNOWN_BOX - (c.box || 0)), 0);
   const left = Math.max(1, daysUntil(ex.date));
   const perDay = steps ? Math.max(5, Math.ceil(steps / left)) : 0;
-  return { n, known, pct: n ? Math.round(100 * known / n) : 0, perDay, done: n > 0 && known === n };
+  return { n, known, pct: n ? Math.round(100 * known / n) : 0, perDay, done: n > 0 && !steps };
 }
 function upcomingExams() { return examsLoad().filter(e => daysUntil(e.date) >= 0).sort((a, b) => a.date.localeCompare(b.date)); }
 function examCfg(ex) { return configs.find(c => c.id === ex.cfg) || cfg(); }
@@ -159,7 +159,7 @@ function examCard(ex, big = false) {
   if (decks.length) info.append(el("small", "ex-decks", "🗂️ " + decks.join(", ")));
   const bar = el("div", "ex-bar"), fill = el("i"); fill.style.width = p.pct + "%"; bar.append(fill);
   info.append(bar, el("small", "ex-goal", !p.n ? (past ? "Inga kort i provet" : "Inga kort i provet än – lägg till kortlekar")
-    : past ? `${p.pct} % av korten kunde du – repetera gärna` : p.done ? `✓ Du kan alla ${p.n} kort – repetera gärna ändå!` : `${p.pct} % klart · Idag: öva ca ${p.perDay} kort`));
+    : past ? `${p.pct} % av korten kunde du – repetera gärna` : p.done ? `✓ Du kan alla ${p.n} kort – repetera gärna ändå!` : `Du kan ${p.pct} % · Idag: öva ca ${p.perDay} kort`));
   const go = el("button", "ex-go"); go.type = "button";
   go.innerHTML = `<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>`;
   go.title = "Plugga nu"; go.onclick = e => { e.stopPropagation(); practiceExam(ex); };

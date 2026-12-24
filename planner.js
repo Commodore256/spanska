@@ -128,7 +128,7 @@ function prpPanel(ex, onChange = () => {}) {
   const ht = el("div", "prp-ht");
   const doneToday = plan.days[0].tasks.filter(t => t.done).length, allToday = plan.days[0].tasks.length;
   ht.append(el("b", "", "Provplanerare"),
-    el("small", "", plan.n === 0 ? "Provet är idag!" : `${plan.n} ${plan.n === 1 ? "dag" : "dagar"} kvar · ${plan.S} plugg-${plan.S === 1 ? "dag" : "dagar"}` + (plan.cards ? ` · ${plan.prog.pct} % klart` : "")));
+    el("small", "", plan.n === 0 ? "Provet är idag!" : `${plan.n} ${plan.n === 1 ? "dag" : "dagar"} kvar · ${plan.S} plugg-${plan.S === 1 ? "dag" : "dagar"}` + (plan.cards ? ` · du kan ${plan.prog.pct} %` : "")));
   const set = el("button", "prp-set"); set.type = "button";
   set.title = "Anpassa planen"; set.setAttribute("aria-label", "Anpassa planen"); set.setAttribute("aria-expanded", String(prpEdit.has(ex.id)));
   set.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="10" cy="17" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>`;

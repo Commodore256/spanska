@@ -10385,3 +10385,24 @@ button.vn-row { cursor: pointer; } button.vn-row:hover { background: rgba(127,12
 /* En ruta med ugglan över en sida med en egen uggla (t.ex. resultatet): bara en i taget syns */
 body:has(> .mpop-bg):not(:has(#view .home)) #view .mascot { visibility: hidden; }
 @media (max-width: 430px) { .topbar { gap: 2px; padding-left: 6px; padding-right: 6px; } .topbar .icon-btn { flex: none; } #btnNavBack:not(.hidden) ~ #btnHome, #btnNavBack:not(.hidden) ~ .icon-btn, #btnNavBack { width: 38px; } #btnNavBack:not(.hidden) ~ h1 .version { display: none; } #btnNavBack:not(.hidden) ~ h1 { font-size: 1.08rem; } }
+
+/* =====================================================================
+   Förhör mig (forhor.js) och "När är provet?" i Smart pluggande
+   ===================================================================== */
+.pv-home.pm-forhor { margin: 0 0 14px; background: linear-gradient(120deg, #087f5b 0%, #0ca678 55%, #20c997 100%); background-size: 170% 170%; box-shadow: 0 6px 0 #065f44, 0 12px 24px rgba(12,166,120,.3); }
+.pv-home.pm-forhor:active { box-shadow: 0 1px 0 #065f44; } .pv-home.pm-forhor.off { opacity: .55; cursor: not-allowed; }
+.fh-ic { width: 46px; height: 46px; display: block; } .sm-hero-icon .fh-ic { width: 60px; height: 60px; }
+.kd-btn.forhor { background: linear-gradient(120deg, #087f5b, #12b886); box-shadow: 0 6px 0 #065f44, 0 12px 20px rgba(12,166,120,.28); } .kd-btn.forhor:disabled { opacity: .55; cursor: not-allowed; }
+.fh-start { max-width: 640px; margin: 0 auto; } .fh-hero { --k1: #0ca678; --k2: #12b886; --k3: #065f44; }
+.fh-start .sm-lens, .sm-when.sm-lens { margin: 0 0 14px; } .fh-start .sm-len, .sm-when .sm-len { min-height: 54px; justify-content: center; text-align: center; } .sm-when-h { margin: 16px 2px 8px; font-size: 1rem; }
+.fh-note { text-align: center; margin: 14px 8px 0; }
+.forhor .feedback .hard-facit { text-align: center; } .forhor .hard-form textarea { text-align: center; } .forhor .hard-form textarea.long { text-align: left; }
+.fh-done { max-width: 560px; margin: 0 auto; } .fh-fig .done-fig { width: 130px; height: 130px; margin: 0 auto; display: block; } .fh-done h2 { font-size: 2rem; margin: 6px 0 12px; }
+.fh-bar { height: 14px; border-radius: 99px; background: #ffc9c9; overflow: hidden; margin: 0 auto 14px; max-width: 420px; } html[data-theme="dark"] .fh-bar { background: #5c2b2b; }
+.fh-bar i { display: block; height: 100%; width: 0; border-radius: 99px; background: #2f9e44; transition: width .9s cubic-bezier(.2,.8,.3,1); } [data-anim="off"] .fh-bar i { transition: none; }
+.fh-go { width: 100%; max-width: 420px; min-height: 60px; font-size: 1.15rem; margin: 6px auto 12px; display: block; } .fh-go.hidden { display: none; }
+.fh-miss { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; text-align: left; }
+.fh-miss li { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 14px; padding: 12px 14px; border-radius: 16px; background: var(--card); border: 2px solid var(--border); overflow-wrap: anywhere; } .fh-miss small { grid-column: 1 / -1; color: var(--muted); font-weight: 600; }
+.fh-done #fhMissHead { text-align: left; } .fh-done #fhMissHead.hidden { display: none; }
+.lg-fake { text-align: center; color: var(--muted); font-size: .86rem; margin: 10px 8px 12px; }
+.ob-step > .ob-klar { display: block; margin: 10px auto 0; }

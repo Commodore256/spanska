@@ -516,6 +516,7 @@
       </div>
       <div class="kd-actions">
         <button id="kdPractice" class="kd-btn play"><span class="kd-btn-icon" data-ic="play"></span><span><b>Öva kortleken</b><small></small></span></button>
+        <button id="kdForhor" class="kd-btn forhor"><span class="kd-btn-icon" data-ic="help"></span><span><b>Förhör mig</b><small></small></span></button>
         <button id="kdExam" class="kd-btn exam"><span class="kd-btn-icon" data-ic="exam"></span><span><b>Provläge</b><small>Ett prov på lekens kort</small></span></button>
         <button id="kdImport" class="kd-btn import"><span class="kd-btn-icon" data-ic="download"></span><span><b>Importera kort</b><small>Text, bild/PDF, skriv in – eller från Mina kort</small></span></button>
         <button id="kdNewSub" class="kd-btn sub"><span class="kd-btn-icon" data-ic="plus"></span><span><b>Ny underkortlek</b><small>Med egen typ, färg och ikon</small></span></button>
@@ -1240,6 +1241,9 @@
         <div class="sm-hero-text"><small class="sm-kicker">SMART PLUGGANDE</small><h2 id="smTitle"></h2><p id="smSub"></p></div>
       </div>
       <div id="smExam" class="sm-exam hidden"></div>
+      <h3 class="sm-h sm-when-h">När är provet?</h3>
+      <div id="smWhen" class="sm-lens sm-when" role="group" aria-label="När är provet?"></div>
+      <h3 id="smLensH" class="sm-h sm-when-h">Hur mycket vill du plugga?</h3>
       <div id="smLens" class="sm-lens" role="group" aria-label="Hur mycket vill du plugga?"></div>
       <button id="smStart" class="sm-start" type="button"><span class="sm-start-ic">▶</span><span class="sm-start-tx"><b>Starta</b><small id="smStartSub"></small></span></button>
       <div id="smPlan" class="sm-plan hidden"></div>
@@ -1258,6 +1262,63 @@
           <li><b>Prov i kalendern?</b> Då läggs repetitionerna så att allt sitter på provdagen (bästa mellanrummet är ungefär 15 % av tiden fram till provet, Cepeda m.fl. 2008).</li>
         </ul>
       </details>
+    </section>
+  </template>
+
+  <!-- Förhör mig (forhor.js) -->
+  <template id="tpl-forhor-start">
+    <section class="sm fh-start">
+      <div id="fhHero" class="sm-hero fh-hero">
+        <span class="kl-blob b1"></span><span class="kl-blob b2"></span><span class="kl-blob b3"></span>
+        <span id="fhIcon" class="sm-hero-icon"></span>
+        <div class="sm-hero-text"><small class="sm-kicker">FÖRHÖR MIG</small><h2 id="fhTitle"></h2><p id="fhSub"></p></div>
+      </div>
+      <h3 class="sm-h sm-when-h">Vad ska du skriva?</h3>
+      <div id="fhDir" class="sm-lens" role="group" aria-label="Vad ska du skriva?"></div>
+      <div id="fhCountBox">
+        <h3 class="sm-h sm-when-h">Hur många ord?</h3>
+        <div id="fhCount" class="sm-lens" role="group" aria-label="Hur många ord?"></div>
+      </div>
+      <button id="fhGo" class="sm-start" type="button"><span class="sm-start-ic">▶</span><span class="sm-start-tx"><b>Starta förhöret</b><small id="fhGoSub"></small></span></button>
+      <p class="muted small fh-note">Du skriver svaret själv och varje ord kommer en gång. Efteråt övar du bara på det du missade.</p>
+    </section>
+  </template>
+  <template id="tpl-forhor">
+    <section class="write hard forhor">
+      <div class="practice-head"><p id="progress" class="muted"></p><span id="combo" class="combo hidden"></span></div>
+      <div class="pbar"><i id="pbarFill"></i></div>
+      <div class="card static hard-card">
+        <small id="promptLang" class="lang-tag"></small>
+        <button id="btnSpeakQ" class="sc-speak" title="Lyssna">🔊</button>
+        <div id="prompt" class="card-text"></div>
+      </div>
+      <form id="writeForm" class="write-form hard-form" autocomplete="off">
+        <textarea id="fhInput" rows="1" enterkeyhint="done" autocapitalize="off" spellcheck="false" aria-label="Ditt svar"></textarea>
+        <div class="accents" data-target="fhInput"></div>
+        <button class="btn good" type="submit">Rätta</button>
+      </form>
+      <div id="feedback" class="feedback hidden"></div>
+      <div id="judgeRow" class="row hidden">
+        <button id="btnJudgeNo" class="btn bad" type="button">✗ Jag hade fel</button>
+        <button id="btnJudgeYes" class="btn good" type="button">✓ Jag hade rätt</button>
+      </div>
+      <div class="row"><button id="btnNext" class="btn secondary hidden">Nästa →</button></div>
+      <button id="fhMine" class="sm-restart hidden" type="button">Mitt svar var också rätt</button>
+    </section>
+  </template>
+  <template id="tpl-forhor-done">
+    <section class="done fh-done">
+      <div id="fhFig" class="fh-fig"></div>
+      <h2 id="fhScore"></h2>
+      <div class="fh-bar"><i id="fhBar"></i></div>
+      <p id="fhText"></p>
+      <button id="fhPractice" class="btn good fh-go" type="button"></button>
+      <div class="row">
+        <button id="fhAgain" class="btn secondary" type="button">Nytt förhör</button>
+        <button id="fhBack" class="btn secondary" type="button">Klar</button>
+      </div>
+      <h3 id="fhMissHead" class="sm-h">Det här missade du</h3>
+      <ul id="fhMiss" class="fh-miss"></ul>
     </section>
   </template>
 
@@ -1553,6 +1614,7 @@
   <script src="aitest.js"></script>
   <script src="aicost.js"></script>
   <script src="fargtest.js"></script>
+  <script src="forhor.js"></script>
   <script src="venner.js"></script>
   <script src="gratis.js"></script>
   <script src="labb-ikoner.js"></script>

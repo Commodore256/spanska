@@ -412,14 +412,14 @@ function tstProgressPanel(wrap, home) {
 // =====================================================================
 //  6: 🔴 Svåra ord – ett ställe för allt
 // =====================================================================
-// Samma regel överallt: ord du har övat men inte kan än, svårast först
+// Samma regel överallt: ord du har haft fel på och som inte sitter än, svårast först
 function tstHardCards() {
   if (typeof klHardList !== "function") return [];
   const byId = new Map(cards.map(c => [c.id, c]));
   return klHardList(klHardFromCards()).map(x => byId.get(x.src)).filter(Boolean);
 }
 function tstHardText(n = tstHardCards().length) {
-  return n ? `${n} ${n === 1 ? "ord" : "ord"} du har övat men inte kan än` : "Inga svåra ord just nu";
+  return n ? `${n} ${n === 1 ? "ord" : "ord"} du har haft fel på och behöver öva mer` : "Inga svåra ord just nu";
 }
 function tstHardDeck(list, name, back, extra = {}) {
   const ids = new Set(list.map(c => c.id));
@@ -440,7 +440,7 @@ function showTstHard(back) {
   const hero = el("div", "tsh-hero");
   const ic = el("span", "tsh-hero-ic"); ic.innerHTML = TST_HARD_SVG;
   const ht = el("div", "tsh-hero-tx");
-  ht.append(el("h2", "", "Svåra ord"), el("p", "", n ? `${n} ${n === 1 ? "ord" : "ord"} som du har övat men inte kan än – de svåraste först. Allt om dem finns här.` : "Inga svåra ord just nu! Ord hamnar här när du har övat på dem men inte kan dem än."));
+  ht.append(el("h2", "", "Svåra ord"), el("p", "", n ? `${n} ${n === 1 ? "ord" : "ord"} som du har haft fel på och behöver öva mer – de svåraste först. Allt om dem finns här.` : "Inga svåra ord just nu! Ord hamnar här när du har övat på dem men inte kan dem än."));
   hero.append(ic, ht);
   sec.append(hero);
   if (n) {
@@ -494,7 +494,7 @@ function showTstHard(back) {
   if (typeof klDecks === "function") {
     const rows = [];
     for (const d of klDecks().filter(x => !x.parent && !String(x.name).endsWith(typeof KL_HARD_SUFFIX !== "undefined" ? KL_HARD_SUFFIX : " – svåraste orden"))) {
-      const ids = new Set(klDeckCards(d.id).filter(c => c.sv && c.es && (c.seen || 0) > 0 && (c.box || 0) < KNOWN_BOX).map(c => c.id));
+      const ids = new Set(klDeckCards(d.id).filter(c => c.sv && c.es && isHardWord(c)).map(c => c.id));
       if (ids.size) rows.push({ d, ids });
     }
     if (rows.length) {
@@ -940,12 +940,12 @@ function tstAllPage() {
   box.append(inp);
   const hits = el("div", "tst-hits"), body = el("div", "tst-allbody");
   // Mina ord: den stora leken överst
-  const usable = cards.filter(tstReady), done = usable.filter(c => (c.box || 0) >= MAX_BOX).length, known = usable.filter(c => (c.box || 0) >= KNOWN_BOX).length;
+  const usable = cards.filter(tstReady), done = usable.filter(c => (c.box || 0) >= MAX_BOX).length, known = usable.filter(isKnown).length;
   const mine = klPaint(el("div", "tst-mine"), cfgColor(cfg()));
   const open = el("button", "tst-mine-open"); open.type = "button";
   const tx = el("span", "tst-mine-tx");
   tx.append(el("small", "tst-mine-lab", "ALLT DU LAGT IN"), el("b", "", "Mina ord"), el("small", "", cards.length ? `${cards.length} kort · ${known} kan du` : "Inga kort än – tryck för att skriva in det första"));
-  open.append(el("span", "tst-mine-stack"), tx, klRing(usable.length ? Math.round(100 * done / usable.length) : 0, "big"));
+  open.append(el("span", "tst-mine-stack"), tx, klRing(usable.length ? Math.round(100 * known / usable.length) : 0, "big"));
   open.setAttribute("aria-label", `Öppna Mina ord, ${cards.length} kort`);
   open.onclick = () => { tstSfx("tap"); showMyCards(); };
   const acts = el("div", "tst-mine-acts");

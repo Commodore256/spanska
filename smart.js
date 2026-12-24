@@ -23,6 +23,7 @@ const SM_W = [0.40255, 1.18385, 3.173, 15.69105, 7.1949, 0.5345, 1.4604, 0.0046,
 const SM_F = 19 / 81, SM_C = -0.5, SM_DAY = 86400000;
 const SM_TARGET = 0.9;           // repetera när chansen att minnas har sjunkit till 90 %
 const SM_LONG = 21;              // så många dagars stabilitet = "sitter långsiktigt"
+const SM_SOON = 30;              // provet är i morgon: så många ord i förhöret
 const SM_MAX_ACTIVE_NEW = 3;     // så många nya kort lär du in samtidigt (arbetsminnet rymmer bara några få)
 const SM_LENS = [
   { id: "short", icon: "⚡", name: "Snabbt", steps: 14, newMax: 4 },
@@ -79,6 +80,34 @@ function smIsDue(m, now, exam) {
 function smMemAll() { const m = load(lsKey("smart"), {}); return m && typeof m === "object" && !Array.isArray(m) ? m : {}; }
 // Sparar ett kort i taget, så att ändringar från andra enheter inte skrivs över
 function smMemSet(key, m) { const all = smMemAll(); all[key] = m; save(lsKey("smart"), all); }
+
+// De andra övningarna (Flerval, Flashcards, Äventyr, Förhör mig …) räknas också: rätt svar stärker minnet, fel svar sänker det.
+// Ett nytt ord som blev fel får vara nytt, så att Smart pluggande lär ut det från början.
+function smNoteOther(item, ok, mode) {
+  try {
+    const key = hardKeyOf(item), all = smMemAll(), m = all[key] || null;
+    if (!key || (!m && !ok)) return;
+    all[key] = smReview(m, !ok ? 1 : ["mc", "memory", "adv"].includes(mode) ? 2 : 3, Date.now());
+    save(lsKey("smart"), all);
+  } catch (e) { console.warn("Smart pluggande:", e); }
+}
+// Minnet för korten i kartan. Ord du kan sedan tidigare, men som Smart pluggande inte har sett, får ett minne räknat från nivån.
+function smMemFor(list) {
+  const mem = smMemAll(), now = Date.now();
+  for (const n of list) {
+    const b = Number(n.item.box?.()) || 0;
+    if (mem[n.key]?.n || b < KNOW_BOX) continue;
+    const seen = Number(n.item.last?.()) || now - SM_DAY;
+    let m = smReview(null, 3, seen);
+    m.s = Math.min(60, m.s * Math.pow(1.9, b - 1)); m = smFinish(m);
+    mem[n.key] = m;
+  }
+  return mem;
+}
+// Svarade du fel på kortet senast?
+function smMissed(item) { return !!item && errStat(item).n > 0 && !knowsBox(item.box?.()); }
+// Kan du kortet? Samma regel som i kortleken och Provkollen: rätt svar senast
+function smKan(ctx, n, now) { return knowsBox(n.item.box?.()) || (!errStat(n.item).n && ["ok", "long"].includes(smStatus(ctx, n, now))); }
 
 // "imorgon", "om 4 dagar" …
 function smWhen(ts, now = Date.now()) {
@@ -260,7 +289,30 @@ async function smAiGraph(job) {
 // =====================================================================
 //  Planen: vad ska övas, och i vilken ordning?
 // =====================================================================
+// "När är provet?": svaret gäller leken och glöms när dagen har gått (I morgon) eller efter provet (Den här veckan)
+const SM_WHEN = [["morgon", "I morgon", "kort och effektivt"], ["vecka", "Den här veckan", "allt ska sitta"], ["nej", "Inget prov", "i lugn takt"]];
+function smWhenKey(deck) { return String(deck.id || "mina").split("|")[0]; }
+function smWhenSet(deck, v) {
+  const all = load(lsKey("smWhen"), {}) || {}, now = Date.now();
+  for (const k of Object.keys(all)) if (!all[k] || all[k].till < now) delete all[k];
+  const end = d => { const x = new Date(); x.setDate(x.getDate() + d); x.setHours(8, 0, 0, 0); return x.getTime(); };
+  all[smWhenKey(deck)] = { v, till: v === "vecka" ? end(5) : end(1) };
+  save(lsKey("smWhen"), all);
+}
+// Det du har svarat, annars det som står i kalendern
+function smWhenGet(deck) {
+  const s = (load(lsKey("smWhen"), {}) || {})[smWhenKey(deck)], cal = smExamCal(deck);
+  if (s && s.till > Date.now()) return { v: s.v, till: s.till, cal, own: true };
+  return { v: !cal || cal.days > 7 ? "nej" : cal.days <= 1 ? "morgon" : "vecka", cal, own: false };
+}
 function smExamFor(deck) {
+  const w = smWhenGet(deck);
+  if (!w.own) return w.cal;
+  if (w.v === "nej") return null;
+  if (w.cal && (w.v === "morgon" ? w.cal.days <= 1 : w.cal.days > 1 && w.cal.days <= 7)) return w.cal;
+  return { ex: {}, own: true, time: w.till, days: Math.max(0, Math.round((new Date(w.till).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / SM_DAY)) };
+}
+function smExamCal(deck) {
   if (typeof upcomingExams !== "function") return null;
   const list = upcomingExams().filter(e => e.cfg === activeId);
   let ex = null;
@@ -283,7 +335,9 @@ function smBuild(deck) {
   };
   deck.items.forEach(it => add(it, true));
   // Förkunskaper kan finnas i Mina kort även när du övar en kortlek eller en kategori
-  if (typeof myCardsDeck === "function") myCardsDeck(cards.filter(c => c.sv && c.es)).items.forEach(it => add(it, false));
+  // Samma ord en gång till (en kopia i Mina kort) är ingen förkunskap
+  const same = it => (it.sv + "|" + it.es).trim().toLowerCase(), have = new Set(all.map(same));
+  if (typeof myCardsDeck === "function") myCardsDeck(cards.filter(c => c.sv && c.es)).items.forEach(it => { if (!have.has(same(it))) add(it, false); });
   const cache = smGraphCache();
   const edges = smGraph(all, lang, (cache?.links || []).filter(([b, a]) => nodes.has(b) && nodes.has(a)));
   // Kort utanför leken är bara med om något kort i leken bygger på dem
@@ -292,7 +346,7 @@ function smBuild(deck) {
   for (const n of all) if (!keep.has(n.key)) nodes.delete(n.key);
   const list = all.filter(n => nodes.has(n.key));
   const links = smLinks(edges, list.map(n => n.key));
-  return { deck, lang, nodes, list, ...links, mem: smMemAll(), exam: smExamFor(deck), aiLinks: cache?.links?.length || 0, aiDone: !!cache };
+  return { deck, lang, nodes, list, ...links, mem: smMemFor(list), exam: smExamFor(deck), aiLinks: cache?.links?.length || 0, aiDone: !!cache };
 }
 // Hur många steg blir det ungefär? Ett nytt kort tar minst tre (se, känna igen, skriva själv) och en del kommer tillbaka.
 function smEst(plan, len) {
@@ -313,12 +367,12 @@ function smTime(steps) { const s = smPace(); return s ? `${Math.max(1, Math.roun
 function smStatus(ctx, n, now = Date.now()) {
   const m = ctx.mem[n.key];
   if (!m || !m.n) return (ctx.pre.get(n.key) || []).some(p => !smKnown(ctx.mem[p], now)) ? "locked" : "fresh";
-  if (smIsDue(m, now, ctx.exam)) return "due";
+  if (smMissed(n.item) || smIsDue(m, now, ctx.exam)) return "due";
   return m.s >= SM_LONG ? "long" : "ok";
 }
 function smCounts(ctx) {
-  const c = { long: 0, ok: 0, due: 0, fresh: 0, locked: 0 }, now = Date.now();
-  for (const n of ctx.list) if (n.inDeck) c[smStatus(ctx, n, now)]++;
+  const c = { long: 0, ok: 0, due: 0, fresh: 0, locked: 0, kan: 0 }, now = Date.now();
+  for (const n of ctx.list) if (n.inDeck) { c[smStatus(ctx, n, now)]++; if (smKan(ctx, n, now)) c.kan++; }
   return c;
 }
 function smPlan(ctx, len) {
@@ -328,7 +382,7 @@ function smPlan(ctx, len) {
   for (const n of ctx.list) {
     const m = mem[n.key];
     if (!m || !m.n) fresh.push(n);
-    else if (smIsDue(m, now, exam)) due.push(n);
+    else if (smMissed(n.item) || smIsDue(m, now, exam)) due.push(n);
     else known.push(n);
   }
   // Repetition: de avancerade korten först – sitter de så räknas grunderna som repeterade på köpet
@@ -391,14 +445,14 @@ function smChip(ctx, key, cls = "") {
 }
 // Stapeln som visar hur bra du kan korten
 function smMasteryEl(ctx, before = null) {
-  const c = smCounts(ctx), total = Object.values(c).reduce((a, b) => a + b, 0) || 1;
+  const c = smCounts(ctx), n = c.long + c.ok + c.due + c.fresh + c.locked, total = n || 1;
   const wrap = el("div", "sm-mast");
-  const pct = Math.round(100 * (c.long + c.ok) / total);
+  const pct = Math.round(100 * c.kan / total);
   const head = el("div", "sm-mast-head");
   const big = el("b", "sm-mast-pct", pct + " %");
-  head.append(big, el("span", "", "av korten kan du just nu"));
+  head.append(big, el("span", "", `Du kan ${c.kan} av ${n} kort`));
   if (before) {
-    const was = Math.round(100 * (before.long + before.ok) / total);
+    const was = Math.round(100 * (before.kan ?? before.long + before.ok) / total);
     if (pct > was) head.append(el("span", "sm-mast-up", `▲ ${pct - was} %`));
   }
   const bar = el("div", "sm-mast-bar");
@@ -547,13 +601,22 @@ function showSmart(deck) {
     $("#smSub").textContent = `${deckN} kort` + (ctx.edgeCount ? ` · ${ctx.edgeCount} samband` : "");
     // Prov i kalendern
     const ex = $("#smExam");
-    ex.classList.toggle("hidden", !ctx.exam);
-    if (ctx.exam) {
+    ex.classList.toggle("hidden", !ctx.exam || !!ctx.exam.own);
+    if (ctx.exam && !ctx.exam.own) {
       ex.innerHTML = "";
       const d = ctx.exam.days;
       ex.append(el("span", "sm-exam-ic", d === 0 ? "🍀" : "📅"),
         el("span", "", `${ctx.exam.ex.title || "Prov"} ${d === 0 ? "idag" : d === 1 ? "imorgon" : `om ${d} dagar`} – planen ser till att allt sitter på provdagen.`));
     }
+    // När är provet? Finns det i kalendern är rätt svar redan valt
+    const when = smWhenGet(deck).v, soon = when === "morgon" && deckN >= 2 && typeof runForhor === "function";
+    $("#smWhen").replaceChildren(...SM_WHEN.map(([v, name, sub]) => {
+      const b = el("button", "sm-len" + (v === when ? " on" : "")); b.type = "button"; b.setAttribute("aria-pressed", v === when);
+      b.append(el("b", "", name), el("small", "", sub));
+      b.onclick = () => { if (v === smWhenGet(deck).v) return; smWhenSet(deck, v); showSmart(deck); playClass(view.querySelector("#smWhen .on"), "pop"); };
+      return b;
+    }));
+    $("#smLens").classList.toggle("hidden", soon); $("#smLensH").classList.toggle("hidden", soon);
     // Hur mycket? Antalet kort, och tiden när appen vet hur snabb du är här
     const lens = $("#smLens"), kort = n => n === 1 ? "1 kort" : n + " kort";
     lens.innerHTML = "";
@@ -570,9 +633,15 @@ function showSmart(deck) {
     $("#smStart").disabled = deckN < 2;
     $("#smStartSub").textContent = deckN < 2 ? "Lägg till minst 2 kort först"
       : [plan.dueTake && `${plan.dueTake} att repetera`, nNew && (nNew === 1 ? "1 nytt kort" : `${nNew} nya kort`), est.extra && `${est.extra} att förstärka`, t && `ca ${t} för dig`].filter(Boolean).join(" · ") || "Inga kort att öva just nu";
+    if (soon) {
+      const nF = Math.min(deckN, SM_SOON);
+      $("#smStart").querySelector("b").textContent = "Starta med ett förhör";
+      $("#smStartSub").textContent = deckN > nF ? `${nF} av ${deckN} ord, de du inte kan först` : `${nF} ord · sedan bara de du missar`;
+    }
     // Det som är bra att veta om planen, i hela meningar
     const nB = plan.foundations.length, nL = c.locked, info = $("#smPlan"), lines = [];
-    if (deckN >= 2) {
+    if (soon) lines.push(["📝", "Först ett förhör: varje ord en gång"], ["🎯", "Sedan övar du bara på orden du missade"], ["😴", "Sov ordentligt. Då fastnar det du har övat på"]);
+    else if (deckN >= 2) {
       if (nB) lines.push(["🧱", nB === nNew ? (nNew === 1 ? "Det nya kortet är en grund som andra kort bygger på" : "Alla de nya är grunder som andra kort bygger på") : `${nB} av de nya är ${nB === 1 ? "en grund" : "grunder"} som andra kort bygger på`]);
       if (nL) lines.push(["🔒", `${kort(nL)} låses upp när grunderna sitter`]);
       if (!plan.dueTake && !nNew && !nL) lines.push(["💪", "Allt är inlärt. Du förstärker korten som sitter sämst"]);
@@ -586,9 +655,10 @@ function showSmart(deck) {
     const mb = $("#smMapSub0"); if (mb) mb.textContent = ctx.edgeCount ? `Se hur korten hänger ihop · ${ctx.edgeCount} samband` : "Se hur korten hänger ihop";
   }
   $("#smMapBtn").onclick = () => showSmartMap(deck);
-  $("#smStart").onclick = () => { if (ctx.list.length >= 2) smartPlay(deck, smLen(), ctx); };
+  const tomorrow = () => smWhenGet(deck).v === "morgon" && typeof runForhor === "function";
+  $("#smStart").onclick = () => { if (ctx.list.length < 2) return; if (tomorrow()) runForhor({ ...deck, direct: true, back: () => showSmart(deck) }, { n: SM_SOON }); else smartPlay(deck, smLen(), ctx); };
   draw();
-  const run = smRunGet(deck);
+  const run = tomorrow() ? null : smRunGet(deck);
   if (run && ctx.list.length >= 2) {
     $("#smPlan").classList.add("hidden");
     const L0 = SM_LENS.find(l => l.id === run.len), t0 = smTime(Math.max(1, (run.S.total || L0?.steps || 0) - run.S.step));
@@ -719,7 +789,7 @@ function smartPlay(deck, len, ctx0, opts = {}) {
   };
   goBack = quit; reopen = deck.back;
   const ctx = ctx0 && ctx0.deck === deck ? ctx0 : smBuild(deck);
-  ctx.mem = smMemAll();
+  ctx.mem = smMemFor(ctx.list);
   const mem = ctx.mem, lang = ctx.lang, L = sideLabels();
   const plan = smPlan(ctx, len);
   const sess = practiceSession();
@@ -804,7 +874,7 @@ function smartPlay(deck, len, ctx0, opts = {}) {
     const dueLeft = () => {
       while (S.dueQ.length) {
         const k = S.dueQ[0];
-        if (!ctx.nodes.has(k) || nsOf(k).graded || !smIsDue(mem[k], Date.now(), ctx.exam)) { S.dueQ.shift(); continue; }   // klar eller repeterad på köpet
+        if (!ctx.nodes.has(k) || nsOf(k).graded || !(smMissed(ctx.nodes.get(k).item) || smIsDue(mem[k], Date.now(), ctx.exam))) { S.dueQ.shift(); continue; }   // klar eller repeterad på köpet
         return true;
       }
       return false;
@@ -1128,6 +1198,8 @@ function smartPlay(deck, len, ctx0, opts = {}) {
     setTimeout(() => ta.focus(), 60);
   }
 
+  // Först fel, men nu satt det: då räknas ordet som "kan" i hela appen
+  const lift = node => { if (!knowsBox(node.item.box?.())) node.item.lift?.(); };
   // ---------- Resultatet av ett svar ----------
   function grade(st, node, fmt, G, x) {
     const k = node.key, ns = nsOf(k), now = Date.now(), ok = G >= 2;
@@ -1171,7 +1243,7 @@ function smartPlay(deck, len, ctx0, opts = {}) {
         push({ key: k, kind: "recall", tag: "hard", at: S.step + 4 });
         msg = "Rätt! Det här är ett svårt ord – du får det en gång till innan det räknas som inlärt";
       } else if (ok) {
-        ns.phase = "done"; S.stats.learned.push(k);
+        ns.phase = "done"; S.stats.learned.push(k); lift(node);
         got = credit(node, now);
         msg = `Inlärt! Nästa repetition ${smWhen(mem[k].due)}.`;
       } else {
@@ -1188,6 +1260,7 @@ function smartPlay(deck, len, ctx0, opts = {}) {
       ns.graded = true; ns.phase = ns.phase || "review";
       S.stats.reviewed.add(k);
       if (ok) {
+        lift(node);
         got = credit(node, now);
         if (hard && !ns.hardExtra) {
           // Svårt ord: en extra repetition senare i omgången
@@ -1322,7 +1395,7 @@ function showSmartDone(deck, len, ctx, S) {
     r.append(el("small", "", "🔓 Upplåsta stora kort:"), ...st.unlocked.map(k => smChip(ctx, k)));
     extra.append(r);
   }
-  ctx.mem = smMemAll();
+  ctx.mem = smMemFor(ctx.list);
   $("#smDoneMastery").append(smMasteryEl(ctx, st.before));
   // När är det dags igen?
   const now = Date.now(), dues = ctx.list.filter(n => n.inDeck && ctx.mem[n.key]?.n).map(n => ctx.mem[n.key].due).filter(Boolean).sort((a, b) => a - b);
@@ -1350,7 +1423,8 @@ function smQuickCounts(deck) {
     if (seen.has(k)) continue;
     seen.add(k); n++;
     const m = mem[k];
-    if (!m || !m.n) fresh++; else if (smIsDue(m, now, exam)) due++;
+    if (!m || !m.n) { if (!knowsBox(it.box?.())) fresh++; else if (now - (Number(it.last?.()) || 0) > SM_DAY) due++; }
+    else if (smMissed(it) || smIsDue(m, now, exam)) due++;
   }
   return { due, fresh, n };
 }

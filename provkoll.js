@@ -4,14 +4,14 @@
 //  För en kortlek eller Mina kort. Visar en ring med hur stor del du kan,
 //  orden som är kvar och två knappar: öva bara på dem, eller gör en egen
 //  kortlek av dem (så kan du plugga på just det du inte kan före provet).
-//  Ett ord räknas som "kan" från nivå KNOWN_BOX (samma som i resten av appen).
+//  Ett ord räknas som "kan" när du svarade rätt på det senast (isKnown, samma som i resten av appen).
 // =====================================================================
 function pkData(scope) {
   if (scope.kind === "deck") {
     const d = klDeck(scope.id);
     const list = klDeckCards(scope.id, true).filter(c => c.sv && c.es);
     return { name: d?.name || "Kortleken", list, color: d?.color, kind: d?.kind || "mixed",
-      known: c => (c.box || 0) >= KNOWN_BOX, deck: d };
+      known: isKnown, deck: d };
   }
   const list = cards.filter(c => c.sv && c.es);
   return { name: "Mina kort", list, known: c => isKnown(c), kind: isLanguage() ? "terms" : "terms" };

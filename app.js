@@ -4,7 +4,8 @@
 //  Grundläggande lagring
 // =====================================================================
 const MAX_BOX = 5;       // 0 = nytt/svårt … 5 = sitter riktigt bra
-const KNOWN_BOX = 3;     // från den här nivån räknas ordet som "kan"
+const KNOWN_BOX = 3;     // från den här nivån sitter ordet så bra att planen inte behöver mer av det
+const KNOW_BOX = 1;      // "kan" = du svarade rätt senast (ett fel svar sätter nivån till 0). Samma siffra överallt i appen: knowsBox()
 const SESSION_SIZE = 10;
 const LS_AI = "spanska.ai";   // AI-inställningarna gäller alla konfigar
 
@@ -438,7 +439,10 @@ function saveCards() { save(lsKey("cards"), cards); }
 function cardById(id) { return cards.find(c => c.id === id); }
 
 function isWarn(c) { return c.check?.status === "warn" || !c.sv || !c.es; }
-function isKnown(c) { return c.box >= KNOWN_BOX; }
+function knowsBox(b) { return (Number(b) || 0) >= KNOW_BOX; }
+function isKnown(c) { return knowsBox(c?.box); }
+// Svårt = du svarade fel senast, eller har haft fel förut och det sitter inte riktigt än
+function isHardWord(c) { const b = Number(c?.box) || 0; return (c?.seen || 0) > 0 && (b < KNOW_BOX || ((c.wrong || 0) > 0 && b < KNOWN_BOX)); }
 function isUnchecked(c) { return ["pending", "unchecked"].includes(c.check?.status); }
 
 // =====================================================================
@@ -976,8 +980,8 @@ function showHome() {
     }
     const words = visibleWords(deck);
     const boxes = words.map(([es]) => getBox(deck.id, es));
-    const known = boxes.filter(b => b >= KNOWN_BOX).length;
-    const pct = words.length ? Math.round(100 * boxes.reduce((s, b) => s + b, 0) / (words.length * MAX_BOX)) : 0;
+    const known = boxes.filter(knowsBox).length;
+    const pct = words.length ? Math.round(100 * known / words.length) : 0;
     const btn = el("button", "deck-btn");
     btn.append(el("b", "", deck.name), el("span", "muted", `${words.length} glosor · ${known} kan du`));
     const bar = el("div", "bar"), fill = el("i"); fill.style.width = pct + "%"; bar.append(fill); btn.append(bar);
@@ -1789,6 +1793,7 @@ function myCardsDeck(list) {
       remove: () => deleteCard(c),
       box: () => c.box,
       stat: () => ({ n: c.seen || 0, w: c.wrong || 0 }),
+      last: () => c.lastSeen || 0,
       key: "c:" + c.id,
       due: () => stats.due?.["c:" + c.id] || 0,
       record: (ok, opt = {}) => {
@@ -1797,7 +1802,8 @@ function myCardsDeck(list) {
         saveCards();
         return awardPractice("c:" + c.id, ok, c.box, opt);
       },
-      touch: (ok, opt = {}) => awardPractice("c:" + c.id, ok, c.box, { ...opt, noBox: true })
+      touch: (ok, opt = {}) => awardPractice("c:" + c.id, ok, c.box, { ...opt, noBox: true }),
+      lift: fixed => { if (fixed && c.wrong > 0) { c.wrong--; c.right++; } c.box = Math.max(c.box || 0, KNOW_BOX); saveCards(); }
     }))
   };
 }
@@ -1823,7 +1829,8 @@ function builtinDeck(deck) {
         setBox(deck.id, es, ok ? getBox(deck.id, es) + 1 : 0);
         return awardPractice(`d:${deck.id}:${es}`, ok, getBox(deck.id, es), opt);
       },
-      touch: (ok, opt = {}) => awardPractice(`d:${deck.id}:${es}`, ok, getBox(deck.id, es), { ...opt, noBox: true })
+      touch: (ok, opt = {}) => awardPractice(`d:${deck.id}:${es}`, ok, getBox(deck.id, es), { ...opt, noBox: true }),
+      lift: () => setBox(deck.id, es, Math.max(getBox(deck.id, es), KNOW_BOX))
     }))
   };
 }
@@ -2392,7 +2399,7 @@ function showDeck(deckId) {
   render("tpl-deck", "deck");
   $("#deckName").textContent = deck.name;
   const words = visibleWords(deck);
-  const known = words.filter(([es]) => getBox(deck.id, es) >= KNOWN_BOX).length;
+  const known = words.filter(([es]) => knowsBox(getBox(deck.id, es))).length;
   $("#deckStats").textContent = `${words.length} glosor · ${known} kan du`;
   const nHidden = deck.words.length - words.length;
   if (nHidden) {
@@ -2450,7 +2457,7 @@ function isOftenWrong(item) { const { n, w } = errStat(item); return n >= 2 && w
 
 // Väljer de ord som behöver övas mest och slumpar riktning per kort
 function buildSession(deck, size = SESSION_SIZE, { repeats = true } = {}) {
-  const dir = load(lsKey("dir"), "mix");
+  const dir = deck.dir || load(lsKey("dir"), "mix");
   const focus = focusDeck(deck);
   let pool = deck.items;
   if (deck.all) size = pool.length;   // repetition: alla kort, utan smart repetition
@@ -2607,6 +2614,8 @@ function practiceSession() {
       if (!retry) {
         const opt = { mult: ok ? mult() : 1, mode, combo, xq };
         res = xpOnly && item.touch ? item.touch(ok, opt) : item.record(ok, opt);
+        // Smart pluggande får veta vad du kan från de andra övningarna också
+        if (!xpOnly && mode !== "smart" && typeof smNoteOther === "function") smNoteOther(item, ok, mode);
         showXP(res, fromEl);
       } else if (typeof fxOnAnswer === "function") fxOnAnswer(ok, combo, fromEl);   // ingen XP – men ljud, effekt och kombo ändå
       show();

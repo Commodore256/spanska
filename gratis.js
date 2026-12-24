@@ -42,7 +42,7 @@ function grNews(me = ktMe(), now = Date.now()) {
   return { id: "start", title: "Du har Basic gratis i 7 dagar", text: `Prova Smart import, chatten och Provläget till och med ${grDate(t)}. Sedan blir ditt konto Gratis. Då finns dina kort och övningar kvar, men inte AI:n. Inget kostar pengar av sig självt.` };
 }
 setInterval(async () => {
-  if (document.hidden || currentView !== "home" || document.body.classList.contains("login-mode") || !load("app.obDone", null) || document.querySelector(GR_BUSY)) return;
+  if (document.hidden || currentView !== "home" || document.body.classList.contains("login-mode") || !load("app.obDone", null) || (load("app.obLater", 0) === 1 && getXP() > 0) || document.querySelector(GR_BUSY)) return;
   const n = grNews(), me = ktMe(); if (!n) return;
   const key = `${n.id}:${me.trial}`; if (load("app.trialSeen", "") === key) return;
   save("app.trialSeen", key);

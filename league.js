@@ -303,6 +303,7 @@ function showLeague(back) {
     <div class="lg-list"></div>
     <div class="lg-rw"></div>
     <p class="lg-hist"></p>`;
+  root.querySelector(".lg-list").before(el("p", "lg-fake", "De andra är påhittade medspelare. Dina riktiga vänner finns under Vänner."));
   // Trappan med alla divisioner
   const lad = root.querySelector(".lg-ladder");
   LG_DIVS.forEach((x, i) => {

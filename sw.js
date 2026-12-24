@@ -19,6 +19,7 @@ const FILES = [
   "./konto.js",
   "./feedback.js",
   "./dela.js",
+  "./forhor.js",
   "./venner.js",
   "./gratis.js",
   "./owl.js",

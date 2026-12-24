@@ -92,8 +92,8 @@ function klDeckCards(id, deep = true, all = klCards()) {
 }
 function klStats(id, deep = true) {
   const list = klDeckCards(id, deep), n = list.length;
-  const mastered = list.filter(c => (c.box || 0) >= MAX_BOX).length, known = list.filter(c => (c.box || 0) >= KNOWN_BOX).length;
-  return { n, mastered, known, pct: n ? Math.round(100 * mastered / n) : 0 };
+  const mastered = list.filter(c => (c.box || 0) >= MAX_BOX).length, known = list.filter(isKnown).length;
+  return { n, mastered, known, pct: n ? Math.round(100 * known / n) : 0 };
 }
 function klNewId() { return "kl" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
@@ -127,7 +127,7 @@ function klRing(pct, cls = "") {
   d.innerHTML = `<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" class="kl-ring-bg"/>` +
     `<circle cx="22" cy="22" r="18" class="kl-ring-fg" stroke-dasharray="${(C * pct / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 22 22)"/></svg>`;
   d.append(el("b", "", pct + "%"));
-  d.title = `${pct} % fullt inlärda`;
+  d.title = `Du kan ${pct} %`;
   return d;
 }
 function klKindChip(kind) {
@@ -584,6 +584,7 @@ function klPracticeDeckIds(ids, meta) {
       remove: () => { const i = list.indexOf(c); if (i >= 0) list.splice(i, 1); save2(); },
       box: () => c.box || 0,
       stat: () => ({ n: c.seen || 0, w: c.wrong || 0 }),
+      last: () => c.lastSeen || 0,
       key: "k:" + c.id,
       due: () => stats.due?.["k:" + c.id] || 0,
       record: (ok, opt = {}) => {
@@ -592,7 +593,8 @@ function klPracticeDeckIds(ids, meta) {
         save2();
         return awardPractice("k:" + c.id, ok, c.box, opt);
       },
-      touch: (ok, opt = {}) => awardPractice("k:" + c.id, ok, c.box || 0, { ...opt, noBox: true })
+      touch: (ok, opt = {}) => awardPractice("k:" + c.id, ok, c.box || 0, { ...opt, noBox: true }),
+      lift: fixed => { if (fixed && c.wrong > 0) { c.wrong--; c.right = (c.right || 0) + 1; } c.box = Math.max(c.box || 0, KNOW_BOX); save2(); }
     }))
   };
 }
@@ -641,10 +643,10 @@ klViewChange(currentView);
 // =====================================================================
 //  🔴 Kortlek med de svåraste orden – i en kortlek, i Mina kort och i Smart pluggande
 // =====================================================================
-// Bara ord som du har övat (sett minst en gång) men inte lärt dig än (nivå under KNOWN_BOX).
+// Bara ord som du svarade fel på senast, eller har haft fel på förut och som inte sitter än (isHardWord i app.js).
 // list: [{ sv, es, src, seen, box, wrong }]. Svårast först: lägst nivå, sedan flest fel per försök.
 function klHardList(list) {
-  return list.filter(x => x.sv && x.es && (x.seen || 0) > 0 && (x.box || 0) < KNOWN_BOX)
+  return list.filter(x => x.sv && x.es && isHardWord(x))
     .sort((a, b) => (a.box || 0) - (b.box || 0) || (b.wrong || 0) / Math.max(1, b.seen) - (a.wrong || 0) / Math.max(1, a.seen));
 }
 const KL_HARD_SUFFIX = " – svåraste orden";
@@ -655,7 +657,7 @@ function klHardButton(baseName, getList) {
   b.append(el("span", "kl-hard-ic", "🔴"));
   const tx = el("span", "kl-hard-tx");
   tx.append(el("b", "", "Vill du göra en kortlek med de svåraste orden?"),
-    el("small", "", n ? `${n} ${n === 1 ? "ord" : "ord"} som du har övat men inte kan än` : "Inga än – öva lite först, så samlas de svåra orden här"));
+    el("small", "", n ? `${n} ${n === 1 ? "ord" : "ord"} som du har haft fel på och behöver öva mer` : "Inga än – öva lite först, så samlas de svåra orden här"));
   b.append(tx);
   b.disabled = !n;
   b.onclick = () => klMakeHardDeck(baseName, klHardList(getList()));
@@ -666,7 +668,7 @@ async function klMakeHardDeck(baseName, hard) {
   const name = (String(baseName || "Mina kort").replace(/^[^\p{L}\p{N}]+/u, "").trim() || "Mina kort") + KL_HARD_SUFFIX;
   let deck = klDecks().find(d => sameText(d.name, name));
   const ok = await confirmDialog({ icon: "🔴", title: "Gör en kortlek med de svåraste orden?",
-    text: `${hard.length} ${hard.length === 1 ? "ord" : "ord"} som du har övat men inte kan än ` + (deck ? `läggs i ”${deck.name}” (som redan finns).` : `blir en ny kortlek: ”${name}”.`),
+    text: `${hard.length} ${hard.length === 1 ? "ord" : "ord"} som du har haft fel på och behöver öva mer ` + (deck ? `läggs i ”${deck.name}” (som redan finns).` : `blir en ny kortlek: ”${name}”.`),
     ok: deck ? "Uppdatera kortleken" : "Skapa kortleken", cancel: "Inte nu" });
   if (!ok) return;
   if (!deck) {
