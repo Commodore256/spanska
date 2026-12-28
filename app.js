@@ -491,14 +491,14 @@ function aiCfgPayload(c = cfg()) {
 }
 
 // Frågar Claude via din Cloudflare Worker. Svar: { sv, es, svFix, esFix, note }
-async function aiCheck(sv, es, c = cfg()) {
+async function aiCheck(sv, es, c = cfg(), fresh = false) {   // fresh = hoppa över svarsbanken och fråga AI:n på nytt
   // Finns ordet och översättningen i de 1000 vanligaste är det redan kontrollerat
   if (sv && es && isLanguage(c) && await kwKnown(es, sv, c.lang)) return { sv, es, svFix: null, esFix: null, note: null, known: true };
   const ai = aiConfig(), url = ai.url;
   return fetchJson(url.replace(/\/+$/, ""), {
     method: "POST",
     headers: aiHeaders(ai),
-    body: JSON.stringify({ sv, es, cfg: aiCfgPayload(c) })
+    body: JSON.stringify({ sv, es, ...(fresh ? { fresh: true } : {}), cfg: aiCfgPayload(c) })
   });
 }
 
@@ -596,7 +596,7 @@ function sameText(a, b) { return (a || "").trim().toLowerCase() === (b || "").tr
 
 async function processCard(card, c = cfg()) {
   if (aiEnabled()) {
-    const r = await aiCheck(card.sv, card.es, c);       // kastar fel vid nätverksproblem → försök igen senare
+    const r = await aiCheck(card.sv, card.es, c, !!card.check?.fresh);       // kastar fel vid nätverksproblem → försök igen senare
     if (!card.sv && r.sv) { card.sv = r.sv.trim(); card.filled = "sv"; card.filledBy = "ai"; }
     if (!card.es && r.es) { card.es = r.es.trim(); card.filled = "es"; card.filledBy = "ai"; }
     const svFix = r.svFix && !sameText(r.svFix, card.sv) ? r.svFix.trim() : null;
@@ -1112,7 +1112,7 @@ function askAi(list) {
       restore = { side: c.filled, value: c[c.filled], by: c.filledBy };
       c[c.filled] = ""; c.filled = null; c.filledBy = null;
     }
-    c.check = { status: "pending", restore };
+    c.check = { status: "pending", restore, ...(c.check?.byAi ? { fresh: true } : {}) };   // AI:n har redan svarat en gång: fråga på nytt
     n++;
   }
   if (!n) return;
