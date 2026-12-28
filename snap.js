@@ -325,7 +325,7 @@ async function snapReadLines(cv, lines, tier, post, alive, say) {
       } catch (e) { console.warn(`Texten kunde inte översättas (${who}):`, e); if (e.code === "limit") return; }
     }
   };
-  if (tier === "basic") {
+  if (tier === "basic" || tier === "premiumny") {   // Premium ny (test) läser foton på samma sätt som Basic
     let r = null;
     try {
       r = await ask(lines, "haiku");
@@ -513,51 +513,52 @@ function snapStrip(cv, l) {
   return c;
 }
 
-// ---------- ⚖️ Jämför Basic och Premium på samma foto (Testa AI → Jämför foton) ----------
+// ---------- ⚖️ Jämför två nivåer på samma foto (Testa AI → Jämför foton) ----------
+// Är Premium ny vald jämförs den med Premium, annars jämförs Basic med Premium.
 async function snapCompare(out, cv, data, P, M, lines, alive, status) {
-  const res = {}, t0 = performance.now();
-  status.textContent = "Basic och Premium läser av …";
-  await Promise.all(["basic", "premium"].map(async tier => {
+  const res = {}, t0 = performance.now(), low = aiTier() === "premiumny" ? "premiumny" : "basic", names = { [low]: low === "basic" ? "Basic" : "Premium ny", premium: "Premium" };
+  status.textContent = `${names[low]} och Premium läser av …`;
+  await Promise.all([low, "premium"].map(async tier => {
     let q;
     try { q = await snapReadLines(cv, lines, tier, snapPost(alive, () => {}), alive, () => {}); }
     catch (e) { q = { err: /inget ord/i.test(String(e.message)) ? "Klistra in nya worker.js i Cloudflare först." : snapErr(e).text }; }
     res[tier] = { ...q, ms: performance.now() - t0 };
-    if (alive()) status.textContent = Object.keys(res).length === 2 ? "Jämför …" : `${tier === "basic" ? "Basic" : "Premium"} är klar, väntar på den andra …`;
+    if (alive()) status.textContent = Object.keys(res).length === 2 ? "Jämför …" : `${names[tier]} är klar, väntar på den andra …`;
   }));
   if (!alive()) return;
   snapStage("done");
-  const names = { basic: "Basic", premium: "Premium" }, good = t => Array.isArray(res[t].r?.blocks) && res[t].r.blocks.length > 0;
+  const good = t => Array.isArray(res[t].r?.blocks) && res[t].r.blocks.length > 0;
   const cards = el("div", "ac-sums sn-cmp"), diff = el("section", "sn-diff"), box = el("div", "sn-out sn-cmpout");
   const pick = t => {
     [...cards.children].forEach(b => { const on = b.classList.contains(t); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
     box.replaceChildren();
     if (good(t)) snapResult(box, cv, data, res[t].r, P, M, lines); else box.append(el("p", "sn-note", res[t].err ? "⚠ " + res[t].err : "Hittade ingen text."));
   };
-  for (const t of ["basic", "premium"]) {
+  for (const t of [low, "premium"]) {
     const q = res[t], b = el("button", "ac-sum " + t); b.type = "button";
     const how = q.err ? "Gick inte att läsa" : t === "premium" ? "Sonnet läste allt" : q.all ? "Svår bild, Sonnet läste allt" : q.hard ? `Sonnet översatte och läste om ${q.hard} av ${lines.length} rader` : "Haiku läste, Sonnet översatte";
     b.append(el("b", "", names[t]), el("strong", "", q.cost == null ? "–" : acMoney(q.cost)), el("small", "", (q.ms / 1000).toFixed(1).replace(".", ",") + " s"), el("small", "", how));
     b.onclick = () => pick(t);
     cards.append(b);
   }
-  if (good("basic") && good("premium")) {
-    const text = r => new Map(r.blocks.flatMap(b => b.lines.map(q => [q.n, q.t]))), a = text(res.basic.r), b = text(res.premium.r);
+  if (good(low) && good("premium")) {
+    const text = r => new Map(r.blocks.flatMap(b => b.lines.map(q => [q.n, q.t]))), a = text(res[low].r), b = text(res.premium.r);
     // Stora bokstäver och skiljetecken räknas inte, men accenter gör det
     const flat = v => String(v || "").normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
     const both = lines.filter(l => a.has(l.n) || b.has(l.n)), odd = both.filter(l => flat(a.get(l.n)) !== flat(b.get(l.n)));
     diff.append(el("h3", "", odd.length ? `${odd.length} av ${both.length} rader lästes olika` : `Alla ${both.length} rader lästes lika`),
-      el("p", "muted small", odd.length ? "Titta på raden ur fotot och avgör själv vem som läste rätt. Tryck på Basic eller Premium för att se översättningen i bilden." : "Skillnaden är bara priset och hur översättningen är formulerad. Tryck på Basic eller Premium för att se den i bilden."));
+      el("p", "muted small", odd.length ? `Titta på raden ur fotot och avgör själv vem som läste rätt. Tryck på ${names[low]} eller Premium för att se översättningen i bilden.` : `Skillnaden är bara priset och hur översättningen är formulerad. Tryck på ${names[low]} eller Premium för att se den i bilden.`));
     for (const l of odd.slice(0, 30)) {
       const d = el("div", "sn-diff-i"), c = snapStrip(cv, l);
       c.setAttribute("role", "img"); c.setAttribute("aria-label", "Raden ur fotot");
       d.append(c);
       const D = sbDiff(a.get(l.n) || "", b.get(l.n) || "");
-      for (const [t, v, node] of [["basic", a.get(l.n), D.mine], ["premium", b.get(l.n), D.fixed]]) { const p = el("div", "sn-diff-r " + t); p.append(el("small", "", names[t])); if (v) { node.lang = cfg().lang; p.append(node); } else p.append(el("span", "muted", "Läste inte raden")); d.append(p); }
+      for (const [t, v, node] of [[low, a.get(l.n), D.mine], ["premium", b.get(l.n), D.fixed]]) { const p = el("div", "sn-diff-r " + t); p.append(el("small", "", names[t])); if (v) { node.lang = cfg().lang; p.append(node); } else p.append(el("span", "muted", "Läste inte raden")); d.append(p); }
       diff.append(d);
     }
   }
   out.replaceChildren(cards, diff, box);
-  pick(good("basic") || !good("premium") ? "basic" : "premium");
+  pick(good(low) || !good("premium") ? low : "premium");
   sfx("popup");
 }
 

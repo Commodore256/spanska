@@ -9904,12 +9904,14 @@ html[data-theme="dark"] { --stig-bg: linear-gradient(160deg, #52545a, #3a3b40 75
 .tier-b.on small { opacity: 1; }
 .tier-b.basic.on { background: #1f7fa8; box-shadow: 0 5px 0 #14576f; }
 .tier-b.premium.on { background: #7a46c9; box-shadow: 0 5px 0 #532e8c; }
+.tier-b.premiumny.on { background: #a8386e; box-shadow: 0 5px 0 #742348; }
 .tier-b:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--border); }
 .settings .tier-box + .setting-row { margin-top: 0; }
 .ac .at-tab { font-size: .95rem; padding: 12px 4px; }
 .ac-sums { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .ac-sum { display: flex; flex-direction: column; border-radius: 18px; padding: 14px 16px; color: #fff; min-width: 0; }
-.ac-sum.basic { background: #1f7fa8; } .ac-sum.premium { background: #7a46c9; }
+.ac-sum.basic { background: #1f7fa8; } .ac-sum.premium { background: #7a46c9; } .ac-sum.premiumny { background: #a8386e; }
+.ac-sums.three { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
 .ac-sum strong { font-size: 1.6rem; font-weight: 900; font-variant-numeric: tabular-nums; }
 .ac-tab { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 18px; overflow: hidden; table-layout: fixed; }
 .ac-tab th, .ac-tab td { padding: 11px 12px; text-align: left; vertical-align: top; overflow-wrap: break-word; }
@@ -9932,6 +9934,11 @@ html[data-theme="dark"] { --stig-bg: linear-gradient(160deg, #52545a, #3a3b40 75
 .sn-diff-i canvas { max-width: 100%; height: auto; border-radius: 8px; align-self: flex-start; }
 .sn-diff-r { border-left: 5px solid #1f7fa8; padding-left: 10px; overflow-wrap: anywhere; }
 .sn-diff-r.premium { border-color: #7a46c9; }
+.sn-diff-r.premiumny { border-color: #a8386e; }
+/* 🧪 TILLFÄLLIGT: Premium mot Premium ny på testsidan */
+.at-ny { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+.at-ny h3, .at-ny p { margin: 0; }
+.at-ny-out { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
 .sn-diff-r small { color: var(--muted); display: block; }
 .sn-diff .sb-line { font-weight: 500; }
 .sn-diff .sb-del, .sn-diff .sb-ins { color: inherit; text-decoration: none; font-weight: 800; background: color-mix(in srgb, var(--yellow) 45%, transparent); }

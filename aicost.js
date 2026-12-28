@@ -4,7 +4,10 @@
 //  Workern räknar vad varje svar kostade och skickar det i svarshuvudet X-AI-Use. fetchJson() lämnar det till acNote().
 //  Räknaren sparas per enhet och vecka ("app.aiCost.<enhet>") och synkas, så att alla enheter kan läggas ihop utan krockar.
 // =====================================================================
-const AC_TIERS = [["free", "Gratis", "Ingen AI. Så ser appen ut utan plan"], ["basic", "Basic", "Gratis-AI och Haiku. Sonnet tar det svåra"], ["premium", "Premium", "Sonnet på nästan allt, som det var förut"]];
+const AC_TIERS = [["free", "Gratis", "Ingen AI. Så ser appen ut utan plan"], ["basic", "Basic", "Gratis-AI och Haiku. Sonnet tar det svåra"], ["premium", "Premium", "Sonnet på nästan allt, som det var förut"],
+  // 🧪 TILLFÄLLIGT: testnivå som bara ägaren ser. Servern släpper inte igenom den för andra konton.
+  ["premiumny", "Premium ny (test)", "Haiku börjar på foton, importer och korta rättningar. Resten som Premium"]];
+const AC_COUNT = ["basic", "premium", "premiumny"];   // nivåerna som kostnaden räknas för
 const AC_AREAS = { ord: "Ord och begrepp", chatt: "Chatten", rattning: "Rättningar", foto: "Fota och översätt", import: "Smart import", prov: "Prov",
   uppsats: "Uppsatser", matte: "Matte", prata: "Prata och uttal", larare: "Läraren", lasning: "Läsförståelse", aventyr: "Äventyr",
   anteckning: "Anteckningar", hjarna: "Hjärnan", ovrigt: "Övrigt", test: "Testsidan" };
@@ -15,7 +18,7 @@ function aiTier() {
   const me = typeof ktMe === "function" ? ktMe() : null;
   if (me && me.role !== "admin") return me.tier;   // vanliga konton: servern bestämmer, det här är bara till för visningen
   const t = load("app.aiTier", null);
-  if (t === "basic" || t === "premium" || t === "free") return t;
+  if (t === "basic" || t === "premium" || t === "premiumny" || t === "free") return t;
   return load("app.aiFirst", "free") === "claude" ? "premium" : "basic";   // det gamla valet "Gratis-AI först" = av
 }
 
@@ -33,7 +36,7 @@ function acWeek(d = new Date()) {      // måndagens datum
 function acNote(head) {
   if (!head) return null;
   let u; try { u = JSON.parse(head); } catch { return null; }
-  if (!u || !AC_AREAS[u.f] || (u.t !== "basic" && u.t !== "premium")) return null;
+  if (!u || !AC_AREAS[u.f] || !AC_COUNT.includes(u.t)) return null;
   const key = AC_PRE + acDevice(), all = load(key, {}) || {}, w = acWeek();
   const row = ((all[w] ||= {})[u.t] ||= {})[u.f] ||= [0, 0];
   row[0]++; row[1] += Math.max(0, Number(u.c) || 0);
@@ -44,13 +47,13 @@ function acNote(head) {
 }
 // Alla enheter ihop. week: null = allt
 function acSum(week = null) {
-  const out = { basic: {}, premium: {} };
+  const out = Object.fromEntries(AC_COUNT.map(t => [t, {}]));
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
     if (!k.startsWith(AC_PRE)) continue;
     for (const [w, tiers] of Object.entries(load(k, {}) || {})) {
       if (week && w !== week) continue;
-      for (const t of ["basic", "premium"]) for (const [f, r] of Object.entries(tiers?.[t] || {})) {
+      for (const t of AC_COUNT) for (const [f, r] of Object.entries(tiers?.[t] || {})) {
         if (!AC_AREAS[f] || !Array.isArray(r)) continue;
         const o = out[t][f] ||= [0, 0];
         o[0] += Number(r[0]) || 0; o[1] += Number(r[1]) || 0;
@@ -79,20 +82,22 @@ function showAiCost() {
     [...tabs.children].forEach((b, j) => { b.classList.toggle("on", i === j); b.setAttribute("aria-pressed", i === j); });
     const d = acSum(spans[i][1]);
     sum.innerHTML = ""; list.innerHTML = "";
-    for (const [id, name] of AC_TIERS.slice(1)) {
+    const shown = AC_TIERS.filter(([id]) => id === "basic" || id === "premium" || id === "premiumny" && (aiTier() === id || Object.keys(d[id]).length));
+    sum.classList.toggle("three", shown.length > 2);
+    for (const [id, name] of shown) {
       const [n, c] = total(d[id]), box = el("div", "ac-sum " + id);
       box.append(el("b", "", name), el("strong", "", acMoney(c)), el("small", "", n === 1 ? "1 AI-svar" : `${n} AI-svar`));
       sum.append(box);
     }
-    const areas = Object.keys(AC_AREAS).filter(f => d.basic[f] || d.premium[f])
-      .sort((a, b) => ((d.basic[b]?.[1] || 0) + (d.premium[b]?.[1] || 0)) - ((d.basic[a]?.[1] || 0) + (d.premium[a]?.[1] || 0)));
+    const areas = Object.keys(AC_AREAS).filter(f => shown.some(([t]) => d[t][f]))
+      .sort((a, b) => shown.reduce((s, [t]) => s + (d[t][b]?.[1] || 0) - (d[t][a]?.[1] || 0), 0));
     if (!areas.length) { list.append(el("p", "muted ac-empty", "Inget räknat här än. Använd appen som vanligt, så fylls det på.")); return; }
     const tb = el("table", "ac-tab"), hr = el("tr");
-    hr.append(el("th", "", "Funktion"), el("th", "", "Basic"), el("th", "", "Premium"));
+    hr.append(el("th", "", "Funktion"), ...shown.map(([, name]) => el("th", "", name.replace(" (test)", ""))));
     const th = el("thead"), bd = el("tbody"); th.append(hr); tb.append(th, bd);
     for (const f of areas) {
       const tr = el("tr"); tr.append(el("th", "", AC_AREAS[f]));
-      for (const t of ["basic", "premium"]) {
+      for (const [t] of shown) {
         const r = d[t][f], td = el("td");
         if (r) td.append(el("b", "", acMoney(r[1])), el("small", "", `${r[0]} st · ${acMoney(r[1] / r[0])} per svar`)); else td.append(el("span", "muted", "–"));
         tr.append(td);

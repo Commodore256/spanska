@@ -130,7 +130,45 @@ function showAiTest() {
     if (alive() && me === run) { go.disabled = false; go.textContent = "Fråga alla"; }
   };
   $("#atForm").onsubmit = e => { e.preventDefault(); ask(); };
-  pick(task); load1();
+  pick(task); load1(); atNyBox($("#atNy"));
+}
+
+// 🧪 TILLFÄLLIGT: rätta samma svar i Premium och Premium ny. Tas bort när testet är klart (sök på "premiumny").
+const AT_NY = {
+  language: ["Fråga", "Facit", "Elevens svar", [["Jag är trött", "Estoy cansado / cansada", "Soy cansado"], ["Han ringde mig igår", "Me llamó ayer", "Ayer él me llamó por teléfono"], ["att beställa, att be om", "pedir", "preguntar"]]],
+  subject: ["Begrepp", "Facit", "Elevens svar", [["Soliditet", "Andelen av tillgångarna som är finansierade med eget kapital. Eget kapital / totalt kapital.", "hur stor del av företaget som man äger själv å inte lånat till"], ["Avskrivning", "Att fördela kostnaden för en tillgång över dess livslängd.", "när man skriver av nåt"], ["Täckningsbidrag", "Försäljningspris minus rörliga kostnader.", "priset minus fasta kostnader"]]]
+};
+function atNyBox(host) {
+  if (!host || !aiEnabled()) return;
+  const [q, f, a, examples] = AT_NY[isLanguage() ? "language" : "subject"];
+  const box = el("form", "at-form at-ny"), exs = el("div", "at-exs"), out = el("div", "at-ny-out"), go = el("button", "at-go", "Rätta i båda");
+  box.autocomplete = "off"; go.type = "submit";
+  const inp = [q, f, a].map((name, i) => { const x = el("textarea"); x.rows = i ? 2 : 1; x.placeholder = name; x.setAttribute("aria-label", name); x.maxLength = 600; return x; });
+  for (const e of examples) { const b = el("button", "at-ex", e[0] + ": " + e[2]); b.type = "button"; b.onclick = () => { inp.forEach((x, i) => { x.value = e[i]; }); }; exs.append(b); }
+  box.append(el("h3", "", "Premium mot Premium ny"), el("p", "muted small", "Båda rättar samma svar, så att du kan jämföra omdöme, pris och tid."), ...inp, exs, go);
+  host.append(box, out);
+  box.onsubmit = async e => {
+    e.preventDefault();
+    const miss = inp.find(x => !x.value.trim());
+    if (miss) { miss.focus(); playClass(miss, "shake"); return; }
+    const [question, correct, answer] = inp.map(x => x.value.trim()), ai = aiConfig();
+    go.disabled = true; go.textContent = "Rättar …"; out.replaceChildren();
+    await Promise.all([["premium", "Premium", "#7a46c9"], ["premiumny", "Premium ny", "#a8386e"]].map(async ([tier, name, col]) => {
+      const d = el("article", "at-card"), h = el("div", "at-h"), nm = el("div", "at-nm"), tm = el("span", "at-ms"), bd = el("div", "at-bd"), sub = el("small", "", "Rättar …"), t0 = performance.now();
+      d.style.setProperty("--at", col); nm.append(el("b", "", name), sub); h.append(nm, tm); d.append(h, bd); out.append(d);
+      try {
+        const r = await fetchJson(ai.url.replace(/\/+$/, ""), { method: "POST", headers: aiHeaders(ai), body: JSON.stringify({ mode: "grade", question, correct, answer, kind: "mixed", cfg: { ...aiCfgPayload(), tier } }) }, 40000);
+        const u = r._use;
+        tm.textContent = ((performance.now() - t0) / 1000).toFixed(1).replace(".", ",") + " s";
+        if (tier === "premiumny" && u && u.t !== "premiumny") { sub.textContent = "Gammal server"; bd.append(el("p", "at-err", "Servern känner inte till Premium ny än, så det här är vanlig Premium. Klistra in nya worker.js i Cloudflare först.")); return; }
+        sub.textContent = u ? `${acMoney(u.c)} · ${[u.h && "Haiku", u.s && "Sonnet", u.g && "gratismodell"].filter(Boolean).join(" + ")}` : "Pris saknas";
+        const line = (k, v, cls) => { if (!v) return; const p = el("p", "at-line" + (cls ? " " + cls : "")); p.append(el("small", "", k), el("span", "", v)); bd.append(p); };
+        line("Omdöme", `${r.ok ? "Rätt" : "Fel"}, ${r.score} poäng`, "big");
+        line("Bra", (r.good || []).join(" · ")); line("Saknas", (r.missing || []).join(" · ")); line("Kommentar", r.feedback);
+      } catch (x) { sub.textContent = "Fel"; bd.append(el("p", "at-err", x.message)); }
+    }));
+    go.disabled = false; go.textContent = "Rätta i båda";
+  };
 }
 
 // Knappen i Inställningar

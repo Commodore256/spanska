@@ -746,7 +746,7 @@ function ibRetryable(e) {
 const IB_COST = { page: [3000, 13000], card: [25, 380], text: [260, 5000], book: [5000, 5000], word: [170, 170], sort: [700, 10000], math: [60000, 60000] };
 const IB_BIG = { share: 5, micro: 50000, scans: 8 };   // fråga från 5 % av veckan (ägaren: $0.05) eller 8 inskannade sidor och foton
 async function ibCost(items) {
-  const p = aiTier() === "premium" ? 1 : 0, C = k => IB_COST[k][p], math = typeof isMath === "function" && isMath();
+  const ny = aiTier() === "premiumny", p = aiTier() === "premium" || ny ? 1 : 0, C = k => IB_COST[k][ny && (k === "page" || k === "sort") ? 0 : p], math = typeof isMath === "function" && isMath();
   let micro = 0, scans = 0, cardsN = 0;
   const text = t => { micro += t.length / 1000 * C("text"); };
   for (const it of items) {
