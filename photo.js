@@ -95,14 +95,19 @@ async function photoOcr(files) {
 // ---------- Kontroll: kom alla begrepp med? ----------
 // Antal par i en text (en ordlista) – samma tolkning som när korten läggs till
 function phPairs(text) { const l = parseCardList(text); return l ? l.length : 0; }
-async function phMissing(part) {
+async function phMissing(part, extra = false) {   // extra = kontrollen som görs även när antalet stämmer
   const ai = aiConfig();
   const have = part.text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
   const r = await fetchJson(ai.url.replace(/\/+$/, ""), {
     method: "POST", headers: aiHeaders(ai),
-    body: JSON.stringify({ mode: "missing", image: part.it.data, have, count: part.count, job: aiJob("import"), cfg: aiCfgPayload() })
+    body: JSON.stringify({ mode: "missing", image: part.it.data, have, count: part.count, ...(extra ? { extra } : {}), job: aiJob("import"), cfg: aiCfgPayload() })
   }, 150000);
-  return (Array.isArray(r.lines) ? r.lines : []).map(String).filter(l => l.trim() && !have.some(h => sameText(h, l)));
+  return (Array.isArray(r.lines) ? r.lines : []).map(String).filter(l => l.trim() && !have.some(h => sameText(h, l) || phSame(h, l)));
+}
+// Samma ordpar, även om tecknet emellan eller ordningen skiljer
+function phSame(a, b) {
+  const f = s => String(s).toLowerCase().normalize("NFC").replace(/^\s*(?:[-•*]|\d{1,3}[.)])\s+/, "").split(/\s+[–—=-]+>?\s+|\t+|\s*[→⇒]\s*|:\s+/).map(x => x.replace(/[^\p{L}\d]+/gu, " ").trim()).filter(Boolean).sort().join("|");
+  return f(a) === f(b);
 }
 // Räknar, letar upp det som saknas och lägger till det i texten. Ger { total, found, added, parts }
 async function phVerify(parts, onStep) {

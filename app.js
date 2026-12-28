@@ -2085,12 +2085,13 @@ function showImport() {
       }
     } finally { submit.disabled = false; }
 
+    if (terms.heads?.length) notice += `Rubriker som inte blev kort: ${terms.heads.slice(0, 6).join(", ")}${terms.heads.length > 6 ? " …" : ""}. `;
     // Ta bort dubbletter och ord som redan finns i Mina kort (eller i kortleken man importerar till)
     const seen = new Set(), have = kd ? klDeckCards(kd.id, false) : cards;
     let had = 0;
     terms = terms.filter(t => {
-      const k = (t.es || t.sv || "").trim().toLowerCase();
-      if (!k || seen.has(k)) return false;
+      const k = [t.es, t.sv].map(x => (x || "").trim().toLowerCase()).join("|");   // samma ord med annan betydelse är ett eget kort
+      if (k === "|" || seen.has(k)) return false;
       seen.add(k);
       const dup = have.some(c => (t.es && sameText(c.es, t.es)) || (t.sv && sameText(c.sv, t.sv)));
       if (dup) had++;
@@ -2113,6 +2114,9 @@ function showImport() {
 // Punkt- och nummerlistor, rubriker ("Kapitel 4", "Glosor:") och rader som fortsätter en lång förklaring hanteras.
 // Vilken sida som är vilken avgörs för hela listan: för språk där svenskan står, för ämnen är begreppet den kortare sidan.
 // Ger en lista (med .rest = rader som inte gick att dela upp) eller null om texten inte ser ut som en lista.
+// Är raden bara en rubrik? "Tema 3" är det, men "tema - ämne" är ett ord med översättning.
+const LIST_COLS = /^(ord|orden|glos(a|or)|begrepp|spanska|engelska|tyska|franska|italienska|portugisiska)\s*[-–—=]\s*(svenska|betydelse|översättning|förklaring|definition)$/i;
+function listIsHead(l) { return LIST_CHAP.test(l) || LIST_COLS.test(l) || (LIST_HEAD.test(l) && !/\S(\s+-{1,2}>?\s+|\t+|\s*[→⇒]\s*)\S/.test(l)); }
 const LIST_SEPS = [/^(.+?)\s+=\s+(.+)$/, /^([^\t]+)\t+(.+)$/, /^(.+?)\s+[–—]\s+(.+)$/, /^(.+?)\s+-{1,2}>?\s+(.+)$/, /^(.+?)\s*[→⇒]\s*(.+)$/, /^([^:]{1,60}?):\s+(.+)$/];
 const LIST_HEAD = /^(kapitel|kap\.?|avsnitt|lektion|glosor|glosa|ordlista|ord|begrepp|vocabulario|vocabulary|vokabeln|vocabulaire|unidad|cap[ií]tulo|unit|chapter|lecci[oó]n|tema|sida|s\.)\b[^:–—=]{0,30}:?$/i;
 const LIST_CHAP = /^(kapitel|kap\.?|avsnitt|lektion|unidad|cap[ií]tulo|unit|chapter|lecci[oó]n|kapitel|lektion|einheit|unit[àa]|unidade|chapitre|le[cç]on)\s*\d+[a-z]?\b/i;
@@ -2175,10 +2179,11 @@ function parseCardList(text, c = cfg()) {
   if (quiz) return quiz;
   const lines = String(text || "").split(/\r?\n/).map(l => l.trim()).filter(l => l && !/^(#|\/\/)/.test(l));
   if (lines.length < 3) return null;
-  const pairs = [], rest = [];
+  const pairs = [], rest = [], heads = [];
   for (let l of lines) {
     l = l.replace(/^(?:[-•*·▪◦]\s+|\(?\d{1,3}[.)]\s+)/, "").trim();
-    if (!l || LIST_HEAD.test(l) || LIST_CHAP.test(l) || /^\[.*\]$/.test(l)) continue;
+    if (!l || /^\[.*\]$/.test(l)) continue;
+    if (listIsHead(l)) { heads.push(l); continue; }
     let m = null;
     for (const re of LIST_SEPS) { m = l.match(re); if (m) break; }
     if (m && m[1].trim() && m[2].trim()) { pairs.push([m[1].trim(), m[2].trim()]); continue; }
@@ -2186,7 +2191,7 @@ function parseCardList(text, c = cfg()) {
     const last = pairs[pairs.length - 1];
     if (last && /^[\p{Ll}(,]/u.test(l) && !rest.length && last[1].length > 25) { last[1] += " " + l; continue; }
     // En ensam rubrik mitt i listan ("Verb", "Adjektiv:") – inte ett ord som saknar översättning
-    if (LIST_SUBHEAD.test(l) || (/^[\p{Lu}][\p{L}&/ -]{0,24}:$/u.test(l) && l.split(/\s+/).length <= 3)) continue;
+    if (LIST_SUBHEAD.test(l) || (/^[\p{Lu}][\p{L}&/ -]{0,24}:$/u.test(l) && l.split(/\s+/).length <= 3)) { heads.push(l); continue; }
     rest.push(l);
   }
   if (pairs.length < 3 || pairs.length < (pairs.length + rest.length) * 0.6) return null;
@@ -2200,7 +2205,7 @@ function parseCardList(text, c = cfg()) {
     swap = avg(0) <= avg(1);            // ämne: begreppet (sv) är oftast den kortare sidan
   }
   const terms = pairs.map(([x, y]) => swap ? { es: y, sv: x, note: null } : { es: x, sv: y, note: null });
-  terms.rest = rest;
+  terms.rest = rest; terms.heads = heads;   // heads = rubriker, visas efter importen
   return terms;
 }
 // Ser texten ut som en ordlista (många korta rader), fast den inte gick att dela upp?
@@ -2211,31 +2216,75 @@ function looksLikeWordList(text) {
   return short >= lines.length * 0.75;
 }
 // AI:n gör kort av VARJE rad i en ordlista (inget urval). Texten delas i bitar så att svaren får plats.
-async function aiListAll(text, onProgress) {
+// Är två rader/ord i praktiken samma text? Används för att se vilken rad ett kort hör till.
+const listBare = s => String(s || "").toLowerCase().normalize("NFC").replace(/[^\p{L}\d]+/gu, " ").trim();
+function listNear(t, line) {
+  const L = listBare(line), ws = L.split(" ").filter(w => w.length > 2);
+  return [t.es, t.sv].some(x => {
+    const b = listBare(x); if (!b) return false;
+    if ((" " + L + " ").includes(" " + b + " ") || (b.length > 3 && (" " + b + " ").includes(" " + L + " "))) return true;
+    return b.split(" ").some(w => w.length > 3 && ws.some(v => v.length > 3 && v.slice(0, 4) === w.slice(0, 4)));   // hablaba → hablar
+  });
+}
+// En rad som AI:n inte klarade blir ett kort som den står. Den andra sidan fylls i av kontrollen, eller av eleven.
+// D = språklistorna (ibLangDicts), så att ett ensamt ord utan å, ä eller ö ("hund") hamnar på rätt sida.
+function listRowCard(line, c = cfg(), D = null) {
+  const l = line.replace(/^(?:[-•*·▪◦]\s+|\(?\d{1,3}[.)]\s+)/, "").trim();
+  let m = null; for (const re of LIST_SEPS) { m = l.match(re); if (m) break; }
+  const swe = x => {
+    const a = listSwedishScore(x) - listTargetScore(x, c.lang); if (a || !D?.sv || !D[c.lang]) return a > 0;
+    const w = x.toLowerCase().match(/\p{L}+/gu) || [], n = S => w.filter(t => S.has(t)).length; return n(D.sv) > n(D[c.lang]);
+  };
+  if (!isLanguage(c)) return m ? { sv: m[1].trim(), es: m[2].trim(), note: null } : { sv: l, es: "", note: null };
+  if (m) return swe(m[1]) && !swe(m[2]) ? { sv: m[1].trim(), es: m[2].trim(), note: null } : { es: m[1].trim(), sv: m[2].trim(), note: null };
+  return swe(l) ? { sv: l, es: "", note: null } : { es: l, sv: "", note: null };
+}
+const listDicts = async () => typeof ibLangDicts === "function" && isLanguage() ? ibLangDicts() : null;
+// Gör kort av varje rad. Raderna är numrerade, så appen vet precis vilka som blev kort. De som saknas frågas en gång till
+// (i Premium svarar Sonnet då), och det som ändå saknas blir kort som det står. Inget försvinner utan att det syns.
+// page: hela sidan, så att AI:n ser vad som är rubriker. Svaret har heads = raderna som var rubriker och inte blev kort.
+async function aiListAll(text, onProgress, page = "") {
   const c = cfg(), lang = isLanguage(c), ai = aiConfig();
   const lines = String(text).split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-  const per = lang ? 30 : 14, chunks = [];
-  for (let i = 0; i < lines.length; i += per) chunks.push(lines.slice(i, i + per).join("\n"));
-  const L = lang ? langInfo(c).name : "";
+  const per = lang ? 30 : 14, L = lang ? langInfo(c).name : "";
   const fmt = lang
-    ? `{"terms":[{"es":"ordet på ${L.toLowerCase()} i ordboksform","sv":"svensk översättning"}]}`
-    : `{"terms":[{"sv":"begreppet","es":"kort förklaring på svenska, max 25 ord, utan begreppet självt"}]}`;
-  const ask = chunk => `Det här är en avskriven ordlista${lang ? ` (${L} och svenska)` : ` i ämnet ${c.name}`}. Gör ett kort av VARJE ord eller begrepp i listan – hoppa inte över något, även om det är lätt eller vanligt, och hitta inte på nya. Behåll ordningen. ${lang ? "Saknas översättningen, skriv den." : "Står förklaringen i listan, använd den (förkorta om den är lång). Saknas den, skriv en."} Svara BARA med JSON, ingen annan text:\n${fmt}\n\nListan:\n${chunk}`;
-  const out = new Array(chunks.length);
-  let next = 0, done = 0;
-  await Promise.all(Array.from({ length: Math.min(3, chunks.length) }, async () => {
-    while (next < chunks.length) {
-      const k = next++;
-      const r = await fetchJson(ai.url.replace(/\/+$/, ""), { method: "POST", headers: aiHeaders(ai),
-        body: JSON.stringify({ mode: "chat", messages: [{ role: "user", content: ask(chunks[k]) }], cfg: aiCfgPayload(), name: mascotName(), web: false, sort: true, job: aiJob("import") }) }, 90000);
-      const m = String(r?.text || "").match(/\{[\s\S]*\}/);
-      let terms = [];
-      try { terms = m ? JSON.parse(m[0]).terms || [] : []; } catch { terms = []; }
-      out[k] = terms.filter(t => t && (t.es || t.sv)).map(t => ({ es: String(t.es || "").trim(), sv: String(t.sv || "").trim(), note: null }));
-      onProgress?.(++done, chunks.length);
-    }
-  }));
-  return out.flat();
+    ? `{"terms":[{"n":1,"es":"ordet på ${L.toLowerCase()} i ordboksform","sv":"svensk översättning"}],"skip":[]}`
+    : `{"terms":[{"n":1,"sv":"begreppet","es":"kort förklaring på svenska, max 25 ord, utan begreppet självt"}],"skip":[]}`;
+  const ask = (ids, all) => `Det här är en avskriven ordlista${lang ? ` (${L} och svenska)` : ` i ämnet ${c.name}`}. Varje rad har ett nummer. Gör ett kort av VARJE rad – hoppa inte över någon, även om ordet är lätt eller vanligt, och hitta inte på nya. "n" är radens nummer. Har en rad flera olika ord: ett kort per ord, med samma n. Behåll ordningen. ${lang ? "Saknas översättningen, skriv den." : "Står förklaringen i listan, använd den (förkorta om den är lång). Saknas den, skriv en."} ${all ? 'Alla raderna är ord som ska bli kort. Låt "skip" vara tom.' : `Enda undantaget: rader som bara är sidans eller en grupps rubrik, kapitel, vecka, sidnummer, datum eller namnet på ett språk eller ämne. Skriv deras nummer i "skip". Ett vanligt ord som bara saknar ${lang ? "översättning" : "förklaring"} är ingen rubrik. Står raden med liten bokstav eller artikel precis som orden runt omkring är den ett ord. Är du osäker, gör ett kort.`} Svara BARA med JSON, ingen annan text:\n${fmt}\n\nListan:\n${ids.map(i => `${i + 1}. ${lines[i]}`).join("\n")}${page ? `\n\nSå här ser hela sidan ut (bara för att du ska se vad som är rubriker, gör inga kort av den):\n${page}` : ""}`;
+  const got = lines.map(() => []), heads = new Set();
+  let done = 0, total = 0;
+  const run = async (idx, all) => {
+    const parts = []; for (let i = 0; i < idx.length; i += per) parts.push(idx.slice(i, i + per));
+    total += parts.length; let next = 0, err = null, fine = 0;
+    await Promise.all(Array.from({ length: Math.min(3, parts.length) }, async () => {
+      while (next < parts.length) {
+        const ids = parts[next++], own = new Set(ids);
+        try {
+          const r = await fetchJson(ai.url.replace(/\/+$/, ""), { method: "POST", headers: aiHeaders(ai),
+            body: JSON.stringify({ mode: "chat", messages: [{ role: "user", content: ask(ids, all) }], cfg: aiCfgPayload(), name: mascotName(), web: false, sort: true, ...(all ? { check: true } : {}), job: aiJob("import") }) }, 90000);
+          const m = String(r?.text || "").match(/\{[\s\S]*\}/), d = m ? JSON.parse(m[0]) : {};
+          for (const t of Array.isArray(d.terms) ? d.terms : []) {
+            if (!t || !(t.es || t.sv)) continue;
+            const card = { es: String(t.es || "").trim(), sv: String(t.sv || "").trim(), note: null }, n = Number(t.n) - 1;
+            // Rätt rad är den som liknar kortet. Numret gäller bara om texten inte hör till en annan rad.
+            const at = own.has(n) && listNear(card, lines[n]) ? n : ids.find(i => listNear(card, lines[i])) ?? (own.has(n) && !(page && listNear(card, page)) ? n : -1);
+            if (at >= 0 && !got[at].some(x => sameText(x.es, card.es) && sameText(x.sv, card.sv))) got[at].push(card);
+          }
+          // Rubriker: aldrig en rad med liten bokstav, den är ett ord
+          if (!all) for (const x of Array.isArray(d.skip) ? d.skip : []) { const n = Number(x) - 1; if (own.has(n) && !got[n].length && !/^\p{Ll}/u.test(lines[n])) heads.add(n); }
+          fine++;
+        } catch (e) { console.warn("Ordlistan", e); err = err || e; }
+        onProgress?.(++done, total);
+      }
+    }));
+    if (!fine && err) throw err;
+  };
+  const left = () => lines.map((_, i) => i).filter(i => !got[i].length && !heads.has(i));
+  if (lines.length) await run(lines.map((_, i) => i), false);
+  const again = left().length;
+  if (again) try { await run(left(), true); } catch (e) { console.warn("Raderna som saknades", e); }
+  const raw = left(), D = raw.length ? await listDicts() : null; raw.forEach(i => got[i].push(listRowCard(lines[i], c, D)));
+  return Object.assign(got.flat(), { heads: [...heads].sort((x, y) => x - y).map(i => lines[i]), again, raw: raw.length });
 }
 function addCardList(terms, kd) {
   let n = 0;

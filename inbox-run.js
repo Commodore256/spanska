@@ -93,7 +93,7 @@ function ibLogBtn() {
   };
   return b;
 }
-// check: kontrollen av språkglosor. I Premium ny (test) gör Sonnet den, resten av importen börjar med Haiku.
+// check: kontrollen av språkglosor. I Premium gör Sonnet den, resten av importen gör Haiku.
 async function ibChatJson(prompt, timeout = 90000, check = false) {
   const ai = aiConfig(), t0 = performance.now();
   try {
@@ -217,7 +217,7 @@ function ibStage(items) {
 //  Läsa varje del. Ger { terms, expected, found, miss, guess }
 // =====================================================================
 function ibListLines(text) {
-  return String(text).split(/\r?\n/).map(l => l.trim()).filter(l => l && !LIST_HEAD.test(l) && !LIST_CHAP.test(l));
+  return String(text).split(/\r?\n/).map(l => l.trim()).filter(l => l && !listIsHead(l));
 }
 // En text: appen väljer själv hur den ska läsas (1)
 // Ett begripligt felmeddelande av ett tekniskt fel
@@ -256,30 +256,44 @@ function ibSmallList(text) {
   const out = t.slice(0, lines.length); out.rest = [];
   return out;
 }
+// Några få korta rader utan översättning ("hund", "katt") är också en ordlista, inte en löptext
+function ibShortRows(text) {
+  const l = ibListLines(text);
+  return l.length >= 2 && l.every(x => x.length <= 45 && x.split(/\s+/).length <= 5 && !/[.!?]$/.test(x));
+}
+// Ordpar i en blandad text: båda sidorna korta
+function ibPairRows(text) {
+  const rows = ibListLines(text).filter(l => { const m = l.match(/^(.+?)(?:\s+[–—=-]\s+|\t+)(.+)$/); return m && [m[1], m[2]].every(x => x.trim() && x.length <= 40 && x.trim().split(/\s+/).length <= 5 && !/[.!?]$/.test(x.trim())); });
+  const t = rows.length >= 3 ? parseCardList(rows.join("\n")) : rows.length ? ibSmallList(rows.join("\n")) : null;
+  return t && t.length ? t.map(x => ({ es: x.es, sv: x.sv, note: null })) : null;
+}
 async function ibFromTextAi(text, onFound, opts = {}) {
   const list = opts.prose ? null : (parseCardList(text) || ibSmallList(text));
   if (list) {
     const terms = list.map(t => ({ es: t.es, sv: t.sv }));
     onFound(terms.length);
     const rest = (list.rest || []).filter(l => l.length > 1);
-    let resolved = 0;
-    if (rest.length && ibAiOk()) {
-      try { const t = await aiListAll(rest.join("\n")); terms.push(...t); resolved = Math.min(t.length, rest.length); onFound(t.length); } catch (e) { console.warn(e); }
+    let heads = [...(list.heads || [])];
+    if (rest.length) {
+      let t;
+      try { if (!ibAiOk()) throw new Error("ingen AI"); t = await aiListAll(rest.join("\n"), null, text); }
+      catch (e) { console.warn(e); const D = await listDicts(); t = rest.map(l => listRowCard(l, cfg(), D)); }   // utan AI blir raderna kort som de står
+      terms.push(...t); heads.push(...(t.heads || [])); onFound(t.length);
+      if (t.again) ibLog(`${t.again} rader saknades i AI:ns svar och frågades igen${t.raw ? `, ${t.raw} blev kort som de står` : ""}`);
     }
-    const lost = rest.length - resolved;
-    return { terms, expected: list.length + rest.length, found: list.length + resolved, miss: lost > 0 ? `${lost} ${lost === 1 ? "rad" : "rader"} gick inte att tolka` : null, how: "list" };
+    return { terms, expected: terms.length, found: terms.length, miss: null, heads, how: "list" };
   }
+  const rowList = !opts.prose && (looksLikeWordList(text) || ibShortRows(text));
   if (!ibAiOk()) {
-    const t = localExtract(text);
+    const D = rowList ? await listDicts() : null, t = rowList ? ibListLines(text).map(l => listRowCard(l, cfg(), D)) : localExtract(text);   // en ordlista: alla rader blir kort även utan AI
     onFound(t.length);
     return { terms: t, expected: t.length, found: t.length, how: "local" };
   }
-  if (!opts.prose && looksLikeWordList(text)) {
-    const lines = ibListLines(text).length;
-    const t = await aiListAll(text);
+  if (rowList) {
+    const rows = ibListLines(text), t = await aiListAll(rows.join("\n"));
     onFound(t.length);
-    const lost = Math.max(0, lines - t.length);
-    return { terms: t, expected: lines, found: Math.min(lines, t.length), miss: lost > 1 ? `ungefär ${lost} rader kom inte med` : null, how: "lines" };
+    if (t.again) ibLog(`${t.again} rader saknades i AI:ns svar och frågades igen${t.raw ? `, ${t.raw} blev kort som de står` : ""}`);
+    return { terms: t, expected: t.length, found: t.length, miss: null, heads: [...String(text).split(/\r?\n/).map(l => l.trim()).filter(l => l && listIsHead(l)), ...t.heads], how: "lines" };
   }
   // Löptext: delas i bitar, AI:n plockar ut orden i varje bit
   const parts = splitForExtract(text), out = new Array(parts.length);
@@ -292,7 +306,9 @@ async function ibFromTextAi(text, onFound, opts = {}) {
     catch (e) { console.warn(e); why = why || ibErrText(e); out[k] = localExtract(p); failed++; }   // AI:n svarade inte: plocka orden utan AI
     onFound(out[k].length);
   }), 3);
-  const terms = out.flat();
+  // Glosor mitt i en text ("el puente – bron") tas alltid med, även om AI:n inte valde dem
+  const pairs = opts.prose ? null : ibPairRows(text), terms = out.flat();
+  if (pairs) { const add = pairs.filter(p => !terms.some(t => ibNorm(t.es) === ibNorm(p.es) && ibNorm(t.sv, "sv") === ibNorm(p.sv, "sv"))); terms.unshift(...add); onFound(add.length); }
   return { terms, expected: terms.length, found: terms.length, aiFailed: failed > 0, miss: failed ? `kunde inte använda AI:n${why ? ` (${why})` : ""} – ${failed === parts.length ? "texten" : `${failed} av ${parts.length} delar`} lästes utan AI` : null, how: "prose" };
 }
 // Foto eller PDF: läs av, räkna, leta upp det som saknas – och läs sedan texten
@@ -315,13 +331,19 @@ async function ibFromScan(it, onFound, onStep) {
   let text = String(r.text || "").trim();
   const count = Number.isFinite(r.count) && r.count > 0 ? r.count : null;
   if (!text) return { terms: [], expected: count || 10, found: 0, miss: "ingen text hittades" };
-  if (count && phPairs(text) < count) {
+  // Finns det en ordlista jämför AI:n alltid bilden med det som lästes av, även om antalet verkar stämma
+  const short = phPairs(text) < (count || 0); let checked = false;
+  if (count || phPairs(text) || looksLikeWordList(text)) {
     onStep?.("Letar efter ord som saknas…");
-    try { const add = await phMissing({ it: x, text, count }); if (add.length) text += "\n" + add.join("\n"); } catch (e) { console.warn(e); }
+    try {
+      const add = await phMissing({ it: x, text, count: count || 0 }, !short); checked = true;
+      if (add.length) text += "\n" + add.join("\n");
+      ibLog(`Kontroll mot bilden: ${add.length ? `${add.length} ord saknades och lades till` : "inget saknades"}`);
+    } catch (e) { console.warn(e); ibLog("Kontroll mot bilden: gick inte att göra"); }
   }
   const res = await ibFromText(text, onFound);
   res.text = text;
-  if (count) {
+  if (count && !checked) {   // utan kontrollen: jämför med hur många AI:n räknade till
     res.expected = count;
     res.found = Math.min(res.terms.length, count);
     const lost = count - res.found;
@@ -415,6 +437,12 @@ ${JSON.stringify(input)}`;
     tip: []
   };
 }
+// Är new ett annat ord än old (inte bara en rättad stavning, en artikel eller en annan form)?
+function ibOther(old, now, side = "es") {
+  const a = ibNorm(old, side), b = ibNorm(now, side);
+  if (!a || !b || a.includes(b) || b.includes(a) || a.slice(0, 4) === b.slice(0, 4)) return false;
+  return ibLev(a, b) > Math.max(2, Math.floor(Math.max(a.length, b.length) * .4));
+}
 async function ibQuality(terms, S, stats, from, span) {
   const c = cfg(), lang = isLanguage(c);
   if (!ibAiOk()) {
@@ -452,8 +480,10 @@ async function ibQuality(terms, S, stats, from, span) {
     if (r && typeof r === "object") {
       for (const s of ok(r.set)) {
         const t = rows[s.i]; if (!t) continue;
-        const es = clip(s.es), sv = clip(s.sv);
+        let es = clip(s.es), sv = clip(s.sv);
         const oldEs = t.es, oldSv = t.sv;
+        // Ett helt annat ord är ingen rättning (AI:n tog fel rad). Då behålls det som stod.
+        if (ibOther(oldEs, es) && (lang || oldSv) || ibOther(oldSv, sv, "sv")) { ibLog(`Rättningen "${oldEs || oldSv}" → "${es || sv}" stoppades`); continue; }
         if (es) t.es = es; if (sv) t.sv = sv;
         if (es && oldEs && es !== oldEs) { if (ibNorm(es) === ibNorm(oldEs) && es.length > oldEs.length) stats.articles++; else stats.fixed++; }
         else if (sv && oldSv && sv !== oldSv && !(es && es !== oldEs)) stats.fixed++;
@@ -772,11 +802,12 @@ function ibRetryable(e) {
 //  Stora importer: fråga först och visa hur mycket av veckans AI som går åt
 // =====================================================================
 // Ungefärliga priser i miljondels dollar (lite i överkant). [Basic, Premium]
-const IB_COST = { page: [3000, 13000], card: [25, 380], text: [260, 5000], book: [5000, 5000], word: [170, 170], sort: [700, 10000], math: [60000, 60000] };
+const IB_COST = { page: [3000, 13000], check: [300, 6000], card: [25, 380], text: [260, 5000], book: [5000, 5000], word: [170, 170], sort: [700, 10000], math: [60000, 60000] };
 const IB_BIG = { share: 5, micro: 50000, scans: 8 };   // fråga från 5 % av veckan (ägaren: $0.05) eller 8 inskannade sidor och foton
 async function ibCost(items) {
-  const ny = aiTier() === "premiumny", p = aiTier() === "premium" || ny ? 1 : 0, math = typeof isMath === "function" && isMath(),
-    C = k => IB_COST[k][ny && !math && (k === "page" || k === "sort" || (k === "card" && !isLanguage())) ? 0 : p];
+  // Premium: Haiku läser av och sorterar. Sonnet kontrollerar glosorna och att inget ord i bilden saknas (check).
+  const p = aiTier() === "premium" ? 1 : 0, math = typeof isMath === "function" && isMath(),
+    C = k => k === "page" && !math ? IB_COST.page[0] + IB_COST.check[p] : IB_COST[k][p && !math && (k === "sort" || (k === "card" && !isLanguage())) ? 0 : p];
   let micro = 0, scans = 0, cardsN = 0;
   const text = t => { micro += t.length / 1000 * C("text"); };
   for (const it of items) {
@@ -863,6 +894,7 @@ async function ibRunInner(onStage, only) {
     ibLog(`Del ${i + 1}: börjar läsa`);
     try {
       reads[i] = await ibReadItem(it, onFound, onStep);
+      if (it.data?.lost) reads[i].miss = (reads[i].miss ? reads[i].miss + ", " : "") + "för lång, slutet kom inte med";
       const r = reads[i];
       ibLog(`Del ${i + 1}: klar på ${((performance.now() - t0) / 1000).toFixed(1)} s – ${r.terms.length} kort (räknade ${r.expected ?? "?"})${r.how ? ", sätt: " + r.how : ""}${r.miss ? " · " + r.miss : ""}`);
       S.item(i, r.miss ? "warn" : "done", `${r.terms.length} ${r.terms.length === 1 ? "kort" : "kort"}${r.miss ? " · " + r.miss : ""}`);
@@ -1006,6 +1038,7 @@ async function ibRunInner(onStage, only) {
   ibLog(`Sortering: ${fresh.length} nya, ${had.length} fanns redan, ${near.length} liknande, kontroll: ${JSON.stringify({ rättade: stats.fixed, artiklar: stats.articles, ifyllda: stats.filled, kolla: stats.warn })}`);
   ibLog(`Mål: ${dest === "mine" ? "Mina kort" : dest === "deck" ? "kortleken" : "Mina kort + kortleken"}${dest !== "mine" ? " ”" + deckName + "”" : ""}`);
   const res = ibApply({ fresh, nearRepl, near, had, dest, deckName, c, items });
+  res.where = { dest, deckName, c };
   ibLog(`Klart: ${res.added ?? fresh.length} kort lades till`);
   res.histId = ibHistAdd(res, items, fresh, { dest, deckName });
   ibHistRefresh();
@@ -1457,6 +1490,29 @@ function ibFail(S, reads, items) {
 // =====================================================================
 //  Klart: hur stor del kom med, vad missades, och vad gjorde appen själv
 // =====================================================================
+// "Rubriker som inte blev kort" på slutskärmen
+function ibHeadsBox(heads, res) {
+  const box = el("div", "ib-heads"), b = el("button", "ib-heads-b"), list = el("div", "ib-heads-l"); b.type = "button"; list.hidden = true;
+  const name = () => { b.textContent = `📑 ${heads.length} ${heads.length === 1 ? "rubrik" : "rubriker"} blev inte kort ${list.hidden ? "▾" : "▴"}`; b.setAttribute("aria-expanded", !list.hidden); };
+  b.onclick = () => { list.hidden = !list.hidden; name(); }; name();
+  list.append(el("p", "muted small", "Var det ett ord ändå? Tryck på + så blir det ett kort."));
+  for (const h of heads) {
+    const r = el("div", "ib-heads-r"), add = el("button", "ib-btn", "+"); add.type = "button"; add.setAttribute("aria-label", `Gör kort av ${h}`);
+    add.onclick = async () => {
+      add.disabled = true; add.textContent = "…";
+      const { dest, deckName, c } = res.where;
+      if (activeId !== c.id) { add.textContent = "–"; toast(`Byt till ${c.name} först`); return; }
+      const t = listRowCard(h, c, await listDicts());
+      try { const q = await aiCheck(t.sv, t.es, c); if (!t.sv) t.sv = String(q?.sv || "").trim(); if (!t.es) t.es = String(q?.es || "").trim(); } catch (e) { console.warn(e); }
+      t.check = t.sv && t.es ? { status: "ok" } : { status: "warn", note: "Fyll i den andra sidan själv." };
+      const more = ibApply({ fresh: [t], nearRepl: [], near: [], had: [], dest, deckName, c, items: [] });
+      res.undo?.newIds?.push(...more.undo.newIds); res.undo?.klIds?.push(...more.undo.klIds); res.made?.push(...more.made);
+      add.textContent = "✓"; sfx("select");
+    };
+    r.append(el("span", "", h), add); list.append(r);
+  }
+  box.append(b, list); return box;
+}
 function ibDone(S, { res, reads, items, stats, total, left }) {
   S.clear(); S.mode("done"); S.finished = true;
   S.x.textContent = "Stäng"; S.steps(2, false, "Korten är sparade");
@@ -1486,6 +1542,9 @@ function ibDone(S, { res, reads, items, stats, total, left }) {
     box.append(ul);
     d.append(box);
   }
+  // Rader som såg ut som rubriker: visas alltid, och kan bli kort med ett tryck
+  const heads = [...new Set(reads.flatMap(r => r?.heads || []))];
+  if (heads.length) d.append(ibHeadsBox(heads, res));
   const retry = ibRetryBox(S, left);
   if (retry) d.append(retry);
   setTimeout(() => { if (d.isConnected) d.append(ibLogBtn()); }, 0);

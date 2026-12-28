@@ -257,7 +257,7 @@ function smAiJob(list, all = false) {
   // Korta kort först bland de gamla: det är de som brukar vara grunder till andra
   const old = nodes.filter(n => done.has(n.key)).sort((a, b) => a.sv.length + a.es.length - b.sv.length - b.es.length);
   const batches = []; for (let i = 0; i < fresh.length; i += SM_AI_BATCH) batches.push(fresh.slice(i, i + SM_AI_BATCH));
-  let micro = 0, before = old.length; const p = aiTier() === "premium" || aiTier() === "premiumny";
+  let micro = 0, before = old.length; const p = aiTier() === "premium";
   for (const b of batches) { micro += 1500 + b.length * (p ? HK_COST.linkSonnet : HK_COST.linkHaiku) + Math.min(SM_AI_OLD, before) * (p ? HK_COST.oldSonnet : HK_COST.oldHaiku); before += b.length; }
   return { nodes, fresh, old, batches, micro, all };
 }

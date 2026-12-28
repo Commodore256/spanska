@@ -495,10 +495,10 @@ async function ibReadFile(f) {
     const pt = ibPresText(slides);
     let text = pt.text.replace(/\u0000/g, "");
     if (!text) throw new Error(slides.length ? "Bilderna har ingen text (bara bilder) – spara som PDF och använd Foto" : "Hittade inga bilder i presentationen");
-    if (text.length > IB_MAX.text) text = text.slice(0, IB_MAX.text);
+    const lost = text.length > IB_MAX.text; if (lost) text = ibCut(text, name);
     const title = slides.find(x => x.title)?.title || "";
     const what = pt.prose ? "text – AI:n plockar ut begreppen" : `ordlista, ${ibTextKind(text).n} ord`;
-    return { kind: "text", src: "pres", icon: "🖥️", label: name, sub: `Presentation · ${slides.length} ${slides.length === 1 ? "bild" : "bilder"} · ${what}`, data: { text, name, title, prose: pt.prose } };
+    return { kind: "text", src: "pres", icon: "🖥️", label: name, sub: `Presentation · ${slides.length} ${slides.length === 1 ? "bild" : "bilder"} · ${what}`, data: { text, name, title, prose: pt.prose, lost } };
   }
   if (ext === "ppt") throw new Error("Gamla .ppt-filer går inte att läsa – öppna den och spara som .pptx eller PDF");
   if (ext === "key") throw new Error("Keynote: välj Arkiv → Exportera till → PowerPoint eller PDF");
@@ -517,8 +517,14 @@ async function ibReadFile(f) {
   } else text = await f.text();
   text = text.replace(/\u0000/g, "").trim();
   if (!text) throw new Error("Hittade ingen text i filen");
-  if (text.length > IB_MAX.text) text = text.slice(0, IB_MAX.text);
-  return { kind: "text", src: "fil", icon: { docx: "📝", xlsx: "📊", csv: "📊", tsv: "📊" }[ext] || "📁", label: name, sub: ibTextKindLabel(text), data: { text, name } };
+  const lost = text.length > IB_MAX.text; if (lost) text = ibCut(text, name);
+  return { kind: "text", src: "fil", icon: { docx: "📝", xlsx: "📊", csv: "📊", tsv: "📊" }[ext] || "📁", label: name, sub: ibTextKindLabel(text), data: { text, name, lost } };
+}
+// För lång text: kapas efter en hel rad och säger till. Slutskärmen visar det också (data.lost).
+function ibCut(text, name = "Texten") {
+  const at = text.lastIndexOf("\n", IB_MAX.text), t = text.slice(0, at > IB_MAX.text / 2 ? at : IB_MAX.text);
+  toast(`${name} är för lång. Bara de första ${Math.round(100 * t.length / text.length)} % kom med, lägg in resten som en egen text.`);
+  return t;
 }
 function ibTextKindLabel(text) {
   const k = ibTextKind(text);
@@ -931,7 +937,7 @@ const IB_SHEET = {
       body.append(r);
     });
     const sheet = ibSheet(s, { body, ready: () => picked.size > 0, okLabel: () => picked.size ? `Lägg i korgen (${picked.size} ${picked.size === 1 ? "flik" : "flikar"})` : "Välj anteckningar",
-      onOk: () => tabs.filter(t => picked.has(t.key)).map(t => ({ kind: "text", src: "notes", icon: "🗒️", label: t.name, sub: ibTextKindLabel(t.text), data: { text: t.text.slice(0, IB_MAX.text) } })) });
+      onOk: () => tabs.filter(t => picked.has(t.key)).map(t => ({ kind: "text", src: "notes", icon: "🗒️", label: t.name, sub: ibTextKindLabel(t.text), data: t.text.length > IB_MAX.text ? { text: ibCut(t.text, t.name), lost: true } : { text: t.text } })) });
   },
   lekar(s) {
     const picked = new Set(), body = el("div", "ib-list");
@@ -1163,7 +1169,7 @@ async function ibTakeShare() {
   const text = String(meta.text || "").trim(), url = String(meta.url || "").trim();
   const urls = [url, ...(text.match(/https?:\/\/\S+/g) || [])].filter(Boolean);
   const plain = text.replace(/https?:\/\/\S+/g, "").trim();
-  if (plain.length >= 2) items.push({ kind: "text", src: "text", icon: "📋", label: meta.title ? String(meta.title).slice(0, 40) : "Delad text", sub: ibTextKindLabel(plain), data: { text: plain.slice(0, IB_MAX.text) } });
+  if (plain.length >= 2) items.push({ kind: "text", src: "text", icon: "📋", label: meta.title ? String(meta.title).slice(0, 40) : "Delad text", sub: ibTextKindLabel(plain), data: plain.length > IB_MAX.text ? { text: ibCut(plain), lost: true } : { text: plain } });
   else for (const u of [...new Set(urls)].slice(0, 3)) { const k = ibLinkKind(u); items.push({ kind: "link", src: "lank", icon: k.icon, label: k.name, sub: ibShortUrl(u), data: { url: u } }); }
   if (!items.length) { toast("Det du delade gick inte att läsa"); return; }
   showInbox(true);
