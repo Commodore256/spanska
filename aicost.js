@@ -6,7 +6,7 @@
 // =====================================================================
 const AC_TIERS = [["free", "Gratis", "Ingen AI. Så ser appen ut utan plan"], ["basic", "Basic", "Gratis-AI och Haiku. Sonnet tar det svåra"], ["premium", "Premium", "Sonnet på nästan allt, som det var förut"],
   // 🧪 TILLFÄLLIGT: testnivå som bara ägaren ser. Servern släpper inte igenom den för andra konton.
-  ["premiumny", "Premium ny (test)", "Haiku börjar på foton, importer och korta rättningar. Resten som Premium"]];
+  ["premiumny", "Premium ny (test)", "Haiku läser foton och importer och rättar korta svar. Sonnet gör resten"]];
 const AC_COUNT = ["basic", "premium", "premiumny"];   // nivåerna som kostnaden räknas för
 const AC_AREAS = { ord: "Ord och begrepp", chatt: "Chatten", rattning: "Rättningar", foto: "Fota och översätt", import: "Smart import", prov: "Prov",
   uppsats: "Uppsatser", matte: "Matte", prata: "Prata och uttal", larare: "Läraren", lasning: "Läsförståelse", aventyr: "Äventyr",

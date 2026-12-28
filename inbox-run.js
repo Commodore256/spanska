@@ -93,11 +93,12 @@ function ibLogBtn() {
   };
   return b;
 }
-async function ibChatJson(prompt, timeout = 90000) {
+// check: kontrollen av språkglosor. I Premium ny (test) gör Sonnet den, resten av importen börjar med Haiku.
+async function ibChatJson(prompt, timeout = 90000, check = false) {
   const ai = aiConfig(), t0 = performance.now();
   try {
     const r = await fetchJson(ai.url.replace(/\/+$/, ""), { method: "POST", headers: aiHeaders(ai),
-      body: JSON.stringify({ mode: "chat", messages: [{ role: "user", content: prompt }], cfg: aiCfgPayload(), name: mascotName(), web: false, sort: true, job: aiJob("import") }) }, timeout);
+      body: JSON.stringify({ mode: "chat", messages: [{ role: "user", content: prompt }], cfg: aiCfgPayload(), name: mascotName(), web: false, sort: true, ...(check ? { check: true } : {}), job: aiJob("import") }) }, timeout);
     const m = String(r?.text || "").match(/\{[\s\S]*\}/);
     if (!m) { ibLog(`AI (chat): svar utan JSON efter ${((performance.now() - t0) / 1000).toFixed(1)} s: ”${String(r?.text || "").slice(0, 120)}”`); throw new Error("AI:n svarade inte med JSON"); }
     const out = JSON.parse(m[0]);
@@ -395,7 +396,7 @@ Svara BARA med JSON, ingen annan text. Ta bara med rader som ska ändras eller b
 {"set":[{"i":0,"es":"...","sv":"..."}],"warn":[{"i":0,"esFix":null,"svFix":null,"note":"..."}],"tip":[{"i":0,"tip":"..."}]}
 Raderna:
 ${JSON.stringify(input)}`;
-    return ibChatJson(prompt);
+    return ibChatJson(prompt, 90000, true);
   }
   const input = rows.map((t, i) => ({ i, begrepp: t.sv || "", forklaring: t.es || "" }));
   const prompt = `Du kontrollerar nya begreppskort i ämnet ${c.name} åt en svensk gymnasieelev. Varje rad har "i", "begrepp" och "forklaring". Ett fält kan vara tomt.
@@ -746,7 +747,8 @@ function ibRetryable(e) {
 const IB_COST = { page: [3000, 13000], card: [25, 380], text: [260, 5000], book: [5000, 5000], word: [170, 170], sort: [700, 10000], math: [60000, 60000] };
 const IB_BIG = { share: 5, micro: 50000, scans: 8 };   // fråga från 5 % av veckan (ägaren: $0.05) eller 8 inskannade sidor och foton
 async function ibCost(items) {
-  const ny = aiTier() === "premiumny", p = aiTier() === "premium" || ny ? 1 : 0, C = k => IB_COST[k][ny && (k === "page" || k === "sort") ? 0 : p], math = typeof isMath === "function" && isMath();
+  const ny = aiTier() === "premiumny", p = aiTier() === "premium" || ny ? 1 : 0, math = typeof isMath === "function" && isMath(),
+    C = k => IB_COST[k][ny && !math && (k === "page" || k === "sort" || (k === "card" && !isLanguage())) ? 0 : p];
   let micro = 0, scans = 0, cardsN = 0;
   const text = t => { micro += t.length / 1000 * C("text"); };
   for (const it of items) {
