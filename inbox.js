@@ -978,7 +978,7 @@ const IB_SHEET = {
     // Skickat men inte i korgen längre (du tog bort det där) → tillbaka som inte skickat
     W.log.forEach(e => { if (e.status === "sent" && !IB.items.some(it => it.id === e.itemId)) { e.status = "pending"; e.itemId = null; } });
     W.log = W.log.filter(e => e.status !== "done" || Date.now() - e.at < 6 * 3600e3).slice(0, 300);
-    let flip = false, touched = false, sugFor = "", busy = false, tm = 0, reqN = 0;
+    let flip = false, touched = false, fromList = false, sugFor = "", busy = false, tm = 0, reqN = 0;
     const fk = () => lang ? (flip ? "sv" : "es") : "sv", bk = () => fk() === "sv" ? "es" : "sv";
     const body = el("div", "ib-w1");
     const card = el("div", "ib-w1-card");
@@ -1008,7 +1008,7 @@ const IB_SHEET = {
       const isSug = !touched && !!in2.value.trim() && sugFor === in1.value.trim();
       card.classList.toggle("busy", busy); in2.classList.toggle("sug", isSug);
       pill.textContent = busy ? (lang ? (canAi ? "AI:n översätter…" : "Letar i ordboken…") : "AI:n skriver…")
-        : isSug ? (lang ? (canAi ? "✨ Översatt av AI:n – ändra om du vill" : "📖 Från ordboken – ändra om du vill") : "✨ Förklaring från AI:n – ändra om du vill")
+        : isSug ? (lang ? fromList ? "📗 Från ordbanken – ändra om du vill" : (canAi ? "✨ Översatt av AI:n – ändra om du vill" : "📖 Från ordboken – ändra om du vill") : "✨ Förklaring från AI:n – ändra om du vill")
         : !online ? "📶 Offline – den tomma sidan fylls i när du är online"
         : canAi ? (lang ? "✨ AI:n översätter" : "✨ AI:n förklarar") : lang ? "📖 Ordboken översätter" : "Tom ruta? AI:n fyller i när den är kopplad";
       add.disabled = !in1.value.trim();
@@ -1018,10 +1018,10 @@ const IB_SHEET = {
       if (!t || touched || !online || (!canAi && !lang)) { busy = false; draw(); return; }
       const my = ++reqN;
       busy = true; draw();
-      let out = "";
+      let out = ""; fromList = false;
       try {
-        if (canAi) { const r = await aiCheck(fk() === "sv" ? t : "", fk() === "es" ? t : ""); out = String(r?.[bk()] || "").trim(); }
-        else { const r = await freeTranslate(t, fk() === "sv"); out = String(r?.text || "").trim(); }
+        if (canAi) { const r = await aiCheck(fk() === "sv" ? t : "", fk() === "es" ? t : ""); out = String(r?.[bk()] || "").trim(); fromList = !!r?.known; }
+        else { const r = await freeTranslate(t, fk() === "sv"); fromList = r?.by === "list"; out = String(r?.text || "").trim(); }
       } catch (e) { console.warn("Skriv själv: förslaget", e); }
       if (my !== reqN || !in2.isConnected) return;
       busy = false;

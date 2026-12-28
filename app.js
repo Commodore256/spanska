@@ -492,8 +492,10 @@ function aiCfgPayload(c = cfg()) {
 
 // Frågar Claude via din Cloudflare Worker. Svar: { sv, es, svFix, esFix, note }
 async function aiCheck(sv, es, c = cfg(), fresh = false) {   // fresh = hoppa över svarsbanken och fråga AI:n på nytt
-  // Finns ordet och översättningen i de 1000 vanligaste är det redan kontrollerat
-  if (sv && es && isLanguage(c) && await kwKnown(es, sv, c.lang)) return { sv, es, svFix: null, esFix: null, note: null, known: true };
+  // Finns ordet och översättningen i de 1000 vanligaste eller i ordbanken är det redan kontrollerat
+  if (!fresh && sv && es && isLanguage(c) && await kwKnown(es, sv, c.lang)) return { sv, es, svFix: null, esFix: null, note: null, known: true };
+  // 📗 Ordbanken vet den andra sidan av de flesta vanliga ord
+  if (!fresh && !(sv && es) && isLanguage(c)) { const o = await ordbFill(sv, es, c.lang); if (o) return { sv: o.sv, es: o.es, svFix: null, esFix: null, note: null, known: true }; }
   const ai = aiConfig(), url = ai.url;
   return fetchJson(url.replace(/\/+$/, ""), {
     method: "POST",
@@ -578,10 +580,12 @@ function looksLikeGloss(src, out) {
   return wordCount(t) <= wordCount(src) + 2 && !/[-–,;:]$/.test(t) && !/[,;]/.test(t);
 }
 // toTarget = true: svenska → målspråket, annars målspråket → svenska.
-// Returnerar { text, by: "lex" | "mt" } eller null
+// Returnerar { text, by: "list" | "lex" | "mt" } eller null
 async function freeTranslate(text, toTarget, c = cfg()) {
   if (!isLanguage(c)) return null;
   const lang = c.lang;
+  const o = await ordbFill(toTarget ? text : "", toTarget ? "" : text, lang);
+  if (o) return { text: toTarget ? o.es : o.sv, by: "list" };
   if (wordCount(text) <= SHORT_MAX_WORDS) {
     try {
       const t = toTarget ? await lexiconFromSv(text, lang) : await lexiconToSv(text, lang);
@@ -597,8 +601,8 @@ function sameText(a, b) { return (a || "").trim().toLowerCase() === (b || "").tr
 async function processCard(card, c = cfg()) {
   if (aiEnabled()) {
     const r = await aiCheck(card.sv, card.es, c, !!card.check?.fresh);       // kastar fel vid nätverksproblem → försök igen senare
-    if (!card.sv && r.sv) { card.sv = r.sv.trim(); card.filled = "sv"; card.filledBy = "ai"; }
-    if (!card.es && r.es) { card.es = r.es.trim(); card.filled = "es"; card.filledBy = "ai"; }
+    if (!card.sv && r.sv) { card.sv = r.sv.trim(); card.filled = "sv"; card.filledBy = r.known ? "list" : "ai"; }
+    if (!card.es && r.es) { card.es = r.es.trim(); card.filled = "es"; card.filledBy = r.known ? "list" : "ai"; }
     const svFix = r.svFix && !sameText(r.svFix, card.sv) ? r.svFix.trim() : null;
     const esFix = r.esFix && !sameText(r.esFix, card.es) ? r.esFix.trim() : null;
     const missing = !card.sv || !card.es;
@@ -1112,7 +1116,7 @@ function askAi(list) {
       restore = { side: c.filled, value: c[c.filled], by: c.filledBy };
       c[c.filled] = ""; c.filled = null; c.filledBy = null;
     }
-    c.check = { status: "pending", restore, ...(c.check?.byAi ? { fresh: true } : {}) };   // AI:n har redan svarat en gång: fråga på nytt
+    c.check = { status: "pending", restore, ...(c.check?.byAi || c.filledBy === "list" || restore?.by === "list" || (list.length === 1 && c.check?.status === "ok") ? { fresh: true } : {}) };   // redan kollat en gång: fråga AI:n på nytt
     n++;
   }
   if (!n) return;
@@ -1503,8 +1507,8 @@ function cardRow(c) {
 
   const cols = el("div", "cols");
   const sv = el("span", "sv", c.sv || "—"), es = el("span", "es", c.es || "—");
-  const tag = { ai: " 🤖", lex: " 📖", mt: " 🌐" }[c.filledBy || "ai"];
-  const tagTitle = { ai: "Översatt av AI", lex: "Från lexikon (Wiktionary)", mt: "Maskinöversatt (MyMemory)" }[c.filledBy || "ai"];
+  const tag = { ai: " 🤖", list: " 📗", lex: " 📖", mt: " 🌐" }[c.filledBy || "ai"];
+  const tagTitle = { ai: "Översatt av AI", list: "Från appens ordbank", lex: "Från lexikon (Wiktionary)", mt: "Maskinöversatt (MyMemory)" }[c.filledBy || "ai"];
   const mk = () => { const t = el("small", "ai-tag", tag); t.title = tagTitle; return t; };
   if (c.filled === "sv") sv.append(mk());
   if (c.filled === "es") es.append(mk());
@@ -4459,7 +4463,7 @@ function showSettings() {
     if (!aiEnabled()) { out.textContent = "Fyll i både adress och nyckel."; return; }
     out.textContent = "Testar…";
     try {
-      const r = await aiCheck("att hjälpa", "ayuder");
+      const r = await aiCheck("att hjälpa", "ayuder", cfg(), true);
       out.textContent = r.esFix ? `✓ Fungerar! AI:n rättade "ayuder" till "${r.esFix}".` : "✓ Fungerar!";
       processQueue();
     } catch (e) { out.textContent = "✗ Fungerade inte: " + e.message; }

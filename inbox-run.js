@@ -423,11 +423,15 @@ async function ibQuality(terms, S, stats, from, span) {
     terms.forEach(t => { t.check = (!t.sv || !t.es) ? { status: "warn", note: "Översättning saknas – skriv in den själv." } : { status: "unchecked" }; });
     return;
   }
-  // Ord ur de 1000 vanligaste är redan rätta: de behöver ingen AI
+  // Ord ur de 1000 vanligaste och ordbanken är redan rätta: de behöver ingen AI
   if (lang) {
-    await kwLoad(c.lang);
+    await Promise.all([kwLoad(c.lang), ordbLoad(c.lang)]);
     for (const t of terms) {
-      const w = t.top ? { w: t.es, sv: t.sv } : kwMatch(t.es, t.sv, c.lang);
+      if (!t.sv !== !t.es) {   // en sida saknas. Substantiv får AI:n fylla i, för de ska ha artikel
+        const o = await ordbFill(t.sv, t.es, c.lang);
+        if (o && o.w.c && (t.noArt || kwNoArt(o.w))) { t.sv = o.sv; t.es = o.es; stats.filled++; }
+      }
+      const w = t.top ? { w: t.es, sv: t.sv } : kwMatch(t.es, t.sv, c.lang) || ordbMatch(t.es, t.sv, c.lang);
       if (!w || !(t.top || t.noArt || !IB_ART_EX[c.lang] || kwNoArt(w) || (c.lang === "es" && /^(el|la|los|las)\s/i.test(t.es)))) continue;
       t.check = { status: "ok", byAi: false };
       const tip = !t.top && kwTip(w, c.lang); if (tip) { t.tip = tip; stats.tips++; }

@@ -86,11 +86,11 @@ function kwMatch(es, sv, lang) {
     return mine.every(a => alts.some(b => art ? kwDef(a, b) : a === b));
   }) || null;
 }
-async function kwKnown(es, sv, lang) { await kwLoad(lang); return kwMatch(es, sv, lang); }
+async function kwKnown(es, sv, lang) { await Promise.all([kwLoad(lang), ordbLoad(lang)]); return kwMatch(es, sv, lang) || ordbMatch(es, sv, lang); }
 // Ord som inte ska ha artikel (annars får AI:n lägga till den som förut)
 const KW_ADJ = new Set(("bueno malo grande pequeño nuevo viejo joven bonito feliz triste cansado rojo azul verde amarillo negro blanco gris marrón rosa caliente fácil difícil rápido lento alto bajo largo corto gordo delgado fuerte débil rico pobre caro barato limpio sucio lleno vacío abierto cerrado importante interesante aburrido divertido simpático antipático inteligente guapo feo mejor peor " +
   "enfermo hambriento sabroso dulce salado picante amargo fresco maduro mayor menor enfadado contento nervioso tranquilo preocupado sorprendido orgulloso seguro peligroso posible imposible necesario normal especial diferente igual parecido propio libre ocupado listo correcto falso verdadero público privado nacional internacional moderno antiguo famoso popular cómodo tradicional principal general real actual próximo pasado").split(" "));
-const kwNoArt = w => /\s/.test(w.w) || KW_ADJ.has(w.w) || ["Verb", "Småord", "Fraser", "Siffror"].includes(hkCat(hkFind(w.sv)));
+const kwNoArt = w => /\s/.test(w.w) || (w.c ? !ordbNoun(w) : false) || KW_ADJ.has(w.w) || ["Verb", "Småord", "Fraser", "Siffror"].includes(hkCat(hkFind(w.sv)));
 function kwTip(w, lang) {                    // "oregelbundet: tengo, tienes" – samma tips som AI:n brukar ge
   if (lang !== "es" || typeof VERBS === "undefined") return null;
   const v = VERBS.find(x => x[0] === w.w);

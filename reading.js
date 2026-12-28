@@ -243,6 +243,8 @@ async function rdLookup(tok, t) {
       if (w) return { base: w.w, sv: w.sv, from: "top" };
     }
   } catch { /* listan finns inte – fortsätt */ }
+  const o = await ordbFill("", k, RD.lang);   // 📗 ordbanken
+  if (o) return { base: o.w.w, sv: o.sv, from: "list" };
   if (!navigator.onLine) return null;
   try {
     if (aiEnabled()) {
