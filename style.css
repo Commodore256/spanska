@@ -8894,6 +8894,17 @@ body.gx-fs-open { overflow: hidden; }
 /* Smart import: välja kortlek (ny eller en du har) */
 .ib-deckbox { margin: 4px 0 14px; padding: 12px; border-radius: 18px; background: var(--card); box-shadow: 0 3px 0 rgba(0,0,0,.06), inset 0 0 0 1.5px rgba(0,0,0,.06); }
 .ib-deckbox .ib-deckname-f { margin-top: 0; }
+/* Smart import: vilken kortlek? */
+.ib-dk-h { display: block; margin: 0 0 8px; font-weight: 800; font-size: .95rem; }
+.ib-dk-new { margin: 0 0 24px; }
+.ib-dk-row { display: flex; gap: 8px; } .ib-dk-row .ib-in { flex: 1; min-width: 0; margin: 0; } .ib-dk-row .ib-btn { flex: none; width: auto; margin: 0; }
+.ib-dk-note { display: block; margin-top: 6px; color: var(--muted); } .ib-dk-note:empty { display: none; }
+.ib-dk-list { border-radius: 16px; overflow: hidden; background: rgba(127,127,127,.13); }
+.ib-dk-item, .ib-dk-more { display: block; width: 100%; min-height: 48px; padding: 12px 16px; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.ib-dk-list > * + * { border-top: 1px solid rgba(127,127,127,.25); } .ib-dk-more { color: var(--muted); }
+.ib-dk-item:hover, .ib-dk-more:hover { background: rgba(127,127,127,.12); }
+.ib-dk-item:focus-visible, .ib-dk-more:focus-visible { outline: 3px solid var(--yellow); outline-offset: -3px; }
+.ib-dk-back { display: block; margin: 14px auto 0; padding: 10px 16px; border: 0; background: none; color: var(--muted); font: inherit; font-weight: 700; cursor: pointer; }
 .ib-deckchips-h { display: block; margin: 10px 0 6px; font-weight: 800; opacity: .7; }
 .ib-deckchips { display: flex; flex-wrap: wrap; gap: 6px; }
 .ib-deckchip { border: 0; border-radius: 999px; padding: 7px 12px; font: inherit; font-size: .82rem; font-weight: 800; cursor: pointer; background: var(--bg); color: inherit;

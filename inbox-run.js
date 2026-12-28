@@ -508,6 +508,30 @@ function ibAsk(S, { say, title, sub, options, extra, pre, mood = "think", same }
   });
 }
 
+// Vilken kortlek? Skapa en ny (namnet är ifyllt) eller tryck på en du har. Svarar med namnet, eller null = tillbaka.
+function ibAskDeck(S, decks, guess) {
+  return new Promise(resolve => {
+    S.clear(); S.mode("q");
+    const q = el("div", "ib-q ib-dk"), done = v => { sfx("select"); resolve(v); };
+    q.append(el("h2", "ib-q-h", "Vilken kortlek?"));
+    const f = el("form", "ib-dk-new"), id = "ibDkName", lab = el("label", "ib-dk-h", "Skapa en ny"), row = el("div", "ib-dk-row"), inp = el("input", "ib-in"), go = el("button", "ib-btn primary", "Skapa"), note = el("small", "ib-dk-note");
+    lab.htmlFor = id; inp.id = id; inp.value = guess; inp.maxLength = 60; inp.autocomplete = "off"; go.type = "submit"; note.setAttribute("aria-live", "polite");
+    const same = () => decks.find(d => sameText(d.name, inp.value.trim()));
+    inp.oninput = () => { const ex = same(); go.textContent = ex ? "Lägg till" : "Skapa"; note.textContent = ex ? "Du har redan en med det namnet. Korten läggs till där." : ""; };
+    f.onsubmit = e => { e.preventDefault(); const v = inp.value.trim(); if (!v) { inp.focus(); playClass(inp, "shake"); return; } done(same()?.name || v); };
+    row.append(inp, go); f.append(lab, row, note); q.append(f); inp.oninput();
+    if (decks.length) {
+      const all = decks.slice().reverse(), list = el("div", "ib-dk-list"), item = d => { const b = el("button", "ib-dk-item", d.name); b.type = "button"; b.onclick = () => done(d.name); return b; };
+      list.append(...all.slice(0, 5).map(item));
+      if (all.length > 5) { const more = el("button", "ib-dk-more", `Visa ${all.length - 5} till`); more.type = "button"; more.onclick = () => { const rest = all.slice(5).map(item); more.replaceWith(...rest); rest[0].focus(); }; list.append(more); }
+      q.append(el("p", "ib-dk-h", "Eller lägg till i en du har"), list);
+    }
+    const back = el("button", "ib-dk-back", "Tillbaka"); back.type = "button"; back.onclick = () => done(null);
+    q.append(back);
+    S.body.append(q);
+  });
+}
+
 // Kort som liknar något du redan har: EN fråga med tre val – valet gäller alla
 async function ibAskNear(S, near, lang) {
   const n = near.length;
@@ -944,29 +968,8 @@ async function ibRunInner(onStage, only) {
   }
   const guessName = ibGuessName(items, reads);
   const hasDecks = typeof klDecks === "function";
-  // Kortleken: skriv ett nytt namn eller tryck på en kortlek du redan har
-  const nameIn = el("input", "ib-in ib-deckname"); nameIn.value = guessName; nameIn.maxLength = 60;
-  const nameF = el("label", "ib-deckname-f"); nameF.append(el("span", "", "🗂️ Kortlek – ny eller en du har"), nameIn);
-  const deckState = el("small", "ib-deckstate");
   const decks = hasDecks ? klDecks().filter(d => !d.kind || d.kind === "terms") : [];
-  const chips = el("div", "ib-deckchips");
-  const updDeck = () => {
-    const ex = decks.find(d => sameText(d.name, nameIn.value.trim()));
-    deckState.textContent = ex ? `✓ Finns redan – korten läggs till i ”${ex.name}”` : nameIn.value.trim() ? "✨ En ny kortlek skapas" : "";
-    deckState.classList.toggle("old", !!ex);
-    chips.querySelectorAll(".ib-deckchip").forEach(b => b.classList.toggle("on", !!ex && b.dataset.id === ex.id));
-  };
-  decks.slice(-8).reverse().forEach((d, i) => {
-    const b = el("button", "ib-deckchip", d.name); b.type = "button"; b.dataset.id = d.id; b.style.setProperty("--i", i);
-    b.onclick = e => { e.preventDefault(); nameIn.value = d.name; updDeck(); playClass(b, "pop"); };
-    chips.append(b);
-  });
-  nameIn.oninput = updDeck;
-  const deckBox = el("div", "ib-deckbox");
-  deckBox.append(nameF);
-  if (decks.length) deckBox.append(el("small", "ib-deckchips-h", "Dina kortlekar:"), chips);
-  deckBox.append(deckState);
-  updDeck();
+  let deckName = guessName;
   let dest = "mine";
   const total = fresh.length + nearRepl.length + had.length + near.filter(n => n.choice === "skip").length;
   if (hasDecks) {
@@ -974,13 +977,19 @@ async function ibRunInner(onStage, only) {
     const last = load(lsKey("ibLast"), null);
     const lastOk = last && ["mine", "deck", "both"].includes(last.dest) && (last.dest === "mine" || last.deck);
     const lastTxt = lastOk ? (last.dest === "mine" ? "Mina kort" : last.dest === "deck" ? `kortleken ”${last.deck}”` : `Mina kort och ”${last.deck}”`) : "";
-    const options = [{ label: "📝 I Mina kort", value: "mine", sub: "Där du övar på allt" }, { label: "🗂️ I kortleken", value: "deck", sub: "Bara i kortleken ovan – ny eller en du har" }, { label: "✨ Båda", value: "both", sub: "I Mina kort och i kortleken ovan" }];
+    const options = [{ label: "📝 I Mina kort", value: "mine", sub: "Där du övar på allt" }, { label: "🗂️ I en kortlek", value: "deck", sub: "Du väljer vilken i nästa steg" }, { label: "✨ På båda ställena", value: "both", sub: "I Mina kort och i en kortlek" }];
     if (lastOk) options.unshift({ label: "↩️ Samma som förra gången", value: "last", sub: `I ${lastTxt}` });
-    const ans = await ibAsk(S, { mood: "happy", say: `Allt klart! ${fresh.length} nya kort${had.length ? ` (och ${had.length} som du redan hade)` : ""}.`,
-      title: "Var vill du ha korten?", options, pre: deckBox });
-    dest = ans.value;
-    if (dest === "last") { dest = last.dest; if (last.deck) nameIn.value = last.deck; }
-    save(lsKey("ibLast"), { dest, deck: dest === "mine" ? (lastOk ? last.deck || null : null) : (nameIn.value.trim() || guessName) });
+    // Först var, sedan vilken kortlek (bara om det behövs). "Tillbaka" går till första frågan igen.
+    for (;;) {
+      const ans = await ibAsk(S, { mood: "happy", say: `Allt klart! ${fresh.length} nya kort${had.length ? ` (och ${had.length} som du redan hade)` : ""}.`,
+        title: "Var vill du ha korten?", options });
+      dest = ans.value;
+      if (dest === "last") { dest = last.dest; if (last.deck) deckName = last.deck; break; }
+      if (dest === "mine") break;
+      const name = await ibAskDeck(S, decks, guessName);
+      if (name) { deckName = name; break; }
+    }
+    save(lsKey("ibLast"), { dest, deck: dest === "mine" ? (lastOk ? last.deck || null : null) : deckName });
   }
   if (S.cancelled) return;
 
@@ -991,10 +1000,10 @@ async function ibRunInner(onStage, only) {
   S.phase(3);
   await ibWait(450);
   ibLog(`Sortering: ${fresh.length} nya, ${had.length} fanns redan, ${near.length} liknande, kontroll: ${JSON.stringify({ rättade: stats.fixed, artiklar: stats.articles, ifyllda: stats.filled, kolla: stats.warn })}`);
-  ibLog(`Mål: ${dest === "mine" ? "Mina kort" : dest === "deck" ? "kortleken" : "Mina kort + kortleken"}${dest !== "mine" ? " ”" + (nameIn.value.trim() || guessName) + "”" : ""}`);
-  const res = ibApply({ fresh, nearRepl, near, had, dest, deckName: nameIn.value.trim() || guessName, c, items });
+  ibLog(`Mål: ${dest === "mine" ? "Mina kort" : dest === "deck" ? "kortleken" : "Mina kort + kortleken"}${dest !== "mine" ? " ”" + deckName + "”" : ""}`);
+  const res = ibApply({ fresh, nearRepl, near, had, dest, deckName, c, items });
   ibLog(`Klart: ${res.added ?? fresh.length} kort lades till`);
-  res.histId = ibHistAdd(res, items, fresh, { dest, deckName: nameIn.value.trim() || guessName });
+  res.histId = ibHistAdd(res, items, fresh, { dest, deckName });
   ibHistRefresh();
   sfx("complete");
   const left = ibLeftovers(items, reads);
