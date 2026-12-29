@@ -669,3 +669,8 @@ Ett extra tema att prova: hela appen i samma stil som Färgglads startsida (Y8).
 - **Korta omgångar**: är färre kort än en omgång att repetera fyller `buildSession` på med de kort man kan sämst, efter de som ska repeteras.
 - **Provkortet i kalendern** visar planerarens siffra (`examToday` → `prpBuild`), så att det står samma antal överallt.
 - **Korta förklaringar i skolämnen**: säger appen fel får AI:n avgöra (`aiShort`, `aiShortGrade`) i Förhör mig, Svårt läge, Skriv, Smart pluggande och röstläget. Hinner den inte på 12 sekunder gäller appens rättning. Gäller inte språk, grammatik, rena siffror eller när man skriver begreppet.
+
+## ⚙ Inställningarna i grupper (2026-12-29)
+`installn.js` lägger raderna från `tpl-settings` i grupper: en startsida (`stOpen("")`) och undersidorna Övning, Utseende, Ljud, Konto och data, Hjälp. Raderna kopplas ihop där de alltid har gjorts. Det som inte hör till sidan får klassen `st-off`.
+- **Ny inställning:** lägg raden i mallen och skriv in den i rätt grupp i `stDraw`, annars syns den inte.
+- **Bara för admin** (`ktAdmin()`): Hantera konton, Läs feedback, AI och kostnad (med planväljaren) och Beta. Alla andra, även det delade kontot, ser bara sin plan som text.

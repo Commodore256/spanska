@@ -539,7 +539,7 @@ async function showKonto() {
   const week = ktBox("AI den här veckan", el("p", "muted", "Hämtar …"));
   const pass = ktBox("Lösenord", el("p", "muted small", "Byter du lösenord loggas dina andra enheter ut, och du får en ny återställningskod."), ktRowOf(ktBtn("Byt lösenord", "go", ktChangePass), ktBtn("Ny återställningskod", "", ktNewRec)));
   const dev = ktBox("Enheter", el("p", "muted small", "Hämtar …"));
-  const data = ktBox("Min data", el("p", "muted small", "Ladda ner allt som en fil. Du kan lägga tillbaka den under Inställningar → Säkerhetskopia."), ktRowOf(ktBtn("Ladda ner allt", "go", e => backupNow(e.currentTarget))));
+  const data = ktBox("Min data", el("p", "muted small", "Ladda ner allt som en fil. Du kan lägga tillbaka den under Inställningar → Konto och data."), ktRowOf(ktBtn("Ladda ner allt", "go", e => backupNow(e.currentTarget))));
   v.append(head, week, pass, dev, data);
   if (me.role !== "admin") data.append(ktBtn("Ta bort kontot", "bad", ktDelete));
   let r;

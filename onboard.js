@@ -624,7 +624,7 @@ function obFinish(done) {
   bg.classList.remove("show"); bg.classList.add("hide");
   document.body.classList.remove("ob-open");
   setTimeout(() => bg.remove(), obAnimOn() ? 420 : 0);
-  if (!done) toast("Du hittar frågorna under ⚙ Inställningar → Övning");
+  if (!done) toast("Du hittar frågorna under ⚙ Inställningar → Övning → Rekommenderat för dig");
   if (currentView === "home" && typeof showHome === "function") showHome();
 }
 

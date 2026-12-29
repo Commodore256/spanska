@@ -10426,3 +10426,17 @@ body:has(> .mpop-bg):not(:has(#view .home)) #view .mascot { visibility: hidden; 
 .fh-done #fhMissHead { text-align: left; } .fh-done #fhMissHead.hidden { display: none; }
 .lg-fake { text-align: center; color: var(--muted); font-size: .86rem; margin: 10px 8px 12px; }
 .ob-step > .ob-klar { display: block; margin: 10px auto 0; }
+
+/* ---------- Inställningarna i grupper (installn.js) ---------- */
+.settings > .st-off { display: none !important; }
+.settings .st-gap { height: 18px; }
+.settings .kd-btn.st-menu { width: 100%; margin-top: 10px; background: var(--card); color: var(--text); }
+.settings .kd-btn.st-menu b { color: var(--text); }
+.settings .kd-btn.st-menu small { color: var(--muted); opacity: 1; font-weight: 400; }
+.settings .st-menu .kd-btn-icon { font-size: 1.5rem; background: var(--bg); }
+.settings .st-val { flex: none; color: var(--muted); font-weight: 700; }
+.settings h2.st-adh, html[data-labb] section.settings > h2.st-adh { color: #7a6ff0; }
+html[data-theme="dark"] .settings h2.st-adh, html[data-labb][data-theme="dark"] section.settings > h2.st-adh { color: #b3abff; }
+html[data-labb] .settings .lb-row.st-ad { border: solid #8f86e8 !important; border-width: 0 1.5px !important; }
+html[data-labb] .settings .lb-row.st-ad.lb-first { border-top-width: 1.5px !important; }
+html[data-labb] .settings .lb-row.st-ad.lb-last { border-bottom-width: 1.5px !important; }
