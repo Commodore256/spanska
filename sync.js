@@ -224,6 +224,7 @@ function applySyncState(merged, local) {
 }
 // Ladda om allt i minnet efter att ändringar kommit från en annan enhet
 function refreshAfterSync() {
+  themeSynced();
   configs = load("app.configs", null);
   if (!Array.isArray(configs) || !configs.length) { configs = [DEFAULT_CONFIG]; save("app.configs", configs); }
   if (!configs.some(c => c.id === activeId)) { activeId = configs[0].id; save("app.active", activeId); }

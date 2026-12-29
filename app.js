@@ -4462,16 +4462,31 @@ function drawDayChart(root, range, M) {
 // =====================================================================
 // ---------- Ljust / mörkt läge ----------
 function currentTheme() { return document.documentElement.dataset.theme === "dark" ? "dark" : "light"; }
+function themeCookie(v) { try { document.cookie = `spanska_theme=${v}; path=${location.pathname.replace(/[^/]*$/, "")}; max-age=31536000; samesite=lax`; } catch { /* kakor är avstängda */ } }
+// Valet sparas med en tid, så att det senaste alltid gäller (läses i index.html innan sidan ritas).
+// app.look följer med kontot: tiden * 2, plus 1 för mörkt. Då vinner det nyaste valet av sig självt när två enheter slås ihop (merge3 tar det högsta talet).
 function setTheme(theme) {
   document.documentElement.dataset.theme = theme;
+  const at = Math.max(Date.now(), Math.floor((Number(load("app.look", 0)) || 0) / 2) + 1);
   save("app.theme", theme);
-  // Även i en kaka: där skriver bara den här funktionen, så valet ligger kvar även om lagringen är full eller något annat ändrar den
-  try { document.cookie = `spanska_theme=${theme}; path=${location.pathname.replace(/[^/]*$/, "")}; max-age=31536000; samesite=lax`; } catch { /* kakor är avstängda */ }
+  save("app.look", at * 2 + (theme === "dark" ? 1 : 0));
+  themeCookie(theme + "." + at);   // även i en kaka, om lagringen är full
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#8e2a20" : "#c0392b");
 }
 
 // Dit huset går från Inställningar: sidan man var på innan. Kommer man tillbaka från en undermeny (Mitt konto, Feedback …)
 // gäller den sidan fortfarande, annars hamnar man i undermenyn igen.
+// Synken har hämtat ett nyare val från en annan enhet
+let themeSeen = Number(load("app.look", 0)) || 0;
+function themeSynced() {
+  const v = Number(load("app.look", 0)) || 0, t = v % 2 ? "dark" : "light";
+  if (v === themeSeen) return;
+  themeSeen = v;
+  if (!v || t === currentTheme()) return;
+  document.documentElement.dataset.theme = t;
+  save("app.theme", t); themeCookie(t + "." + Math.floor(v / 2));
+  paintTopbar();
+}
 let settingsBack = null;
 function showSettings() {
   // Från kontosidorna behålls det gamla målet, annars leder pilen runt mellan dem och Inställningar

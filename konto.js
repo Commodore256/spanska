@@ -112,6 +112,7 @@ async function ktWipe() {
   ktOwnerHere = null;
   localStorage.removeItem("sync.owner");   // först, så att andra flikar slutar spara
   for (const k of Object.keys(localStorage)) if (mine.some(p => k.startsWith(p)) && !KT_KEEP.has(k)) localStorage.removeItem(k);
+  themeCookie(currentTheme());   // utan tid: då gäller nästa persons eget val, om det finns ett
   // Korgen i Smart import: töm minnet också, annars sparas den tillbaka när sidan laddas om
   try { if (typeof ibDbReq === "function") { clearTimeout(IB_DB.tm); IB_DB.tm = 0; IB.cfgId = null; IB.items.length = 0; await IB_DB.chain.catch(() => 0); await ibDbReq("readwrite", st => st.clear()); } } catch { /* korgen fanns inte */ }
 }
@@ -474,7 +475,7 @@ function setupAccountSettings() {
   $("#fbRow").classList.toggle("hidden", !me);
   $("#btnFeedback").onclick = showFeedback;
   const meter = $("#aiMeter");
-  if (me && !(me.role !== "admin" && me.tier === "free")) { KT_USE = null; ktUsage().then(u => { if (u?.ai && document.contains(meter)) { meter.replaceChildren(ktMeter(u.ai, u.more, true)); meter.classList.remove("hidden"); } }); }
+  if (me && !(me.role !== "admin" && me.tier === "free")) { KT_USE = null; ktUsage().then(u => { if (u?.ai && document.contains(meter)) { meter.replaceChildren(ktMeter(u.ai, u.more, true)); meter.classList.remove("hidden"); meter.setAttribute("role", "button"); meter.setAttribute("aria-label", "Visa din AI-användning"); meter.tabIndex = 0; meter.onclick = showKonto; meter.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showKonto(); } }; } }); }
   if (ktAdmin()) $("#fbInfo").textContent = "Läs det andra har skrivit, svara och bocka av";
   fbBadge();
   // Ägarens AI-inställningar visas inte för vanliga konton, och den gamla AI-kopplingen bara utan konto
@@ -624,7 +625,17 @@ async function showPlans(as = null) {
   try { P = (await ktApi({ mode: "me" })).plans; } catch (e) { wait.textContent = "⚠ " + e.message; return; }
   if (!document.contains(wait)) return;
   if (!P) { wait.textContent = own ? "Servern är inte uppdaterad än. Klistra in nya worker.js i Cloudflare och tryck Deploy." : "Planerna går inte att visa just nu. Försök igen senare."; return; }
-  const draw = mine => { const g = el("div", "pl-grid"); g.append(...(P.free ? [plCard("free", P, mine)] : []), plCard("basic", P, mine), plCard("premium", P, mine)); return g; };
+  // Alla planer står alltid på rad. På en bred skärm är det hela kort. På mobilen är det tre små kort, och det man trycker på visas i sin helhet under.
+  const draw = mine => {
+    const g = el("div", "pl-grid"), tabs = el("div", "pl-tabs"), ids = P.free ? ["free", "basic", "premium"] : ["basic", "premium"], cards = ids.map(id => plCard(id, P, mine));
+    const pick = n => { cards.forEach((c, i) => c.classList.toggle("sel", i === n)); [...tabs.children].forEach((b, i) => { b.classList.toggle("on", i === n); b.setAttribute("aria-pressed", i === n); }); };
+    ids.forEach((id, i) => {
+      const b = el("button", "pl-tab " + id), ic = el("span", "pl-ic"), p = P[id]?.price; b.type = "button"; ic.innerHTML = PL_ICON[id];
+      b.append(ic, el("b", "", KT_TIER[id]), el("small", "", id === mine ? "Din plan" : id === "free" ? "0 kr" : p ? `${Math.round(p * P.kr)} kr/vecka` : "Pris kommer")); b.onclick = () => pick(i); tabs.append(b);
+    });
+    g.append(tabs, ...cards); pick(Math.min(ids.length - 1, ids.indexOf(mine) + 1));   // planen efter den man har
+    return g;
+  };
   let grid = draw(own ? "basic" : me.tier); wait.remove();
   if (own) v.append(el("p", "muted small", "Du är ägare. Välj vems sida du vill se."), ktSeg([...(P.free ? [["free", "Har Gratis"]] : []), ["basic", "Har Basic"], ["premium", "Har Premium"]], "basic", id => { const g = draw(id); grid.replaceWith(g); grid = g; }));
   v.append(grid, el("p", "muted small pl-note", "Antalen är det mesta du kan göra på en vecka. All AI delar också på en gemensam gräns, så använder du mycket av en sak kan det bli mindre av en annan. Varje natt får du tillbaka en sjundedel."));

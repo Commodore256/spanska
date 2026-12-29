@@ -31,9 +31,13 @@
     (function () {
       var t = null;
       try { t = JSON.parse(localStorage.getItem("app.theme")); } catch (e) {}
-      // Det man själv har tryckt på ligger också i en kaka (setTheme i app.js) och gäller före allt annat.
-      var m = /(?:^|; )spanska_theme=(light|dark)/.exec(document.cookie);
-      if (m && m[1] !== t) { t = m[1]; try { localStorage.setItem("app.theme", JSON.stringify(t)); } catch (e) {} }
+      // Valet ligger på flera ställen med en tid (setTheme i app.js): app.look följer med kontot, och en kaka finns om lagringen är full.
+      // Det senaste valet gäller. En kaka utan tid är från en äldre version.
+      var was = t, best = 0, look = 0, m, re = /(?:^|; )spanska_theme=(light|dark)(?:\.(\d+))?/g;
+      try { look = Number(JSON.parse(localStorage.getItem("app.look"))) || 0; } catch (e) {}
+      if (look) { best = Math.floor(look / 2); t = look % 2 ? "dark" : "light"; }
+      try { while ((m = re.exec(document.cookie))) if (m[2] ? Number(m[2]) > best : !best) { best = Number(m[2]) || 0; t = m[1]; } } catch (e) {}
+      if (t && t !== was) try { localStorage.setItem("app.theme", JSON.stringify(t)); } catch (e) {}
       if (t !== "light" && t !== "dark") t = "dark";
       document.documentElement.dataset.theme = t;
       var a = null;
