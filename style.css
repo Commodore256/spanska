@@ -1050,6 +1050,15 @@ button.adv-label:not(.can-repeat) { opacity: .85; }
 .mascot { display: inline-block; line-height: 0; }
 .mascot svg { width: 100%; height: 100%; overflow: visible; display: block; }
 .mascot svg * { transform-box: view-box; }
+/* Okto i 3D (okto3d-vy.js): den levande figuren ligger ovanpå stillbilden, som göms. I garderoben kan man dra för att snurra. */
+.mascot.o3-live { position: relative; }
+.mascot.o3-live .o3-img { visibility: hidden; }
+.o3-cv { position: absolute; left: -20%; top: 0; width: 140%; height: 100%; pointer-events: none; }
+.o3-spin { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.o3-spin .stage-fig { cursor: grab; touch-action: pan-y; } .o3-spin.turning, .o3-spin.turning .stage-fig { cursor: grabbing; }
+.mview .stage-fig.o3-live { filter: none; } .mview .stage-fig.o3-live::after { display: none; }
+.m-stage .o3-hint { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font-size: .8rem; font-weight: 600; color: #fff; opacity: .8; pointer-events: none; }
+html[data-labb]:not([data-theme="dark"]) .mview .o3-hint { color: #3b3357; }
 .mascot .m-all { transform-origin: 100px 210px; animation: m-breathe 3.2s ease-in-out infinite; }
 .mascot .m-head { transform-origin: 100px 128px; transition: transform .3s; }
 .mascot .m-arm-l { transform-origin: 70px 142px; animation: m-hold-l 3.6s ease-in-out infinite; }

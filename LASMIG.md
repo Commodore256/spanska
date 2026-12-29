@@ -269,7 +269,10 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
 | `math.js` | Matte-konfigen: kapitel, kartan, uppgiftsvyn, formelskrivaren, knappsatsen och ritplattan |
 | `voice.js` | Röstläget: uppläsning, taligenkänning, kodorden och rättningen i procent |
 | `fargtest.js` | 🧪 Färgglad Test: en kopia av Färgglad där sammanslagningar provas (allt bakom `tstOn()`) – ta bort filen när testet är klart |
-| `okto.js` | Bläckfiskens lågpolygon-utseende (genererat av ett skript – ögon, näbb och humör ritas i `mascot.js`) |
+| `okto.js` | Den tecknade Okto – reserv för enheter utan 3D (WebGL) |
+| `okto3d.js` | Okto i 3D: form, ansikte, rörelser, ljus och en egen liten WebGL-ritare |
+| `okto3d-prylar.js` | Alla kläder i 3D, en funktion per pryl-id (`O3_ITEMS`) |
+| `okto3d-vy.js` | Visar 3D-figuren: levande i garderoben (dra för att snurra) och på startsidan, stillbilder i resten av appen |
 | `manifest.json` | Gör den installerbar, helskärm, ikon |
 | `sw.js` | Offline-stöd (cachen följer versionsnumret) |
 | `version.js` | Versionsnumret – räknas upp av `publicera.bat` |
@@ -680,7 +683,8 @@ Ett extra tema att prova: hela appen i samma stil som Färgglads startsida (Y8).
 - Appen heter **Studiverse** (titel, manifest, laddningsskärm, inloggning, inbjudningar). Interna nycklar (`spanska_theme`, cachen `spanska-v…`,
   `app: "Spanska"` i kopior) är kvar, så att sparade data och gamla kopior fungerar.
 - Maskoten är bläckfisken **Okto** (`okto.js`, ögon/mun/humör i `mascot.js`). Den som hade standardnamnet Lía får Okto, egna namn är kvar.
-- Rita om: `python verktyg/oktogen.py app/okto.js`, sedan `python verktyg/oktoikon.py` (ikoner och laddningsskärm). Den gamla ugglan ligger i `verktyg/owl-uggla.js`.
+- Reserven utan 3D ritas om med `python verktyg/oktogen.py app/okto.js`, ikonerna och laddningsskärmen (från 3D-figuren) med `python verktyg/oktoikon.py`. Den gamla ugglan ligger i `verktyg/owl-uggla.js`.
+- **Ny pryl:** lägg in den i `ITEMS`/`CHEST_ITEMS` med `svg` (bilden i butiken och reserven) **och** en funktion med samma id i `okto3d-prylar.js`, annars syns den inte på Okto.
 - Prylarna har samma id, pris, raritet och upplåsning som med ugglan. Ansiktsprylar ritas för ögon i (78,81)/(122,81) och skalas med `FACE_AT`;
   `covers: true` = Oktos egna ögon ritas inte. Handprylar ritas med greppet i (148,186) och flyttas med `HAND_AT`. Tröjor använder formen `SHIRT`,
   och `sleeve`/`cuff` färgar ärmarna på de två lyfta armarna. Utan tillbehör håller Okto en penna och ett pluggkort.

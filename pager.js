@@ -146,7 +146,7 @@ function pgHomeButtons() {
 function pgSwipe() {
   const track = pgTrack, box = pgEl;
   let sx = 0, sy = 0, dx = 0, mode = null, id = null, t0 = 0, moved = false;
-  const skip = t => t.closest("input, textarea, select, [contenteditable], .tk-chart, .pg-dots, .mpop-bg, .cdlg-bg");
+  const skip = t => t.closest("input, textarea, select, [contenteditable], .tk-chart, .o3-spin, .pg-dots, .mpop-bg, .cdlg-bg");
   box.addEventListener("pointerdown", e => {
     if (e.button !== 0 || skip(e.target)) return;
     sx = e.clientX; sy = e.clientY; dx = 0; mode = null; id = e.pointerId; t0 = performance.now(); moved = false;

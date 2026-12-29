@@ -342,6 +342,13 @@ const FACE_AT = "translate(100 81) scale(1.114) translate(-100 -81)", HAND_AT = 
 let mascotUid = 0;
 function mascotSVG(mood = "idle", equip = getWardrobe().equip) {
   const m = MOODS[mood] || MOODS.idle, u = ++mascotUid;
+  // Samma 3D-figur som i garderoben, som stillbild (okto3d-vy.js). Resten av funktionen är reserven för enheter utan WebGL.
+  if (typeof ovOn === "function" && ovOn()) return `<svg viewBox="0 -34 200 252" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<ellipse class="m-shadow" cx="100" cy="190" rx="54" ry="6" fill="rgba(0,0,0,.16)"/>
+${typeof cosmicAura === "function" ? cosmicAura(equip).replaceAll("{U}", u) : ""}
+<g class="m-all">${ovImage(MOODS[mood] ? mood : "idle", equip)}</g>
+${m.fx && m.fx !== "tear" && m.fx !== "sweat" ? `<g transform="translate(0 14)">${FX[m.fx]}</g>` : ""}
+</svg>`;
   const part = slot => ITEM_BY_ID[equip?.[slot]];
   const svg = it => it ? it.svg.replaceAll("{U}", u) : "";
   const body = part("body");
@@ -381,6 +388,7 @@ function setMood(elem, mood, equip) {
   if (!elem) return;
   elem.dataset.mood = mood;
   elem.innerHTML = mascotSVG(mood, equip);
+  if (elem._o3) ovMood(elem, mood, equip);
 }
 function mascotMini(mood) { return mascotEl(mood, "mini"); }
 // Raritetens färg som bakgrund (chest.js)
@@ -504,17 +512,18 @@ function renderHomeMascot() {
     clearTimeout(figBtn._t);
     figBtn._t = setTimeout(() => { if (alive(fig)) { const [m0] = homeMood(); setMood(fig, m0); } }, 2600);
   };
+  if (typeof ovLive === "function") ovLive(fig);
   playClass(fig, "bounce-in");
 }
 function refreshMascotBits() {
-  if (currentView === "home") renderHomeMascot();
+  if (currentView === "home") { renderHomeMascot(); mvSoft?.(); }   // garderoben är sidan bredvid startsidan
   if (currentView === "mascot" && typeof mvRefresh === "function") mvRefresh();
   const c = view.querySelector("#advCoins");
   if (c) c.textContent = getCoins();
 }
 
 // ---------- Vyn: inventory, butik och utmaningar ----------
-let mvRefresh = null;
+let mvRefresh = null, mvSoft = null;
 function showMascot(tab = "inv") {
   titleEl.textContent = `${mascotName()} 🐙`;
   goBack = showHome; reopen = () => showMascot(tab);
@@ -580,10 +589,12 @@ function showMascot(tab = "inv") {
     for (const [i, it] of mine.entries()) {
       const on = w.equip[it.slot] === it.id;
       const b = el("button", "inv-cell" + rarCls(it) + (on ? " on" : ""));
+      b.dataset.it = it.id;
       b.style.setProperty("--i", Math.min(i, 18));
       b.title = `${it.name} (${SLOTS.find(s => s.id === it.slot).name}, ${typeof itemRarity === "function" ? itemRarity(it).name : ""})` + (on ? " – på" : "");
       b.append(itemIcon(it), el("small", "", it.name));
       b.onclick = () => {
+        const on = getWardrobe().equip[it.slot] === it.id;
         equipItem(it.id, !on); setMood(fig, on ? "think" : "happy", equipWith()); playClass(fig, "pop");
         if (it.cosmic) { toast(on ? `${it.name}: kraften är av` : `🌌 ${it.perk}`); drawTabs(); }
       };
@@ -862,7 +873,16 @@ function showMascot(tab = "inv") {
   };
   fig.onclick = () => { setMood(fig, mPick(["happy", "love", "wave", "celebrate"]), equipWith()); setTimeout(() => alive(fig) && setMood(fig, stageMood(), equipWith()), 1800); };
   mvRefresh = drawTabs;
+  // Kläderna har bytts: uppdatera rutorna och bockarna utan att rita om hela listan
+  mvSoft = () => {
+    if (!alive(fig)) return;
+    const w = getWardrobe(), cells = [...body.querySelectorAll(".inv-cell[data-it]")];
+    if (tab !== "inv" || invMode === "trade" || filter === "all" && cells.length !== ITEMS.filter(it => w.owned[it.id]).length) return drawTabs();
+    for (const c of cells) c.classList.toggle("on", w.equip[ITEM_BY_ID[c.dataset.it].slot] === c.dataset.it);
+    drawStage();
+  };
   drawTabs();
+  if (typeof ovLive === "function") ovLive(fig, { stage: fig.closest(".m-stage") });   // dra för att snurra
 }
 
 // ---------- Kopplingar till resten av appen ----------

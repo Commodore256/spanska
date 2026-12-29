@@ -226,7 +226,7 @@ function owlHead(mood = "idle", cls = "") {
   d.dataset.mood = mood;
   d.classList.add("mascot");
   const svg = typeof mascotSVG === "function" ? mascotSVG(mood) : "";
-  d.innerHTML = svg.replace('viewBox="0 -34 200 252"', 'viewBox="28 -16 144 144"');
+  d.innerHTML = svg.replace('viewBox="0 -34 200 252"', typeof ovOn === "function" && ovOn() ? 'viewBox="28 2 144 144"' : 'viewBox="28 -16 144 144"');
   return d;
 }
 
