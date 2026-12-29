@@ -4,9 +4,9 @@
 //  Bygger på fargglad.js och laddas sist. Prefixet tst/TST_ är kvar från när det här var en testversion.
 //  Klassisk och Widgets går att välja under Tema → Startsida. Allt här gäller bara när Färgglad är på (tstOn()).
 //   · Alla sätt att importera → Smart import, även Fota och översätt
-//   · Alla mina kort: Mina ord överst och kortlekarna under. Kategorier kan göras om till kortlekar.
+//   · Alla mina kort: Mina kort överst och kortlekarna under. Kategorier kan göras om till kortlekar.
 //   · Öva-menyn i fyra grupper, Svårt läge och Lyssna som val, ⚙ på övningarna
-//   · 🔴 Svåra ord, 📈 Framsteg, verktygen i Mina ord under ⋯
+//   · 🔴 Svåra ord, 📈 Framsteg, verktygen i Mina kort under ⋯
 // =====================================================================
 const TST_ID = "farg";
 // Färgglad är originalet: gäller för alla som inte själva har valt Klassisk eller Widgets (gamla värdet "fargtest" också)
@@ -919,11 +919,11 @@ function tstConvertAsk(plan) {
   } });
 }
 // =====================================================================
-//  Alla mina kort: Mina ord överst (allt du lagt in), kortlekarna under. Korten blandas aldrig:
-//  kort som bara finns i en lek syns inte i Mina ord, och ord som också ligger i en lek får lekens färg.
+//  Alla mina kort: Mina kort överst (allt du lagt in), kortlekarna under. Korten blandas aldrig:
+//  kort som bara finns i en lek syns inte i Mina kort, och ord som också ligger i en lek får lekens färg.
 // =====================================================================
 const tstReady = c => c.sv && c.es, tstKey = c => `${c.sv}|${c.es}`.toLowerCase().replace(/\s+/g, " ").trim();
-// Kort som bara finns i en kortlek (inte i Mina ord)
+// Kort som bara finns i en kortlek (inte i Mina kort)
 function tstOnlyInDecks() {
   const ids = new Set(cards.map(c => c.id)), texts = new Set(cards.map(tstKey));
   return klCards().filter(k => !(k.src && ids.has(k.src)) && !texts.has(tstKey(k)));
@@ -933,20 +933,20 @@ function tstAllPage() {
   const sec = view.querySelector("section.kl"), hero = view.querySelector("#klHero"), grid = view.querySelector("#klGrid");
   if (!sec || !hero || sec.classList.contains("tst-all")) return;
   sec.classList.add("tst-all");
-  titleEl.textContent = "Alla mina kort"; goBack = showHome;
+  titleEl.textContent = "Alla mina kort"; goBack = showHome; listSearch = "";
   // Sökning i allt
   const box = el("label", "search-box tst-allsearch"); box.append(el("span", "", "🔍"));
-  const inp = el("input"); inp.type = "search"; inp.placeholder = "Sök i Mina ord och alla kortlekar…"; inp.autocomplete = "off"; inp.spellcheck = false; inp.setAttribute("aria-label", "Sök i alla kort");
+  const inp = el("input"); inp.type = "search"; inp.placeholder = "Sök i Mina kort och alla kortlekar…"; inp.autocomplete = "off"; inp.spellcheck = false; inp.setAttribute("aria-label", "Sök i alla kort");
   box.append(inp);
   const hits = el("div", "tst-hits"), body = el("div", "tst-allbody");
-  // Mina ord: den stora leken överst
+  // Mina kort: den stora leken överst
   const usable = cards.filter(tstReady), done = usable.filter(c => (c.box || 0) >= MAX_BOX).length, known = usable.filter(isKnown).length;
   const mine = klPaint(el("div", "tst-mine"), cfgColor(cfg()));
   const open = el("button", "tst-mine-open"); open.type = "button";
   const tx = el("span", "tst-mine-tx");
-  tx.append(el("small", "tst-mine-lab", "ALLT DU LAGT IN"), el("b", "", "Mina ord"), el("small", "", cards.length ? `${cards.length} kort · ${known} kan du` : "Inga kort än – tryck för att skriva in det första"));
+  tx.append(el("small", "tst-mine-lab", "ALLT DU LAGT IN"), el("b", "", "Mina kort"), el("small", "", cards.length ? `${cards.length} kort · ${known} kan du` : "Inga kort än – tryck för att skriva in det första"));
   open.append(el("span", "tst-mine-stack"), tx, klRing(usable.length ? Math.round(100 * known / usable.length) : 0, "big"));
-  open.setAttribute("aria-label", `Öppna Mina ord, ${cards.length} kort`);
+  open.setAttribute("aria-label", `Öppna Mina kort, ${cards.length} kort`);
   open.onclick = () => { tstSfx("tap"); showMyCards(); };
   const acts = el("div", "tst-mine-acts");
   const act = (ic, txt, fn) => { const b = el("button", ""); b.type = "button"; b.append(klIconEl(ic), el("span", "", txt)); b.onclick = () => { tstSfx("tap"); fn(); }; acts.append(b); return b; };
@@ -954,7 +954,7 @@ function tstAllPage() {
   act("plus", "Nytt kort", () => { showMyCards(); setTimeout(() => view.querySelector("#inSv")?.focus(), 60); });
   mine.append(open, acts);
   const head = el("div", "tst-allhead"), nD = klDecks().filter(d => !d.parent).length;
-  head.append(el("h3", "", "🗂️ Kortlekar"), el("small", "", nD ? `${nD} ${nD === 1 ? "lek" : "lekar"} · egna kort, skilda från Mina ord` : "Samla kort till ett kapitel eller ett prov"));
+  head.append(el("h3", "", "🗂️ Kortlekar"), el("small", "", nD ? `${nD} ${nD === 1 ? "lek" : "lekar"} · egna kort, skilda från Mina kort` : "Samla kort till ett kapitel eller ett prov"));
   hero.replaceWith(box); box.after(hits, mine, head);
   // Sökträffarna delas upp efter var kortet ligger
   const others = () => [...sec.children].filter(x => x !== box && x !== hits);
@@ -971,17 +971,17 @@ function tstAllPage() {
       hits.append(g); return list.length;
     };
     const word = inp.value.trim();
-    let n = group("I Mina ord", cfgColor(cfg()), cards.filter(hit), () => { listSearch = word; listFilter = "all"; showMyCards(); });
+    let n = group("I Mina kort", cfgColor(cfg()), cards.filter(hit), () => { listSearch = word; listFilter = "all"; showMyCards(); });
     const kl = klCards();
     for (const d of klDecks()) n += group(`I ${d.name}`, d.color, kl.filter(k => k.deck === d.id && hit(k)), c => { showKortlek(d.id); if (c) setTimeout(() => { const li = view.querySelector(`.kd-card[data-kid="${c.id}"]`); if (li) { li.scrollIntoView({ block: "center" }); playClass(li, "tst-found"); } }, 80); });
-    if (!n) hits.append(el("p", "tst-nohit", `Inga kort innehåller ”${word}” – varken i Mina ord eller i en kortlek.`));
+    if (!n) hits.append(el("p", "tst-nohit", `Inga kort innehåller ”${word}” – varken i Mina kort eller i en kortlek.`));
   };
   inp.oninput = draw;
 }
-// Mina ord: tillbaka till Alla mina kort, prickar i lekarnas färger och en rad om korten som bara finns i lekar
+// Mina kort: tillbaka till Alla mina kort, prickar i lekarnas färger och en rad om korten som bara finns i lekar
 function tstMineView() {
   if (klPick) return;
-  if (titleEl.textContent !== "Mina ord") titleEl.textContent = "Mina ord";
+  if (titleEl.textContent !== "Mina kort") titleEl.textContent = "Mina kort";
   goBack = tstGoAll;
   const sec = view.querySelector("section.mycards");
   if (!sec || sec.querySelector(".tst-crumb")) return;
@@ -1019,8 +1019,8 @@ function tstMineMarks() {
       del.onclick = () => tstSheet({ icon: "🗑", title: `Ta bort ”${c.sv || c.es}”?`, cls: "tst-delsheet", done: null, build: (body, close) => {
         const others = klCards().filter(k => k.src === c.src).length - 1;
         const opt = (cls, name, sub, fn) => { const b = el("button", "tst-delopt " + cls); b.type = "button"; b.append(el("b", "", name), el("small", "", sub)); b.onclick = () => { close(); fn(); }; body.append(b); };
-        opt("", "Bara ur den här leken", "Kortet finns kvar i Mina ord", () => only());
-        opt("all", "Överallt", `Tas bort ur Mina ord${others > 0 ? ` och ${others + 1} kortlekar` : " och leken"}. Hamnar i papperskorgen.`, () => {
+        opt("", "Bara ur den här leken", "Kortet finns kvar i Mina kort", () => only());
+        opt("all", "Överallt", `Tas bort ur Mina kort${others > 0 ? ` och ${others + 1} kortlekar` : " och leken"}. Hamnar i papperskorgen.`, () => {
           const kl = klCards(), gone = kl.filter(k => k.src === c.src), redraw = () => { if (currentView === "kl-deck") { drawKlCardList(id); refreshKlHero(id); } };
           saveKlCards(kl.filter(k => k.src !== c.src)); trashCards([mine]); redraw();
           undoSnack(`🗑 ”${c.sv || c.es}” är borttaget överallt`, () => { restoreFromTrash([mine.id]); const now = klCards(), have = new Set(now.map(k => k.id)); saveKlCards([...now, ...gone.filter(k => !have.has(k.id))]); redraw(); });
@@ -1030,16 +1030,17 @@ function tstMineMarks() {
     return x;
   };
 }
-// Samlingen heter Alla mina kort. I Färgglad är det sidan som heter så, och listan med orden heter Mina ord.
-// Texterna i koden säger "Mina kort" – namnet byts när de visas (sparad data och det du själv skrivit rörs inte).
+// I Färgglad och Minimalist är Alla mina kort en egen sida, och listan med orden heter Mina kort. I de andra temana heter listan
+// Alla mina kort: där byts namnet när texterna visas (sparad data och det du själv skrivit rörs inte).
 const TST_NAME = /(?<!Alla )Mina kort/g;
-const tstFixName = s => (typeof s === "string" && s.includes("Mina kort") ? s.replace(TST_NAME, tstLive() ? "Mina ord" : "Alla mina kort") : s);
+const tstFixName = s => (typeof s === "string" && !tstLive() ? s.replace(TST_NAME, "Alla mina kort") : s);
 {
   const realEl = el, realToast = toast;
   el = function (tag, cls, text) { return text === undefined ? realEl(tag, cls) : realEl(tag, cls, tstFixName(text)); };
   toast = function (text, ...a) { return realToast(tstFixName(text), ...a); };
 }
 function tstNames() {
+  if (tstLive()) return;
   if (titleEl.textContent.includes("Mina kort")) titleEl.textContent = tstFixName(titleEl.textContent);
   const w = document.createTreeWalker(view, NodeFilter.SHOW_TEXT);
   for (let n = w.nextNode(); n; n = w.nextNode()) if (n.data.includes("Mina kort") && !n.parentElement.closest("textarea, [contenteditable], .card-row, .kd-card")) n.data = tstFixName(n.data);
@@ -1072,7 +1073,7 @@ function tstKortlekar() {
   if (rec) {
     const undo = el("button", "tst-conv-undo", "↩️ Ångra"); undo.type = "button";
     undo.onclick = async () => {
-      const ok = await confirmDialog({ icon: "↩️", title: "Ångra kortlekarna från kategorierna?", text: "Korten som kopierades tas bort ur kortlekarna. Kategorierna och Mina ord är kvar som förut.", ok: "Ångra", cancel: "Behåll" });
+      const ok = await confirmDialog({ icon: "↩️", title: "Ångra kortlekarna från kategorierna?", text: "Korten som kopierades tas bort ur kortlekarna. Kategorierna och Mina kort är kvar som förut.", ok: "Ångra", cancel: "Behåll" });
       if (!ok) return;
       const r = tstUndoConvert();
       toast(r.kept ? `↩️ Ångrat – ${r.kept} ${r.kept === 1 ? "kortlek finns" : "kortlekar finns"} kvar eftersom du har lagt in egna kort` : "↩️ Ångrat – kortlekarna från kategorierna är borttagna");

@@ -951,7 +951,7 @@ function setupAccents(root) {
 // =====================================================================
 function showHome() {
   titleEl.textContent = homeTitle();
-  goBack = null; reopen = showHome;
+  goBack = null; reopen = showHome; listSearch = "";   // sökningen i Mina kort gäller bara medan man är där
   render("tpl-home", "home");
   const total = cards.length, known = cards.filter(isKnown).length, warn = cards.filter(isWarn).length;
   const dueN = srOn() ? dueItems(myCardsDeck(cards.filter(c => c.sv && c.es)).items).length : 0;
@@ -1174,10 +1174,9 @@ function showMyCards() {
   render("tpl-mycards", "mycards");
   if (typeof klHardButton === "function") { const hb = klHardButton("Mina kort", klHardFromCards); if (hb) $("#practiceInfo").after(hb); }
   selIds = null;
-  $("#btnSelAll").onclick = () => {
-    const vis = filteredCards();
-    if (!vis.length) { toast("Inga kort att markera"); return; }
-    selIds = new Set(vis.map(c => c.id));
+  $("#btnSelAll").onclick = () => {   // börjar tomt – "Markera alla" finns i raden som kommer upp
+    if (!selIds && !filteredCards().length) { toast("Inga kort att markera"); return; }
+    selIds = selIds ? null : new Set();
     renderCardList();
   };
   $("#btnTrash").onclick = showTrash;
@@ -1258,7 +1257,7 @@ function showMyCards() {
   const search = $("#cardSearch");
   search.value = listSearch;
   let searchT = null;
-  search.oninput = () => { clearTimeout(searchT); searchT = setTimeout(() => { listSearch = search.value; renderCardList(); }, 120); };
+  search.oninput = () => { clearTimeout(searchT); searchT = setTimeout(() => { if (!search.isConnected) return; listSearch = search.value; renderCardList(); }, 120); };
   search.onkeydown = e => { if (e.key === "Escape") { search.value = ""; listSearch = ""; renderCardList(); } };
   $("#btnDupes").onclick = () => showDupes(true);
 
@@ -2517,14 +2516,23 @@ function buildSession(deck, size = SESSION_SIZE, { repeats = true } = {}) {
   if (deck.all) size = pool.length;   // repetition: alla kort, utan smart repetition
   // Smart repetition: kort som ska repeteras idag först. Finns inga övar du i förväg.
   // Med "öva mer på det du ofta får fel" kommer de svåra korten med även när de inte ska repeteras än.
-  else if (srOn()) { const due = dueItems(pool); if (due.length) pool = focus ? [...new Set([...due, ...pool.filter(isOftenWrong)])] : due; }
+  // Är de färre än en omgång fylls den på med de kort du kan sämst.
+  let extra = [];
+  if (!deck.all && srOn()) {
+    const due = dueItems(pool);
+    if (due.length) {
+      pool = focus ? [...new Set([...due, ...pool.filter(isOftenWrong)])] : due;
+      const has = new Set(pool);
+      extra = shuffle(deck.items.filter(i => !has.has(i))).sort((a, b) => a.box() - b.box() || errRate(b) - errRate(a)).slice(0, Math.max(0, size - pool.length));
+    }
+  }
   const mk = item => ({ item, showSv: practiceKind === "questions" ? true : dir === "sv2es" ? true : dir === "es2sv" ? false : Math.random() < 0.5 });
-  if (!focus) return shuffle(pool).sort((a, b) => a.box() - b.box()).slice(0, size).map(mk);
+  if (!focus) return [...shuffle(pool).sort((a, b) => a.box() - b.box()).slice(0, size), ...extra].map(mk);
   // Korten du ofta får fel på kommer alltid med först. Sedan de du kan sämst, och bland dem väger
   // felfrekvensen in: ju oftare fel, desto större chans att komma med (viktad lottning, Efraimidis–Spirakis)
   const weight = it => 1 + 6 * errRate(it);
   const queue = pool.map(it => ({ it, hard: isOftenWrong(it) ? 1 : 0, box: it.box(), k: Math.pow(Math.random(), 1 / weight(it)) }))
-    .sort((a, b) => b.hard - a.hard || a.box - b.box || b.k - a.k).slice(0, size).map(x => mk(x.it));
+    .sort((a, b) => b.hard - a.hard || a.box - b.box || b.k - a.k).slice(0, size).map(x => mk(x.it)).concat(extra.map(mk));
   // Blanda ordningen, så att de svåra korten inte alltid kommer i början
   for (let i = queue.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [queue[i], queue[j]] = [queue[j], queue[i]]; }
   // Kort du ofta får fel på kommer en extra gång lite senare i samma omgång
@@ -3002,17 +3010,25 @@ function runWrite(deck) {
     if (vo) {
       const asked = cur;
       grading = true; input.disabled = true; dk.hide();
-      try { vres = await vo.grade(input.value, correct, { question: showSv ? item.sv : item.es }); }
+      try { vres = await vo.grade(input.value, correct, { question: showSv ? item.sv : item.es, explain: showSv }); }
       finally { grading = false; }
       if (cur !== asked || !alive(feedback)) return;
     }
+    let result = vres ? vres.result : check(input.value, correct, showSv ? "es" : "sv"), g = null;
+    if (!vres && result === "no" && aiShort(correct, input.value, showSv)) {
+      const asked = cur;
+      grading = true; input.disabled = true; dk.hide();
+      feedback.className = "feedback pending"; feedback.textContent = "🤖 AI:n rättar ditt svar…";
+      try { g = await aiShortGrade(item.sv, correct, input.value.trim()); } finally { grading = false; }
+      if (cur !== asked || !alive(feedback)) return;
+      if (g && aiOk(g)) result = "ok";
+    }
     answered = true; dk.hide();
-    const result = vres ? vres.result : check(input.value, correct, showSv ? "es" : "sv");
-    sess.log(histEntry(cur, vres ? vres.said : input.value.trim(), result !== "no"));
+    sess.log({ ...histEntry(cur, vres ? vres.said : input.value.trim(), result !== "no"), ...(g ? { note: aiNoteText(g), ai: { ok: aiOk(g), score: g.score, good: g.good, missing: g.missing, feedback: g.feedback } } : {}) });
     input.disabled = true;
     if (result !== "no") {
       if (!cur.retry) right++;
-      sess.answer(item, true, promptCard, "write", cur.retry, false, { kind: "write", q: showSv ? item.sv : item.es, a: correct });
+      sess.answer(item, true, promptCard, "write", cur.retry, false, { kind: "write", q: showSv ? item.sv : item.es, a: correct, pct: typeof g?.score === "number" ? g.score / 100 : null });
       feedback.className = "feedback " + (result === "ok" ? "ok" : "almost");
       if (vres) vo.showResult(feedback, vres);
       else feedback.textContent = result === "ok" ? `✓ Rätt! ${correct}` : almostText(correct);
@@ -3027,12 +3043,13 @@ function runWrite(deck) {
       else feedback.textContent = `Rätt svar: ${correct}`;
       playClass(promptCard, "shake");
     }
+    if (g) feedback.append(aiFbBox({ ...g, ok: aiOk(g) }));
     setPbar(done, total);
     playClass(feedback, "pop-in");
     if (vres) vo.after(vres, { retry: !!cur.retry });
     else speak(item.es);
     if (vres) { btnNext.classList.remove("hidden"); btnNext.focus(); }   // röstläget går vidare själv
-    else revealNext(btnNext, result !== "no", feedback);
+    else revealNext(btnNext, result !== "no", feedback, g ? aiReadMs(item.sv, g, correct) : 0);
   };
   btnNext.onclick = next;
   next();
@@ -3261,6 +3278,18 @@ async function aiGrade(question, correct, answer, c = cfg()) {
     body: JSON.stringify({ mode: "grade", question, correct, answer, kind: practiceKind, cfg: aiCfgPayload(c) })
   }, 30000);
 }
+// Kort förklaring i ett skolämne som inte liknar facit: eleven kan ha rätt med egna ord, så AI:n får avgöra.
+// Bara när det är förklaringen man skriver (inte begreppet), och inte grammatik eller rena siffror.
+function aiShort(correct, given, explain) {
+  return !!explain && !isLanguage() && practiceKind !== "grammar" && /\p{L}/u.test(correct) && /\p{L}/u.test(given) && aiEnabled() && navigator.onLine;
+}
+// null = AI:n hann inte eller kunde inte svara. Då gäller appens egen rättning.
+async function aiShortGrade(question, correct, given) {
+  try {
+    const g = await Promise.race([aiGrade(question, correct, given), new Promise((_, no) => setTimeout(() => no(new Error("tid")), 12000))]);
+    return g && (typeof g.ok === "boolean" || typeof g.score === "number") ? g : null;
+  } catch (e) { console.warn("Korta svaret rättas i appen:", e); return null; }
+}
 // ---------- AI:ns rättning: en egen ruta där allt AI:n säger är grönt (det du kunde) eller rött (det som saknades) ----------
 function aiFbLists(g) {
   const clean = a => (Array.isArray(a) ? a : []).map(x => String(x || "").trim()).filter(Boolean);
@@ -3449,7 +3478,23 @@ function runHard(deck) {
       const r = check(given, correct, cur.showSv ? "es" : "sv");
       if (r === "ok") showFacit("ok", "✓ " + phrPick("praise"));
       else if (r === "almost") showFacit("almost", "✓ " + almostText(correct).split(":")[0]);
-      else showFacit("no", "✗ Inte riktigt");
+      else {
+        let g = null;
+        if (aiShort(correct, given, cur.showSv)) {
+          const was = cur;
+          feedback.className = "feedback pending"; feedback.textContent = "🤖 AI:n rättar ditt svar…";
+          g = await aiShortGrade(q(), correct, given);
+          if (cur !== was || !alive(feedback)) return;
+        }
+        if (g) {
+          const gok = aiOk(g);
+          showFacit(gok ? "ok" : "no", gok ? `✓ ${phrPick("praise")}` : "✗ Inte riktigt", aiFbBox({ ...g, ok: gok }));
+          lastNote = aiNoteText(g); lastAi = { ok: gok, score: g.score, good: g.good, missing: g.missing, feedback: g.feedback };
+          lastRead = aiReadMs(q(), g, correct); lastScore = typeof g.score === "number" ? g.score : null;
+          return finish(gok, "write");
+        }
+        showFacit("no", "✗ Inte riktigt");
+      }
       if (r !== "ok") lastRead = Math.min(8000, 200 * wordCount(correct));
       return finish(r !== "no", "write");
     }

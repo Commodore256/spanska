@@ -1137,14 +1137,21 @@ function smartPlay(deck, len, ctx0, opts = {}) {
       form.append(inp, acc, sub);
       stage.append(form, fb, nextRow);
       setupAccents(stage);
-      form.onsubmit = e => {
+      form.onsubmit = async e => {
         e.preventDefault();
         if (answered) return next();
+        if (inp.disabled) return;   // AI:n rättar
         const given = inp.value.trim();
         if (!given) { toast("Skriv ett svar – eller tryck på ”Jag vet inte”"); inp.focus(); return; }
         inp.disabled = true; sub.disabled = true;
         const r = check(given, correct, fmt.ans === "es" ? (lang ? "es" : "sv") : "sv");
         const fast = Date.now() - t0 < 6000 && correct.length <= 24;
+        if (r === "no" && fmt.type === "write" && aiShort(correct, given, fmt.ans === "es")) {   // kan vara rätt med egna ord
+          fb.className = "feedback pending"; fb.textContent = "🤖 AI:n rättar ditt svar…";
+          const was = S.cur, g = await aiShortGrade(askText, correct, given);
+          if (S.cur !== was || !alive(fb) || answered) return;
+          if (g) return done(!aiOk(g) ? 1 : g.score >= 85 ? 3 : 2, given, { note: aiNoteText(g), aiScore: g.score, ai: g, read: aiReadMs(askText, g, correct), fromEl: card });
+        }
         done(r === "ok" ? (fast && (mem[node.key]?.n || 0) >= 2 && st.kind === "review" ? 4 : 3) : r === "almost" ? 2 : 1, given, { almost: r === "almost", fromEl: card });
       };
       setTimeout(() => inp.focus(), 60);

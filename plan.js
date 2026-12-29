@@ -143,6 +143,12 @@ function practiceExam(ex) {
   showPracticeMenu(deck);
 }
 
+// Vad som gäller idag. Siffran kommer från provplaneraren, så att den är likadan överallt.
+function examToday(ex, p) {
+  if (typeof prpBuild !== "function") return `Idag: öva ca ${p.perDay} kort`;
+  const d = prpBuild(ex).days[0], t = d.tasks.find(x => x.kind === "practice" && x.target);
+  return t ? `Idag: öva ${t.target} kort` : d.kind === "rest" ? "Idag: vilodag" : "Idag: värm upp med de svåraste korten";
+}
 // ---------- Ett prov som ett kort ----------
 function examCard(ex, big = false) {
   const c = examCfg(ex), p = examProgress(ex), n = daysUntil(ex.date);
@@ -159,7 +165,7 @@ function examCard(ex, big = false) {
   if (decks.length) info.append(el("small", "ex-decks", "🗂️ " + decks.join(", ")));
   const bar = el("div", "ex-bar"), fill = el("i"); fill.style.width = p.pct + "%"; bar.append(fill);
   info.append(bar, el("small", "ex-goal", !p.n ? (past ? "Inga kort i provet" : "Inga kort i provet än – lägg till kortlekar")
-    : past ? `${p.pct} % av korten kunde du – repetera gärna` : p.done ? `✓ Du kan alla ${p.n} kort – repetera gärna ändå!` : `Du kan ${p.pct} % · Idag: öva ca ${p.perDay} kort`));
+    : past ? `${p.pct} % av korten kunde du – repetera gärna` : p.done ? `✓ Du kan alla ${p.n} kort – repetera gärna ändå!` : `Du kan ${p.pct} % · ${examToday(ex, p)}`));
   const go = el("button", "ex-go"); go.type = "button";
   go.innerHTML = `<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>`;
   go.title = "Plugga nu"; go.onclick = e => { e.stopPropagation(); practiceExam(ex); };

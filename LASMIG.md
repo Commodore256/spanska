@@ -665,3 +665,7 @@ Ett extra tema att prova: hela appen i samma stil som Färgglads startsida (Y8).
 - **Matte på mobil**: tangenterna har text även under 380 px, och liggande läge har knappsatsen till höger i alla teman (`labb.css`, `html:not([data-x])`).
 - **Smart import**: alla sorters kortlekar går att välja, och slutskärmen säger aldrig 100 % när något inte gick att läsa.
 - **Övrigt**: Öva-sidan går inte att rulla till tomrum (`.lb-i` är `position: relative`), högtalaren i Flerval göms tills man svarat när frågan är på svenska, Memory godkänner samma ord på två kort, `kg-optn` i stället för `kg-on` på svarssiffrorna, nytt skolämne får inte språkets namn och flagga, Hem stänger Framsteg, ← från Öva går tillbaka dit man kom ifrån.
+- **Mina kort** (i Färgglad och Minimalist hette listan förut Mina ord): sökningen rensas när man lämnar sidan (`showHome`, `tstAllPage`) men är kvar när man övar och går tillbaka. ☑️ Markera kort börjar med inget markerat.
+- **Korta omgångar**: är färre kort än en omgång att repetera fyller `buildSession` på med de kort man kan sämst, efter de som ska repeteras.
+- **Provkortet i kalendern** visar planerarens siffra (`examToday` → `prpBuild`), så att det står samma antal överallt.
+- **Korta förklaringar i skolämnen**: säger appen fel får AI:n avgöra (`aiShort`, `aiShortGrade`) i Förhör mig, Svårt läge, Skriv, Smart pluggande och röstläget. Hinner den inte på 12 sekunder gäller appens rättning. Gäller inte språk, grammatik, rena siffror eller när man skriver begreppet.

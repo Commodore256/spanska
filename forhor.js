@@ -144,6 +144,16 @@ function runForhor(deck0, { n = Infinity, only = null } = {}) {
     const alts = [a, ...items.filter(i => i !== cur.item && sameText(ask({ item: i, showSv: cur.showSv }), q)).map(i => facit({ item: i, showSv: cur.showSv }))];
     if (!isLongAnswer(a)) {
       const all = alts.map(x => check(given, x, cur.showSv ? "es" : "sv")), r = all.includes("ok") ? "ok" : all.includes("almost") ? "almost" : "no";
+      if (r === "no" && aiShort(a, given, cur.showSv)) {   // kan vara rätt med egna ord
+        phase = "busy"; input.disabled = true; dk.hide();
+        fb.className = "feedback pending"; fb.textContent = "🤖 AI:n rättar ditt svar…";
+        const was = cur, g = await aiShortGrade(q, a, given);
+        if (cur !== was || !alive(fb)) return;
+        if (g) {
+          const gok = aiOk(g);
+          return finish(gok, given, { title: gok ? "✓ Rätt!" : "✗ Inte riktigt", extra: aiFbBox({ ...g, ok: gok }), own: !gok, read: aiReadMs(q, g, a), ai: { ok: gok, score: g.score, good: g.good, missing: g.missing, feedback: g.feedback } });
+        }
+      }
       return finish(r !== "no", given, { title: r === "ok" ? "✓ Rätt!" : r === "almost" ? "✓ " + almostText(a).split(":")[0] : "✗ Fel", cls: r === "almost" ? "almost" : "", own: r === "no", read: r === "no" ? Math.min(6000, 200 * wordCount(a)) : 0 });
     }
     if (alts.some(x => sameAsFacit(given, x))) return finish(true, given, { title: "✓ Rätt!" });

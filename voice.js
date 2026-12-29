@@ -307,7 +307,7 @@ async function voAiGrade(question, correct, answer) {
   }, 12000);
 }
 // Rättar det som sades. Korta svar rättas direkt i appen, långa av AI:n (om den finns).
-async function voGrade(segs, correct, { lang = "sv", question = "" } = {}) {
+async function voGrade(segs, correct, { lang = "sv", question = "", explain = false } = {}) {
   const strict = practiceKind === "grammar";
   const sep = isLanguage() ? (lang === "sv" ? /[\/,;]/ : /[\/;]/) : /\s*[\/;]\s*/;
   const alts = [...new Set(answerAlts(correct, sep).map(s => s.trim()).filter(Boolean))];
@@ -319,7 +319,8 @@ async function voGrade(segs, correct, { lang = "sv", question = "" } = {}) {
   }
   let pct = Math.round(best.score * 100), ai = null;
   const long = isLongAnswer(correct);
-  if (long && best.said && aiEnabled() && navigator.onLine) {
+  // Korta förklaringar i skolämnen går till AI:n bara när appen annars säger fel
+  if (best.said && aiEnabled() && navigator.onLine && (long || (pct < VO_PASS && aiShort(correct, best.said, explain)))) {
     try { ai = await voAiGrade(question, correct, best.said); }
     catch (e) { console.warn("Röstläget: AI:n kunde inte rätta – rättar i appen i stället", e); }
     if (ai && Number.isFinite(Number(ai.score))) pct = Math.max(0, Math.min(100, Math.round(Number(ai.score))));
@@ -691,7 +692,7 @@ function voiceWrite({ input, card, submit, goNext }) {
     stopRec(); voSilence();
     state = "grading";
     if (!failed) show("grading", isLongAnswer(correct) && aiEnabled() && navigator.onLine && typed ? "Rättar… (AI:n läser ditt svar)" : "Rättar…", "");
-    const r = await voGrade(segs, correct, { lang: q?.answerLang || "sv", question });
+    const r = await voGrade(segs, correct, { lang: q?.answerLang || "sv", question, explain });
     lastPct = r.pct;
     return r;
   }
