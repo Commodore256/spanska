@@ -46,13 +46,17 @@ function ktWhen(date) {
   return n <= 1 ? "i morgon" : n >= 7 ? "om en vecka" : "på " + new Date(date + "T12:00:00").toLocaleDateString("sv-SE", { weekday: "long" });
 }
 const KT_ROLL = "Du har en hel vecka AI att använda när du vill. Varje natt kommer en sjundedel tillbaka, men du kan aldrig ha mer än en hel vecka.";
-// Mätaren för veckans AI. Vanliga konton ser procent av sitt tak, ägaren ser hela appens kostnad i dollar.
-function ktMeter(ai, more = null) {
-  const own = ai.pct === undefined, pct = own ? (ai.cap ? Math.min(100, 100 * ai.total / ai.cap) : 100) : ai.pct;
-  const r = el("div", "kt-use" + (pct >= 100 ? " full" : pct >= 80 ? " near" : "")), t = el("div"), bar = el("div", "kt-bar"), f = el("i");
-  f.style.width = pct + "%"; bar.append(f); bar.setAttribute("role", "img"); bar.setAttribute("aria-label", `${Math.floor(pct)} procent använt`);
-  t.append(el("b", "", own ? "Hela appens AI i veckan" : "Veckans AI"), el("span", "", own ? `${acMoney(ai.total)} av ${acMoney(ai.cap)}` : `${pct} % använt`));
-  r.append(t, bar, el("small", "muted", own ? `Ditt eget konto: ${acMoney(ai.usd)}. Fylls på igen på måndag.` : (pct >= 100 ? `Slut just nu.${more?.ai ? ` Mer kommer ${ktWhen(more.ai)}.` : ""} Gratis-AI:n svarar ändå på ord och chatt. ` : "") + KT_ROLL));
+// Mätaren för veckans AI: ett batteri med sju rutor som visar vad som är kvar. En ruta är en sjundedel av taket, inte en viss veckodag.
+// Vanliga konton ser procent av sitt tak, ägaren ser hela appens kostnad i dollar. brief: bara en kort rad under (Inställningar).
+function ktMeter(ai, more = null, brief = false) {
+  const own = ai.pct === undefined, pct = own ? (ai.cap ? Math.min(100, 100 * ai.total / ai.cap) : 100) : ai.pct, left = 100 - pct;
+  const r = el("div", "kt-use" + (pct >= 100 ? " full" : pct >= 80 ? " near" : "")), t = el("div"), bat = el("div", "kt-bat"), box = el("div");
+  for (let i = 0; i < 7; i++) { const c = el("i"), f = el("u"); f.style.width = Math.max(0, Math.min(100, left * 7 - i * 100)) + "%"; c.append(f); box.append(c); }
+  bat.append(box); bat.setAttribute("role", "img"); bat.setAttribute("aria-label", `${Math.ceil(left)} procent kvar`);
+  t.append(el("b", "", own ? "Hela appens AI" : "Veckans AI"), el("span", "", own ? `${acMoney(Math.max(0, ai.cap - ai.total))} av ${acMoney(ai.cap)} kvar` : `${left} % kvar`));
+  r.append(t, bat, el("small", "muted", own ? `Ditt eget konto: ${acMoney(ai.usd)}. Fylls på igen på måndag.`
+    : pct >= 100 ? `Slut just nu.${more?.ai ? ` Mer kommer ${ktWhen(more.ai)}.` : ""} Gratis-AI:n svarar ändå på ord och chatt.${brief ? "" : " " + KT_ROLL}`
+    : "Rutorna töms när du använder AI:n." + (brief ? "" : " " + KT_ROLL)));
   return r;
 }
 async function ktLeft(area) {
@@ -470,7 +474,7 @@ function setupAccountSettings() {
   $("#fbRow").classList.toggle("hidden", !me);
   $("#btnFeedback").onclick = showFeedback;
   const meter = $("#aiMeter");
-  if (me && !(me.role !== "admin" && me.tier === "free")) { KT_USE = null; ktUsage().then(u => { if (u?.ai && document.contains(meter)) { meter.replaceChildren(ktMeter(u.ai, u.more)); meter.classList.remove("hidden"); } }); }
+  if (me && !(me.role !== "admin" && me.tier === "free")) { KT_USE = null; ktUsage().then(u => { if (u?.ai && document.contains(meter)) { meter.replaceChildren(ktMeter(u.ai, u.more, true)); meter.classList.remove("hidden"); } }); }
   if (ktAdmin()) $("#fbInfo").textContent = "Läs det andra har skrivit, svara och bocka av";
   fbBadge();
   // Ägarens AI-inställningar visas inte för vanliga konton, och den gamla AI-kopplingen bara utan konto

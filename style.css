@@ -10008,6 +10008,13 @@ html[data-theme="dark"] { --stig-bg: linear-gradient(160deg, #52545a, #3a3b40 75
 .kt-bar i { display: block; height: 100%; border-radius: 999px; background: #2e9e5b; transition: width .5s ease-out; }
 .kt-use.full .kt-bar i { background: #d0532a; }
 .kt-use small { line-height: 1.35; }
+.kt-bat { --bat: #2e9e5b; --bat-line: color-mix(in srgb, var(--text) 38%, transparent); display: flex; align-items: center; gap: 3px; }
+.kt-bat::after { content: ""; width: 3px; height: 12px; border-radius: 0 3px 3px 0; background: var(--bat-line); }
+.kt-bat > div { flex: 1; display: flex; gap: 3px; padding: 3px; border: 1.5px solid var(--bat-line); border-radius: 11px; }
+.kt-bat i { flex: 1; height: 26px; border-radius: 3px; overflow: hidden; background: color-mix(in srgb, var(--text) 12%, transparent); }
+.kt-bat i:first-child { border-radius: 7px 3px 3px 7px; } .kt-bat i:last-child { border-radius: 3px 7px 7px 3px; }
+.kt-bat u { display: block; height: 100%; background: var(--bat); }
+.kt-use.near .kt-bat { --bat: #e08e2b; } .kt-use.full .kt-bat { --bat: #d0532a; }
 /* Planerna */
 .pl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 16px; }
 .pl-card { --pl: #2b86ad; display: flex; flex-direction: column; min-width: 0; padding: 24px 22px 26px; border-radius: 24px; background: var(--card); border: 2px solid transparent; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
