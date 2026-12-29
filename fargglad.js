@@ -1,7 +1,7 @@
 "use strict";
 // =====================================================================
 //  🌈 Färgglad startsida (Inställningar → Tema → Startsida → Färgglad)
-//  Ugglan frågar "Vad vill du göra idag?": en stor Öva-knapp, dina favoriter och fyra val
+//  Bläckfisken frågar "Vad vill du göra idag?": en stor Öva-knapp, dina favoriter och fyra val
 //  (Lägga till ord, Plugga till prov, Spela och tävla, Andra funktioner) som öppnar korta listor.
 //  Allt kan stjärnmarkeras – även övningarna i Öva-menyn – och hamnar då under "Dina favoriter".
 //  Lila topprad och ljuslila bakgrund i hela appen. Sparas i "app.homeTpl" = "farg" och "app.favs".
@@ -58,7 +58,7 @@ const FG_FN = {
   time: { name: "Plugg-tid", icon: "⏱", c: "#0ca678", d: () => "Hur länge du har pluggat", run: () => fgOpen("time") },
   chest: { name: "Kistor", icon: "🎁", c: "#e8a400", d: () => { const n = typeof chPending === "function" ? chPending() : 0; return n ? `${n} ${n === 1 ? "kista" : "kistor"} att öppna` : "Samla XP för nästa kista"; },
     show: () => typeof chestInfo === "function", run: () => (typeof chPending === "function" && chPending() ? chestOpen() : chestInfo()) },
-  mascot: { name: `${typeof mascotName === "function" ? mascotName() : "Ugglans"}s prylar`, icon: "🦉", c: "#be4bdb", d: () => "Klä ugglan med det du har vunnit", show: () => typeof showMascot === "function", run: () => showMascot("inv") },
+  mascot: { name: `${typeof mascotName === "function" ? mascotName() : "Bläckfiskens"}s prylar`, icon: "🐙", c: "#be4bdb", d: () => "Klä bläckfisken med det du har vunnit", show: () => typeof showMascot === "function", run: () => showMascot("inv") },
   cfg: { name: "Byt ämne eller språk", icon: "🔀", c: "#c0392b", d: () => `${cfg().name} · ${cards.length} kort`, run: () => openDrawer() },
   skin: { name: "Tema", icon: "🎨", c: "#ae3ec9", d: () => "Färger, knappar och startsida", show: () => typeof showSkin === "function", run: () => { reopen = showHome; showSkin(); } },
   settings: { name: "Inställningar", icon: "⚙️", c: "#495057", d: () => "Dagsmål, röst, mörkt läge …", run: () => showSettings() },

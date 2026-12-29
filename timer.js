@@ -92,7 +92,7 @@ function tmDone() {
   tmSave({ dur: s.dur, end: null, left: null });
   tmBeep();
   try { navigator.vibrate?.([200, 100, 200, 100, 400]); } catch { /* inget */ }
-  appNotify({ icon: "⏰", title: "Tiden är ute!", text: `Din timer på ${mins} min är klar. ${mPickSafe(["Bra jobbat – ta en kort paus 🧃", "Dags för en paus! Sträck på dig 🙆", "Snyggt kämpat! 🦉"])}`, btn: "OK" });
+  appNotify({ icon: "⏰", title: "Tiden är ute!", text: `Din timer på ${mins} min är klar. ${mPickSafe(["Bra jobbat – ta en kort paus 🧃", "Dags för en paus! Sträck på dig 🙆", "Snyggt kämpat! 🐙"])}`, btn: "OK" });
   tmPaint();
 }
 function mPickSafe(a) { return a[Math.floor(Math.random() * a.length)]; }

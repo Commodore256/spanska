@@ -22,7 +22,7 @@ const FILES = [
   "./forhor.js",
   "./venner.js",
   "./gratis.js",
-  "./owl.js",
+  "./okto.js",
   "./mascot.js",
   "./decks.js",
   "./bg.js",

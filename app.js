@@ -3315,7 +3315,7 @@ function aiFbBox(g, { review = false } = {}) {
   const score = Math.max(0, Math.min(100, Math.round(Number(g?.score) || 0)));
   const ok = !!g?.ok;
   const box = el("div", "aifb " + (ok ? "is-ok" : "is-no"));
-  // Huvud: ugglan, vem som rättat och poängen i en ring som fylls
+  // Huvud: bläckfisken, vem som rättat och poängen i en ring som fylls
   const head = el("div", "aifb-head");
   const owl = typeof mascotEl === "function" ? mascotEl(ok ? "happy" : "sad", "aifb-owl") : el("div", "aifb-owl");
   const who = el("div", "aifb-who");
@@ -4865,7 +4865,7 @@ function paintTopbar() {
 document.getElementById("cfgBadge").onclick = () => openDrawer();
 function applyConfigUI() {
   paintTopbar();
-  document.title = `${cfg().name} v${APP_VERSION}`;
+  document.title = `${cfg().name} – Studiverse`;
   document.body.classList.toggle("no-tts", !isLanguage());
   pickVoice();
 }

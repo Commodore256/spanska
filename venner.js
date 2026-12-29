@@ -2,7 +2,7 @@
 // =====================================================================
 //  👥 Vänner (startsidan → Vänner och liga)
 // =====================================================================
-// Servern (friendModes i worker.js) bestämmer vad en vän får se: namnet, ugglans prylar, Premium eller Admin,
+// Servern (friendModes i worker.js) bestämmer vad en vän får se: namnet, bläckfiskens prylar, Premium eller Admin,
 // och bara det man själv har valt att visa – dagens plugg-tid och enskilda kortlekar. Allt är dolt från början.
 // Kortlekar som visas ligger på servern som en kopia utan framsteg. Ändrar man leken skickas den om (vnPush).
 // Sparat på enheten: sync.vn = { stats, asks, decks: [id], h: { id: kontrollsumma } }. Försvinner när man loggar ut.
@@ -139,7 +139,7 @@ async function showFriends(back, keepY = 0) {
   for (const s of r.sent) { const row = el("div", "vn-row"); row.append(vnName(s.name, null), ktBtn("Ångra", "", act(() => vnApi("drop", { id: s.id })))); add.append(row); }
   out.push(add);
   // Vad vännerna ser
-  const see = ktBox("Det här ser dina vänner", el("p", "muted small", "Ditt namn och din uggla syns alltid. Allt annat är dolt tills du slår på det."));
+  const see = ktBox("Det här ser dina vänner", el("p", "muted small", "Ditt namn och din bläckfisk syns alltid. Allt annat är dolt tills du slår på det."));
   see.append(vnSwitch("Min plugg-tid i dag", "Då är du med i topplistan", r.me.stats, async to => { await vnApi("stats", { on: to }); vnKeep({ stats: to }); vnSent = -1; if (to) await vnTick(true); again(); }));
   const mine = vnMyDecks(), shown = new Set(r.me.decks.map(d => d.deck)), lost = r.me.decks.filter(d => !mine.some(x => x.d.id === d.deck));
   const dt = el("details", "kt-info vn-decks"), sum = el("summary"), draw = () => { sum.textContent = `Välj själv (${shown.size ? shown.size + " syns" : "ingen syns"})`; }; dt.append(sum); draw();
@@ -179,7 +179,7 @@ async function vnAdd(again) {
 }
 async function vnCopy(e) {
   const b = e.currentTarget; b.disabled = true;
-  try { const { inv } = await vnApi("link"), url = location.origin + location.pathname.replace(/index\.html$/, "") + "#van=" + inv; await ktCopy(`Bli min vän i Spanska-appen, ${ktMe().name} här: ${url}`); toast("Länken är kopierad. Skicka den till en vän som redan har ett konto."); }
+  try { const { inv } = await vnApi("link"), url = location.origin + location.pathname.replace(/index\.html$/, "") + "#van=" + inv; await ktCopy(`Bli min vän i Studiverse, ${ktMe().name} här: ${url}`); toast("Länken är kopierad. Skicka den till en vän som redan har ett konto."); }
   catch (x) { toast("⚠ " + x.message); }
   b.disabled = false;
 }

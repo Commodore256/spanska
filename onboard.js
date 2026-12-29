@@ -162,7 +162,7 @@ ${texts.join("\n")}`;
   const ai = aiConfig();
   const r = await fetchJson(ai.url.replace(/\/+$/, ""), {
     method: "POST", headers: aiHeaders(ai),
-    body: JSON.stringify({ mode: "chat", messages: [{ role: "user", content: prompt }], cfg: aiCfgPayload(c), name: typeof mName === "function" ? mName() : "Lía", web: false })
+    body: JSON.stringify({ mode: "chat", messages: [{ role: "user", content: prompt }], cfg: aiCfgPayload(c), name: typeof mName === "function" ? mName() : "Okto", web: false })
   }, 25000);
   const m = String(r?.text || "").match(/\{[\s\S]*\}/);
   if (!m) return null;
@@ -260,7 +260,7 @@ function obRefresh() {
   OB.next.classList.toggle("ready", ok);
   OB.next.classList.toggle("hidden", !!s.noNext);
 }
-// Ugglan med en pratbubbla där texten skrivs fram
+// Bläckfisken med en pratbubbla där texten skrivs fram
 function obSay(text, mood = "happy") {
   const w = el("div", "ob-say"), owl = typeof mascotEl === "function" ? mascotEl(mood, "ob-owl") : el("div", "ob-owl");
   const bub = el("div", "ob-bub"), t = el("span", "ob-bub-t");
@@ -335,7 +335,7 @@ const OB_STEP = {
     const hero = el("div", "ob-hero");
     hero.append(typeof mascotEl === "function" ? mascotEl("wave", "ob-owl big") : el("div"));
     const ring = el("div", "ob-hero-ring"); hero.append(ring);
-    n.append(hero, obH(OB.fresh ? `Välkommen! Jag är ${mName()}` : "Nytt: din egen pluggplan"),
+    n.append(hero, obH(OB.fresh ? `Välkommen till Studiverse! Jag är ${mName()}` : "Nytt: din egen pluggplan"),
       el("p", "ob-lead", OB.fresh
         ? "Jag hjälper dig att plugga språk och ämnen. Svara på några snabba frågor så sätter jag ihop övningarna som passar just dig."
         : "Svara på några snabba frågor om hur du pluggar, så markerar jag övningarna som passar dig bäst. Det du redan har ändras inte."));

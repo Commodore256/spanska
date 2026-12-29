@@ -1,6 +1,6 @@
 "use strict";
 // =====================================================================
-//  🃏 Kortspel (Öva → Kortspel): ett kortspel mot ugglan vid ett spelbord i ett mörkt rum.
+//  🃏 Kortspel (Öva → Kortspel): ett kortspel mot bläckfisken vid ett spelbord i ett mörkt rum.
 //  Varje spelkort är ett av dina kort (ett ord eller begrepp) med en färg och en siffra, som Uno:
 //  man lägger ett kort med samma färg eller siffra – men först måste man svara rätt på kortets fråga.
 //  Fel svar: kortet går tillbaka och man drar ett nytt. Den som först blir av med alla kort vinner.
@@ -25,7 +25,7 @@ let KG = null;   // spelet som pågår
 
 if (typeof MODES !== "undefined") MODES.push({
   id: "cardgame", icon: "🃏", name: "Kortspel", min: 4,
-  desc: "Spela kort mot ugglan vid ett spelbord – svara rätt för att få lägga kortet",
+  desc: "Spela kort mot bläckfisken vid ett spelbord – svara rätt för att få lägga kortet",
   run: d => showCardGame(d)
 });
 
@@ -60,7 +60,7 @@ function kgFace(item) { return KG.side === "es" ? item.es : item.sv; }
 function kgAns(item) { return KG.side === "es" ? item.sv : item.es; }
 
 // ---------- Bordet ----------
-const KG_OWL_BACK = `<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="26" fill="none" stroke="#e9c46a" stroke-width="2" opacity=".75"/><path d="M18 22c3-6 9-7 12-3 3-4 9-3 12 3-2 0-4 1-5 2 4 2 6 6 6 11 0 9-6 15-13 15s-13-6-13-15c0-5 2-9 6-11-1-1-3-2-5-2z" fill="#e9c46a" opacity=".9"/><circle cx="25" cy="30" r="4.2" fill="#3a1520"/><circle cx="35" cy="30" r="4.2" fill="#3a1520"/><path d="M28 35l2 3 2-3z" fill="#3a1520"/></svg>`;
+const KG_OWL_BACK = `<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="26" fill="none" stroke="#e9c46a" stroke-width="2" opacity=".75"/><path d="M30 12c-8 0-13 5.5-13 12.500 0 4 1.500 7 4 9-1 4-3.500 7-7 7.500 1 2.500 6 2.500 8.500-1 .3 3-1 5.500-3 7 2.500 1.800 6.500-.5 7.200-5h6.600c.7 4.500 4.700 6.800 7.200 5-2-1.500-3.300-4-3-7 2.500 3.500 7.500 3.500 8.500 1-3.500-.5-6-3.500-7-7.500 2.500-2 4-5 4-9C43 17.500 38 12 30 12z" fill="#e9c46a" opacity=".9"/><circle cx="25" cy="26" r="3.6" fill="#3a1520"/><circle cx="35" cy="26" r="3.6" fill="#3a1520"/><path d="M27.500 31.500q2.500 2 5 0" stroke="#3a1520" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`;
 const KG_CANDLE = `<svg class="kg-candle-svg" viewBox="0 0 40 110" aria-hidden="true"><defs><linearGradient id="kgWax" x1="0" x2="1"><stop offset="0" stop-color="#d8c9a6"/><stop offset=".45" stop-color="#fff6df"/><stop offset="1" stop-color="#cbb98f"/></linearGradient></defs>
   <ellipse cx="20" cy="104" rx="17" ry="5" fill="#5a4630"/><rect x="5" y="96" width="30" height="8" rx="3" fill="#8a6a3f"/><rect x="10" y="40" width="20" height="58" rx="3" fill="url(#kgWax)"/>
   <path d="M10 46c3 2 3 9 0 13M30 44c-3 3-2 7 0 10M18 41c0 4 3 4 3 8" stroke="#f3e7c8" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M20 40v-6" stroke="#2b2118" stroke-width="1.6"/>
@@ -141,7 +141,7 @@ function kgDrawDir() {
   const b = KG.root.querySelector(".kg-dir"), L = sideLabels();
   b.innerHTML = `<b>${KG.side === "es" ? L.es : L.sv}</b><span>→</span><b>${KG.side === "es" ? L.sv : L.es}</b>`;
 }
-// Ett spelkort: framsida (färg, siffra/symbol och ordet) och baksida (ugglan)
+// Ett spelkort: framsida (färg, siffra/symbol och ordet) och baksida (bläckfisken)
 function kgCardEl(c) {
   if (KG.els.has(c.id)) return KG.els.get(c.id);
   const s = kgSuit(c.suit), e = el("div", "kg-card" + (c.sp ? " sp-" + c.sp : "") + (s ? " s-" + s.id : " s-wild"));
@@ -161,7 +161,7 @@ function kgWords() {
     if (e) e.querySelector(".kg-word").textContent = kgFace(c.item);
   }
 }
-// Var korten ligger: din hand i en solfjäder längst ner, ugglans överst, högarna i mitten
+// Var korten ligger: din hand i en solfjäder längst ner, bläckfiskens överst, högarna i mitten
 function kgLayout() {
   if (!KG) return;
   const W = KG.area.clientWidth, H = KG.area.clientHeight;
@@ -180,7 +180,7 @@ function kgLayout() {
     const r = ((c.id * 37) % 15) - 7;
     place(c, W / 2 + cw * .75 + ((c.id * 13) % 7) - 3, H * .47 + ((c.id * 7) % 5) - 2, r, true, 40 + i);
   });
-  // Ugglans hand (baksidor): ugglan håller korten framför sig, ansiktet syns ovanför
+  // Bläckfiskens hand (baksidor): bläckfisken håller korten framför sig, ansiktet syns ovanför
   const ob = KG.root.querySelector(".kg-owl")?.getBoundingClientRect();
   const oy = ob?.height ? ob.top + ob.height * .62 + ch * .82 / 2 : H * .18;
   const on = KG.owl.length, ospan = Math.min(W * .5, Math.max(0, on - 1) * cw * .42);
@@ -204,7 +204,7 @@ function kgLayout() {
   cnt.style.transform = `translate(${(W / 2 + ospan / 2 + cw * .55).toFixed(1)}px, ${(oy - 12).toFixed(1)}px)`;
   KG.root.querySelector(".kg-turn").style.top = (oy + ch * .82 / 2 + 2).toFixed(1) + "px";
 }
-// Var kortet du svarar på ligger: mitt emellan ugglan och frågerutan längst ner
+// Var kortet du svarar på ligger: mitt emellan bläckfisken och frågerutan längst ner
 function kgLiftScale(H, cw) { return Math.max(1.15, Math.min(1.65, (H * .3) / (cw * 1.45))); }
 function kgLiftY(H, cw) {
   const box = KG.root.querySelector(".kg-ask"), top = KG.root.querySelector(".kg-turn")?.getBoundingClientRect().bottom || H * .25;
@@ -214,7 +214,7 @@ function kgLiftY(H, cw) {
 }
 function kgTurnShow() {
   const t = KG.root.querySelector(".kg-turn");
-  t.textContent = KG.over ? "" : KG.turn === "me" ? "Din tur" : `${typeof mName === "function" ? mName() : "Ugglan"}s tur`;
+  t.textContent = KG.over ? "" : KG.turn === "me" ? "Din tur" : `${typeof mName === "function" ? mName() : "Bläckfisken"}s tur`;
   t.classList.toggle("mine", KG.turn === "me");
   t.style.setProperty("--tc", (kgSuit(KG.color) || KG_SUITS[3]).c1);
   kgLayout();
@@ -342,7 +342,7 @@ async function kgPlay(who, c) {
   KG.color = c.suit || KG.color;
   sfx("flip");
   kgLayout();
-  if (KG[who].length === 1) kgBanner(who === "me" ? "Sista kortet!" : `${typeof mName === "function" ? mName() : "Ugglan"} har ett kort kvar!`);
+  if (KG[who].length === 1) kgBanner(who === "me" ? "Sista kortet!" : `${typeof mName === "function" ? mName() : "Bläckfisken"} har ett kort kvar!`);
   if (!KG[who].length) return kgEnd(who);
   const other = who === "me" ? "owl" : "me";
   if (c.sp === "wild") {
@@ -356,7 +356,7 @@ async function kgPlay(who, c) {
     KG.area.classList.remove("kg-swapfx"); void KG.area.offsetWidth; KG.area.classList.add("kg-swapfx");
     kgBanner("⇄ Byt språk!");
   }
-  if (c.sp === "skip") { kgBanner(`⦸ ${other === "me" ? "Du" : typeof mName === "function" ? mName() : "Ugglan"} hoppar över!`); return setTimeout(() => kgNext(who), 1100); }
+  if (c.sp === "skip") { kgBanner(`⦸ ${other === "me" ? "Du" : typeof mName === "function" ? mName() : "Bläckfisken"} hoppar över!`); return setTimeout(() => kgNext(who), 1100); }
   if (c.sp === "dbl") { KG.pending = other; kgBanner("×2 Dubbel fråga!"); }
   setTimeout(() => kgNext(other), c.sp ? 1100 : 500);
 }
@@ -417,7 +417,7 @@ async function kgNext(who) {
   }
   setTimeout(kgOwlTurn, 900 + Math.random() * 700);
 }
-// Ugglans tur: lägger ett kort som passar (och svarar på frågan – ibland fel)
+// Bläckfiskens tur: lägger ett kort som passar (och svarar på frågan – ibland fel)
 async function kgOwlTurn() {
   if (!KG || KG.over) return;
   const can = KG.owl.filter(kgPlayable);
@@ -468,7 +468,7 @@ function kgEnd(who) {
   const ic = el("div", "kg-end-ic");
   if (win) ic.innerHTML = KG_TROPHY;
   else if (typeof mascotEl === "function") ic.append(mascotEl("celebrate", "kg-endowl"));
-  res.append(ic, el("b", "", win ? "Du vann!" : `${typeof mName === "function" ? mName() : "Ugglan"} vann!`),
+  res.append(ic, el("b", "", win ? "Du vann!" : `${typeof mName === "function" ? mName() : "Bläckfisken"} vann!`),
     el("span", "", `${KG.right} av ${KG.asked} rätt · +${KG.xp} XP`));
   const row = el("div", "kg-endrow");
   const again = el("button", "kg-btn go", "Spela igen"); again.type = "button";

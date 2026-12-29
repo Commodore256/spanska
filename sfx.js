@@ -447,7 +447,7 @@ sfxDef("unlock", 3, .35, x => {
   sfxNoise(x, .2, .6, .03, { type: "highpass", f: 8000 });
   return .9;
 });
-// Ugglan dyker upp med något: "bloop"
+// Bläckfisken dyker upp med något: "bloop"
 sfxDef("popup", 1, .14, x => { sfxOsc(x, "sine", 420, 0, .13, .15, { to: 880, atk: .004 }); sfxBell(x, 1320, .05, .25, .045, { index: .5 }); return .3; }, 200);
 // Köp i butiken: "katsching"
 sfxDef("buy", 3, .3, x => {

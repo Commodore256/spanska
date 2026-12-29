@@ -1,7 +1,7 @@
 {
-  "name": "Spanska – glosövning",
-  "short_name": "Spanska",
-  "description": "Öva spanska glosor med flashcards, skrivförhör och uttal.",
+  "name": "Studiverse",
+  "short_name": "Studiverse",
+  "description": "Plugga språk, matte och andra ämnen med flashcards, förhör, prov och bläckfisken Okto.",
   "lang": "sv",
   "start_url": "./index.html",
   "scope": "./",

@@ -1,5 +1,5 @@
 // =====================================================================
-//  Från bild: fota boken eller anteckningarna – Lía läser av texten,
+//  Från bild: fota boken eller anteckningarna – Okto läser av texten,
 //  och sen gör du kort av den, sammanfattar eller får frågorna besvarade
 // =====================================================================
 

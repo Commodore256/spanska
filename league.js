@@ -1,14 +1,14 @@
 "use strict";
 // =====================================================================
-//  🏆 Veckoligan: tävla mot 15 påhittade ugglor om veckans XP
+//  🏆 Veckoligan: tävla mot 15 påhittade bläckfiskar om veckans XP
 // =====================================================================
-// Varje vecka (måndag–söndag) är du i en grupp med 15 ugglor i din division. Ugglorna samlar XP i olika takt
+// Varje vecka (måndag–söndag) är du i en grupp med 15 bläckfiskar i din division. Bläckfiskarna samlar XP i olika takt
 // under veckan: en del jämnt, en del i början, en del spurtar i slutet och en del pluggar bara på helgen.
 // Topp 3 går upp en division och de 3 sista åker ner (inte i Brons).
 // Divisionerna: Brons → Silver → Guld → Smaragd → Safir → Rubin → Ametist → Diamant → Kosmisk.
-// Ugglornas XP räknas fram ur ett frö (samma på alla enheter) och skalas efter hur mycket du brukar plugga,
-// så det är lätt i början och svårare ju högre upp du kommer. Ugglorna har prylar från garderoben på sig
-// (finare prylar högre upp – i Kosmiska ligan har en del kosmiska prylar) och olika fjäderfärger.
+// Bläckfiskarnas XP räknas fram ur ett frö (samma på alla enheter) och skalas efter hur mycket du brukar plugga,
+// så det är lätt i början och svårare ju högre upp du kommer. Bläckfiskarna har prylar från garderoben på sig
+// (finare prylar högre upp – i Kosmiska ligan har en del kosmiska prylar) och olika färger.
 // Belöningar när veckan är slut: mynt för topp 10, en kista när du flyttas upp och en kosmisk pryl till
 // den som vinner Kosmiska ligan.
 // Ibland kommer en liten skylt: "Pelle gick precis om dig!" eller "Du gick om Doris!" (bara när du inte är mitt i en övning).
@@ -27,11 +27,11 @@ const LG_DIVS = [
   { id: "kosmisk", name: "Kosmisk", league: "Kosmiska ligan", c1: "#b197fc", c2: "#1b0a3d", gem: "#e5dbff" }
 ];
 const LG_LAST = LG_DIVS.length - 1;
-// Hur hårt ugglorna kör i varje division (gånger din vanliga vecka)
+// Hur hårt bläckfiskarna kör i varje division (gånger din vanliga vecka)
 const LG_MUL = [.55, .65, .75, .85, .95, 1.05, 1.15, 1.27, 1.42];
 const LG_NAMES = ["Pelle", "Doris", "Hugo", "Stella", "Berit", "Nisse", "Majken", "Tova", "Ruben", "Elsa", "Kalle", "Greta", "Pablo", "Lucía",
   "Carmen", "Diego", "Mateo", "Inés", "Agda", "Bosse", "Lola", "Paco", "Rufus", "Mimi", "Olle", "Saga", "Iris", "Juno", "Kiki", "Gösta",
-  "Hedda", "Vilgot", "Sixten", "Dolores", "Ramón", "Pilar", "Fjädra", "Ugglis", "Nattis", "Svante", "Märta", "Alma", "Leo", "Nova"];
+  "Hedda", "Vilgot", "Sixten", "Dolores", "Ramón", "Pilar", "Blubba", "Bläckis", "Nattis", "Svante", "Märta", "Alma", "Leo", "Nova"];
 const LG_STYLES = {
   steady: { name: "Jämn", about: "pluggar lite varje dag", w: [1, 1, 1, 1, 1, .8, .7] },
   early: { name: "Snabbstartare", about: "kör hårt i början av veckan", w: [2.4, 1.9, 1.3, .9, .6, .4, .3] },
@@ -41,13 +41,13 @@ const LG_STYLES = {
   lazy: { name: "Sjusovare", about: "är knappt med den här veckan", w: [.3, .1, .2, .1, .1, .1, .1] }
 };
 const LG_FEATHERS = [
-  { name: "brun", f: "" }, { name: "rödbrun", f: "hue-rotate(-16deg) saturate(1.35)" }, { name: "snövit", f: "saturate(.12) brightness(1.28)" },
-  { name: "mörkgrå", f: "saturate(.35) brightness(.78)" }, { name: "blå", f: "hue-rotate(185deg) saturate(.75)" }, { name: "grön", f: "hue-rotate(75deg) saturate(.65)" },
-  { name: "lila", f: "hue-rotate(245deg) saturate(.85)" }, { name: "gyllene", f: "hue-rotate(18deg) saturate(1.5) brightness(1.08)" }
+  { name: "lila", f: "" }, { name: "korall", f: "hue-rotate(112deg) saturate(1.15)" }, { name: "snövit", f: "saturate(.12) brightness(1.3)" },
+  { name: "mörkgrå", f: "saturate(.2) brightness(.72)" }, { name: "blå", f: "hue-rotate(-45deg) saturate(1.1)" }, { name: "grön", f: "hue-rotate(-128deg) saturate(.8)" },
+  { name: "turkos", f: "hue-rotate(-84deg)" }, { name: "gyllene", f: "hue-rotate(140deg) saturate(1.3) brightness(1.15)" }
 ];
 const LG_CALM = new Set(["home", "practice", "adv", "adv-done", "done", "swipe-done", "ach", "mascot", "mycards", "deck", "list", "cats", "league"]);
 
-// ---------- Slump med frö (samma ugglor på alla enheter) ----------
+// ---------- Slump med frö (samma bläckfiskar på alla enheter) ----------
 function lgSeedOf(str) {
   let h = 1779033703 ^ str.length;
   for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; }
@@ -95,7 +95,7 @@ function lgBase(key) {
   return Math.max(150, Math.round(avg));
 }
 
-// ---------- Ugglorna ----------
+// ---------- Bläckfiskarna ----------
 let lgCache = null;
 function lgOwls(st) {
   const key = [st.week, st.div, st.seed, st.base].join("|");
@@ -116,7 +116,7 @@ function lgOwls(st) {
   lgCache = { key, owls };
   return owls;
 }
-// När under veckan ugglan pluggar: 1–3 pass om dagen, mer de dagar spelstilen säger
+// När under veckan bläckfisken pluggar: 1–3 pass om dagen, mer de dagar spelstilen säger
 function lgPlan(r, style) {
   const base = LG_STYLES[style].w;
   const w = base ? base.map(x => x * (.6 + .8 * r())) : Array.from({ length: 7 }, () => r() < .45 ? 0 : .3 + 2 * r());
@@ -133,7 +133,7 @@ function lgPlan(r, style) {
   }
   return plan;
 }
-// Utseende: prylar ur garderoben (finare högre upp) och en fjäderfärg
+// Utseende: prylar ur garderoben (finare högre upp) och en färg
 function lgLook(r, div) {
   const maxLv = [1, 2, 3, 4, 4, 5, 5, 5, 5][div], equip = {};
   for (const slot of ["head", "face", "body", "hand"]) {
@@ -144,7 +144,7 @@ function lgLook(r, div) {
   }
   return { equip, feather: Math.floor(r() * LG_FEATHERS.length) };
 }
-// Ugglans XP vid en viss tid
+// Bläckfiskens XP vid en viss tid
 function lgOwlXP(o, key, t = Date.now()) {
   const h = (t - lgStartOf(key).getTime()) / 36e5;
   if (h >= 168) return o.total;
@@ -155,7 +155,7 @@ function lgOwlXP(o, key, t = Date.now()) {
   }
   return Math.round(o.total * Math.min(1, f));
 }
-// Tabellen: alla 16, bäst först (lika XP: du före ugglan)
+// Tabellen: alla 16, bäst först (lika XP: du före bläckfisken)
 function lgTable(st, t = Date.now(), myXp = null) {
   const me = { id: "me", me: true, name: "Du", xp: myXp ?? lgMyXP(st.week, t) };
   const all = [...lgOwls(st).map(o => ({ ...o, xp: lgOwlXP(o, st.week, t) })), me]
@@ -241,16 +241,16 @@ function lgGive(list) {
   }
 }
 
-// ---------- Bilder: divisionens sköld och ugglorna ----------
+// ---------- Bilder: divisionens sköld och bläckfiskarna ----------
 let lgUid = 0;
 function lgEmblem(div, cls = "") {
   const d = LG_DIVS[div], u = "lgE" + (++lgUid), metal = div <= 2, cosmic = div === LG_LAST;
   const wings = div >= 5 ? `<g class="lg-wings" fill="${d.c1}" stroke="${d.c2}" stroke-width="2" stroke-linejoin="round">
     <path d="M14 30 Q-2 30 2 48 Q8 44 12 46 Q4 56 12 66 Q15 58 18 58 Z"/><path d="M86 30 Q102 30 98 48 Q92 44 88 46 Q96 56 88 66 Q85 58 82 58 Z"/></g>` : "";
   const center = metal
-    ? `<g transform="translate(50 54)"><circle r="21" fill="${d.c2}" opacity=".35"/><path d="M-15 -14 L-9 -21 L-4 -13 Q0 -15 4 -13 L9 -21 L15 -14 Q19 -2 13 9 Q7 18 0 19 Q-7 18 -13 9 Q-19 -2 -15 -14 Z" fill="${d.gem}"/>
-        <circle cx="-6.5" cy="-3" r="5.6" fill="${d.c2}"/><circle cx="6.5" cy="-3" r="5.6" fill="${d.c2}"/><circle cx="-5.5" cy="-4" r="1.8" fill="#fff"/><circle cx="7.5" cy="-4" r="1.8" fill="#fff"/>
-        <path d="M-2.6 4 L2.6 4 L0 9 Z" fill="${d.c2}"/></g>`
+    ? `<g transform="translate(50 54)"><circle r="21" fill="${d.c2}" opacity=".35"/><path d="M0 -20 C-11 -20 -17 -13 -17 -4 C-17 1 -15 5 -11 8 C-12 13 -15 16 -19 16 C-17 21 -10 21 -7 16 C-7 20 -8 22 -10 23 C-6 25 -2 22 -2 17 L2 17 C2 22 6 25 10 23 C8 22 7 20 7 16 C10 21 17 21 19 16 C15 16 12 13 11 8 C15 5 17 1 17 -4 C17 -13 11 -20 0 -20 Z" fill="${d.gem}"/>
+        <circle cx="-6.5" cy="-4" r="5" fill="${d.c2}"/><circle cx="6.5" cy="-4" r="5" fill="${d.c2}"/><circle cx="-5.5" cy="-5" r="1.7" fill="#fff"/><circle cx="7.5" cy="-5" r="1.7" fill="#fff"/>
+        <path d="M-3 4 Q0 7 3 4" stroke="${d.c2}" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>`
     : cosmic
       ? `<g transform="translate(50 54)"><circle r="23" fill="#0b0420"/><ellipse class="lg-orbit" rx="27" ry="8" fill="none" stroke="#e5dbff" stroke-width="1.6" stroke-dasharray="3 4" transform="rotate(-20)"/>
         <path d="${typeof cosStar === "function" ? cosStar(0, 0, 17, .28, 4) : "M0 -17 L4 -4 L17 0 L4 4 L0 17 L-4 4 L-17 0 L-4 -4 Z"}" fill="#fff"/><circle r="5" fill="#b197fc"/>
@@ -268,7 +268,7 @@ function lgEmblem(div, cls = "") {
     <path d="M50 10 L84 23 L82 42 Q50 30 18 42 L16 23 Z" fill="url(#${u}b)"/>
   </svg>`;
 }
-// En uggla som liten bild (huvudet syns), med prylar och fjäderfärg
+// En bläckfisk som liten bild (huvudet syns), med prylar och färg
 function lgAvatar(r, mood = "idle") {
   const box = el("span", "lg-av");
   if (typeof mascotEl !== "function") return box;
@@ -416,7 +416,7 @@ function lgDrawList(root, st, first, tb = lgTable(st)) {
       row.type = "button";
       row.dataset.id = r.id;
       const nm = el("span", "lg-nm");
-      nm.append(el("b", "", r.me ? "Du" : r.name), el("small", "", r.me ? `och ${typeof mName === "function" ? mName() : "ugglan"}` : LG_STYLES[r.style]?.name || ""));
+      nm.append(el("b", "", r.me ? "Du" : r.name), el("small", "", r.me ? `och ${typeof mName === "function" ? mName() : "bläckfisken"}` : LG_STYLES[r.style]?.name || ""));
       row.append(el("span", "lg-rk"), lgAvatar(r), nm, el("b", "lg-xp"));
       row.style.setProperty("--i", i);
       row.onclick = () => lgOwlInfo(row, r, st);
@@ -446,7 +446,7 @@ function lgCount(elem, from, to) {
   };
   requestAnimationFrame(step);
 }
-// Tryck på en uggla: vem är det?
+// Tryck på en bläckfisk: vem är det?
 function lgOwlInfo(row, r, st) {
   lgTip?.remove();
   if (lgTip?.dataset.id === r.id) { lgTip = null; return; }
@@ -459,7 +459,7 @@ function lgOwlInfo(row, r, st) {
   } else {
     const s = LG_STYLES[r.style] || LG_STYLES.steady, items = Object.values(r.look?.equip || {}).map(id => ITEM_BY_ID?.[id]?.name).filter(Boolean);
     tip.append(el("b", "", `${r.name} · ${r.xp} XP`), el("span", "", `Spelstil: ${s.name} – ${s.about}.`),
-      el("span", "", `${LG_FEATHERS[r.look?.feather || 0].name[0].toUpperCase() + LG_FEATHERS[r.look?.feather || 0].name.slice(1)} uggla` + (items.length ? ` med ${items.join(", ").toLowerCase()}` : "")));
+      el("span", "", `${LG_FEATHERS[r.look?.feather || 0].name[0].toUpperCase() + LG_FEATHERS[r.look?.feather || 0].name.slice(1)} bläckfisk` + (items.length ? ` med ${items.join(", ").toLowerCase()}` : "")));
   }
   row.parentElement.append(tip);
   const y = parseFloat(row.style.transform.match(/-?[\d.]+/)?.[0] || 0);
@@ -651,6 +651,6 @@ if (typeof WG_ALL !== "undefined" && typeof WG_BUILD !== "undefined") {
       setTimeout(() => { try { lgShowResult(); lgTick(); } catch (e) { console.warn("Ligan:", e); } }, 600);
     }
   } catch (e) { console.warn("Ligan:", e); }
-  // Ugglorna pluggar också medan appen är öppen
+  // Bläckfiskarna pluggar också medan appen är öppen
   setInterval(() => { if (!document.hidden) lgTick(); }, 60e3);
 })();

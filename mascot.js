@@ -1,10 +1,10 @@
 // =====================================================================
-//  Maskoten Lía (en liten uggla – smart som en uggla), mynt, butik, inventory och utmaningar
+//  Maskoten Okto (en liten bläckfisk), mynt, butik, inventory och utmaningar
 // =====================================================================
 // Laddas sist. Allt som anropas från app.js/adventure.js/sync.js är skyddat med typeof,
 // så appen fungerar även om den här filen inte finns.
 
-const MASCOT_DEFAULT_NAME = "Lía";
+const MASCOT_DEFAULT_NAME = "Okto", MASCOT_OLD_NAME = "Lía";   // bläckfisken hette Lía – den som inte valt ett eget namn får Okto
 const SLOTS = [
   { id: "head", name: "Huvud", icon: "🎩" },
   { id: "face", name: "Ansikte", icon: "👓" },
@@ -34,7 +34,9 @@ function mFlower(cx, cy, r, color) {
   }
   return s + `<circle cx="${cx}" cy="${cy}" r="${r * 0.6}" fill="#ffd43b"/>`;
 }
-const SHIRT = "M58 146 Q62 128 100 128 Q138 128 142 146 L146 186 Q100 204 54 186 Z";
+// Tröjans form: en kort tröja som ligger över armarnas början. Nederkanten är vågig så att armarna sticker fram.
+// Ärmarna på de två lyfta armarna får färgen i "sleeve".
+const SHIRT = "M64 128 Q82 118 100 118 Q118 118 136 128 L149 158 Q142 171 126 168 Q113 178 100 172 Q87 178 74 168 Q58 171 51 158 Z";
 
 // ---------- Alla kläder och accessoarer ----------
 // price = går att köpa i butiken. ach = låses upp av ett märke. chal = låses upp efter så många utmaningar.
@@ -65,20 +67,20 @@ const ITEMS = [
 
   // Ansikte
   { id: "face-round", slot: "face", name: "Runda glasögon", price: 60,
-    svg: `<circle cx="78" cy="80" r="16" fill="rgba(200,230,255,.25)" stroke="#8d5524" stroke-width="3.5"/><circle cx="122" cy="80" r="16" fill="rgba(200,230,255,.25)" stroke="#8d5524" stroke-width="3.5"/><path d="M94 78 Q100 72 106 78 M62 76 L44 70 M138 76 L156 70" stroke="#8d5524" stroke-width="3.5" fill="none"/>` },
-  { id: "face-sun", slot: "face", name: "Solglasögon", price: 80,
-    svg: `<rect x="61" y="69" width="35" height="23" rx="9" fill="#111"/><rect x="104" y="69" width="35" height="23" rx="9" fill="#111"/><path d="M96 77 Q100 73 104 77 M62 75 L42 70 M138 75 L158 70" stroke="#111" stroke-width="4" fill="none"/><path d="M68 76 L78 73 M111 76 L121 73" stroke="#fff" stroke-width="3" opacity=".55" stroke-linecap="round"/>` },
+    svg: `<circle cx="78" cy="80" r="16" fill="rgba(200,230,255,.25)" stroke="#8d5524" stroke-width="3.5"/><circle cx="122" cy="80" r="16" fill="rgba(200,230,255,.25)" stroke="#8d5524" stroke-width="3.5"/><path d="M94 78 Q100 72 106 78 M62 76 L49 72 M138 76 L151 72" stroke="#8d5524" stroke-width="3.5" fill="none"/>` },
+  { id: "face-sun", slot: "face", name: "Solglasögon", covers: true, price: 80,
+    svg: `<rect x="61" y="69" width="35" height="23" rx="9" fill="#111"/><rect x="104" y="69" width="35" height="23" rx="9" fill="#111"/><path d="M96 77 Q100 73 104 77 M62 75 L49 72 M138 75 L151 72" stroke="#111" stroke-width="4" fill="none"/><path d="M68 76 L78 73 M111 76 L121 73" stroke="#fff" stroke-width="3" opacity=".55" stroke-linecap="round"/>` },
   { id: "face-mustache", slot: "face", name: "Mustasch", price: 100,
-    svg: `<path d="M100 104 Q90 97 80 103 Q72 109 64 102 Q68 117 84 113 Q94 110 100 107 Q106 110 116 113 Q132 117 136 102 Q128 109 120 103 Q110 97 100 104 Z" fill="#3b2a20"/>` },
-  { id: "face-heart", slot: "face", name: "Hjärtglasögon", price: 120,
+    svg: `<path transform="translate(0 -7)" d="M100 104 Q90 97 80 103 Q72 109 64 102 Q68 117 84 113 Q94 110 100 107 Q106 110 116 113 Q132 117 136 102 Q128 109 120 103 Q110 97 100 104 Z" fill="#4a3022" stroke="#2a1a10" stroke-width="1.2"/>` },
+  { id: "face-heart", slot: "face", name: "Hjärtglasögon", covers: true, price: 120,
     svg: `<path d="${mHeart(78, 82, 15)}" fill="#ff6b9d" opacity=".9" stroke="#c2255c" stroke-width="3"/><path d="${mHeart(122, 82, 15)}" fill="#ff6b9d" opacity=".9" stroke="#c2255c" stroke-width="3"/><path d="M93 77 Q100 72 107 77" stroke="#c2255c" stroke-width="3" fill="none"/>` },
-  { id: "face-3d", slot: "face", name: "3D-glasögon", price: 150,
-    svg: `<rect x="60" y="68" width="80" height="25" rx="4" fill="#f8f9fa" stroke="#dee2e6" stroke-width="2"/><rect x="64" y="72" width="29" height="17" rx="2" fill="#fa5252" opacity=".85"/><rect x="107" y="72" width="29" height="17" rx="2" fill="#22b8cf" opacity=".85"/><path d="M60 74 L42 70 M140 74 L158 70" stroke="#f8f9fa" stroke-width="4"/>` },
+  { id: "face-3d", slot: "face", name: "3D-glasögon", covers: true, price: 150,
+    svg: `<rect x="60" y="68" width="80" height="25" rx="4" fill="#f8f9fa" stroke="#dee2e6" stroke-width="2"/><rect x="64" y="72" width="29" height="17" rx="2" fill="#fa5252" opacity=".85"/><rect x="107" y="72" width="29" height="17" rx="2" fill="#22b8cf" opacity=".85"/><path d="M60 74 L49 72 M140 74 L151 72" stroke="#f8f9fa" stroke-width="4"/>` },
   { id: "face-monocle", slot: "face", name: "Monokel", ach: "memory",
     svg: `<circle cx="122" cy="80" r="15" fill="rgba(255,255,255,.2)" stroke="#fab005" stroke-width="4"/><path d="M128 94 Q134 116 146 126" stroke="#fab005" stroke-width="2" stroke-dasharray="3 2" fill="none"/>` },
   { id: "face-patch", slot: "face", name: "Piratlapp", ach: "night",
-    svg: `<path d="M38 74 L150 40" stroke="#111" stroke-width="3"/><ellipse cx="78" cy="80" rx="16" ry="15" fill="#111"/>` },
-  { id: "face-star", slot: "face", name: "Stjärnglasögon", ach: "s7",
+    svg: `<path d="M49 71 L136 45" stroke="#111" stroke-width="3"/><ellipse cx="78" cy="80" rx="16" ry="15" fill="#111"/>` },
+  { id: "face-star", slot: "face", name: "Stjärnglasögon", covers: true, ach: "s7",
     svg: `<path d="${mStar(78, 80, 19)}" fill="#ffd43b" opacity=".9" stroke="#f08c00" stroke-width="2.5" stroke-linejoin="round"/><path d="${mStar(122, 80, 19)}" fill="#ffd43b" opacity=".9" stroke="#f08c00" stroke-width="2.5" stroke-linejoin="round"/><path d="M95 78 Q100 74 105 78" stroke="#f08c00" stroke-width="3" fill="none"/>` },
 
   // Kropp
@@ -88,14 +90,14 @@ const ITEMS = [
     svg: `<path d="M93 129 H107 L104 138 H96 Z" fill="#273b9b"/><path d="M96 138 H104 L109 172 L100 183 L91 172 Z" fill="#364fc7"/><path d="M95 150 L106 144 M93 162 L107 155 M93 174 L108 166" stroke="#748ffc" stroke-width="2.5"/>` },
   { id: "body-scarf", slot: "body", name: "Halsduk", price: 90,
     svg: `<path d="M62 127 Q100 144 138 127 L140 140 Q100 158 60 140 Z" fill="#1971c2"/><path d="M61 134 Q100 151 139 134" stroke="#fcc419" stroke-width="4" fill="none"/><path d="M116 141 L126 182 L111 184 L105 145 Z" fill="#1971c2"/><path d="M113 170 L125 168" stroke="#fcc419" stroke-width="4"/><path d="M112 184 V190 M116 184 V190 M120 183 V189 M124 182 V188" stroke="#1971c2" stroke-width="2"/>` },
-  { id: "body-stripes", slot: "body", name: "Randig tröja", price: 120,
-    svg: `<clipPath id="mclip{U}"><path d="${SHIRT}"/></clipPath><path d="${SHIRT}" fill="#fff"/><g clip-path="url(#mclip{U})" stroke="#1c3d7a" stroke-width="6"><path d="M40 142 H160 M40 155 H160 M40 168 H160 M40 181 H160 M40 194 H160"/></g>` },
+  { id: "body-stripes", slot: "body", name: "Randig tröja", sleeve: "#fff", cuff: "#1c3d7a", price: 120,
+    svg: `<clipPath id="mclip{U}"><path d="${SHIRT}"/></clipPath><path d="${SHIRT}" fill="#fff"/><g clip-path="url(#mclip{U})" stroke="#1c3d7a" stroke-width="6"><path d="M40 130 H160 M40 143 H160 M40 156 H160 M40 169 H160"/></g>` },
   { id: "body-shawl", slot: "body", name: "Flamencosjal", price: 180,
-    svg: `<path d="M58 131 Q100 141 142 131 L100 188 Z" fill="#e03131"/><circle cx="84" cy="142" r="3" fill="#fff"/><circle cx="100" cy="148" r="3" fill="#fff"/><circle cx="116" cy="142" r="3" fill="#fff"/><circle cx="92" cy="160" r="3" fill="#fff"/><circle cx="108" cy="160" r="3" fill="#fff"/><circle cx="100" cy="174" r="3" fill="#fff"/><path d="M100 188 L98 196 M100 188 L102 196 M78 159 L72 165 M122 159 L128 165" stroke="#e03131" stroke-width="2"/>` },
-  { id: "body-spain", slot: "body", name: "Spanientröja", price: 200,
-    svg: `<path d="${SHIRT}" fill="#c92a2a"/><path d="M86 129 L100 142 L114 129" stroke="#ffd43b" stroke-width="4" fill="none" stroke-linejoin="round"/><text x="100" y="180" font-size="26" font-weight="900" text-anchor="middle" fill="#ffd43b" font-family="Arial,sans-serif">10</text>` },
-  { id: "body-cape", slot: "body", name: "Superhjältemantel", ach: "lvl5",
-    back: `<path d="M66 130 Q38 178 42 212 L158 212 Q162 178 134 130 Z" fill="#c92a2a"/><path d="M66 130 Q38 178 42 212 L56 212 Q50 178 72 134 Z" fill="#a51111"/>`,
+    svg: `<path d="M56 129 Q100 139 144 129 L100 186 Z" fill="#e03131"/><circle cx="84" cy="142" r="3" fill="#fff"/><circle cx="100" cy="148" r="3" fill="#fff"/><circle cx="116" cy="142" r="3" fill="#fff"/><circle cx="92" cy="160" r="3" fill="#fff"/><circle cx="108" cy="160" r="3" fill="#fff"/><circle cx="100" cy="174" r="3" fill="#fff"/><path d="M100 188 L98 196 M100 188 L102 196 M78 159 L72 165 M122 159 L128 165" stroke="#e03131" stroke-width="2"/>` },
+  { id: "body-spain", slot: "body", name: "Spanientröja", sleeve: "#c92a2a", cuff: "#ffd43b", price: 200,
+    svg: `<path d="${SHIRT}" fill="#c92a2a"/><path d="M86 121 L100 137 L114 121" stroke="#ffd43b" stroke-width="4" fill="none" stroke-linejoin="round"/><text x="100" y="165" font-size="25" font-weight="900" text-anchor="middle" fill="#ffd43b" font-family="Arial,sans-serif">10</text>` },
+  { id: "body-cape", slot: "body", name: "Superhjältemantel", ach: "lvl5", view: "2 110 196 110",
+    back: `<path d="M66 122 Q22 160 8 206 Q34 214 56 207 Q78 216 100 208 Q122 216 144 207 Q166 214 192 206 Q178 160 134 122 Z" fill="#c92a2a"/><path d="M66 122 Q22 160 8 206 Q18 210 30 210 Q38 164 74 126 Z" fill="#a51111"/>`,
     svg: `<path d="M66 130 Q100 141 134 130" stroke="#a51111" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="100" cy="137" r="5.5" fill="#ffd43b" stroke="#e67700" stroke-width="1.5"/>` },
   { id: "body-medal", slot: "body", name: "Guldmedalj", ach: "perfect",
     svg: `<path d="M86 128 L100 158 L114 128" stroke="#1c7ed6" stroke-width="7" fill="none" stroke-linejoin="round"/><circle cx="100" cy="164" r="12" fill="#fcc419" stroke="#e67700" stroke-width="3"/><text x="100" y="169" font-size="13" font-weight="900" text-anchor="middle" fill="#e67700" font-family="Arial,sans-serif">1</text>` },
@@ -110,7 +112,7 @@ const ITEMS = [
   { id: "hand-maracas", slot: "hand", name: "Maracas", price: 80,
     svg: `<path d="M146 186 L160 154" stroke="#8d5524" stroke-width="5" stroke-linecap="round"/><ellipse cx="164" cy="144" rx="11" ry="14" transform="rotate(22 164 144)" fill="#f76707"/><path d="M156 140 Q164 133 173 141" stroke="#ffd43b" stroke-width="3" fill="none"/><path d="M157 149 Q164 146 170 152" stroke="#40c057" stroke-width="3" fill="none"/>` },
   { id: "hand-football", slot: "hand", name: "Fotboll", price: 90,
-    svg: `<circle cx="157" cy="184" r="13" fill="#fff" stroke="#212529" stroke-width="2"/><path d="${mStar(157, 184, 6, 0.8)}" fill="#212529"/><path d="M157 178 L157 171 M151 182 L145 179 M163 182 L169 179 M153 189 L149 195 M161 189 L165 195" stroke="#212529" stroke-width="1.5"/>` },
+    svg: `<g transform="translate(4 -13)"><circle cx="157" cy="184" r="13" fill="#fff" stroke="#212529" stroke-width="2"/><path d="${mStar(157, 184, 6, 0.8)}" fill="#212529"/><path d="M157 178 L157 171 M151 182 L145 179 M163 182 L169 179 M153 189 L149 195 M161 189 L165 195" stroke="#212529" stroke-width="1.5"/></g>` },
   { id: "hand-fan", slot: "hand", name: "Solfjäder", price: 100,
     svg: `<path d="M148 184 L134 142 A45 45 0 0 1 188 160 Z" fill="#e03131"/><path d="M148 184 L134 142 M148 184 L148 139 M148 184 L162 141 M148 184 L175 147 M148 184 L184 153 M148 184 L188 160" stroke="#a51111" stroke-width="1.5"/><path d="M134 142 A45 45 0 0 1 188 160" stroke="#fff" stroke-width="3" stroke-dasharray="2 4" fill="none"/>` },
   { id: "hand-churro", slot: "hand", name: "Churro", price: 120,
@@ -120,7 +122,7 @@ const ITEMS = [
   { id: "hand-guitar", slot: "hand", name: "Gitarr", price: 250,
     svg: `<g transform="rotate(-38 158 172)"><rect x="155" y="104" width="7" height="54" fill="#5c3a21"/><rect x="152" y="96" width="13" height="13" rx="3" fill="#3b2414"/><circle cx="158.5" cy="160" r="15" fill="#d9822b"/><circle cx="158.5" cy="182" r="19" fill="#d9822b"/><circle cx="158.5" cy="167" r="5.5" fill="#3b2414"/><rect x="151" y="185" width="15" height="4" fill="#3b2414"/><path d="M157 104 V187 M160 104 V187" stroke="#f1f3f5" stroke-width=".8"/></g>` },
   { id: "hand-book", slot: "hand", name: "Spanskboken", ach: "ans100",
-    svg: `<g transform="rotate(-12 154 178)"><rect x="138" y="164" width="32" height="26" rx="2" fill="#1971c2"/><rect x="141" y="166" width="3" height="22" fill="#1864ab"/><text x="157" y="182" font-size="11" font-weight="900" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif">ES</text></g>` },
+    svg: `<g transform="translate(3 -13)"><g transform="rotate(-12 154 178)"><rect x="138" y="164" width="32" height="26" rx="2" fill="#1971c2"/><rect x="141" y="166" width="3" height="22" fill="#1864ab"/><text x="157" y="182" font-size="11" font-weight="900" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif">ES</text></g></g>` },
   { id: "hand-wand", slot: "hand", name: "Trollstav", ach: "verbs",
     svg: `<path d="M146 188 L170 142" stroke="#212529" stroke-width="5" stroke-linecap="round"/><path d="M146 188 L152 176" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path class="m-twinkle" d="${mStar(172, 136, 11)}" fill="#ffd43b" stroke="#f08c00" stroke-width="1.5" stroke-linejoin="round"/>` },
   { id: "hand-flag", slot: "hand", name: "Spanska flaggan", chal: 1,
@@ -130,7 +132,7 @@ const ITEMS = [
 ];
 const ITEM_BY_ID = Object.fromEntries(ITEMS.map(i => [i.id, i]));
 // Utsnitt för små ikoner av en pryl
-const SLOT_VIEW = { head: "24 -32 156 96", face: "36 52 128 70", body: "36 110 128 106", hand: "116 72 92 130" };
+const SLOT_VIEW = { head: "24 -32 156 96", face: "36 52 128 70", body: "36 106 128 96", hand: "116 72 92 130" };
 
 // ---------- Utmaningar (tre nya varje dag) ----------
 const CHALLENGES = [
@@ -166,7 +168,7 @@ function todaysChallenges(day = todayKey()) {
 // ---------- Sparat (synkas med kontot via app.*) ----------
 function getWardrobe() {
   const w = load("app.wardrobe", null) || {};
-  const r = { owned: w.owned || {}, equip: { head: "", face: "", body: "", hand: "", ...(w.equip || {}) }, name: w.name || MASCOT_DEFAULT_NAME, gone: Number(w.gone) || 0 };
+  const r = { owned: w.owned || {}, equip: { head: "", face: "", body: "", hand: "", ...(w.equip || {}) }, name: !w.name || w.name === MASCOT_OLD_NAME ? MASCOT_DEFAULT_NAME : w.name, gone: Number(w.gone) || 0 };
   if (w.got && typeof w.got === "object") r.got = w.got;   // belöningar (märken/utmaningar) som redan delats ut
   return r;
 }
@@ -266,7 +268,7 @@ function mascotAward({ ok, mult = 1, mastered, goalReached, firstToday }) {
     const s = currentStreak(), b = 5 + Math.min(s, 10);
     c += b;
     mascotEvent(s >= 2
-      ? { mood: "proud", title: `🔥 ${s} dagar i rad!`, text: mPick(["Streaken lever! Fortsätt så här!", "Du är ostoppbar! Vi ses imorgon också 🦉", `🔥 Det här är vanan som gör dig grym på ${cfg().name.toLowerCase()}.`]), coins: b, big: true }
+      ? { mood: "proud", title: `🔥 ${s} dagar i rad!`, text: mPick(["Streaken lever! Fortsätt så här!", "Du är ostoppbar! Vi ses imorgon också 🐙", `🔥 Det här är vanan som gör dig grym på ${cfg().name.toLowerCase()}.`]), coins: b, big: true }
       : { mood: "happy", title: "🔥 Dagens första svar!", text: "Streaken är igång. Kom tillbaka imorgon så växer den!", coins: b });
   }
   if (goalReached) {
@@ -291,42 +293,40 @@ const MOODS = {
   think: { eyes: "open", mouth: "flat", brows: "think", fx: "think" },
   shock: { eyes: "shock", mouth: "o", fx: "sweat" }
 };
-// Ugglan: lågpolygon i bruna och orange nyanser (fjädrar, tofsar, vingar och fötter finns i owl.js),
-// stora bärnstensgula ögon med en lite allvarlig blick, vita "ögonbryn" och en ljus näbb – "smart som en uggla"
-const INK = "#2e1a12", FEATH2 = "#5a3424", FACE = "#cf9566", BEAKC = "#e8c9a2", BEAK2 = "#c8a079", BEAKT = "#7d604e";
-// Ett öga: mörk ring, bärnstensgul iris (gradient), pupill med glans och ett ögonlock (lid = SVG-väg) som ger blicken
-const EYE = (cx, lid, pupilDy = 0) => `<circle cx="${cx}" cy="81" r="15.2" fill="#3a2115"/><circle cx="${cx}" cy="81" r="12.4" fill="url(#mi{U})"/>` +
-  `<g class="m-pupils"><circle cx="${cx + .5}" cy="${82 + pupilDy}" r="6.4" fill="#140c07"/><circle cx="${cx + 3.4}" cy="${78.2 + pupilDy}" r="2.6" fill="#fff"/><circle cx="${cx - 3}" cy="${85.5 + pupilDy}" r="1.2" fill="#fff" opacity=".6"/></g>` +
-  (lid ? `<path d="${lid}" fill="${FACE}"/><path d="${lid.split(" A")[0]}" stroke="${INK}" stroke-width="2.4" stroke-linecap="round" fill="none"/>` : "");
-// Ögonlocken: allvarlig blick (som i bilden) och ledsen blick (inre hörnen uppåt)
-const LID = { calmL: "M64.5 74 L92.7 77.1 A15.2 15.2 0 0 0 64.5 74 Z", calmR: "M135.5 74 L107.3 77.1 A15.2 15.2 0 0 1 135.5 74 Z",
-  sadL: "M63.2 77.4 L90.3 72.1 A15.2 15.2 0 0 0 63.2 77.4 Z", sadR: "M136.8 77.4 L109.7 72.1 A15.2 15.2 0 0 1 136.8 77.4 Z" };
+// Okto: lågpolygon i lila (huvud och armar finns i okto.js), stora vita ögon med mörka pupiller och en liten mun
+const INK = "#1c1033", EYE_X = [75.5, 124.5], EYE_Y = 81, SKIN = "#8f66ee", SKIN2 = "#5a35b8";
+// Ett öga: vitt med skugga, mörk pupill och två glansprickar. lid = hur långt ner ögonlocket går (0–1), tilt = lutning
+const EYE = (cx, { lid = 0, tilt = 0, dy = 0 } = {}) => {
+  const dx = cx < 100 ? 1.6 : -1.6, y = EYE_Y, id = `me${cx < 100 ? "l" : "r"}{U}`;
+  return `<ellipse cx="${cx}" cy="${y}" rx="15.4" ry="17" fill="url(#mi{U})"/>` +
+    `<g class="m-pupils"><ellipse cx="${cx + dx}" cy="${y + .8 + dy}" rx="10.4" ry="12" fill="#241a3d"/><circle cx="${cx + dx - 3.4}" cy="${y - 4 + dy}" r="3.7" fill="#fff"/><circle cx="${cx + dx + 3.6}" cy="${y + 5 + dy}" r="1.8" fill="#fff"/></g>` +
+    (lid ? `<clipPath id="${id}"><ellipse cx="${cx}" cy="${y}" rx="16" ry="17.6"/></clipPath><g clip-path="url(#${id})"><g transform="rotate(${cx < 100 ? tilt : -tilt} ${cx} ${y})"><rect x="${cx - 24}" y="${y - 40}" width="48" height="${(23 + lid * 34).toFixed(1)}" fill="${SKIN}"/><path d="M${cx - 24} ${(y - 17 + lid * 34).toFixed(1)} h48" stroke="${SKIN2}" stroke-width="2.4"/></g></g>` : "");
+};
+const EYES2 = (o) => EYE(EYE_X[0], o) + EYE(EYE_X[1], o), [EXL, EXR] = EYE_X;
 const EYES = {
-  open: `<g class="m-blink">${EYE(78, LID.calmL)}${EYE(122, LID.calmR)}</g>`,
-  happy: `<path d="M64 85 Q78 68 92 85 M108 85 Q122 68 136 85" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round"/>`,
-  closed: `<path d="M64 82 Q78 91 92 82 M108 82 Q122 91 136 82" stroke="${INK}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`,
-  sad: `${EYE(78, LID.sadL, 2)}${EYE(122, LID.sadR, 2)}`,
-  star: `<path d="${mStar(78, 81, 15)}" fill="#ffd43b" stroke="#e8a200" stroke-width="2" stroke-linejoin="round"/><path d="${mStar(122, 81, 15)}" fill="#ffd43b" stroke="#e8a200" stroke-width="2" stroke-linejoin="round"/>`,
-  heart: `<path d="${mHeart(78, 83, 12.5)}" fill="#ff4d6d"/><path d="${mHeart(122, 83, 12.5)}" fill="#ff4d6d"/>`,
-  shock: `<circle cx="78" cy="81" r="17" fill="#fff" stroke="#3a2115" stroke-width="2.4"/><circle cx="122" cy="81" r="17" fill="#fff" stroke="#3a2115" stroke-width="2.4"/><circle cx="78" cy="81" r="6.5" fill="#f0a53c"/><circle cx="122" cy="81" r="6.5" fill="#f0a53c"/><circle cx="78" cy="81" r="3.4" fill="${INK}"/><circle cx="122" cy="81" r="3.4" fill="${INK}"/>`
+  open: `<g class="m-blink">${EYES2()}</g>`,
+  happy: `<path d="M${EXL - 14} 86 Q${EXL} 66 ${EXL + 14} 86 M${EXR - 14} 86 Q${EXR} 66 ${EXR + 14} 86" stroke="${INK}" stroke-width="5.4" fill="none" stroke-linecap="round"/>`,
+  closed: `<path d="M${EXL - 14} 81 Q${EXL} 92 ${EXL + 14} 81 M${EXR - 14} 81 Q${EXR} 92 ${EXR + 14} 81" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+  sad: EYES2({ lid: .2, tilt: -14, dy: 2 }),
+  star: EYE_X.map(x => `<path d="${mStar(x, 81, 17)}" fill="#ffd43b" stroke="#e8a200" stroke-width="2" stroke-linejoin="round"/>`).join(""),
+  heart: EYE_X.map(x => `<path d="${mHeart(x, 83, 13.5)}" fill="#ff4d6d" stroke="#fff" stroke-width="1.6"/>`).join(""),
+  shock: EYE_X.map(x => `<ellipse cx="${x}" cy="80" rx="17" ry="19" fill="#fff"/><circle cx="${x}" cy="80" r="5.6" fill="${INK}"/><circle cx="${x - 1.8}" cy="78" r="1.8" fill="#fff"/>`).join("")
 };
-// Ugglans "ögonbryn" (för humören) är mörka fjädrar ovanpå de vita brynen
 const BROWS = {
-  sad: `<path d="M64 67 L88 60 M136 67 L112 60" stroke="${FEATH2}" stroke-width="5" stroke-linecap="round"/>`,
-  proud: `<path d="M63 60 L90 64 M110 64 L137 60" stroke="${FEATH2}" stroke-width="5" stroke-linecap="round"/>`,
-  think: `<path d="M63 59 Q78 50 92 58 M110 63 L136 63" stroke="${FEATH2}" stroke-width="5" stroke-linecap="round" fill="none"/>`
+  sad: `<path d="M61 63 L83 55 M139 63 L117 55" stroke="${SKIN2}" stroke-width="5" stroke-linecap="round"/>`,
+  proud: `<path d="M60 58 L85 63 M115 63 L140 58" stroke="${SKIN2}" stroke-width="5" stroke-linecap="round"/>`,
+  think: `<path d="M61 57 Q75 48 89 56 M112 61 L138 61" stroke="${SKIN2}" stroke-width="5" stroke-linecap="round" fill="none"/>`
 };
-// Näbben – ljus och fasetterad, stängd eller öppen beroende på humör
-const BEAK = `<path d="M93.5 88 L106.5 88 L104 98 L100 109 L96 98 Z" fill="${BEAKC}"/><path d="M100 88 L106.5 88 L104 98 L100 109 Z" fill="${BEAK2}"/><path d="M96.8 99 L103.2 99 L100 109 Z" fill="${BEAKT}"/>`;
-const BEAK_OPEN = (lower) => `<path d="M94 100 Q100 97 106 100 Q104.5 ${110 + lower} 100 ${114 + lower} Q95.5 ${110 + lower} 94 100 Z" fill="#6e2a24"/>` +
-  `<path d="M95.5 ${106 + lower} L104.5 ${106 + lower} L100 ${116 + lower} Z" fill="${BEAK2}"/>` +
-  `<path d="M93.5 87 L106.5 87 L104 95 L100 103 L96 95 Z" fill="${BEAKC}"/><path d="M100 87 L106.5 87 L104 95 L100 103 Z" fill="${BEAK2}"/><path d="M97.3 96 L102.7 96 L100 103 Z" fill="${BEAKT}"/>`;
+const CHEEKS = `<ellipse cx="59" cy="101" rx="7.5" ry="4.6" fill="#ff7fa8" opacity=".6"/><ellipse cx="141" cy="101" rx="7.5" ry="4.6" fill="#ff7fa8" opacity=".6"/>`;
+const mLine = d => `<path d="${d}" stroke="${INK}" stroke-width="3.6" fill="none" stroke-linecap="round"/>`;
 const MOUTHS = {
-  smile: BEAK, sad: BEAK, flat: BEAK,
-  smirk: `<g transform="rotate(-6 100 100)">${BEAK}</g>`,
-  big: BEAK_OPEN(3),
-  o: BEAK_OPEN(0)
+  smile: mLine("M92 99 Q100 109 108 99"), sad: mLine("M92 107 Q100 98 108 107"), flat: mLine("M94 103 L106 102"), smirk: mLine("M92 101 Q102 109 109 98"),
+  big: `<path d="M88 97 Q100 101 112 97 Q111 115 100 115 Q89 115 88 97 Z" fill="${INK}"/><path d="M93 110 Q100 104 107 110 Q104 114.5 100 114.5 Q96 114.5 93 110 Z" fill="#ff7fa8"/>`,
+  o: `<ellipse cx="100" cy="105" rx="5" ry="6.4" fill="${INK}"/>`
 };
+// Utan tillbehör håller Okto en penna och ett pluggkort. Med ett tillbehör på sig håller Okto bara det.
+const HOLD_PEN = `<g class="m-pen" transform="translate(-4 -14) rotate(-14 40 138)"><path d="M35.5 122 H44.5 V160 H35.5 Z" fill="#ffc233"/><path d="M41.5 122 H44.5 V160 H41.5 Z" fill="#e09a12"/><path d="M35.5 122 L40 110 L44.5 122 Z" fill="#f3d3a4"/><path d="M38.5 114 L40 110 L41.5 114 Z" fill="#33293f"/><rect x="35.5" y="160" width="9" height="4" fill="#c4c9d4"/><rect x="35.5" y="164" width="9" height="6" rx="2" fill="#ff8fa3"/></g>`;
+const HOLD_CARD = `<g transform="translate(3 -14) rotate(9 168 132)"><rect x="155" y="109" width="32" height="42" rx="2.5" transform="rotate(7 171 130)" fill="#ffc94d"/><rect x="152" y="110" width="32" height="42" rx="2.5" fill="#fff8ea"/><path d="M158 120 H178" stroke="#4b3a86" stroke-width="3.4"/><path d="M160 129 H176 M158 137 H178" stroke="#c9bfe4" stroke-width="3"/></g>`;
 const FX = {
   tear: `<path class="m-tear" d="M86 92 Q81 101 86 105 Q91 101 86 92 Z" fill="#74c0fc"/>`,
   zzz: `<g class="m-zzz" font-family="Arial,sans-serif" font-weight="900" fill="#74c0fc"><text x="150" y="16" font-size="16">z</text><text x="162" y="2" font-size="20">z</text><text x="176" y="-14" font-size="25">Z</text></g>`,
@@ -336,32 +336,34 @@ const FX = {
   think: `<g class="m-think" font-family="Arial,sans-serif" font-weight="900"><circle cx="160" cy="34" r="4" fill="#dee2e6"/><circle cx="170" cy="20" r="6" fill="#dee2e6"/><text x="182" y="6" font-size="28" fill="#748ffc" text-anchor="middle">?</text></g>`,
   sweat: `<path class="m-sweat" d="M158 46 Q152 56 158 60 Q164 56 158 46 Z" fill="#74c0fc"/>`
 };
+// Prylarna i ansiktet ritas för ögon i (78,81)/(122,81) och görs lite större, så att de täcker Oktos ögon.
+// Prylarna i handen ritas med greppet i (148,186) och flyttas till armen. "covers" (prylen) = Oktos egna ögon ritas inte.
+const FACE_AT = "translate(100 81) scale(1.114) translate(-100 -81)", HAND_AT = "translate(16 -44)";
 let mascotUid = 0;
 function mascotSVG(mood = "idle", equip = getWardrobe().equip) {
   const m = MOODS[mood] || MOODS.idle, u = ++mascotUid;
   const part = slot => ITEM_BY_ID[equip?.[slot]];
   const svg = it => it ? it.svg.replaceAll("{U}", u) : "";
   const body = part("body");
-  const O = OWL_ART;
+  const O = OKTO_ART, face = part("face"), hand = part("hand");
+  // Tröjans ärm på en lyft arm
+  const sleeve = d => body?.sleeve ? `<path d="${d}" fill="${body.sleeve}"/>${body.cuff ? `<path d="${d}" fill="none" stroke="${body.cuff}" stroke-width="1.6"/>` : ""}` : "";
   return `<svg viewBox="0 -34 200 252" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-<defs><radialGradient id="mi{U}" cx=".42" cy=".38" r=".65"><stop offset="0" stop-color="#ffd884"/><stop offset=".5" stop-color="#f0a53c"/><stop offset="1" stop-color="#b8650f"/></radialGradient></defs>
-<ellipse class="m-shadow" cx="100" cy="212" rx="50" ry="7" fill="rgba(0,0,0,.16)"/>
+<defs><radialGradient id="mi{U}" cx=".4" cy=".35" r=".75"><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#cfc3ee"/></radialGradient></defs>
+<ellipse class="m-shadow" cx="100" cy="211" rx="62" ry="6.5" fill="rgba(0,0,0,.16)"/>
 ${typeof cosmicAura === "function" ? cosmicAura(equip) : ""}
 <g class="m-all">
   ${body?.back || ""}
-  <g class="m-tail">${O.tail}</g>
-  ${O.body}
-  <g class="m-feet">${O.feet}</g>
+  <g class="m-legs-l">${O.legL}</g>
+  <g class="m-legs-r">${O.legR}</g>
   ${svg(body)}
-  <g class="m-arm m-arm-l">${O.wingL}</g>
-  <g class="m-arm m-arm-r">${O.wingR}${svg(part("hand"))}</g>
+  <g class="m-arm m-arm-l">${O.armL}${sleeve(O.sleeveL)}${hand ? "" : HOLD_PEN}${O.tipL}</g>
+  <g class="m-arm m-arm-r">${O.armR}${sleeve(O.sleeveR)}${hand ? `<g transform="${HAND_AT}">${svg(hand)}</g>` : HOLD_CARD}${O.tipR}</g>
   <g class="m-head">
-    <g class="m-ear m-ear-l">${O.tuftL}</g>
-    <g class="m-ear m-ear-r">${O.tuftR}</g>
-    ${O.head}${O.disc}
-    ${EYES[m.eyes]}${O.brows}${BROWS[m.brows] || ""}
-    ${O.whiskers}${MOUTHS[m.mouth]}
-    ${svg(part("face"))}${svg(part("head"))}
+    ${O.head}${CHEEKS}
+    ${face?.covers ? "" : EYES[m.eyes] + (BROWS[m.brows] || "")}
+    ${MOUTHS[m.mouth]}
+    ${face ? `<g transform="${FACE_AT}">${svg(face)}</g>` : ""}${svg(part("head"))}
     ${m.fx === "tear" || m.fx === "sweat" ? FX[m.fx] : ""}
   </g>
 </g>
@@ -468,13 +470,13 @@ function homeMood() {
   if (h >= 23 || h < 5) return ["sleepy", today ? "Zzz… bra jobbat idag. Dags att sova? 😴" : "Zzz… det är sent. Ett par kort och sen sängen?"];
   if (!today && h >= 17 && st > 0) return ["sad", `Vi har inte övat idag än 🥺 Din streak på ${st} ${st === 1 ? "dag" : "dagar"} vill inte brinna ut!`];
   if (!today) return ["wave", mPick([`${phr("hi")} Jag är ${name}. Ska vi köra en runda?`, `${phr("morning")} Redo för lite ${cfg().name.toLowerCase()}?`, "Hej igen! Dina kort längtar efter dig 📚"])];
-  if (G.done) return ["proud", mPick(["Dagsmålet är klart! 🎯 Du är grym.", `${phrPick("praise")} Allt du gör nu är bonus 🦉`])];
+  if (G.done) return ["proud", mPick(["Dagsmålet är klart! 🎯 Du är grym.", `${phrPick("praise")} Allt du gör nu är bonus 🐙`])];
   return ["happy", `${G.n}/${G.goal} ${G.word} idag – ${G.left} kvar till dagsmålet!`];
 }
-// Vad hon säger när du klappar henne – på konfigens språk, svenska för ämnen
+// Vad Okto säger när du klappar den – på konfigens språk, svenska för ämnen
 function tapLines() {
-  const base = ["Pssst… butiken har nya grejer 👀", "Plugga lite till så fylls kistan 🎁", "Smart som en uggla – det är du också snart 🦉", "Hoo-hoo! 🦉", "Visste du att ugglor kan vrida huvudet nästan ett helt varv? 🦉", phr("hi"), ...phr("cheer")];
-  if (phraseLang() === "es") base.push("¡Qué guay!", "¿Qué tal?", "¡Uhu! … menar jag, ¡olé!");
+  const base = ["Pssst… butiken har nya grejer 👀", "Plugga lite till så fylls kistan 🎁", "Åtta armar och ändå bara en penna 🐙", "Blubb blubb! 🐙", "Visste du att bläckfiskar har tre hjärtan? 🐙", phr("hi"), ...phr("cheer")];
+  if (phraseLang() === "es") base.push("¡Qué guay!", "¿Qué tal?", "¡Blub! … menar jag, ¡olé!");
   return base;
 }
 
@@ -514,7 +516,7 @@ function refreshMascotBits() {
 // ---------- Vyn: inventory, butik och utmaningar ----------
 let mvRefresh = null;
 function showMascot(tab = "inv") {
-  titleEl.textContent = `${mascotName()} 🦉`;
+  titleEl.textContent = `${mascotName()} 🐙`;
   goBack = showHome; reopen = () => showMascot(tab);
   render("tpl-mascot", "mascot");
   let filter = "all", tryOn = null, shopMode = "items", invMode = "items";      // tryOn = pryl du provar i butiken
@@ -562,7 +564,7 @@ function showMascot(tab = "inv") {
     const w = getWardrobe(), mine = ITEMS.filter(it => w.owned[it.id] && (filter === "all" || it.slot === filter)).sort((a, b) => rarLvl(b) - rarLvl(a));
     const total = ITEMS.filter(it => filter === "all" || it.slot === filter).length;
     body.append(filterChips(), el("p", "muted small", `Du har ${mine.length} av ${total} prylar. Tryck för att ta på eller av – en per plats, precis som rustningen i Minecraft.`));
-    // Kosmiska krafter som gäller just nu (prylarna ugglan har på sig)
+    // Kosmiska krafter som gäller just nu (prylarna bläckfisken har på sig)
     if (typeof cosActive === "function") {
       const act = cosActive(), set = cosSetOn();
       if (act.length) {
@@ -856,7 +858,7 @@ function showMascot(tab = "inv") {
     const n = prompt("Vad ska din maskot heta?", mascotName());
     if (n === null) return;
     const w = getWardrobe(); w.name = n.trim().slice(0, 20) || MASCOT_DEFAULT_NAME; saveWardrobe(w);
-    titleEl.textContent = `${w.name} 🦉`; drawStage();
+    titleEl.textContent = `${w.name} 🐙`; drawStage();
   };
   fig.onclick = () => { setMood(fig, mPick(["happy", "love", "wave", "celebrate"]), equipWith()); setTimeout(() => alive(fig) && setMood(fig, stageMood(), equipWith()), 1800); };
   mvRefresh = drawTabs;
@@ -915,8 +917,8 @@ function mascotGreet(afterLogin = false) {
 (function mascotInit() {
   const first = mascotFirstRun();
   if (first) {
-    mascotEvent({ mood: "wave", big: true, title: `${phr("hi")} Jag är ${mascotName()} 🦉`,
-      text: "En liten uggla som pluggar med dig – smart som en uggla! När du övar fylls kistan 🎁 med XP – öppna den för coola prylar till mig! Du tjänar också 🪙 mynt till butiken och låser upp specialprylar med märken och utmaningar.",
+    mascotEvent({ mood: "wave", big: true, title: `${phr("hi")} Jag är ${mascotName()} 🐙`,
+      text: "En liten bläckfisk som pluggar med dig – med åtta armar att räcka upp! När du övar fylls kistan 🎁 med XP – öppna den för coola prylar till mig! Du tjänar också 🪙 mynt till butiken och låser upp specialprylar med märken och utmaningar.",
       coins: coinsEarned(), button: phr("go") });
     mascotIntroShown = true;
     save("app.mGreet", todayKey());
@@ -929,10 +931,10 @@ function mascotGreet(afterLogin = false) {
   setTimeout(pumpMascot, 900);
 })();
 
-// ---------- Ugglan på mobilen (och svaga datorer, html.lite): små rörelser i korta omgångar ----------
-// På mobilen rör sig hela ugglan mjukt hela tiden (räknas av grafikkortet), medan ögon, öron, svans och
-// gnistor bara rör sig när hon har klassen m-burst (style.css). Varje uggla som syns får en sådan
-// omgång på 2,4 sekunder med några sekunders mellanrum – annars fick processorn rita om henne i varje bildruta.
+// ---------- Bläckfisken på mobilen (och svaga datorer, html.lite): små rörelser i korta omgångar ----------
+// På mobilen rör sig hela bläckfisken mjukt hela tiden (räknas av grafikkortet), medan ögon, öron, svans och
+// gnistor bara rör sig när Okto har klassen m-burst (style.css). Varje bläckfisk som syns får en sådan
+// omgång på 2,4 sekunder med några sekunders mellanrum – annars fick processorn rita om bilden i varje bildruta.
 (function mascotBursts() {
   const coarse = matchMedia("(pointer: coarse)"), BURST = 2400;
   setInterval(() => {
@@ -940,7 +942,7 @@ function mascotGreet(afterLogin = false) {
     const now = Date.now();
     for (const m of document.querySelectorAll(".mascot")) {
       if (m.classList.contains("m-burst")) continue;
-      if (!m._mbNext) { m._mbNext = now + 400 + Math.random() * 1200; continue; }   // en ny uggla rör sig snart
+      if (!m._mbNext) { m._mbNext = now + 400 + Math.random() * 1200; continue; }   // en ny bläckfisk rör sig snart
       if (now < m._mbNext) continue;
       m._mbNext = now + BURST + 3500 + Math.random() * 4000;
       if (m.closest(".pg-far, .chat-panel:not(.open), .notes-panel:not(.open)")) continue;

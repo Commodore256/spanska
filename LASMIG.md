@@ -1,4 +1,4 @@
-# Spanska – glosövning (steg 1, testversion)
+# Studiverse (hette förut Spanska – glosövning)
 
 En PWA (installerbar webbapp) för att öva spanska glosor.
 
@@ -119,7 +119,7 @@ Stäng och öppna appen på enheterna för att få den nya versionen.
   `autoNext(..., { extra })` lägger till lästid: `aiReadMs(fråga, g, facit)` ger extra tid när AI:n hittade något
   som saknades (1,2 s + 0,22 s/ord i frågan + 0,38 s/ord i det som saknades, + facit vid fel; högst 30 s).
 - **AI-rättningens ruta** (`aiFbBox(g)` i `app.js`, `.aifb` i `style.css`): workerns läge `grade` svarar nu med
-  `good` (det som var rätt, grönt) och `missing` (det som saknades/var fel, rött) utöver `feedback`. Ugglan, procent
+  `good` (det som var rätt, grönt) och `missing` (det som saknades/var fel, rött) utöver `feedback`. Bläckfisken, procent
   i en ring som fylls, punkterna glider in. Äldre worker (bara `feedback`) → meningen färgas efter `ok`.
   Används i Svårt läge och Smart pluggande; `aiNoteText(g)` ger texten till historiken.
 - **"–" i flerval** (`mcMask`): bara ord som är samma som begreppet döljs (med böjningsändelser, `MC_SUFFIX`),
@@ -213,7 +213,7 @@ Stäng och öppna appen på enheterna för att få den nya versionen.
 - **Mina kort**: ☑️ Markera alla (ta bort, öva, flytta till kategori eller kortlek) och 🗑 Papperskorg
   (borttagna kort – återställ eller töm).
 - **AI i anteckningarna**: 🤖 Fråga AI i dokumentet. Ändringarna blir förslag som du godkänner med ✓ eller avvisar med ✗.
-- **Kistor 🎁** (under ugglan på startsidan): all XP fyller kistmätaren, 100 XP per kista. Siffran över kistan
+- **Kistor 🎁** (under bläckfisken på startsidan): all XP fyller kistmätaren, 100 XP per kista. Siffran över kistan
   visar hur många du har att öppna. Var 5:e är en Stor kista, var 20:e en Megakista. Prylarna har raritet:
   Common, Rare, Super Rare, Epic, Mythic och Legendary (med färg som i Fortnite). 19 prylar finns bara i kistor.
   Dubbletter blir mynt. Mynt, garderob och utmaningar finns när du sveper åt höger.
@@ -221,9 +221,9 @@ Stäng och öppna appen på enheterna för att få den nya versionen.
   eller Från Mina kort. Med de tre första hamnar korten bara i leken/underleken, inte i Mina kort.
 - **Kombon följer med**: har du t.ex. 10 i rad när en övning blir klar börjar nästa övning på 10 i rad (och samma
   XP-bonus). Den nollställs först när du svarar fel. Sparas bara på enheten.
-- **Laddningsskärm**: när appen startar visas ugglan tills startsidan och sidorna bredvid är färdigritade.
+- **Laddningsskärm**: när appen startar visas bläckfisken tills startsidan och sidorna bredvid är färdigritade.
 - **Mjukare på mobilen**: animationer som processorn måste rita om i varje bildruta (SVG-delar, glidande färger,
-  skuggor) körs inte hela tiden på mobilen. Ugglan andas och hoppar som en helhet, och ögon, öron och svans rör sig
+  skuggor) körs inte hela tiden på mobilen. Bläckfisken andas och hoppar som en helhet, och ögon, öron och svans rör sig
   i korta omgångar. Sidorna bredvid startsidan ritas när telefonen har tid över, och deras animationer står still.
 - **🎙️ Röstläge** (⚙ Inställningar → Övning, gäller bara den enheten): i Skrivförhör läser appen upp frågan och
   lyssnar på svaret. Mikrofonen är av medan appen pratar och slås på direkt efteråt. Det du säger skrivs i rutan.
@@ -253,8 +253,8 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
 | `exam.js` | Provläget: provet, låsningen, rättningen och resultatet |
 | `chest.js` | Kistorna: XP-mätaren, raritet, kistprylarna och öppningsanimationen |
 | `cosmic.js` | 🌌 Kosmiska prylar (över Legendary, bara genom Byt upp 5 Legendary → 1), norrskenet för hela setet och avslöjandet |
-| `cardgame.js` | 🃏 Kortspelet mot ugglan vid spelbordet |
-| `league.js` | 🏆 Veckoligan mot påhittade ugglor (divisioner, belöningar, skyltar) |
+| `cardgame.js` | 🃏 Kortspelet mot bläckfisken vid spelbordet |
+| `league.js` | 🏆 Veckoligan mot påhittade bläckfiskar (divisioner, belöningar, skyltar) |
 | `phone.js` | 📞 Telefonsamtal: kontakterna, samtalet och bedömningen (dialekt, röster och paus per språk) |
 | `planner.js` | 🗓 Provplaneraren under provet i kalendern |
 | `pron.js` | 🎤 Uttalsträning (ersätter den gamla Uttal-övningen i Öva) |
@@ -262,14 +262,14 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
 | `mathtools.js` | 🧮 Kalkylatorn, 📈 koordinatsystemet (redigerbara funktioner, mattetangenter, exempelgrafer, obegränsad zoom) och 🟰 ekvationslösaren bredvid matteuppgifterna (påslagna per kapitel) |
 | `mathsteps.js` | 📸 Steg för steg: fota/skriv ett mattetal och lös det med en ledtråd i taget |
 | `pager.js` | Startsidans tre sidor (garderob ← hem → äventyr) och svepet |
-| `teacher.js` | 🎓 Klassrummet: läraren (ugglan vid tavlan), planen, lektionerna, pratbubblan på startsidan och läraren under provet i kalendern |
+| `teacher.js` | 🎓 Klassrummet: läraren (bläckfisken vid tavlan), planen, lektionerna, pratbubblan på startsidan och läraren under provet i kalendern |
 | `larare/` | Klassrummets bild (`klassrum.jpg` + suddig kopia), bänken (`bord.jpg`) och reservtypsnittet för kritan (`tavla-reserv.woff`, Comic Relief, OFL) |
 | `studytime.js` | Plugg-tiden: räknar tiden i övningarna och ritar diagrammet |
 | `mathcore.js` | Mattemotorn: läser/ritar matte, räknar, rättar svar och kör uppgiftsmallarna (+ exempelkapitlet) |
 | `math.js` | Matte-konfigen: kapitel, kartan, uppgiftsvyn, formelskrivaren, knappsatsen och ritplattan |
 | `voice.js` | Röstläget: uppläsning, taligenkänning, kodorden och rättningen i procent |
 | `fargtest.js` | 🧪 Färgglad Test: en kopia av Färgglad där sammanslagningar provas (allt bakom `tstOn()`) – ta bort filen när testet är klart |
-| `owl.js` | Ugglans lågpolygon-utseende (genererat av ett skript – ögon, näbb och humör ritas i `mascot.js`) |
+| `okto.js` | Bläckfiskens lågpolygon-utseende (genererat av ett skript – ögon, näbb och humör ritas i `mascot.js`) |
 | `manifest.json` | Gör den installerbar, helskärm, ikon |
 | `sw.js` | Offline-stöd (cachen följer versionsnumret) |
 | `version.js` | Versionsnumret – räknas upp av `publicera.bat` |
@@ -333,8 +333,8 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
 - **Slut**: `hist` (procent, svåra områden), `areas` (rätt/fel per område), en "Repetition:"-lektion läggs in under 60 %
   (högst 2 per lektion), bonus-XP `10 + round(procent/10)·2`. Svaren ger XP/streak via `practiceSession().answer(…, xpOnly)`.
 - **Bilden**: `tchScene` + `tchLayout`. Bilden läggs som "cover" med tavlan i mitten; `TCH_BOARD`/`TCH_FRAME` är tavlans
-  pixlar i 1280×720-bilden. Ugglan står bredvid tavlan (dator) eller framför tavlans hörn (mobil) med fötterna bakom ditt
-  block; kritans text går runt ugglan (`--owl-w/--owl-h`) och slutar ovanför pratbubblan. Låg och bred skärm (`tch-wide`:
+  pixlar i 1280×720-bilden. Bläckfisken står bredvid tavlan (dator) eller framför tavlans hörn (mobil) med fötterna bakom ditt
+  block; kritans text går runt bläckfisken (`--owl-w/--owl-h`) och slutar ovanför pratbubblan. Låg och bred skärm (`tch-wide`:
   bredd ≥ 600, höjd < 480, t.ex. mobilen på tvären): pratbubblan och blocket i en spalt till vänster, tavlan till höger,
   och på startsidan flyttas prickarna för sidbyte in under tavlan (`body.tch-dots-side`, `--tch-dots-x`).
 - **Kritan**: Patrick Hand från Google Fonts, `larare/tavla-reserv.woff` (Comic Relief) när man är offline. Raderna skrivs
@@ -348,14 +348,14 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
 ### 🌌 Kosmisk raritet (`cosmic.js`)
 - `RARITIES` har `cosmic` sist med `noChest: true` (visas inte i kistornas lista, kistornas vikter når den aldrig).
   Prylarna (`COSMIC_ITEMS`, `it.cosmic = true`): `cos-blackhole` (huvud), `cos-supernova` (ansikte), `cos-galaxy` (kropp,
-  `back` = manteln bakom ugglan) och `cos-whale` (tillbehör). Ingen `price`/`chest`, så de finns varken i butiken eller i kistor.
+  `back` = manteln bakom bläckfisken) och `cos-whale` (tillbehör). Ingen `price`/`chest`, så de finns varken i butiken eller i kistor.
 - Byt upp (`mascot.js`): `tradePool("cosmic")` = `cosmicPool()` (de du inte har). Bytet frågar först (`confirmDialog`) och
   visar sedan `cosmicReveal(it)`: tystnad → stjärnor → de dras ihop → big bang (`sfx("chest", {kind: "cosmic-charge" / "cosmic-boom"})`)
   → kortet, "KOSMISK!" bokstav för bokstav och namnet. Tryck för att stänga.
 - `cosmicAura(equip)` i `mascotSVG`: norrsken (maskat så att kanterna tonar ut) när alla fyra platser har kosmiska prylar.
 - Legendary är nu fem: Diamantkrona, Drakögon (`face-dragon`), Drakvingar (`body-dragon`, `dragonWing()` i `chest.js`), Jetpack och Kristallkula.
 - Animationerna är CSS-klasser `m-…` i style.css ("Kosmiska prylar"); allt stängs av med ✨ Animationer av.
-- **Krafter** (gäller när ugglan har prylen på sig, `cosOn(id)`): Svarta hålet → `chAdd` ger XP × 100/90 (kista = 90 XP).
+- **Krafter** (gäller när bläckfisken har prylen på sig, `cosOn(id)`): Svarta hålet → `chAdd` ger XP × 100/90 (kista = 90 XP).
   Supernova-ögonen → `cosComboT()` = [4, 8] i stället för [5, 10] (app.js, fx.js, math.js) och 25 % stjärnsköld i `perkShield`.
   Galaxmanteln → +25 % i `earnCoins` (perks.js) och en extra dragning i megakistor (`chRoll`). Stjärnvalen → 10 % raritet bättre
   i `chRoll` och `cosWhaleGift()` (15–30 mynt, `app.cosGift` = dagens datum). Hela setet → `awardPractice` dubblar XP:n för
@@ -370,8 +370,8 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
   Skickas från Flerval, Skrivförhör, Svårt läge, Smart pluggande och Klassrummet. Andra lägen (utan xq) ger 3 XP som förut.
 
 ### 🎓 Klassrummet: bänken och pappret (`teacher.js`)
-- Lektionens scen har två "ytor" i `.tch-rig`: `.tch-bface` (tavlan, ugglan, pratbubblan och knapparna) och `.tch-dface`
-  (bänken: `larare/bord.jpg`, papperet i `.tch-dscroll > .tch-stack > .tch-sheet` och `.tch-dtray` med ugglans pratbubbla och knapparna).
+- Lektionens scen har två "ytor" i `.tch-rig`: `.tch-bface` (tavlan, bläckfisken, pratbubblan och knapparna) och `.tch-dface`
+  (bänken: `larare/bord.jpg`, papperet i `.tch-dscroll > .tch-stack > .tch-sheet` och `.tch-dtray` med bläckfiskens pratbubbla och knapparna).
   `tchLook(S, true|false)` tippar blicken ner/upp (CSS 3D: tavlan glider upp och lutar, bänken reser sig från grazing-vinkel till rakt ovanifrån).
 - Frågor: `tchAsk` skriver frågan på tavlan, och efter en stund `tchToPaper` → `tchPaperAsk` (frågan med blyerts, ett ord i taget).
   Flerval = rutor (`.tch-po`, `tchTick`), skriv = `textarea.tch-pin` direkt på raderna (`tchSubmitWrite`). Rättningen (`tchResult`)
@@ -440,10 +440,10 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
 - **📋 Ordlistor (rättelse)**: fotoimporten tappade ungefär hälften av en ordlista eftersom OCR skriver "ord – översättning" men `parseCardList` bara klarade "=" och tabb – då gick texten till AI-urvalet (`extract`, väljer ut "viktigaste", hoppar över kända, max 40). Nu: fler avgränsare (– — - -> → : = tabb), punkt-/nummerlistor, rubriker (`LIST_HEAD`, `LIST_CHAP`), fortsättningsrader, riktning för hela listan (svenska först eller ämnesbegrepp = kortare sidan), tröskel 60 % och `.rest` (rader som ligger kvar i textrutan). Kryssrutan `#importAll` ("ta med alla ord") använder `aiListAll` (chat-läge, bitar om 30/14 rader, 3 parallellt). Antal ord som redan fanns visas.
 - **✨ Kosmos och Rymden** (skin.js, bg.js): knapptemat `kosmos` (`cosmic: true` → `html[data-skin-cosmic="on"]`) ritar nebulosa + stilla stjärnor med gradienter, glöd vid hover och "warp"-blixt vid :active – ingen animation per knapp. skin.js mäter nu även Färgglad-radernas enfärgade bakgrund. Bakgrunden `space` i BG_PRESETS: två stjärnlager (::before/::after) som rör sig med transform, blinkar med opacity och ett stjärnfall (`.bg-shoot`); `body.bg-space` gör rubriker direkt på bakgrunden ljusa.
 - **🎯 Välkomstguide och Rekommenderat för dig** (onboard.js, ny fil): visas en gång per konto (`app.obDone`, synkas). Steg: välkommen, namn (`app.userName`, även i säkerhetskopians filnamn), språk (skapar/byter konfig), fler ämnen, startord (topp 1000), fyra frågor (alternativ + egen text), stil på startsidan, analys och plan. Poäng per övning från svaren + nyckelord; egen text läses av AI:n via workerns vanliga chat-läge (ingen ändring i workern). Planen sparas i `app.obRecs` och märks i Öva (`obMark`, wrappar `showPracticeMenu`). Rundturen `obTour`/`obSpotlight`: frostat lager med SVG-mask-hål runt knappen. Gör om: Inställningar → Övning.
-- **🎰 Kasinot** (casino.js, ny fil): Kortspel i Öva öppnar `showCasino(deck)` (lobby, vy `casino`) med Blackjack, Texas Hold'em (`pkEval`, `pkEquity`), Högre eller lägre och Kortspel mot ugglan (`showCardGame`). Spelen ritas i vyn `casino-game` (räknas som övning). Marker i `app.chips`, rekord i `app.hiloBest`. Glosor via `csQuiz` → `CS.sess.answer` (vanlig XP).
+- **🎰 Kasinot** (casino.js, ny fil): Kortspel i Öva öppnar `showCasino(deck)` (lobby, vy `casino`) med Blackjack, Texas Hold'em (`pkEval`, `pkEquity`), Högre eller lägre och Kortspel mot bläckfisken (`showCardGame`). Spelen ritas i vyn `casino-game` (räknas som övning). Marker i `app.chips`, rekord i `app.hiloBest`. Glosor via `csQuiz` → `CS.sess.answer` (vanlig XP).
 - **✨ Fler animationer** (anim.js, ny fil): rätt/fel-svar, flashcards, kombo-rök, mynt som flyger, nivåsiffran rullar, kistan, märkesmedaljen, streak-flip, knappar som glider in, glans på Öva, plugg-tidsdiagrammet och ▲ platser i ligan. Lindar in fx.js-funktioner (`fxOnAnswer`, `fxShatter`, `showXP`, `fxLevelUp`, `chSnd`, `showMascotPop`, `drawDayChart`, `lgReplay`).
 - **🧭 Smarta platser** (fabsmart.js, ny fil): inställningen `app.fabSmart` (bara på enheten). På = chatten och anteckningarna placeras längs kanterna där `elementsFromPoint` visar minst knappar/text under dem; räknas om vid sidbyte, ändrat innehåll, skroll och storleksändring. Tar över `fdApplyAll` för de två bubblorna (kistan som förut) och stänger av dragningen av dem.
-- **🌈 Färgglad startsida** (fargglad.js, ny fil): tredje mallen under Tema → Startsida (`app.homeTpl` = `farg`). Döljer den klassiska startsidan (allt utom ugglan) och ritar en egen med Öva, favoriter (`app.favs`) och fyra val som öppnar listor. Stjärnor läggs även på övningarna i Öva-menyn. `html[data-home="farg"]` ger lila topprad och ljuslila bakgrund.
+- **🌈 Färgglad startsida** (fargglad.js, ny fil): tredje mallen under Tema → Startsida (`app.homeTpl` = `farg`). Döljer den klassiska startsidan (allt utom bläckfisken) och ritar en egen med Öva, favoriter (`app.favs`) och fyra val som öppnar listor. Stjärnor läggs även på övningarna i Öva-menyn. `html[data-home="farg"]` ger lila topprad och ljuslila bakgrund.
   "app.homeTpl" = "classic" | "widgets", "app.homeWg" = { order, hidden }. `wgRender()` körs via klViewChange("home"), lägger
   `.wg-wrap` före `.stats-panel` (som göms med `.home.wg-on`). Korten byggs i `WG_BUILD` (rings, streak, exam, cont, hw, word,
   level, cards; returnerar vad ett tryck gör, eller null = visa inte). Redigera: `wgEditing`, `wgDrag` (pekare + FLIP, håll in
@@ -461,12 +461,12 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
   (`.kg-room` lampa + ljuskägla, `.kg-table` filtbord, `.kg-decos` ljus/glas/tärningar/marker/fickur som SVG) och korten.
   Leken: `kgBuildDeck(items)` = 4 färger × (1–7 + ⇄ swap, ⦸ skip, ×2 dbl) + 2 jokrar, varje kort har ett av dina kort (`item`).
   Läget i `KG` (draw, disc, me, owl, color, side, turn, busy, pending). `kgLayout()` placerar alla kort med transform (handen i
-  en solfjäder, ugglans hand framför ugglan, högarna i mitten). `kgAsk` lyfter kortet och `kgQuiz` frågar (mcChoices, svaren
+  en solfjäder, bläckfiskens hand framför bläckfisken, högarna i mitten). `kgAsk` lyfter kortet och `kgQuiz` frågar (mcChoices, svaren
   räknas med `practiceSession().answer`). `kgPlay` (+ specialkorten), `kgNext` (dubbel fråga), `kgOwlTurn` (rätt i ~78 %),
   `kgEnd` (15 XP + 8 mynt vid vinst). Klassen `kg-on` på body döljer toppraden.
 - **🏆 Veckoligan** (league.js, ny fil): "app.league" (synkas) = { week (måndagens datum), div (0–8), base, seed, seen, best,
-  hist, pend, last }. `lgOwls(st)` skapar 15 ugglor ur fröet (namn, `total` = base × `LG_MUL[div]` × spridning, spelstil →
-  `lgPlan` = pass under veckan, `lgLook` = prylar ur `ITEMS` + fjäderfärg som CSS-filter). `lgOwlXP` = ugglans XP vid en viss
+  hist, pend, last }. `lgOwls(st)` skapar 15 bläckfiskar ur fröet (namn, `total` = base × `LG_MUL[div]` × spridning, spelstil →
+  `lgPlan` = pass under veckan, `lgLook` = prylar ur `ITEMS` + färg som CSS-filter). `lgOwlXP` = bläckfiskens XP vid en viss
   tid, `lgMyXP` = din XP ur `getDays()`. `lgTable` sorterar (lika: du först). `lgState()` byter vecka: `lgFinish` (placering,
   upp/ner, `lgRewards` + `lgGive`: mynt `lgCoins` (×1,45 per division), kistor `LG_CHESTS[div][plats-1]` via `chAddBonus`,
   kosmisk pryl till ettan i Kosmisk) och
@@ -542,7 +542,7 @@ Progress sparas i webbläsaren på varje enhet (localStorage).
 - **🌍 Fel språk?** (inbox-run.js): efter läsningen jämförs målspråkssidan (ämnen: båda sidor) med topp 1000-listorna + småord (`IB_LANG_FN`) i `ibLangDicts()`. `ibLangGuess` räknar bara rader med ord som finns i ett annat språk men inte i konfigens (minst 5 rader, hälften, högst 15 % bara konfigens språk). `ibLangCheck` frågar: allt på fel språk → byt till den konfigen (`ibSwitchTo`: byter konfig mitt i importen, vänder paren vid behov), skapa en ny språk-konfig, fortsätt ändå eller avbryt; bara vissa delar → lägg dem i den andra konfigens korg (`ibKorgMove`), hoppa över dem eller ta med allt. Svenska begrepp i en språk-konfig → byt till ett ämne.
 - **🌌 Kunskapsgalaxen del 2** (galaxy.js): i en region (kategori) finns "🔴 Öva de röda (N)" (kunskap under 0,45, Smart pluggande med bara dem) och "🗂️ Gör kortlek" (`gxDeckDialog`: bara de röda eller hela regionen, namn, befintlig kortlek fylls på, länkade kopior via `src`). En prick har "🧠 Visa regionen". Veckans förändring: `gxWeekSnap` sparar hur grön varje region är en gång per dag (lsKey("gxWeek"), per kortlek, 15 dagar), `gxWeekDelta` jämför med för en vecka sedan → rutan "📈 Senaste veckan" (▲/▼ per region, tryck = gå dit) och små ▲/▼ på kategorierna.
 - **⚡ Snabbare start** (sw.js, pager.js, app.js, index.html, style.css, mascot.js): service workern tar appens egna filer (listan `FILES`) direkt ur cachen – ingen fråga till servern för varje fil (förut väntade appen på nätet: med dåligt nät tog starten flera sekunder). En ny version kommer som en ny service worker (version.js ändras av publicera.bat), som hämtar allt; en fil som ger 404 hoppas över. När den tagit över laddas appen om direkt om den just startat eller du är på startsidan, annars när du går till startsidan eller lägger undan appen (`window.swUpdatePending`, toast). Laddningsskärmen göms när allt har laddats (förut väntade den på att sidorna bredvid ritats). Uppmätt med 4× långsammare processor: från ca 3,0 s till 1,0 s utan nät-fördröjning, från 4,4 s till 1,1 s med 300 ms fördröjning per fil.
-- **🪶 Lätta animationer på svaga datorer**: `html.lite` sätts i index.html på mobilen och när datorn har högst 4 kärnor eller 4 GB minne. Samma regler som för mobilen (`@media (pointer: coarse)`) gäller då även med `html.lite …` (ugglan andas som helhet och rör ögon/öron i korta omgångar, inga glidande bakgrunder, inget frostat glas). `calmHome` (app.js): på startsidan pausas animationerna efter 15 s utan att du rört något (`html.calm`) – huvudtråden gick från ca 21 % till 2 %.
+- **🪶 Lätta animationer på svaga datorer**: `html.lite` sätts i index.html på mobilen och när datorn har högst 4 kärnor eller 4 GB minne. Samma regler som för mobilen (`@media (pointer: coarse)`) gäller då även med `html.lite …` (bläckfisken andas som helhet och rör ögon/öron i korta omgångar, inga glidande bakgrunder, inget frostat glas). `calmHome` (app.js): på startsidan pausas animationerna efter 15 s utan att du rört något (`html.calm`) – huvudtråden gick från ca 21 % till 2 %.
 - **Städning**: borttaget oanvänt – `mcTermToks`, `mcHits`, `mcLcs`, `pickDistractors`, `tkHidden` (app.js), `chSoundOn` (chest.js), `ibSrc` (inbox.js), `mGivenTex` (mathcore.js), `showNotes` (notes.js), `skTag` (skin.js) och CSS för gamla Smart import-vyer (`.ib-wr-*`, `.ib-near-row/-cmp/-lead/-arrow/-new/-ok`, `.ib-cmp*`, `.ib-seg*`, `.ib-det-btn`). Rättat: bekräftelserutor syntes inte i galaxens helskärm (`body.gx-fs-open .cdlg-bg`).
 - **Galaxen tydligare** (galaxy.js): varje prick är ett ord. Formen (hjärnan, galaxens armar och kärna) ritas som svagt grått dis (`drawDust`), molnet har inga extra prickar, bakgrundsstjärnorna är färre och svagare, signalerna längs trådarna mindre. Orden är större (`gxNodeR`) och ord du inte övat än har en vit ring i stället för att vara bleka.
 - **🧮 Smart import i matte** (inbox-run.js `ibRunMath`, math.js `mathSaveAnalyzed`): i en mattekonfig läses allt i korgen som text (`ibMathText`: foton/PDF läses av, länkar hämtas) och varje del blir ett delkapitel med exempeluppgifter. Frågan "Vilket kapitel?" (nytt namn eller ett du har – då läggs delarna till och kapitlet analyseras om), sedan gör AI:n kartan (`mathMap`) precis som "Nytt kapitel". Slutskärmen: ▶ Börja öva / 🗺️ Visa kartan. Läroboken och Skriv själv döljs i matte.
@@ -582,7 +582,7 @@ Ny startsida under Tema → Startsida: **Färgglad 🧪 Test** (`app.homeTpl` = 
 - **Lägga till ord och Kalender som två rutor** (`tstTiles`, prototyp B med rivkalendern från D i designytan "Färgglad Test – knapp-prototyper"): två höga rutor bredvid varandra. Lägga till ord: en kortlek som solfjäder med ditt senaste korta ord, ett gult plus och antal kort/kortlekar → listan Lägga till ord. Kalender: vit med orange kant, en rivkalender med dagens månad, datum och veckodag, och "Prov om N dagar" (`fgNextExam`/`daysUntil`) eller "Inga prov inlagda" → kalendern.
 - **Inget om läroboken i appen** (2026-12-21): nya Spanska-konfigar får ingen förifylld kategori längre. Den gamla tomma kategorin tas bort en gång (`app.noBookCat`) om inga kort ligger i den – egna importer rörs inte. I testet är raden Färdiga övningslekar borta ur Lägga till ord (lekarna finns kvar i Smart import och Äventyret).
 - **Framsteg-sidan som bento-rutor** (`tstProgressPanel`, prototyp H med nivåstigen från F, ersätter raderna ovan): nivåstigen (`tstLevelPath`: fyra nivåer, din lyser, gul linje = XP på väg till nästa), streak, Dagsmål (ändra), Belöning (`dailyOpen`), Plugg-tid med sju dagar (`studyTimeDialog` direkt), Märken och antal kort. Rutor med kant nertill går att trycka på, platta rutor visar bara siffror.
-- **Dagsmål i kort ELLER minuter** (app.js `goalUnit`/`getGoalMin`/`goalInfo`/`goalLabel`, sparas i "app.goalUnit" och "app.goalMin"): gäller hela appen (ugglan, äventyret, matte, widgets, Färgglad, Inställningar). `goalInfo()` ger { unit, goal, n, done, left, frac, text } – använd den i stället för `getGoal()`/`todayCount()`. Rutan med valet Kort/Tid och reglaget är `goalDialog` (fargtest.js – flytta den om filen tas bort). Tidsmålet firas av `studyGoalCheck` (studytime.js) mitt i övningen, kortmålet av svaret som förut. Högst en gång per dag (`goalHit`).
+- **Dagsmål i kort ELLER minuter** (app.js `goalUnit`/`getGoalMin`/`goalInfo`/`goalLabel`, sparas i "app.goalUnit" och "app.goalMin"): gäller hela appen (bläckfisken, äventyret, matte, widgets, Färgglad, Inställningar). `goalInfo()` ger { unit, goal, n, done, left, frac, text } – använd den i stället för `getGoal()`/`todayCount()`. Rutan med valet Kort/Tid och reglaget är `goalDialog` (fargtest.js – flytta den om filen tas bort). Tidsmålet firas av `studyGoalCheck` (studytime.js) mitt i övningen, kortmålet av svaret som förut. Högst en gång per dag (`goalHit`).
 - **Märken utan grafer** (testet): `showAch` lindas och XP-kursen och plugg-tiden tas bort. XP-grafen öppnas från nivårutan (`tstXpDialog`), plugg-tiden från sin ruta.
 - Märken i testet har "🏠 Tillbaka" överst (`.tst-achhead`, sitter fast vid skroll). När dagsmålsrutan stängs uppdateras bara målrutan och pratbubblan (`tstGoalClosed`), inte hela sidan.
 - Framsteg-kortet på startsidan (prototyp L): `tstLevelPath(N, true)` = mini-stigen, med dagsmål, streak och tid som piller. Mörkgrå bakgrund (`--stig-bg`) här och på nivårutan inne i Framsteg.
@@ -675,3 +675,12 @@ Ett extra tema att prova: hela appen i samma stil som Färgglads startsida (Y8).
 `installn.js` lägger raderna från `tpl-settings` i grupper: en startsida (`stOpen("")`) och undersidorna Övning, Utseende, Ljud, Konto och data, Hjälp. Raderna kopplas ihop där de alltid har gjorts. Det som inte hör till sidan får klassen `st-off`.
 - **Ny inställning:** lägg raden i mallen och skriv in den i rätt grupp i `stDraw`, annars syns den inte.
 - **Bara för admin** (`ktAdmin()`): Hantera konton, Läs feedback, AI och kostnad (med planväljaren) och Beta. Alla andra, även det delade kontot, ser bara sin plan som text.
+
+### 🐙 Studiverse och Okto (appens namn, maskoten och kläderna)
+- Appen heter **Studiverse** (titel, manifest, laddningsskärm, inloggning, inbjudningar). Interna nycklar (`spanska_theme`, cachen `spanska-v…`,
+  `app: "Spanska"` i kopior) är kvar, så att sparade data och gamla kopior fungerar.
+- Maskoten är bläckfisken **Okto** (`okto.js`, ögon/mun/humör i `mascot.js`). Den som hade standardnamnet Lía får Okto, egna namn är kvar.
+- Rita om: `python verktyg/oktogen.py app/okto.js`, sedan `python verktyg/oktoikon.py` (ikoner och laddningsskärm). Den gamla ugglan ligger i `verktyg/owl-uggla.js`.
+- Prylarna har samma id, pris, raritet och upplåsning som med ugglan. Ansiktsprylar ritas för ögon i (78,81)/(122,81) och skalas med `FACE_AT`;
+  `covers: true` = Oktos egna ögon ritas inte. Handprylar ritas med greppet i (148,186) och flyttas med `HAND_AT`. Tröjor använder formen `SHIRT`,
+  och `sleeve`/`cuff` färgar ärmarna på de två lyfta armarna. Utan tillbehör håller Okto en penna och ett pluggkort.

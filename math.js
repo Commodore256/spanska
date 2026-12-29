@@ -247,7 +247,7 @@ function mathHomeFill(box) {
 }
 function mathWelcome() {
   const w = el("div", "mh-empty");
-  const fig = typeof mascotEl === "function" ? mascotEl("wave", "mh-empty-fig") : el("div", "mh-empty-fig", "🦉");
+  const fig = typeof mascotEl === "function" ? mascotEl("wave", "mh-empty-fig") : el("div", "mh-empty-fig", "🐙");
   w.append(fig);
   w.append(el("b", "mh-empty-title", "Plugga matte med dina egna kapitel"));
   const ol = el("ol", "mh-steps");
@@ -442,7 +442,7 @@ function showMathMap(opts = {}) {
       wrap.append(btn);
       if (!mascotPlaced && i === 2) {
         const m = el("div", "adv-mascot" + (off >= 0 ? " left" : " right"));
-        const fig = typeof mascotEl === "function" ? mascotEl(["wave", "happy", "proud", "love", "celebrate", "idle"][u.si % 6], "path-fig") : el("span", "adv-mascot-fig", "🦉");
+        const fig = typeof mascotEl === "function" ? mascotEl(["wave", "happy", "proud", "love", "celebrate", "idle"][u.si % 6], "path-fig") : el("span", "adv-mascot-fig", "🐙");
         const cheers = phr("cheer");
         m.append(el("span", "adv-mascot-say", Array.isArray(cheers) ? cheers[(u.si + 1) % cheers.length] : cheers), fig);
         wrap.append(m);
@@ -508,7 +508,7 @@ function mathNodePop(wrap, ch, n, state, root) {
     add("adv-pop-title", k.title);
     add("adv-pop-sub", `${MATH_LEVEL[mathLvl(k)].name} · ${k.desc || n.sec.title}` + (s?.n ? ` · bäst ${s.best || 0} % rätt` : ""));
     if (k.example?.q) { const ex = add("adv-pop-ex", ""); ex.innerHTML = mlTextHtml("T.ex. " + k.example.q); }
-    if (k.insight) add("adv-pop-sub mm-insight", "🦉 " + k.insight);
+    if (k.insight) add("adv-pop-sub mm-insight", "🐙 " + k.insight);
     const ready = mathTpls(k).length;
     const b = el("button", "adv-btn", state === "done" ? "TRÄNA IGEN +XP" : "STARTA +XP"); b.type = "button";
     if (!ready && !aiEnabled()) { b.disabled = true; b.textContent = ktFree() ? "INGÅR I BASIC" : "AI:N BEHÖVS"; add("adv-pop-sub", ktFree() ? "Nya uppgifter skapas av AI:n. De du redan har kan du öva på." : "Uppgifterna skapas av AI:n. Logga in eller koppla AI under ⚙."); }
@@ -795,7 +795,7 @@ async function mathStartNode(chId, nodeId) {
 function mathWaitOverlay(text) {
   const bg = el("div", "mwait-bg");
   const box = el("div", "mwait");
-  box.append(typeof mascotEl === "function" ? mascotEl("think", "mwait-owl") : el("div", "mwait-owl", "🦉"));
+  box.append(typeof mascotEl === "function" ? mascotEl("think", "mwait-owl") : el("div", "mwait-owl", "🐙"));
   const t = el("b", "", text);
   box.append(t, el("small", "muted", "Första gången tar det en stund – sedan finns uppgifterna sparade och kommer med nya tal varje gång."), el("div", "mwait-bar"));
   const cancel = el("button", "btn ghost", "Avbryt"); cancel.type = "button";
@@ -1197,7 +1197,7 @@ function mathPlay(run) {
   drawAuto();
   q(".adv-top").append(tAuto, tNext);
   // Chatten och anteckningarna som små knappar uppe (knappsatsen tar platsen längst ner)
-  for (const [sel, ic, tip] of [[".notes-fab", "📝", "Anteckningar"], [".chat-fab", "🦉", `Fråga ${mName()}`]]) {
+  for (const [sel, ic, tip] of [[".notes-fab", "📝", "Anteckningar"], [".chat-fab", "🐙", `Fråga ${mName()}`]]) {
     const b = el("button", "adv-toggle mp-top-b", ic); b.type = "button"; b.title = tip; b.setAttribute("aria-label", tip);
     b.onclick = () => document.querySelector(sel)?.click();
     q(".adv-top").append(b);
@@ -1386,7 +1386,7 @@ function mathPlay(run) {
       sheet.append(tools, steps);
       if (!r.ok) { steps.classList.remove("hidden"); sb.textContent = "📖 Dölj lösningen"; }
     } else sheet.append(tools);
-    const ex = el("button", "mp-tool", `🦉 Fråga ${mName()}`); ex.type = "button";
+    const ex = el("button", "mp-tool", `🐙 Fråga ${mName()}`); ex.type = "button";
     ex.onclick = () => mathExplain(inst, cur, giveUp ? "" : given(), r.ok);
     tools.append(ex);
     checkBtn.disabled = false;
@@ -1503,7 +1503,7 @@ function mathBackToMap(justDone = null) {
   showHome();
 }
 let mathJustDone = null;
-// Fråga ugglan om uppgiften (i chatten)
+// Fråga bläckfisken om uppgiften (i chatten)
 function mathExplain(inst, cur, given, ok) {
   if (typeof chatUI === "undefined") return;
   const lines = [
@@ -1581,7 +1581,7 @@ function mathDone(o) {
   // Anpassade uppgifter
   if (o.adaptP) {
     const a = el("div", "mdone-adapt busy");
-    a.append(el("span", "mdone-adapt-ic", "🦉"), el("span", "mdone-adapt-tx", `${mName()} gör nya uppgifter som tränar på det du missade …`));
+    a.append(el("span", "mdone-adapt-ic", "🐙"), el("span", "mdone-adapt-tx", `${mName()} gör nya uppgifter som tränar på det du missade …`));
     extra.append(a);
     o.adaptP.then(r => {
       if (!alive(a)) return;

@@ -316,7 +316,7 @@ function fxNearLines() {
     const r = real(deck, text, again, right, total, opt);
     const share = total ? right / total : 0, stars = share >= .9 ? 3 : share >= .65 ? 2 : share >= .35 ? 1 : 0;
     sfx("complete", total ? share : 1);
-    // Stjärnorna landar en i taget under ugglan (ugglan läser fortfarande stämningen från .big)
+    // Stjärnorna landar en i taget under bläckfisken (bläckfisken läser fortfarande stämningen från .big)
     const big = view.querySelector(".big");
     if (big && total) {
       const row = el("div", "fx-stars");

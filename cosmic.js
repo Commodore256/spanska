@@ -4,7 +4,7 @@
 // =====================================================================
 // Finns aldrig i kistor eller butiken. Man får en genom att byta 5 Legendary mot 1 (Inventory → Byt upp, mascot.js).
 // Fyra prylar, en per plats: Svarta hålet (huvud), Supernova-ögonen (ansikte), Galaxmanteln (kropp) och Stjärnvalen (tillbehör).
-// Har man alla fyra på sig samtidigt får ugglan ett norrsken runt sig (cosmicAura, används i mascotSVG).
+// Har man alla fyra på sig samtidigt får bläckfisken ett norrsken runt sig (cosmicAura, används i mascotSVG).
 // Allt ritas med SVG och animeras med CSS (style.css: "Kosmiska prylar").
 
 // En stjärna med n uddar
@@ -124,18 +124,18 @@ ${COS_WHALE_PTS.map(([x, y], i) => `<circle class="m-node" style="animation-dela
 const COSMIC_ITEMS = [
   { id: "cos-blackhole", slot: "head", name: "Svarta hålet", rarity: "cosmic", svg: COS_BLACKHOLE,
     about: "En virvel som svävar över huvudet. Stjärnor och ljus sugs in i den.", perk: "Kistor kostar 90 XP i stället för 100" },
-  { id: "cos-supernova", slot: "face", name: "Supernova-ögonen", rarity: "cosmic", svg: COS_SUPERNOVA,
+  { id: "cos-supernova", slot: "face", name: "Supernova-ögonen", covers: true, rarity: "cosmic", svg: COS_SUPERNOVA,
     about: "Ögonen är två stjärnor som roterar och exploderar i ljusringar.", perk: "2× XP redan vid 4 i rad och 3× vid 8 i rad · 25 % chans att kombon klarar ett fel" },
-  { id: "cos-galaxy", slot: "body", name: "Galaxmanteln", rarity: "cosmic", view: "18 118 164 108", back: COS_GALAXY_BACK, svg: COS_GALAXY_FRONT,
+  { id: "cos-galaxy", slot: "body", name: "Galaxmanteln", rarity: "cosmic", view: "8 114 184 106", back: `<g transform="matrix(1.18 0 0 1.12 -18 -24)">${COS_GALAXY_BACK}</g>`, svg: COS_GALAXY_FRONT,
     about: "En mantel med snurrande galaxer, nebulosor och stjärnfall.", perk: "+25 % mynt från allt · en extra pryl i varje megakista" },
   { id: "cos-whale", slot: "hand", name: "Stjärnvalen", rarity: "cosmic", view: "122 80 104 80", svg: COS_WHALE,
-    about: "En val av stjärnbilder som simmar runt ugglan och sprutar glitter.", perk: "10 % chans att en pryl i kistan blir en raritet bättre · en gåva varje dag" }
+    about: "En val av stjärnbilder som simmar runt bläckfisken och sprutar glitter.", perk: "10 % chans att en pryl i kistan blir en raritet bättre · en gåva varje dag" }
 ];
 for (const it of COSMIC_ITEMS) { it.cosmic = true; ITEMS.push(it); ITEM_BY_ID[it.id] = it; }
 function cosmicPool() { const w = getWardrobe(); return COSMIC_ITEMS.filter(it => !w.owned[it.id]); }
 
 // =====================================================================
-//  Krafter – gäller när ugglan har prylen på sig
+//  Krafter – gäller när bläckfisken har prylen på sig
 // =====================================================================
 //  Svarta hålet: kistor kostar 90 XP (chest.js chAdd). Supernova-ögonen: kombon ger 2×/3× XP vid 4/8 i rad
 //  (cosComboT, används i app.js, fx.js och math.js) och 25 % stjärnsköld (perks.js perkShield).
@@ -197,7 +197,7 @@ function cosWhaleGift() {
   };
 })();
 
-// ---------- Hela setet på sig: norrsken runt ugglan ----------
+// ---------- Hela setet på sig: norrsken runt bläckfisken ----------
 function cosmicSetOn(equip) { return ["head", "face", "body", "hand"].every(s => ITEM_BY_ID[equip?.[s]]?.cosmic); }
 function cosmicAura(equip) {
   if (!cosmicSetOn(equip)) return "";
@@ -230,7 +230,7 @@ function cosmicReveal(it) {
     "KOSMISK!".split("").forEach((ch, i) => { const s = el("span", "", ch); s.style.setProperty("--i", i); sign.append(s); });
     const name = el("div", "cos-name");
     name.append(el("b", "", it.name), el("small", "", (SLOTS.find(s => s.id === it.slot)?.name || "") + " · " + (it.about || "")));
-    if (it.perk) name.append(el("span", "cos-perk", "⚡ " + it.perk + " (när ugglan har den på sig)"));
+    if (it.perk) name.append(el("span", "cos-perk", "⚡ " + it.perk + " (när bläckfisken har den på sig)"));
     const hint = el("div", "cos-hint", "Tryck för att fortsätta");
     stage.append(sign, card, name, hint);
     bg.append(space, neb, stars, stage);

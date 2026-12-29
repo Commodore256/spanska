@@ -1,7 +1,7 @@
 "use strict";
 // =====================================================================
 //  🎰 Kasinot (Öva → Kortspel): en meny med frostat glas, neon och ett grönt filtbord.
-//  Spelen: Blackjack, Texas Hold'em, Högre eller lägre och Kortspel mot ugglan (cardgame.js).
+//  Spelen: Blackjack, Texas Hold'em, Högre eller lägre och Kortspel mot bläckfisken (cardgame.js).
 //  Glosorna är inbyggda: i Blackjack måste du svara rätt för att få dra ett bra kort, i Hold'em ger
 //  ett rätt svar varje runda din vinstchans och låter dig höja, och i Högre eller lägre dubblar
 //  ett rätt svar poängen. Alla svar räknas som vanlig övning (XP, kombo, smart repetition).
@@ -44,9 +44,9 @@ const CS_ART = {
 };
 const CS_GAMES = [
   { id: "bj", name: "Blackjack", d: "Kom så nära 21 du kan. Svara rätt på en glosa för att få dra ett kort", chips: true },
-  { id: "holdem", name: "Texas Hold'em", d: "Poker mot ugglor. Rätt svar visar din vinstchans och låter dig höja", chips: true },
+  { id: "holdem", name: "Texas Hold'em", d: "Poker mot bläckfiskar. Rätt svar visar din vinstchans och låter dig höja", chips: true },
   { id: "hilo", name: "Högre eller lägre", d: "Gissa nästa kort – rätt glosa dubblar poängen", chips: false },
-  { id: "owl", name: "Kortspel mot ugglan", d: "Samma färg eller siffra – svara rätt för att lägga kortet", chips: false }
+  { id: "owl", name: "Kortspel mot bläckfisken", d: "Samma färg eller siffra – svara rätt för att lägga kortet", chips: false }
 ];
 
 // ---------- Lobbyn ----------
@@ -135,14 +135,14 @@ function csSetup(g) {
   sh.append(sr);
   let opp = g.id === "bj" ? 0 : 2;
   if (g.id === "bj" || g.id === "holdem") {
-    sh.append(el("h3", "", g.id === "bj" ? "Vilka spelar vid bordet?" : "Hur många ugglor spelar du mot?"));
+    sh.append(el("h3", "", g.id === "bj" ? "Vilka spelar vid bordet?" : "Hur många bläckfiskar spelar du mot?"));
     const orow = el("div", "cs-chips");
-    const opts = g.id === "bj" ? [[0, "Bara du mot dealern"], [1, "+1 uggla"], [2, "+2 ugglor"], [3, "+3 ugglor"]] : [[1, "1 uggla"], [2, "2 ugglor"], [3, "3 ugglor"]];
+    const opts = g.id === "bj" ? [[0, "Bara du mot dealern"], [1, "+1 bläckfisk"], [2, "+2 bläckfiskar"], [3, "+3 bläckfiskar"]] : [[1, "1 bläckfisk"], [2, "2 bläckfiskar"], [3, "3 bläckfiskar"]];
     const drawOpp = () => orow.querySelectorAll(".cs-chip").forEach(c => c.classList.toggle("on", Number(c.dataset.n) === opp));
     for (const [n, t] of opts) { const c = el("button", "cs-chip", t); c.type = "button"; c.dataset.n = n; c.onclick = () => { opp = n; drawOpp(); }; orow.append(c); }
     drawOpp();
     sh.append(orow);
-    if (g.id === "bj") sh.append(el("small", "cs-note", "Ugglan är dealer. De andra ugglorna spelar sina egna händer bredvid dig."));
+    if (g.id === "bj") sh.append(el("small", "cs-note", "Bläckfisken är dealer. De andra bläckfiskarna spelar sina egna händer bredvid dig."));
   }
   const row = el("div", "cs-row");
   const cancel = el("button", "cs-btn", "Avbryt"); cancel.type = "button"; cancel.onclick = () => bg.remove();
@@ -296,7 +296,7 @@ function csQuiz(T, item, title) {
     box.classList.remove("hidden");
   });
 }
-const CS_OWLS = ["Olle", "Ugglis", "Hedwig", "Bubo", "Pip"];
+const CS_OWLS = ["Olle", "Bläckis", "Squiddy", "Blubb", "Pip"];
 
 // =====================================================================
 //  ♠ Blackjack
@@ -393,7 +393,7 @@ function csBlackjack(d, opp) {
   }
   async function finish(natural = false) {
     T.act.dataset.busy = "1"; T.act.replaceChildren();
-    // Ugglorna spelar sina händer, sedan dealern
+    // Bläckfiskarna spelar sina händer, sedan dealern
     for (const n of G.npcs) { while (bjVal(n.cards).t < 16 || (bjVal(n.cards).t === 16 && Math.random() < .5)) { n.cards.push(draw()); paint(); await csWait(220); } }
     paint(true); await csWait(350);
     const you = bjVal(G.you).t;
@@ -495,7 +495,7 @@ function csHoldem(d, nOwls) {
   const live = () => P.filter(p => !p.folded && !p.out);
   function newHand() {
     G.hand++;
-    P.forEach(p => { if (!p.me && p.chips < BB) p.chips = 300; });   // en uggla utan marker köper in sig igen
+    P.forEach(p => { if (!p.me && p.chips < BB) p.chips = 300; });   // en bläckfisk utan marker köper in sig igen
     if (me.chips <= 0) { csSay(T, "Slut på marker! Gå tillbaka till kasinot och fyll på gratis.", "bad"); csButtons(T, [["Till kasinot", "gold", () => showCasino()]]); return; }
     const shoe = csShoe(1);
     G.shoe = shoe; G.board = []; G.pot = 0; G.street = 0; G.over = false; G.quizOk = false; G.askedStreet = false; G.flip = [false, false];
@@ -674,11 +674,11 @@ function csHilo(d) {
 }
 
 // ---------- Kopplingar ----------
-// Kortspel i Öva öppnar kasinot (Kortspel mot ugglan finns kvar där inne)
+// Kortspel i Öva öppnar kasinot (Kortspel mot bläckfisken finns kvar där inne)
 (function csHook() {
   const m = typeof MODES !== "undefined" ? MODES.find(x => x.id === "cardgame") : null;
   if (m) {
-    m.name = "Kortspel"; m.desc = "Kasinot: Blackjack, Texas Hold'em, Högre eller lägre och kortspelet mot ugglan";
+    m.name = "Kortspel"; m.desc = "Kasinot: Blackjack, Texas Hold'em, Högre eller lägre och kortspelet mot bläckfisken";
     m.run = d => showCasino(d);
   }
   if (typeof STUDY_VIEWS !== "undefined") STUDY_VIEWS.add("casino-game");

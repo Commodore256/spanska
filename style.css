@@ -979,6 +979,8 @@ body.login-mode .topbar { display: none; }
   background: var(--red); color: var(--yellow); font-size: 3rem; font-weight: 800; border: 4px solid var(--yellow);
   animation: bounceIn .8s cubic-bezier(.3,1.6,.5,1);
 }
+.login-logo.okto, html[data-labb] .login-logo.okto { background: none !important; border: 0; box-shadow: none !important; width: 96px; height: 96px; }
+.login-logo.okto img { width: 100%; height: 100%; display: block; }
 .login-card h1 { margin: 6px 0; font-size: 2rem; }
 .login-card form { text-align: left; margin-top: 16px; display: flex; flex-direction: column; gap: 14px; }
 .pw-row { display: flex; gap: 8px; }
@@ -1043,17 +1045,19 @@ button.adv-label:not(.can-repeat) { opacity: .85; }
 .crd .stats .ai-err { color: var(--bad-text); flex-basis: 100%; font-weight: 600; }
 
 /* =====================================================================
-   Maskoten Lía, mynt, inventory, butik och utmaningar
+   Maskoten Okto, mynt, inventory, butik och utmaningar
    ===================================================================== */
 .mascot { display: inline-block; line-height: 0; }
 .mascot svg { width: 100%; height: 100%; overflow: visible; display: block; }
 .mascot svg * { transform-box: view-box; }
 .mascot .m-all { transform-origin: 100px 210px; animation: m-breathe 3.2s ease-in-out infinite; }
-.mascot .m-tail { transform-origin: 100px 196px; animation: m-wag 2.4s ease-in-out infinite; }
 .mascot .m-head { transform-origin: 100px 128px; transition: transform .3s; }
-.mascot .m-arm-l { transform-origin: 64px 148px; }
-.mascot .m-arm-r { transform-origin: 136px 148px; }
-.mascot .m-ear-l { transform-origin: 72px 44px; } .mascot .m-ear-r { transform-origin: 128px 44px; }
+.mascot .m-arm-l { transform-origin: 70px 142px; animation: m-hold-l 3.6s ease-in-out infinite; }
+.mascot .m-arm-r { transform-origin: 130px 142px; animation: m-hold-r 3.6s ease-in-out infinite; }
+/* Oktos sex armar som hänger ner: böljar i otakt */
+.mascot .m-legs-l .m-leg { transform-origin: 80px 134px; animation: m-leg 3.4s ease-in-out infinite; }
+.mascot .m-legs-r .m-leg { transform-origin: 120px 134px; animation: m-leg 3.4s ease-in-out infinite reverse; }
+.mascot .m-leg.l2 { animation-delay: -1.1s; } .mascot .m-leg.l3 { animation-delay: -2.2s; }
 .mascot .m-blink { transform-origin: 100px 80px; animation: m-blink 4.2s infinite; }
 .mascot .m-float { animation: m-float 2.4s ease-in-out infinite; }
 .mascot .m-flag { transform-origin: 149px 122px; animation: m-flag 1.4s ease-in-out infinite; }
@@ -1067,8 +1071,7 @@ button.adv-label:not(.can-repeat) { opacity: .85; }
 .mascot[data-mood="wave"] .m-head { transform: rotate(-5deg); }
 .mascot[data-mood="sad"] .m-all { animation: m-slump 3s ease-in-out infinite; }
 .mascot[data-mood="sad"] .m-head { transform: translateY(6px) rotate(4deg); }
-.mascot[data-mood="sad"] .m-ear-l { transform: rotate(-22deg); } .mascot[data-mood="sad"] .m-ear-r { transform: rotate(22deg); }
-.mascot[data-mood="sad"] .m-tail { animation: none; transform: rotate(40deg); }
+.mascot[data-mood="sad"] .m-arm-l { animation: none; transform: rotate(-14deg); } .mascot[data-mood="sad"] .m-arm-r { animation: none; transform: rotate(14deg); }
 .mascot[data-mood="proud"] .m-all { animation: m-puff 1.6s ease-in-out infinite; }
 .mascot[data-mood="proud"] .m-head { transform: rotate(-4deg) translateY(-3px); }
 .mascot[data-mood="sleepy"] .m-all { animation: m-sway 3.5s ease-in-out infinite; }
@@ -1076,7 +1079,7 @@ button.adv-label:not(.can-repeat) { opacity: .85; }
 .mascot[data-mood="think"] .m-head { transform: rotate(-8deg); }
 .mascot[data-mood="think"] .m-pupils { transform: translate(3px, -4px); }
 .mascot[data-mood="shock"] .m-all { animation: m-shake .35s linear 3; }
-.mascot[data-mood="shock"] .m-ear-l { transform: rotate(10deg); } .mascot[data-mood="shock"] .m-ear-r { transform: rotate(-10deg); }
+.mascot[data-mood="shock"] .m-arm-l { animation: none; transform: rotate(9deg); } .mascot[data-mood="shock"] .m-arm-r { animation: none; transform: rotate(-9deg); }
 .mascot .m-tear { animation: m-drip 1.6s ease-in infinite; }
 .mascot .m-sweat { animation: m-drip 1.2s ease-in infinite; }
 .mascot .m-zzz text { animation: m-zzz 2.4s ease-in-out infinite; }
@@ -1089,16 +1092,18 @@ button.adv-label:not(.can-repeat) { opacity: .85; }
 [data-anim="off"] .mascot *, [data-anim="off"] .mascot { animation: none !important; transition: none !important; }
 
 @keyframes m-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.015, .985); } }
-@keyframes m-wag { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(10deg); } }
+@keyframes m-leg { 0%, 100% { transform: rotate(-2.2deg); } 50% { transform: rotate(2.6deg); } }
+@keyframes m-hold-l { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(3deg); } }
+@keyframes m-hold-r { 0%, 100% { transform: rotate(1.5deg); } 50% { transform: rotate(-3deg); } }
 @keyframes m-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.08); } }
 @keyframes m-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 @keyframes m-flag { 0%, 100% { transform: skewY(0); } 50% { transform: skewY(-7deg) scaleX(.94); } }
 @keyframes m-twinkle { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.75); opacity: .7; } }
 @keyframes m-hop { 0%, 100% { transform: translateY(0) scale(1, 1); } 15% { transform: translateY(0) scale(1.05, .94); } 50% { transform: translateY(-12px) scale(.97, 1.03); } }
 @keyframes m-jump { 0%, 100% { transform: translateY(0) scale(1.06, .92); } 40% { transform: translateY(-26px) rotate(-4deg); } 70% { transform: translateY(-14px) rotate(4deg); } }
-@keyframes m-cheer-l { from { transform: rotate(120deg); } to { transform: rotate(150deg); } }
-@keyframes m-cheer-r { from { transform: rotate(-120deg); } to { transform: rotate(-150deg); } }
-@keyframes m-wave { from { transform: rotate(-115deg); } to { transform: rotate(-160deg); } }
+@keyframes m-cheer-l { from { transform: rotate(-4deg); } to { transform: rotate(15deg); } }
+@keyframes m-cheer-r { from { transform: rotate(4deg); } to { transform: rotate(-15deg); } }
+@keyframes m-wave { from { transform: rotate(9deg); } to { transform: rotate(-14deg); } }
 @keyframes m-slump { 0%, 100% { transform: scale(1, .97); } 50% { transform: scale(1.01, .95); } }
 @keyframes m-puff { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
 @keyframes m-sway { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
@@ -1707,14 +1712,9 @@ button.adv-label:not(.can-repeat) { opacity: .85; }
   box-shadow: 0 0 0 1px rgba(0,0,0,.14); line-height: 0; }
 .flag-ic svg { width: 100%; height: 100%; display: block; }
 .cfg-icon-opt .flag-ic { width: 1.25em; height: .85em; }
-/* Ugglan: vrider på huvudet ibland och viftar med fjädertofsarna */
-.mascot[data-mood="sad"] .m-tail { transform: rotate(0deg); }
+/* Okto: vrider på huvudet ibland */
 .mascot[data-mood="idle"] .m-head { animation: m-owl-tilt 7s ease-in-out infinite; }
-.mascot .m-ear { animation: m-tuft 3.6s ease-in-out infinite; }
-.mascot .m-ear-r { animation-delay: .25s; }
-.mascot[data-mood="sad"] .m-ear { animation: none; }
-@keyframes m-owl-tilt { 0%, 70%, 100% { transform: rotate(0); } 76% { transform: rotate(-13deg); } 84% { transform: rotate(-13deg); } 90% { transform: rotate(9deg); } 95% { transform: rotate(0); } }
-@keyframes m-tuft { 0%, 86%, 100% { transform: rotate(0); } 90% { transform: rotate(-8deg); } 94% { transform: rotate(5deg); } }
+@keyframes m-owl-tilt { 0%, 70%, 100% { transform: rotate(0); } 76% { transform: rotate(-9deg); } 84% { transform: rotate(-9deg); } 90% { transform: rotate(6deg); } 95% { transform: rotate(0); } }
 
 /* Öva-knappen i Mina kort – samma stil som kortlekarnas knappar */
 .practice-row .kd-btn.btn-practice { width: 100%; max-width: 560px; margin: 0 auto; }
@@ -1775,7 +1775,7 @@ mark.hl { background: #ffe066; color: #3b2a00; border-radius: 4px; padding: 0 2p
 [data-theme="dark"] mark.hl { background: #fcc419; color: #1a1300; }
 
 /* =====================================================================
-   Chatta med Lía – knapp nere till höger och chattruta
+   Chatta med Okto – knapp nere till höger och chattruta
    ===================================================================== */
 .chat-fab { position: fixed; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 800; width: 66px; height: 66px;
   border: 0; padding: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .25s cubic-bezier(.3,1.6,.5,1), bottom .25s; }
@@ -2021,7 +2021,7 @@ body.has-bg .lead, body.has-bg .home > .muted, body.has-bg h2, body.has-bg h3 { 
   transform: rotate(calc((var(--i) - 1) * 3deg)); overflow: hidden; }
 .ph-thumb-x { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border-radius: 50%; border: 0; cursor: pointer; background: rgba(0,0,0,.6); color: #fff; font-weight: 900; }
 .ph-thumb-no { position: absolute; left: 6px; bottom: 6px; width: 24px; height: 24px; border-radius: 50%; background: #fff; color: #222; font-weight: 900; font-size: .8rem; display: grid; place-items: center; }
-/* Skanner-linje som sveper över bilderna medan Lía läser */
+/* Skanner-linje som sveper över bilderna medan Okto läser */
 .ph-thumbs.scanning .ph-thumb::after { content: ""; position: absolute; left: 0; right: 0; height: 30%; top: -30%;
   background: linear-gradient(180deg, transparent, rgba(34,184,207,.55), rgba(255,255,255,.9) 92%, transparent); animation: ph-scan 1.4s ease-in-out infinite; }
 @keyframes ph-scan { 0% { top: -30%; } 100% { top: 100%; } }
@@ -2153,7 +2153,7 @@ body.bg-video .fg-on .hm-bubble, body.bg-video .mview .mv-body > p { color: #f4f
 .bg-preset.missing .bg-preset-swatch::after { content: "Kommer snart"; position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-weight: 900; font-size: .8rem; background: rgba(0,0,0,.35); }
 
 /* =====================================================================
-   Notes – bubbla ovanför Lía och en panel som kan vara öppen samtidigt som chatten
+   Notes – bubbla ovanför Okto och en panel som kan vara öppen samtidigt som chatten
    ===================================================================== */
 .notes-fab { --k1: #fab005; --k2: #fd7e14; --k3: #d9480f;
   position: fixed; right: 23px; bottom: calc(98px + env(safe-area-inset-bottom)); z-index: 801; width: 56px; height: 56px;
@@ -4691,7 +4691,7 @@ html[data-theme="dark"] .feedback .vo-pct { background: rgba(0,0,0,.25); }
   /* Glansen på belöningsknappar glider som en bit i stället för att bakgrunden ritas om */
   .fx-shine { background-size: 100% 100%; transform: translateX(-100%); animation: fx-shine-t 2.8s ease-in-out infinite; }
 
-  /* Ugglan: hela kroppen andas och hoppar mjukt (grafikkortet), och ögon, öron, svans och gnistor
+  /* Bläckfisken: hela kroppen andas och hoppar mjukt (grafikkortet), och ögon, öron, svans och gnistor
      rör sig i korta omgångar några sekunder i taget (mascot.js) i stället för hela tiden */
   .mascot .m-all { animation: none !important; }
   .mascot:not(.m-burst) svg * { animation: none !important; }
@@ -4702,15 +4702,15 @@ html[data-theme="dark"] .feedback .vo-pct { background: rgba(0,0,0,.25); }
   .mascot[data-mood="proud"] { animation: mc-puff 1.6s ease-in-out infinite; }
   .mascot[data-mood="sleepy"] { animation: mc-sway 3.5s ease-in-out infinite; }
   .mascot[data-mood="shock"] { animation: mc-shake .35s linear 3; }
-  .mascot[data-mood="celebrate"]:not(.m-burst) .m-arm-l { transform: rotate(120deg); }
-  .mascot[data-mood="celebrate"]:not(.m-burst) .m-arm-r { transform: rotate(-120deg); }
-  .mascot[data-mood="wave"]:not(.m-burst) .m-arm-r { transform: rotate(-115deg); }
+  .mascot[data-mood="celebrate"]:not(.m-burst) .m-arm-l { transform: rotate(12deg); }
+  .mascot[data-mood="celebrate"]:not(.m-burst) .m-arm-r { transform: rotate(-12deg); }
+  .mascot[data-mood="wave"]:not(.m-burst) .m-arm-r { transform: rotate(-10deg); }
   .mascot.m-burst .m-blink { animation: m-blink 2.4s 1 !important; }
-  .mascot.m-burst:not([data-mood="sad"]) .m-ear { animation: m-tuft 2.4s ease-in-out 1 !important; }
+  .mascot.m-burst:not([data-mood="sad"]) .m-leg { animation: m-leg 2.4s ease-in-out 1 !important; }
   .mascot.m-burst[data-mood="idle"] .m-head { animation: m-owl-tilt 2.4s ease-in-out 1 !important; }
 }
 /* Svaga datorer (t.ex. en Chromebook med 4 kärnor eller lite minne – html.lite sätts i index.html): samma lätta
-   animationer som på mobilen. Ugglans SVG ritades annars om i varje bildruta och tog en tredjedel av processorn. */
+   animationer som på mobilen. Bläckfiskens SVG ritades annars om i varje bildruta och tog en tredjedel av processorn. */
 /* Glidande färger och ränder står still på mobilen */
 html.lite .sp-level, html.lite .sp3 .xp-bar > i, html.lite .ch-bar2.fx-bar i, html.lite .mview .m-stage, html.lite .mview .chal-bar i, html.lite .tt-hand, html.lite .tt-hand2, html.lite .pv-ic-pen, html.lite .mc3-pen, html.lite .fx-streak svg, html.lite .ch-home::after { animation: none !important; }
 html.lite .pv-ic-check { animation: none !important; stroke-dashoffset: 0; }
@@ -4723,7 +4723,7 @@ html.lite .ch-home.ready .ch-home-ic, html.lite .ch-done-btn .ch-home-ic { anima
 @keyframes kl-pulse-t { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
 /* Glansen på belöningsknappar glider som en bit i stället för att bakgrunden ritas om */
 html.lite .fx-shine { background-size: 100% 100%; transform: translateX(-100%); animation: fx-shine-t 2.8s ease-in-out infinite; }
-/* Ugglan: hela kroppen andas och hoppar mjukt (grafikkortet), och ögon, öron, svans och gnistor
+/* Bläckfisken: hela kroppen andas och hoppar mjukt (grafikkortet), och ögon, öron, svans och gnistor
    rör sig i korta omgångar några sekunder i taget (mascot.js) i stället för hela tiden */
 html.lite .mascot .m-all { animation: none !important; }
 html.lite .mascot:not(.m-burst) svg * { animation: none !important; }
@@ -4734,11 +4734,11 @@ html.lite .mascot[data-mood="sad"] { animation: mc-slump 3s ease-in-out infinite
 html.lite .mascot[data-mood="proud"] { animation: mc-puff 1.6s ease-in-out infinite; }
 html.lite .mascot[data-mood="sleepy"] { animation: mc-sway 3.5s ease-in-out infinite; }
 html.lite .mascot[data-mood="shock"] { animation: mc-shake .35s linear 3; }
-html.lite .mascot[data-mood="celebrate"]:not(.m-burst) .m-arm-l { transform: rotate(120deg); }
-html.lite .mascot[data-mood="celebrate"]:not(.m-burst) .m-arm-r { transform: rotate(-120deg); }
-html.lite .mascot[data-mood="wave"]:not(.m-burst) .m-arm-r { transform: rotate(-115deg); }
+html.lite .mascot[data-mood="celebrate"]:not(.m-burst) .m-arm-l { transform: rotate(12deg); }
+html.lite .mascot[data-mood="celebrate"]:not(.m-burst) .m-arm-r { transform: rotate(-12deg); }
+html.lite .mascot[data-mood="wave"]:not(.m-burst) .m-arm-r { transform: rotate(-10deg); }
 html.lite .mascot.m-burst .m-blink { animation: m-blink 2.4s 1 !important; }
-html.lite .mascot.m-burst:not([data-mood="sad"]) .m-ear { animation: m-tuft 2.4s ease-in-out 1 !important; }
+html.lite .mascot.m-burst:not([data-mood="sad"]) .m-leg { animation: m-leg 2.4s ease-in-out 1 !important; }
 html.lite .mascot.m-burst[data-mood="idle"] .m-head { animation: m-owl-tilt 2.4s ease-in-out 1 !important; }
 html.lite .kd-btn.play .kd-btn-icon, html.lite .sm-start-ic, html.lite .sm-tag.t-unlock, html.lite .sm-listen, html.lite .pm-smart .pm-new, html.lite .pv-start-ic { animation-name: kl-pulse-t; }
 
@@ -5344,7 +5344,7 @@ html[data-theme="dark"] .dr-tile.ready.back .dr-day { color: #74c0fc; }
 .dr-tile.ready.back .dr-ic { animation: none; }
 
 /* =====================================================================
-   🎓 Klassrummet (teacher.js): bilden, tavlan med krita, ugglan som lärare, pratbubblan och ditt block
+   🎓 Klassrummet (teacher.js): bilden, tavlan med krita, bläckfisken som lärare, pratbubblan och ditt block
    ===================================================================== */
 @font-face { font-family: "Tavla Reserv"; src: url(larare/tavla-reserv.woff) format("woff"); font-display: swap; }
 .pg-slide.pg-teach { padding: 0; overflow: hidden; touch-action: pan-y; }
@@ -5418,14 +5418,15 @@ button.tch-l.lesson.todo { color: rgba(255,255,255,.78); }
 .tch-chip::after { content: ""; position: absolute; inset: 0; border: 3px solid rgba(255,255,255,.75); border-radius: 46% 54% 50% 50% / 55% 45% 55% 45%; transform: rotate(-4deg); }
 .tch-chip:hover { color: #ffe066; }
 .tch-chip:hover::after { border-color: #ffe066; }
-/* Ugglan (läraren) med pekpinne */
+/* Bläckfisken (läraren) med pekpinne */
 .tch-owl { position: absolute; z-index: 3; pointer-events: none; transition: left .3s, top .3s, width .3s, height .3s; }
 .tch-owl .mascot { position: relative; width: 100%; height: 100%; filter: drop-shadow(0 10px 12px rgba(0,0,0,.45)); }
 .tch-owl.talk .mascot { animation: tch-talk .55s ease-in-out infinite; }
 @keyframes tch-talk { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-3%) rotate(-1.5deg); } }
-.tch-stick { position: absolute; left: -38%; top: 44%; width: 62%; transform-origin: 100% 50%; transform: rotate(28deg); filter: drop-shadow(0 3px 3px rgba(0,0,0,.35)); }
+.tch-owl .m-pen { display: none; }   /* läraren håller pekpinnen i stället för pennan */
+.tch-stick { position: absolute; left: -43%; top: 64%; width: 62%; transform-origin: 100% 50%; transform: rotate(28deg); filter: drop-shadow(0 3px 3px rgba(0,0,0,.35)); }
 .tch-stick svg { display: block; width: 100%; height: auto; }
-.tch-owl[data-side="front"] .tch-stick { left: -30%; top: 40%; width: 54%; transform: rotate(38deg); }
+.tch-owl[data-side="front"] .tch-stick { left: -35%; top: 64%; width: 54%; transform: rotate(38deg); }
 /* Pratbubblan */
 .tch-bubble { position: absolute; z-index: 4; padding: 9px 14px 10px; border-radius: 18px; background: #fffdf7; color: #2b2b2b; border: 2.5px solid #2b2b2b;
   font: 650 clamp(.86rem, 1.9vh + .3rem, 1.02rem)/1.34 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-shadow: none;
@@ -5506,7 +5507,7 @@ button.tch-l.lesson.todo { color: rgba(255,255,255,.78); }
 .ex-grades { display: flex; gap: 8px; margin: 2px 0 10px; }
 .ex-grade { width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--border); border-bottom-width: 4px; background: var(--card); color: var(--text); font-weight: 900; font-size: 1.05rem; cursor: pointer; }
 .ex-grade.on { background: linear-gradient(180deg, #ffd43b, #f59f00); color: #3b2a00; border-color: #c77c02; }
-/* Läraren tar initiativ: pratbubbla med ugglan på startsidan */
+/* Läraren tar initiativ: pratbubbla med bläckfisken på startsidan */
 .tch-nudge { position: fixed; z-index: 930; left: 10px; bottom: calc(84px + env(safe-area-inset-bottom)); display: flex; align-items: flex-end; gap: 4px;
   max-width: min(400px, calc(100vw - 92px)); transform: translateY(30px) scale(.9); opacity: 0; transition: transform .45s cubic-bezier(.2,1.4,.4,1), opacity .3s; pointer-events: none; }
 .tch-nudge.show { transform: none; opacity: 1; pointer-events: auto; }
@@ -5523,7 +5524,7 @@ button.tch-l.lesson.todo { color: rgba(255,255,255,.78); }
 .tch-nudge-x svg { width: 14px; height: 14px; }
 [data-anim="off"] .tch-l.w, [data-anim="off"] .tch-owl.talk .mascot, [data-anim="off"] .tch-bubble.tch-pop, [data-anim="off"] .tch-paper, [data-anim="off"] .tch-l.dots .tch-tx { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .tch-l.w { animation: none; } }
-/* Ugglan till vänster om tavlan (startsidans klassrum) */
+/* Bläckfisken till vänster om tavlan (startsidans klassrum) */
 .tch-owl.left { transform: scaleX(-1); }
 .tch-bubble.left::before { right: auto; left: -11px; border-right: 0; border-left: 2.5px solid #2b2b2b; transform: rotate(45deg); border-radius: 0 0 0 4px; }
 .tch-bubble.left.tch-pop { transform-origin: 8% 100%; }
@@ -6001,7 +6002,7 @@ body.tch-dots-side[data-pg-page="teach"] .pg-dots { left: var(--tch-dots-x, 50%)
 .tch-scene.has-nav:not(.tch-wide) .tch-desk { padding-left: 76px; }
 .tch-scene.has-nav.tch-wide .tch-desk { padding-bottom: 78px; }
 .tch-scene.has-nav .tch-dface:not(.side) .tch-dtray { padding-left: 80px; }
-/* Ugglan nere vid pappret och det den säger (tips, ledtrådar m.m.) – större */
+/* Bläckfisken nere vid pappret och det den säger (tips, ledtrådar m.m.) – större */
 .tch-dbub { gap: 8px; max-width: min(720px, 100%); }
 .tch-dowl { width: 88px; height: 104px; }
 .tch-dtxt { padding: 11px 16px 12px; margin-bottom: 14px; border-radius: 20px; border-width: 3px; font-size: 1.16rem; line-height: 1.36; }
@@ -6471,13 +6472,13 @@ body.kg-on .toast.show { transform: translate(-50%, 0); }
 .kg-chips { right: clamp(2px, 2vw, 60px); top: 62vh; width: clamp(56px, 9vw, 96px); }
 .kg-watch { left: clamp(56px, 14vw, 230px); top: 40vh; width: clamp(34px, 5vw, 60px); transform: rotate(-14deg); }
 .kg-deco svg { width: 100%; display: block; }
-/* Ugglan på andra sidan bordet */
+/* Bläckfisken på andra sidan bordet */
 .kg-owlseat { position: absolute; left: 50%; top: calc(5vh + env(safe-area-inset-top)); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 1; pointer-events: none; }
 .kg-owl { display: block; width: clamp(70px, 12vh, 110px); }
 .kg-owl > * { width: 100%; height: auto; display: block; }
 .kg-owln { position: absolute; left: 0; top: 0; z-index: 200; padding: 2px 9px; border-radius: 999px; white-space: nowrap; pointer-events: none; transition: transform .4s;
   font: 800 .72rem system-ui, sans-serif; color: #f3e9d2; background: rgba(0,0,0,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.15); }
-/* Ugglans pratbubbla: under ugglan på mobilen, bredvid på större skärmar */
+/* Bläckfiskens pratbubbla: under bläckfisken på mobilen, bredvid på större skärmar */
 .kg-say { position: absolute; z-index: 350; left: 0; right: 0; margin: 0 auto; top: calc(5vh + env(safe-area-inset-top) + clamp(70px, 12vh, 110px) - 8px);
   width: max-content; max-width: min(86vw, 340px); padding: 9px 13px; border-radius: 14px; text-align: center; pointer-events: none;
   font: 600 .9rem/1.3 system-ui, sans-serif; color: #2a2118; background: #fbf5e6; box-shadow: 0 8px 20px rgba(0,0,0,.5); }
@@ -6630,7 +6631,7 @@ body.kg-on .toast.show { transform: translate(-50%, 0); }
 .lg-rk.m2 { background: radial-gradient(circle at 35% 30%, #fff, #ced4da 55%, #868e96); }
 .lg-rk.m3 { background: radial-gradient(circle at 35% 30%, #ffe8cc, #e8a970 55%, #8a4b1c); }
 .lg-av { flex: none; position: relative; width: 42px; height: 42px; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 35%, rgba(255,255,255,.22), rgba(255,255,255,.04)); }
-.lg-av .mascot { position: absolute; left: -9px; top: -4px; width: 60px; height: auto; margin: 0; }
+.lg-av .mascot { position: absolute; left: -9px; top: -10px; width: 60px; height: auto; margin: 0; }
 .lg-av .mascot svg { width: 100%; height: auto; display: block; }
 .lg-av .mascot *, .lg-av .mascot { animation: none !important; }
 .lg-nm { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -7826,7 +7827,7 @@ body.casino-on .ch-fab { display: none !important; }
 /* Bordskanten närmast dig */
 .cs-rail { position: absolute; left: -2%; right: -2%; bottom: 0; height: 34px; border-radius: 0 0 26px 26px; pointer-events: none;
   background: linear-gradient(180deg, #8a5a22, #5a3511 55%, #3a220a); box-shadow: inset 0 3px 0 #c9a227, 0 14px 30px rgba(0,0,0,.6); }
-/* Ugglorna och dealern sitter upprätt bakom bordet */
+/* Bläckfiskarna och dealern sitter upprätt bakom bordet */
 .cs-scene .bj-owl, .cs-scene .pk-seat, .cs-scene .bj-npc, .cs-scene .hl-score { transform: rotateX(-34deg); transform-origin: 50% 100%; }
 .cs-scene .pk-seat.turn, .cs-scene .pk-seat.win { transform: rotateX(-34deg) translateY(-4px); }
 .cs-scene .cs-card:not(.still) { animation-name: csDealFlat; }
@@ -7899,7 +7900,7 @@ html[data-theme="dark"] .top-n { color: #b197fc; }
 html[data-theme="dark"] .top-tag { color: #d0bfff; }
 
 /* =====================================================================
-   Välkomstguiden (onboard.js): frostat glas, ugglan, frågor och din plan
+   Välkomstguiden (onboard.js): frostat glas, bläckfisken, frågor och din plan
    ===================================================================== */
 .ob-bg { position: fixed; inset: 0; z-index: 4000; display: grid; place-items: center; padding: 12px; overflow: hidden;
   background: radial-gradient(120% 80% at 10% 0%, rgba(151,117,250,.42), transparent 60%), radial-gradient(100% 80% at 100% 100%, rgba(32,201,151,.38), transparent 60%), rgba(20,16,48,.32);
@@ -7945,7 +7946,7 @@ html[data-theme="dark"] .ob-back, html[data-theme="dark"] .ob-skip { background:
 .ob-h { margin: 10px 0 12px; font-size: 1.45rem; font-weight: 900; line-height: 1.2; letter-spacing: -.01em; }
 .ob-lead { margin: 0 0 14px; font-size: 1rem; line-height: 1.45; opacity: .85; }
 .ob-hint { margin: 10px 0 0; font-size: .82rem; opacity: .65; }
-/* Ugglan och pratbubblan */
+/* Bläckfisken och pratbubblan */
 .ob-say { display: flex; align-items: flex-end; gap: 10px; margin-top: 4px; }
 .ob-owl { flex: none; width: 64px; height: 64px; }
 .ob-owl svg, .ob-tip-owl svg { width: 100%; height: 100%; display: block; }
@@ -10167,7 +10168,7 @@ html[data-home="farg"] .topbar :is(#btnNavBack, #btnHome, #btnMenu, #btnSettings
 #btnMenu { --y-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M4 12h16M4 17h16'/%3E%3C/svg%3E"); }
 #btnSettings { --y-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.84 2.65L14.16 2.65L14.08 5.21L15.33 5.73L17.09 3.86L20.14 6.91L18.27 8.67L18.79 9.92L21.35 9.84L21.35 14.16L18.79 14.08L18.27 15.33L20.14 17.09L17.09 20.14L15.33 18.27L14.08 18.79L14.16 21.35L9.84 21.35L9.92 18.79L8.67 18.27L6.91 20.14L3.86 17.09L5.73 15.33L5.21 14.08L2.65 14.16L2.65 9.84L5.21 9.92L5.73 8.67L3.86 6.91L6.91 3.86L8.67 5.73L9.92 5.21ZM12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6z'/%3E%3C/svg%3E"); }
 #btnFull { --y-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9V5.500A1.500 1.500 0 0 1 5.500 4H9M15 4h3.500A1.500 1.500 0 0 1 20 5.500V9M20 15v3.500a1.500 1.500 0 0 1-1.500 1.500H15M9 20H5.500A1.500 1.500 0 0 1 4 18.500V15'/%3E%3C/svg%3E"); }
-/* Ugglan och kistan */
+/* Bläckfisken och kistan */
 .home.tst-on .hm-bubble { background: none; border: 0; box-shadow: none; padding: 0; color: var(--muted); font-weight: 600; line-height: 1.4; }
 .home.tst-on .hm-bubble::before { display: none; }
 .home.fg-on.tst-on #homeMascot { padding-right: 106px; align-items: center; margin-bottom: 14px; }
@@ -10415,12 +10416,12 @@ button.vn-row { cursor: pointer; } button.vn-row:hover { background: rgba(127,12
 .vn-all { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 52px; } .vn-all .vn-nm { flex: 1 1 130px; } .vn-all .kt-b { flex: none; }
 .vn-words { list-style: none; margin: 0; padding: 0; } .vn-words li { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 11px 0; border-bottom: 1px solid rgba(127,127,127,.22); line-height: 1.35; } .vn-words li:last-child { border-bottom: 0; } .vn-words li > * { min-width: 0; overflow-wrap: anywhere; }
 .vn-empty { display: flex; align-items: center; gap: 16px; } .vn-empty p { margin: 0; line-height: 1.45; } .vn-owl { flex: none; width: 92px; }
-.kt-box.vn-head { flex-direction: row; align-items: center; } .vn-head .lg-av { width: 64px; height: 64px; } .vn-head .lg-av .mascot { left: -14px; top: -6px; width: 92px; } .vn-head .vn-nm b { font-size: 1.3rem; }
+.kt-box.vn-head { flex-direction: row; align-items: center; } .vn-head .lg-av { width: 64px; height: 64px; } .vn-head .lg-av .mascot { left: -14px; top: -14px; width: 92px; } .vn-head .vn-nm b { font-size: 1.3rem; }
 .vn-ic { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; color: #fff; background: linear-gradient(135deg, var(--k1), var(--k2)); } .vn-ic svg { width: 22px; height: 22px; }
 .vn-dot { flex: none; display: grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; box-sizing: border-box; border-radius: 99px; background: #e03131; color: #fff; font-size: .85rem; font-weight: 800; }
 @media (max-width: 420px) { .vn-row:has(> .kt-b) { flex-wrap: wrap; } .vn-row > .kt-b { margin-left: auto; } }
 
-/* En ruta med ugglan över en sida med en egen uggla (t.ex. resultatet): bara en i taget syns */
+/* En ruta med bläckfisken över en sida med en egen bläckfisk (t.ex. resultatet): bara en i taget syns */
 body:has(> .mpop-bg):not(:has(#view .home)) #view .mascot { visibility: hidden; }
 @media (max-width: 430px) { .topbar { gap: 2px; padding-left: 6px; padding-right: 6px; } .topbar .icon-btn { flex: none; } #btnNavBack:not(.hidden) ~ #btnHome, #btnNavBack:not(.hidden) ~ .icon-btn, #btnNavBack { width: 38px; } #btnNavBack:not(.hidden) ~ h1 .version { display: none; } #btnNavBack:not(.hidden) ~ h1 { font-size: 1.08rem; } }
 

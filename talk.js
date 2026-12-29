@@ -2,7 +2,7 @@
 // =====================================================================
 //  🗣️ Prata med läraren (beta) – i klassrummet, bara språk
 // =====================================================================
-// Ugglan (läraren) pratar med dig på språket om vardagliga saker. Du svarar med mikrofonen eller skriver.
+// Bläckfisken (läraren) pratar med dig på språket om vardagliga saker. Du svarar med mikrofonen eller skriver.
 // • Läraren anpassar sig efter nivån (Lätt/Mellan/Svår) och använder mest ord du redan har i dina kort,
 //   med högst ett nytt ord per replik (det står på tavlan – tryck för att lägga till det som kort).
 // • Säger du något fel rättar läraren försiktigt: det rätta står i rosa på tavlan och förklaringen på svenska.
@@ -148,7 +148,7 @@ async function tkAsk() {
     const known = tkKnown().slice(0, 40).join(", ");
     const r = await fetchJson(url, { method: "POST", headers: aiHeaders(ai), body: JSON.stringify({
       mode: "phoneTurn", cfg: aiCfgPayload(), name, level: TK.level, history: TK.hist.slice(-24), tts: !TK.noServerVoice, voice: "f1",
-      scenario: { who: `${name}, elevens lärare (en vänlig uggla)`, role: "en snäll lärare som pratar vardagligt med eleven i klassrummet och ställer frågor",
+      scenario: { who: `${name}, elevens lärare (en vänlig bläckfisk)`, role: "en snäll lärare som pratar vardagligt med eleven i klassrummet och ställer frågor",
         mission: (TK.topic === "Fritt" ? "Prata om vardagliga saker." : `Prata om: ${TK.topic}.`) + (known ? ` Använd gärna ord eleven kan: ${known}` : ""), goals: [] } }) }, 30000);
     return { ...r, newWords: [], praise: null, better: null };
   }

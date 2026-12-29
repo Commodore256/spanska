@@ -37,7 +37,7 @@ function pgFill(slide, fn) {
 function pgTitle(i) {
   if (PG_PAGES[i].id === "adv") return "Äventyr";
   if (PG_PAGES[i].id === "teach") return "🎓 Klassrummet";
-  if (PG_PAGES[i].id === "mascot") return `${mascotName()} 🦉`;
+  if (PG_PAGES[i].id === "mascot") return `${mascotName()} 🐙`;
   return homeTitle();
 }
 // Sidorna bredvid ritas när telefonen har tid över (inte samtidigt som startsidan) – eller direkt om du sveper dit
@@ -213,7 +213,7 @@ let pgStart = null;   // sidan startsidan ska öppnas på (id, t.ex. "adv" efter
     }
     if (name === "home") setTimeout(pgBuild, 0);
   };
-  // Startsidans uggla ritas om ibland (mynt, utmaningar) – koppla om knapparna då
+  // Startsidans bläckfisk ritas om ibland (mynt, utmaningar) – koppla om knapparna då
   if (typeof renderHomeMascot === "function") {
     const rh = renderHomeMascot;
     renderHomeMascot = function (...a) { const r = rh(...a); if (view.querySelector(".pager")) pgHomeButtons(); return r; };

@@ -5,7 +5,7 @@
 // Säg ord eller meningar – appen lyssnar, ger poäng 0–100 och visar vilka ord och bokstäver som blev fel,
 // med tips om ljuden för just det språket (rr och j på spanska, ü och ch på tyska, th på engelska …).
 // Lyssna först: 🔊 med en riktig röst från servern om den finns (annars enhetens), 🐢 långsamt.
-// 🦉 Varför? frågar AI:n vad som troligen blev fel. Tre lägen: ord ur kortleken (räknas som svar på korten),
+// 🐙 Varför? frågar AI:n vad som troligen blev fel. Tre lägen: ord ur kortleken (räknas som svar på korten),
 // meningar (samma som i Äventyret – hämtas av AI:n om de saknas) och svåra ljud (färdiga övningar per språk).
 
 if (typeof STUDY_VIEWS !== "undefined") STUDY_VIEWS.add("pron");
@@ -483,9 +483,9 @@ function prRun(deck, kind, queue) {
       btns.append(again);
     }
     if (!okNow && aiEnabled()) {
-      const why = el("button", "btn ghost pr-why", `🦉 Varför?`); why.type = "button";
+      const why = el("button", "btn ghost pr-why", `🐙 Varför?`); why.type = "button";
       why.onclick = async () => {
-        why.disabled = true; why.textContent = "🦉 Tänker …";
+        why.disabled = true; why.textContent = "🐙 Tänker …";
         try {
           const ai = aiConfig();
           const r = await fetchJson(ai.url.replace(/\/+$/, ""), { method: "POST", headers: aiHeaders(ai), body: JSON.stringify({ mode: "pronTip", cfg: aiCfgPayload(), target: cur.text, heard: res.heard }) }, 25000);
@@ -493,7 +493,7 @@ function prRun(deck, kind, queue) {
           box.append(el("b", "", `${mName()} tipsar` + (r.focus ? ` · ${r.focus}` : "")));
           const ul = el("ul"); (r.tips || []).forEach(t => ul.append(el("li", "", t))); box.append(ul);
           why.replaceWith(box); playClass(box, "pop-in");
-        } catch (e) { toast("⚠ " + e.message); why.disabled = false; why.textContent = "🦉 Varför?"; }
+        } catch (e) { toast("⚠ " + e.message); why.disabled = false; why.textContent = "🐙 Varför?"; }
       };
       btns.append(why);
     }

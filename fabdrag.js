@@ -1,6 +1,6 @@
 "use strict";
 // =====================================================================
-//  Flytta bubblorna – håll in ugglan (AI-chatten), dokumentet eller kistan och dra dem dit du vill.
+//  Flytta bubblorna – håll in bläckfisken (AI-chatten), dokumentet eller kistan och dra dem dit du vill.
 //  När du släpper fäster bubblan vid närmaste kant, som apparna på en mobil.
 //  Platserna sparas bara på den här enheten ("app.fabPos") eftersom skärmarna är olika stora.
 //  Inställningar → Utseende → 📍 Bubblornas platser → Återställ lägger tillbaka dem.

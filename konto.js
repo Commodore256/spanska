@@ -198,12 +198,14 @@ function ktInput(label, o = {}) {
 }
 function ktCard() { return document.getElementById("loginCard"); }
 // Bygger om inloggningskortet. fields: rader från ktInput. go(values) körs när man skickar.
-function ktForm({ title, text, logo = "Ñ", tabs, before, fields = [], after, ok, busy = "Vänta …", links = [], msg = "", go }) {
+// Appens ikon överst på inloggningen
+function ktLogo() { const d = el("div", "login-logo okto"), i = el("img"); i.src = "icons/icon-192.png"; i.alt = ""; d.append(i); return d; }
+function ktForm({ title, text, logo = true, tabs, before, fields = [], after, ok, busy = "Vänta …", links = [], msg = "", go }) {
   const card = ktCard(); if (!card) return null;
   card.replaceChildren();
   const m = el("p", "login-msg", msg), btn = el("button", "adv-btn big", ok || "Fortsätt"), form = el("form");
   m.setAttribute("role", "alert");
-  if (logo) card.append(el("div", "login-logo", logo));
+  if (logo) card.append(logo === true ? ktLogo() : el("div", "login-logo", logo));
   card.append(el("h1", "", title));
   if (text) card.append(el("p", "muted", text));
   if (tabs) {
@@ -238,7 +240,7 @@ function showLogin(message = "") {
   goBack = null; reopen = null;
   const srv = load("sync.srv", null), my = ktCard();
   if (srv === "konton") ktLogin(message); else if (srv === "delat") ktOldLogin(message);
-  else { my.replaceChildren(el("div", "login-logo", "Ñ"), el("h1", "", "¡Hola!"), el("p", "muted", "Ansluter …")); }
+  else { my.replaceChildren(ktLogo(), el("h1", "", "Studiverse"), el("p", "muted", "Ansluter …")); }
   // Fråga servern vilken inloggning som gäller
   ktApi({ mode: "hello" }, 8000).then(h => {
     const now = h.claimed ? "konton" : "delat"; ktPut("sync.srv", now);
@@ -253,7 +255,7 @@ function showLogin(message = "") {
 }
 const KT_TABS = now => [["Logga in", now === "in", () => ktLogin()], ["Skapa konto", now === "new", () => ktSignup()]];
 function ktLogin(message = "", name = "") {
-  ktForm({ title: "¡Hola!", text: "Logga in för att öva.", tabs: KT_TABS("in"), msg: message, ok: "Logga in", busy: "Loggar in …",
+  ktForm({ title: "Studiverse", text: "Logga in för att öva.", tabs: KT_TABS("in"), msg: message, ok: "Logga in", busy: "Loggar in …",
     fields: [ktInput("Användarnamn", { name: "name", id: "ktName", auto: "username", max: 40, value: name }), ktInput("Lösenord", { type: "password", name: "pw", id: "ktPw", auto: "current-password" })],
     links: [["Glömt lösenordet?", () => ktForgot(document.getElementById("ktName")?.value || "")]],
     go: async (v, btn) => {
@@ -281,7 +283,7 @@ async function ktEnter(r, btn) {
 function ktAskKeep() {
   return new Promise(done => {
     const card = ktCard(); card.replaceChildren();
-    card.append(el("div", "login-logo", "Ñ"), el("h1", "", "Det finns kort här"), el("p", "muted", "Den här enheten har kort och framsteg som inte hör till ditt konto. Vad vill du göra med dem?"));
+    card.append(ktLogo(), el("h1", "", "Det finns kort här"), el("p", "muted", "Den här enheten har kort och framsteg som inte hör till ditt konto. Vad vill du göra med dem?"));
     const a = el("button", "adv-btn big", "Lägg till dem i mitt konto"), b = el("button", "kt-alt", "Börja utan dem"); a.type = b.type = "button";
     a.onclick = () => { a.disabled = b.disabled = true; a.textContent = "Lägger till …"; done("add"); };
     b.onclick = async () => {
@@ -331,7 +333,7 @@ function ktRecBox(code, name) {
   const box = el("div", "kt-rec"), row = el("div", "kt-row"), cp = el("button", "btn-small good", "Kopiera"), dl = el("button", "btn-small", "Ladda ner");
   cp.type = dl.type = "button";
   cp.onclick = async () => { await ktCopy(code); cp.textContent = "✓ Kopierad"; };
-  dl.onclick = () => ktFile(`spanska-aterstallningskod-${name}.txt`, `Återställningskod till Spanska-appen\r\n\r\nAnvändarnamn: ${name}\r\nKod: ${code}\r\n\r\nMed koden kan du välja ett nytt lösenord om du glömmer ditt.\r\nSpara den så att bara du kommer åt den.\r\n`, "text/plain");
+  dl.onclick = () => ktFile(`studiverse-aterstallningskod-${name}.txt`, `Återställningskod till Studiverse\r\n\r\nAnvändarnamn: ${name}\r\nKod: ${code}\r\n\r\nMed koden kan du välja ett nytt lösenord om du glömmer ditt.\r\nSpara den så att bara du kommer åt den.\r\n`, "text/plain");
   row.append(cp, dl); box.append(el("code", "", code), row);
   return box;
 }
@@ -356,7 +358,7 @@ function ktFile(name, text, type = "application/json") {
 
 // ---------- Den gamla delade inloggningen (tills ägaren har skapat sitt konto) ----------
 function ktOldLogin(message = "") {
-  ktForm({ title: "¡Hola!", text: "Logga in för att öva.", msg: message, ok: "Logga in", busy: "Loggar in …",
+  ktForm({ title: "Studiverse", text: "Logga in för att öva.", msg: message, ok: "Logga in", busy: "Loggar in …",
     fields: [ktInput("Lösenord", { type: "password", name: "pw", id: "loginPw", auto: "current-password" })],
     go: async (v, btn) => {
       if (!v.pw) throw new Error("Skriv lösenordet.");
@@ -697,10 +699,10 @@ function ktSeg(opts, val, fn) {
   s._val = val; return s;
 }
 const ktInviteUrl = code => location.origin + location.pathname + "#kod=" + code;
-const ktInviteText = code => `Du är inbjuden till Spanska-appen!\n1. Öppna ${ktInviteUrl(code)}\n2. Välj användarnamn och lösenord.\n3. Spara återställningskoden du får.\nInbjudningskoden är ${code}`;
+const ktInviteText = code => `Du är inbjuden till Studiverse!\n1. Öppna ${ktInviteUrl(code)}\n2. Välj användarnamn och lösenord.\n3. Spara återställningskoden du får.\nInbjudningskoden är ${code}`;
 // ---------- 🧪 Beta: funktioner som bara ägaren ser (⚙ → Beta). Lägg till en rad här för varje ny beta ----------
 const BETAS = [
-  { id: "klassrum", icon: "🎓", name: "Klassrummet", d: "Ugglan är lärare vid tavlan: lektioner, läxor, generalrepetition och samtal", ok: () => cfg().type !== "math", no: "Finns för språk och skolämnen, inte för matte. Byt ämne i ☰.", go: () => showClassroom() }
+  { id: "klassrum", icon: "🎓", name: "Klassrummet", d: "Bläckfisken är lärare vid tavlan: lektioner, läxor, generalrepetition och samtal", ok: () => cfg().type !== "math", no: "Finns för språk och skolämnen, inte för matte. Byt ämne i ☰.", go: () => showClassroom() }
 ];
 function showBeta() {
   if (!ktAdmin()) return showSettings();

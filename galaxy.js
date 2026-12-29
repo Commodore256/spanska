@@ -197,7 +197,7 @@ function gxNames(D) {
 async function gxChatJson(prompt) {
   const ai = aiConfig();
   const r = await fetchJson(ai.url.replace(/\/+$/, ""), { method: "POST", headers: aiHeaders(ai),
-    body: JSON.stringify({ mode: "chat", messages: [{ role: "user", content: prompt }], cfg: aiCfgPayload(), name: typeof mascotName === "function" ? mascotName() : "Lía", web: false, brain: true }) }, 90000);
+    body: JSON.stringify({ mode: "chat", messages: [{ role: "user", content: prompt }], cfg: aiCfgPayload(), name: typeof mascotName === "function" ? mascotName() : "Okto", web: false, brain: true }) }, 90000);
   const m = String(r?.text || "").match(/\{[\s\S]*\}/);
   if (!m) throw new Error("tomt svar");
   return JSON.parse(m[0]);

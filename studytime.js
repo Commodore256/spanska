@@ -51,7 +51,7 @@ function studyGoalCheck(day) {
   const fresh = addTotal("goalDays");
   if (typeof earnCoins === "function" && typeof COIN_GOAL !== "undefined") earnCoins(COIN_GOAL);
   if (typeof mascotEvent === "function") mascotEvent({ mood: "celebrate", title: "🎯 Dagsmålet nått!", text: `${goalLabel()} idag. ${phr("nice")}`, coins: COIN_GOAL, big: true });
-  toast(`🎯 Dagsmålet nått! ${goalLabel()} idag`);   // syns direkt – ugglans ruta kommer när övningen är klar
+  toast(`🎯 Dagsmålet nått! ${goalLabel()} idag`);   // syns direkt – bläckfiskens ruta kommer när övningen är klar
   if (typeof sfx === "function") sfx("goal");
   announceAch(fresh);
 }

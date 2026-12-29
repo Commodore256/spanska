@@ -271,7 +271,7 @@ html[data-labb] .adv-chip, html[data-labb] .adv-word, html[data-labb] .adv-tile,
 html[data-labb] .fx-stat-ic { background: none !important; box-shadow: none !important; color: var(--y-gold); width: 34px; height: 34px; } html[data-labb] .fx-stat-ic svg { width: 26px; height: 26px; } html[data-labb] .fx-stat.ok .fx-stat-ic { color: var(--y-green); } html[data-labb] .fx-stat.time .fx-stat-ic { color: var(--y-blue); } html[data-labb] .fx-stat.cmb .fx-stat-ic { color: var(--y-orange); }
 html[data-labb] .fx-near-line { background: var(--card) !important; border: 0 !important; box-shadow: var(--y-sh) !important; border-radius: 16px; color: var(--text); } html[data-labb] .ch-done-btn { border: 0; border-radius: 18px; box-shadow: none !important; background: var(--lb-btn) !important; color: var(--y-gold) !important; text-shadow: none; } html[data-labb] .fx-shine { display: none; }
 
-/* ---------- Ugglan och butiken ---------- */
+/* ---------- Bläckfisken och butiken ---------- */
 html[data-labb] .m-stage { background: var(--card) !important; border: 0; box-shadow: var(--y-sh) !important; border-radius: 26px; } html[data-labb] .m-stage::before, html[data-labb] .m-stage::after { display: none !important; } html[data-labb] .m-name { color: var(--text) !important; text-shadow: none; }
 html[data-labb] .coin-chip { background: var(--y-soft) !important; color: var(--y-gold) !important; border: 0 !important; box-shadow: none !important; text-shadow: none; } html[data-labb] .inv-slot { background: var(--y-soft) !important; border: 0 !important; box-shadow: none !important; border-radius: 14px; } html[data-labb] .inv-slot small, html[data-labb] .inv-cell:not([class*=" r-"]) small { color: var(--muted); text-shadow: none; font-weight: 600; } html[data-labb] .slot-ghost { opacity: .9; }
 html[data-labb] .mv-tabs .chip { flex: 1; justify-content: center; min-height: 46px; border-radius: 16px; } html[data-labb] .shop-seg { background: var(--y-soft); border: 0; border-radius: 16px; box-shadow: none; } html[data-labb] .shop-seg-b { background: none !important; color: var(--muted) !important; box-shadow: none !important; } html[data-labb] .shop-seg-b.on { background: var(--lb-sel) !important; color: var(--text) !important; }
@@ -631,7 +631,7 @@ html[data-lbles] .lb-i { display: inline-block; width: 1.3em; height: 1.3em; ver
 html[data-lbles]:not([data-theme="dark"]) .lb-s { --i2: color-mix(in srgb, var(--i1) 30%, #fff); --i3: color-mix(in srgb, var(--i1) 62%, #14141c); }
 html[data-lbles] .adv-toggle { background: none !important; border: 0 !important; box-shadow: none !important; }
 html[data-lbles] .fx-hud, html[data-lbles] .fx-xpfly, html[data-lbles] .an-coinpill { background: var(--y-float) !important; color: var(--y-gold) !important; border: 0 !important; box-shadow: 0 6px 20px rgba(0,0,0,.3) !important; text-shadow: none; } html[data-lbles] .fx-hud { box-shadow: none !important; } html[data-lbles] .fx-hud-ic { background: none; color: var(--y-gold); }
-/* ---------- Garderoben: scenen (ugglan i mitten med sina fyra platser runt sig), flikar i en rad och större rutor ---------- */
+/* ---------- Garderoben: scenen (bläckfisken i mitten med sina fyra platser runt sig), flikar i en rad och större rutor ---------- */
 html[data-labb] .mview .m-stage { display: block; position: relative; height: 336px; padding: 0; background: radial-gradient(circle at 50% 44%, #55506e, #2a2838 74%) !important; box-shadow: none !important; animation: none; }
 html[data-labb]:not([data-theme="dark"]) .mview .m-stage { background: radial-gradient(circle at 50% 44%, #f4f0ff, #d3cbea 78%) !important; }
 html[data-labb] .mview .stage-fig { position: absolute; left: 50%; top: 58px; width: 200px; height: 252px; margin: 0 0 0 -100px; }
@@ -646,6 +646,7 @@ html[data-labb] .mview .mv-tabs { display: flex; gap: 4px; padding: 4px; border-
 html[data-labb] .mview .inv-filter { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 8px; margin-left: -18px; margin-right: -18px; padding: 2px 18px; } html[data-labb] .mview .inv-filter::-webkit-scrollbar { display: none; } html[data-labb] .mview .inv-filter .chip { flex: none; min-height: 40px; padding: 0 13px; }
 html[data-labb] .mview .inv-grid { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 12px; background: none; box-shadow: none; padding: 6px 2px; } html[data-labb] .mview .inv-cell { border-radius: 16px; } html[data-labb] .mview .inv-cell small { font-size: .68rem; } html[data-labb] .mview .inv-cell.empty { display: none; }
 html[data-labb] .mview .chips.inv-filter { display: flex; } html[data-labb]:not([data-theme="dark"]) .mview .inv-slot .slot-ghost { opacity: 1; filter: brightness(.55); }
+@media (max-width: 599px) { html[data-labb] .mview .stage-fig { width: 164px; height: 207px; margin-left: -82px; top: 92px; } }
 @media (min-width: 600px) { html[data-labb] .mview .inv-slot:nth-child(-n+2) { left: calc(50% - 220px); } html[data-labb] .mview .inv-slot:nth-child(n+3) { right: calc(50% - 220px); } }
 
 /* Smart pluggande i Öva: ringen från Smart import runt orden */

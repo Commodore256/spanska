@@ -1,13 +1,13 @@
 "use strict";
 // =====================================================================
-//  🎓 Läraren – ugglan undervisar i ett klassrum. BETA: öppnas från ⚙ → Beta, bara på ägarens konto (konto.js)
+//  🎓 Läraren – bläckfisken undervisar i ett klassrum. BETA: öppnas från ⚙ → Beta, bara på ägarens konto (konto.js)
 // =====================================================================
 // • Går igenom kalendern: proven i den här konfigen och betyget du siktar på (sparas på provet: ex.grade),
 //   och gör en lektionsplan som börjar från grunden och bygger uppåt (AI-läget "teachPlan").
 // • Lektionerna hålls i klassrummet: läraren skriver på tavlan med krita, pratar i en pratbubbla och du svarar
 //   i ditt block. Fel svar: först en ledtråd, sedan förklaring – och frågan kommer tillbaka i slutet.
 //   Flera fel i rad: läraren förklarar på ett annat sätt ("teachMore"). Räck upp handen: fråga vad du vill ("teachAsk").
-// • Tar initiativ: en pratbubbla med ugglan dyker ibland upp på startsidan – oftare när provet närmar sig,
+// • Tar initiativ: en pratbubbla med bläckfisken dyker ibland upp på startsidan – oftare när provet närmar sig,
 //   när du ligger efter eller när något är svårt. Går en lektion dåligt läggs en repetition in direkt efter.
 // • I kalendern: tryck på ett prov för att se betyget du siktar på, lektionerna och det som är svårast.
 // Sparas per konfig i lsKey("teach") (synkas): { ctx: { "ex:<prov-id>" | "free": { plan, hist, areas, wish, grade } } }
@@ -248,7 +248,7 @@ async function tchMakeLesson(ex, lesson) {
 }
 
 // =====================================================================
-//  Klassrummet: bilden, tavlan, ugglan, pratbubblan och ditt block
+//  Klassrummet: bilden, tavlan, bläckfisken, pratbubblan och ditt block
 // =====================================================================
 const TCH_STICK = `<svg viewBox="0 0 130 14" aria-hidden="true"><rect x="2" y="4" width="118" height="6" rx="3" fill="#8a5a2b"/><rect x="2" y="4" width="118" height="2" rx="1" fill="#b07a42"/><rect x="112" y="3" width="16" height="8" rx="4" fill="#f3ead6"/></svg>`;
 function tchScene({ hud = false, lobby = false, owlLeft = false } = {}) {
@@ -324,7 +324,7 @@ function tchScene({ hud = false, lobby = false, owlLeft = false } = {}) {
     stack.addEventListener("pointerleave", ev => { if (ev.pointerType === "mouse") { S.penMouse = null; tchPenIdle(S); } });
   } else sc.append(...parts);
   const S = { sc, img, board, chalk, owlWrap, owl, bubble, ghost, typed, desk, floor, hud: hudEl, lines: [], owlLeft, ...P };
-  // Ugglan till vänster (på startsidan ligger bubblorna för chatten, dokumentet och kistan till höger)
+  // Bläckfisken till vänster (på startsidan ligger bubblorna för chatten, dokumentet och kistan till höger)
   if (owlLeft) { owlWrap.classList.add("left"); bubble.classList.add("left"); board.classList.add("owl-left"); }
   if ("ResizeObserver" in window) {
     S.ro = new ResizeObserver(() => tchLayout(S));
@@ -341,7 +341,7 @@ function tchScene({ hud = false, lobby = false, owlLeft = false } = {}) {
   if (S.rig) document.fonts?.load?.('24px "Caveat"').then(() => { S.pw = 0; tchPaperLayout(S); }, () => {});
   return S;
 }
-// Placerar bilden (som "cover", med tavlan i mitten), tavlan, ugglan och pratbubblan
+// Placerar bilden (som "cover", med tavlan i mitten), tavlan, bläckfisken och pratbubblan
 function tchLayout(S) {
   const sc = S.sc;
   if (!sc.isConnected) { S.ro?.disconnect(); return; }
@@ -371,7 +371,7 @@ function tchLayout(S) {
   // Lämna plats för en pratbubbla på två rader ovanför bänken
   let by2 = Math.min(Y(TCH_BOARD.y2), deskTop - 70);
   if (by2 - by1 < 110) by2 = Math.min(deskTop - 4, by1 + 110);
-  // Ugglan: bredvid tavlan om det finns plats (dator), annars framför tavlans nedre hörn (mobil).
+  // Bläckfisken: bredvid tavlan om det finns plats (dator), annars framför tavlans nedre hörn (mobil).
   // Fötterna står bakom bänken (ditt block). owlLeft = till vänster om tavlan i stället för till höger.
   const frameEdge = L ? X(TCH_FRAME.x1) : X(TCH_FRAME.x2), room = L ? frameEdge : W - frameEdge, side = room >= 96;
   const oh = side ? Math.max(120, Math.min(270, (by2 - by1) * 0.66, room * 2.1)) : Math.max(84, Math.min(165, deskTop - by2 + 52));
@@ -380,7 +380,7 @@ function tchLayout(S) {
   const owlTop = deskTop + oh * 0.1 - oh;
   Object.assign(S.owlWrap.style, { width: ow + "px", height: oh + "px", left: owlX + "px", top: owlTop + "px" });
   S.owlWrap.dataset.side = side ? "side" : "front";
-  // Pratbubblan börjar/slutar vid ugglan, ovanför bänken
+  // Pratbubblan börjar/slutar vid bläckfisken, ovanför bänken
   if (L) {
     const bl = owlX + ow * 0.84, bw = Math.max(150, Math.min(540, W - bl - 8));
     Object.assign(S.bubble.style, { left: Math.min(bl, W - bw - 6) + "px", width: bw + "px", bottom: (H - deskTop + 8) + "px" });
@@ -394,13 +394,13 @@ function tchLayout(S) {
   const bubTop = S.bubble.classList.contains("hidden") ? deskTop : deskTop - 8 - S.bubble.offsetHeight;
   const cy2 = Math.max(Math.min(by2, by1 + 110), Math.min(by2, bubTop - 6));
   Object.assign(S.board.style, { left: bx1 + "px", top: by1 + "px", width: (bx2 - bx1) + "px", height: Math.max(60, cy2 - by1) + "px" });
-  // Tavlans text går runt ugglan
+  // Tavlans text går runt bläckfisken
   const ovX = Math.max(0, L ? (owlX + ow * 0.86) - bx1 : bx2 - (owlX + ow * 0.14)), ovY = Math.max(0, cy2 - (owlTop + oh * 0.12));
   S.chalk.style.setProperty("--owl-w", (ovY > 6 ? ovX : 0) + "px");
   S.chalk.style.setProperty("--owl-h", (ovX > 0 ? ovY : 0) + "px");
   tchFit(S);
 }
-// Spalten till vänster (pratbubblan ovanför ditt block), tavlan till höger och ugglan mellan dem.
+// Spalten till vänster (pratbubblan ovanför ditt block), tavlan till höger och bläckfisken mellan dem.
 // Bilden förstoras så att tavlan fyller ytan till höger om spalten (resten av tavlan ligger bakom spalten).
 function tchLayoutWide(S, W, H, hudB, deskTop, topLim, bubIn) {
   const colR = S.desk.offsetLeft + S.desk.offsetWidth;
@@ -416,7 +416,7 @@ function tchLayoutWide(S, W, H, hudB, deskTop, topLim, bubIn) {
   const by1 = Math.max(Y(TCH_BOARD.y1), hudB), by2 = Math.max(by1 + 80, Math.min(Y(TCH_BOARD.y2), floor - 6));
   if (S.sc.classList.contains("lobby")) document.body.style.setProperty("--tch-dots-x", Math.round((bx1 + bx2) / 2) + "px");
   Object.assign(S.board.style, { left: bx1 + "px", top: by1 + "px", width: Math.max(80, bx2 - bx1) + "px", height: (by2 - by1) + "px" });
-  // Ugglan står längst ner vid spaltens kant och pekar mot tavlan
+  // Bläckfisken står längst ner vid spaltens kant och pekar mot tavlan
   const oh = Math.max(84, Math.min(150, (H - hudB) * 0.42)), ow = oh * 0.794;
   const owlX = colR - ow * 0.22, owlTop = H - oh * 0.95;
   Object.assign(S.owlWrap.style, { width: ow + "px", height: oh + "px", left: owlX + "px", top: owlTop + "px" });
@@ -424,7 +424,7 @@ function tchLayoutWide(S, W, H, hudB, deskTop, topLim, bubIn) {
   const ovX = Math.max(0, owlX + ow * 0.86 - bx1), ovY = Math.max(0, by2 - (owlTop + oh * 0.12));
   S.chalk.style.setProperty("--owl-w", (ovY > 6 ? ovX : 0) + "px");
   S.chalk.style.setProperty("--owl-h", (ovX > 0 ? ovY : 0) + "px");
-  // Pratbubblan i spalten, ovanför ditt block (pilen pekar mot ugglan till höger)
+  // Pratbubblan i spalten, ovanför ditt block (pilen pekar mot bläckfisken till höger)
   Object.assign(S.bubble.style, { left: "8px", width: Math.max(150, colR - 14) + "px", bottom: (H - deskTop + 8) + "px" });
   bubIn.style.maxHeight = Math.max(40, deskTop - 8 - topLim - 26) + "px";
 }
@@ -541,7 +541,7 @@ function tchSkipWrite(S) {
   S.chalk.querySelectorAll(".tch-l.w").forEach(e => e.classList.remove("w"));
   S.writeDone();
 }
-// Ugglan säger något (pratbubblan skrivs fram)
+// Bläckfisken säger något (pratbubblan skrivs fram)
 function tchSay(S, text, mood) {
   if (mood && S.owl?.dataset && typeof setMood === "function" && S.owl.dataset.mood !== mood) setMood(S.owl, mood);
   if (mood && S.dowl?.dataset && typeof setMood === "function" && S.dowl.dataset.mood !== mood) setMood(S.dowl, mood);
@@ -2357,7 +2357,7 @@ function tchGoClass(ex) {
 }
 
 // =====================================================================
-//  Läraren tar initiativ: en pratbubbla med ugglan på startsidan ibland
+//  Läraren tar initiativ: en pratbubbla med bläckfisken på startsidan ibland
 // =====================================================================
 function tchNudgeMsg() {
   if (!tchOut()) return null;
