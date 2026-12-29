@@ -1418,7 +1418,7 @@ function mathPlay(run) {
     hintsEl.append(h);
     playClass(h, "pop-in");
     hintsUsed++;
-    hintBtn.textContent = hintsUsed < inst.hints.length ? `💡 Ledtråd (${inst.hints.length - hintsUsed} kvar)` : "💡 Inga fler ledtrådar";
+    hintBtn.textContent = hintsUsed < inst.hints.length ? `💡 Ledtråd (${inst.hints.length - hintsUsed})` : "💡 Inga fler";
     hintBtn.disabled = hintsUsed >= inst.hints.length;
   };
   dkBtn.onclick = () => check(true);

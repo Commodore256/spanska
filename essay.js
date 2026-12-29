@@ -30,7 +30,17 @@ const ES_TYPE_IC = {
 function esIcon(type) { return `<svg viewBox="0 0 24 24" aria-hidden="true">${ES_TYPE_IC[type] || ES_TYPE_IC.egen}</svg>`; }
 function esLevel() { const v = load("app.essayLevel", "mid"); return ES_LEVELS.some(l => l.id === v) ? v : "mid"; }
 function esHist() { const h = load(lsKey("essays"), []); return Array.isArray(h) ? h : []; }
-function esDraft() { const d = load(lsKey("essayDraft"), null); return d && d.task ? d : null; }
+// Utkasten: ett per uppgift, det senaste först. De äldre ligger i "more", så att gamla sparade utkast fungerar som förut.
+const ES_DRAFTS = 10;
+function esDrafts() { const d = load(lsKey("essayDraft"), null); return d ? [d, ...(Array.isArray(d.more) ? d.more : [])].filter(x => x && x.task && x.cfg === activeId) : []; }
+const esSame = (a, b) => a.title === b.title && (a.prompt || "") === (b.prompt || "");
+function esDraftOf(task) { return esDrafts().find(d => esSame(d.task, task)) || null; }
+// text = null tar bort utkastet
+function esDraftSave(task, text) {
+  const list = esDrafts().filter(d => !esSame(d.task, task)).map(({ more, ...d }) => d);
+  if (text && text.trim()) list.unshift({ cfg: activeId, task, text, at: Date.now() });
+  save(lsKey("essayDraft"), list.length ? { ...list[0], more: list.slice(1, ES_DRAFTS) } : null);
+}
 function esAi(body, timeout) {
   const ai = aiConfig();
   return fetchJson(ai.url.replace(/\/+$/, ""), { method: "POST", headers: aiHeaders(ai), body: JSON.stringify({ cfg: aiCfgPayload(), ...body }) }, timeout);
@@ -69,8 +79,7 @@ function showEssay(deck) {
     drawTasks(false);
   });
   // Fortsätt skriva
-  const dr = esDraft();
-  if (dr && dr.cfg === activeId) {
+  for (const dr of esDrafts()) {
     const b = el("button", "es-cont"); b.type = "button";
     b.innerHTML = `<span class="es-cont-ic">${esIcon(dr.task.type)}</span><span class="es-cont-tx"><small>FORTSÄTT SKRIVA</small><b></b><span></span></span><span class="es-cont-go">▶</span>`;
     b.querySelector("b").textContent = dr.task.title;
@@ -148,7 +157,9 @@ function showEssay(deck) {
 function esWrite(deck, task, text = "") {
   titleEl.textContent = "Skrivuppgift";
   render("tpl-essay", "essay");
-  goBack = () => showEssay(deck); reopen = () => esWrite(deck, task, load(lsKey("essayDraft"), null)?.text ?? text);
+  const kept = esDraftOf(task); if (kept) text = kept.text;   // fortsätt på det du redan har skrivit
+  const flush = () => { if (saveT) { clearTimeout(saveT); saveT = 0; esDraftSave(task, ta.value); } };
+  goBack = () => { flush(); showEssay(deck); }; reopen = () => esWrite(deck, task, text);
   const root = view.querySelector(".es-view"), lang = isLanguage();
   root.innerHTML = `<div class="es-write">
       <div class="es-taskcard"><div class="es-tc-head"><span class="es-task-ic">${esIcon(task.type)}</span><span><small></small><b></b></span></div>
@@ -201,7 +212,7 @@ function esWrite(deck, task, text = "") {
   }
   const send = $r(".es-send"), count = $r(".es-count");
   const minW = task.words ? Math.max(15, Math.round(task.words[0] * .3)) : 15;
-  let saveT = 0;
+  const forCfg = activeId; let saveT = 0;
   const upd = () => {
     const n = esWords(ta.value);
     count.querySelector("b").textContent = n;
@@ -218,12 +229,12 @@ function esWrite(deck, task, text = "") {
   ta.oninput = () => {
     upd();
     clearTimeout(saveT);
-    saveT = setTimeout(() => save(lsKey("essayDraft"), { cfg: activeId, task, text: ta.value, at: Date.now() }), 500);
+    saveT = setTimeout(() => { saveT = 0; if (activeId === forCfg) esDraftSave(task, ta.value); }, 500);
   };
   ta.onkeydown = e => e.stopPropagation();
   upd();
   setTimeout(() => { if (ta.isConnected) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } }, 80);
-  send.onclick = () => { clearTimeout(saveT); save(lsKey("essayDraft"), { cfg: activeId, task, text: ta.value, at: Date.now() }); esGrade(deck, task, ta.value); };
+  send.onclick = () => { clearTimeout(saveT); saveT = 0; esDraftSave(task, ta.value); esGrade(deck, task, ta.value); };
 }
 
 // ---------- Bedömningen ----------
@@ -239,7 +250,7 @@ async function esGrade(deck, task, text) {
     if (!res || !res.grade) throw new Error("Ingen bedömning");
     const h = { id: "es" + Date.now().toString(36), at: Date.now(), level: esLevel(), task: { title: task.title, type: task.type, prompt: task.prompt, case: task.case || null, words: task.words || null, own: !!task.own }, text, res };
     save(lsKey("essays"), [h, ...esHist()].slice(0, 12));
-    save(lsKey("essayDraft"), null);
+    esDraftSave(task, null);
     const xp = ES_GRADE_XP[res.grade] ?? 6;
     if (typeof addBonusXP === "function") addBonusXP(xp);
     h.xp = xp;

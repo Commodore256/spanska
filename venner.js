@@ -256,6 +256,8 @@ async function showFriendDeck(f, d, back, pack = null, sub = 0) {   // sub = 0: 
     clearInterval(open); sessionStorage.removeItem("vn.inv");
     try { toast(vnSaid(await vnApi("add", { inv }))); showFriends(showHome); } catch (e) { toast("⚠ " + e.message); }
   }, 1000);
+  // Startsidan ritades innan den här filen fanns: rita om knappen, så att den heter "Vänner och liga" direkt
+  if (currentView === "home" && typeof lgHome === "function") try { lgHome(); } catch (e) { console.warn(e); }
   setTimeout(async () => { await vnTick(true); vnPush(); }, 7000);
   setInterval(() => { if (!document.hidden) vnTick(); }, 120000);
   document.addEventListener("visibilitychange", () => { if (document.hidden) vnTick(); });

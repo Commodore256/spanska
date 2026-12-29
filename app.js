@@ -365,7 +365,7 @@ function awardPractice(key, ok, box, opt = {}) {
   // Dagens siffror (för streak, dagsmål och XP-kursen)
   const days = getDays(), k = todayKey(), d = days[k] || { n: 0, xp: 0 };
   const firstToday = !d.n;
-  d.n++; d.xp += gained;
+  d.n = (d.n || 0) + 1; d.xp = (d.xp || 0) + gained;   // plugg-tiden kan ha skapat dagen utan n och xp
   // Mer detaljer för dagens utmaningar (mascot.js)
   if (ok) d.ok = (d.ok || 0) + 1;
   d.cb = Math.max(d.cb || 0, combo);
@@ -2197,9 +2197,10 @@ function parseCardList(text, c = cfg()) {
   if (pairs.length < 3 || pairs.length < (pairs.length + rest.length) * 0.6) return null;
   let swap = false;
   if (isLanguage(c)) {
-    let a = 0, b = 0;
-    for (const [x, y] of pairs) { a += listSwedishScore(x) - listTargetScore(x, c.lang); b += listSwedishScore(y) - listTargetScore(y, c.lang); }
-    swap = a > b;                       // vänster sida ser mer svensk ut → svenska står först
+    // Varje rad har en röst, så att en enda rad med många accenter inte vänder hela listan
+    let vote = 0, sum = 0;
+    for (const [x, y] of pairs) { const d = listSwedishScore(x) - listTargetScore(x, c.lang) - listSwedishScore(y) + listTargetScore(y, c.lang); vote += Math.sign(d); sum += d; }
+    swap = vote ? vote > 0 : sum > 0;                       // vänster sida ser mer svensk ut → svenska står först
   } else {
     const avg = i => pairs.reduce((n, p) => n + p[i].length, 0) / pairs.length;
     swap = avg(0) <= avg(1);            // ämne: begreppet (sv) är oftast den kortare sidan
@@ -2855,6 +2856,7 @@ function cardDirSwitch(onChange) {
 }
 
 function runCards(deck) {
+  titleEl.textContent = "Flashcards";
   render("tpl-cards", "cards");
   goBack = deck.back; reopen = deck.back;
   const queue = buildSession(deck), total = queue.length;
@@ -2942,6 +2944,7 @@ function runCards(deck) {
 }
 
 function runWrite(deck) {
+  titleEl.textContent = "Skrivförhör";
   render("tpl-write", "write");
   goBack = deck.back; reopen = deck.back;
   setupAccents(view);
@@ -3199,7 +3202,7 @@ const MODES = [
 function speechRecognitionClass() { return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
 
 function showPracticeMenu(deck) {
-  if (deck.refresh) deck = deck.refresh();
+  if (deck.refresh) { const back = deck.back; deck = deck.refresh(); if (back) deck.back = back; }   // refresh glömmer annars vart ← ska leda
   titleEl.textContent = "Öva";
   goBack = deck.back; reopen = () => showPracticeMenu(deck);
   render("tpl-practice", "practice");
@@ -3794,12 +3797,12 @@ function runMC(deck) {
   const sess = practiceSession();
   const promptCard = view.querySelector(".card.static"), opts = $("#options"), btnNext = $("#btnNext");
   const refreshTools = practiceTools(() => cur, id => { dropFromQueue(queue, id); next(); });
-  $("#btnSpeakQ").classList.toggle("hidden", !isLanguage());
-  $("#btnSpeakQ").onclick = () => speak(cur.item.es);
+  const spk = $("#btnSpeakQ"), spkShow = on => spk.classList.toggle("hidden", !isLanguage() || !on);
+  spk.onclick = () => speak(cur.item.es);
 
   const dkM = addDontKnow(() => {
     if (answered) return;
-    answered = true; dkM.hide();
+    answered = true; dkM.hide(); spkShow(true);
     opts.querySelectorAll(".mc-opt").forEach(b => { b.disabled = true; if (b.dataset.correct) b.classList.add("right"); });
     sess.log(histEntry(cur, null, false));
     sess.answer(cur.item, false, promptCard, "mc", cur.retry);
@@ -3813,6 +3816,7 @@ function runMC(deck) {
     refreshTools();
     const { item, showSv } = cur, L = sideLabels();
     const answerSide = showSv ? "es" : "sv", correct = item[answerSide];
+    spkShow(!showSv);   // frågan på svenska: högtalaren skulle säga svaret
     $("#promptLang").textContent = promptLabel(showSv);
     $("#prompt").textContent = mcPrompt(showSv ? item.sv : item.es, showSv ? item.es : item.sv);
     $("#prompt").classList.toggle("long", (showSv ? item.sv : item.es).length > 40);
@@ -3837,7 +3841,7 @@ function runMC(deck) {
   }
   async function choose(btn, ok) {
     if (answered) return;
-    answered = true; dkM.hide();
+    answered = true; dkM.hide(); spkShow(true);
     sess.log(histEntry(cur, btn.querySelector(".mc-text")?.textContent ?? btn.textContent, ok));
     opts.querySelectorAll(".mc-opt").forEach(b => { b.disabled = true; if (b.dataset.correct) b.classList.add("right"); });
     if (ok) {
@@ -3961,7 +3965,9 @@ function runMemory(deck) {
     if (open.length < 2) return;
     moves++; lock = true;
     const [x, y] = open; open = [];
-    if (x.t.i === y.t.i && x.t.side !== y.t.side) {
+    // Samma ord kan finnas på två kort (el banco = banken och bänken): då är båda paren rätt
+    const [sv, es] = x.t.side === "sv" ? [x.t, y.t] : [y.t, x.t], same = (i, side, t) => tiles.some(q => q.i === i && q.side === side && q.text === t.text);
+    if (x.t.side !== y.t.side && (x.t.i === y.t.i || same(sv.i, "es", es) || same(es.i, "sv", sv))) {
       await wait(350);
       if (!alive(grid)) return;
       x.b.classList.add("matched"); y.b.classList.add("matched");
@@ -4585,8 +4591,15 @@ function showConfigEdit(id) {
     $("#cfgSubjectBox").classList.toggle("hidden", type !== "subject");
     $("#cfgMathBox")?.classList.toggle("hidden", type !== "math");
     if (type === "math") {
-      if (!icon.value.trim() || FLAG_TEST.test(icon.value)) { icon.value = "🧮"; view.querySelectorAll(".cfg-icon-opt").forEach(b => b.classList.toggle("on", b.dataset.emoji === "🧮")); }
+      if (!icon.value.trim() || FLAG_TEST.test(icon.value) || (!existing && icon.value === "📚")) { icon.value = "🧮"; view.querySelectorAll(".cfg-icon-opt").forEach(b => b.classList.toggle("on", b.dataset.emoji === "🧮")); }
       if (!name.value.trim() || Object.values(LANGS).some(l => l.name === name.value)) name.value = "Matte";
+    } else if (type === "subject" && !existing) {   // nytt skolämne: inte språkets namn och flagga
+      if (!icon.value.trim() || FLAG_TEST.test(icon.value) || icon.value === "🧮") { icon.value = "📚"; view.querySelectorAll(".cfg-icon-opt").forEach(b => b.classList.toggle("on", b.dataset.emoji === "📚")); }
+      if (name.value === "Matte" || Object.values(LANGS).some(l => l.name === name.value)) name.value = "";
+    } else if (type === "language" && !existing && lang.onchange) {
+      if (name.value === "Matte") name.value = "";
+      if (icon.value === "🧮" || icon.value === "📚") icon.value = "";
+      lang.onchange();
     }
   };
   view.querySelectorAll('input[name="cfgType"]').forEach(r => r.onchange = () => setType(r.value));

@@ -33,7 +33,7 @@ function studyFlush() {
   stFlushAt = Date.now();
   if (!sec || !stBufDay || !stBufCfg) return;
   stBuf -= sec * 1000;
-  const days = getDays(), d = days[stBufDay] = days[stBufDay] || {};
+  const days = getDays(), d = days[stBufDay] = days[stBufDay] || { n: 0, xp: 0 };
   d.t = (d.t || 0) + sec;
   d.c = d.c || {};
   const c = d.c[stBufCfg] = d.c[stBufCfg] || { xp: 0, n: 0, ms: 0 };

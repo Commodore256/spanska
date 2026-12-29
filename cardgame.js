@@ -287,7 +287,7 @@ function kgQuiz(item, { cardEl = null, title = "" } = {}) {
       const b = el("button", "kg-opt"); b.type = "button";
       b.style.setProperty("--i", i);
       if (o.ok) b.dataset.ok = "1";
-      b.append(el("span", "kg-on", String(i + 1)), el("span", "", o.label || o.text));
+      b.append(el("span", "kg-optn", String(i + 1)), el("span", "", o.label || o.text));
       b.onclick = () => {
         if (box.dataset.done) return;
         box.dataset.done = "1";

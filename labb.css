@@ -19,6 +19,7 @@ html[data-labb][data-theme="dark"] {
 /* ---------- Ritade ikoner ---------- */
 html[data-labb] .lb-i { display: inline-block; width: 1.3em; height: 1.3em; min-width: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; opacity: 1; vertical-align: -.29em; line-height: 0; flex: none; }
 .lb-i > .lb-s { display: block; width: 100%; height: 100%; }
+:where(.lb-i) { position: relative; }   /* annars gör den dolda texten sidan för hög */
 .lb-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); font-size: 1px; }
 .lb-s { --i2: color-mix(in srgb, var(--i1) 38%, #fff); --i3: color-mix(in srgb, var(--i1) 55%, #101014); }
 .lb-h-green { --i1: #55cb99; } .lb-h-blue { --i1: #5aaeff; } .lb-h-gold { --i1: #ffc94d; } .lb-h-red { --i1: #f2645c; } .lb-h-orange { --i1: #ff9f45; }
@@ -527,10 +528,10 @@ html[data-labb] .seg:has(input[name="cfgType"]) { display: grid; grid-template-c
 
 /* ---------- Liggande mobil ---------- */
 @media (max-height: 480px) and (min-width: 560px) {
-  /* Matte: frågan till vänster och knappsatsen till höger (annars täcker knapparna frågan) */
-  html[data-labb] body:has(.mp-footer.has-pad) main { margin: 0; width: 54vw; max-width: none; } html[data-labb] section.mp:has(.mp-footer.has-pad) { padding-bottom: 12px; }
-  html[data-labb] .mp-footer.has-pad { left: auto; right: 0; top: 0; bottom: 0; width: 46vw; padding: 8px max(10px, env(safe-area-inset-right)) 8px 10px; display: flex; flex-direction: column; justify-content: flex-end; overflow-y: auto; }
-  html[data-labb] .mp-footer.has-pad > * { max-width: none; width: 100%; margin-left: 0; margin-right: 0; flex: none; } html[data-labb] .mp-footer.has-pad .mk { gap: 5px; } html[data-labb] .mp-footer.has-pad .mk-k { height: clamp(34px, calc((100dvh - 118px) / 5), 46px); } html[data-labb] .mp-footer .adv-btn.big, html[data-labb] .mp-hint-btn { min-height: 46px; }
+  /* Matte: frågan till vänster och knappsatsen till höger (annars täcker knapparna frågan). Gäller alla teman: :not() ger bara samma vikt som förut */
+  html:not([data-x]) body:has(.mp-footer.has-pad) main { margin: 0; width: 54vw; max-width: none; } html:not([data-x]) section.mp:has(.mp-footer.has-pad) { padding-bottom: 12px; }
+  html:not([data-x]) .mp-footer.has-pad { left: auto; right: 0; top: 0; bottom: 0; width: 46vw; padding: 8px max(10px, env(safe-area-inset-right)) 8px 10px; display: flex; flex-direction: column; justify-content: flex-end; overflow-y: auto; }
+  html:not([data-x]) .mp-footer.has-pad > * { max-width: none; width: 100%; margin-left: 0; margin-right: 0; flex: none; } html:not([data-x]) .mp-footer.has-pad .mk { gap: 5px; } html:not([data-x]) .mp-footer.has-pad .mk-k { height: clamp(34px, calc((100dvh - 118px) / 5), 46px); } html:not([data-x]) .mp-footer .adv-btn.big, html:not([data-x]) .mp-hint-btn { min-height: 46px; }
   /* Samtalet: mindre bild, allt i en rad längst ner */
   html[data-labb] .ph-call { padding-top: 6px; padding-bottom: 8px; } html[data-labb] .ph-call > * { max-width: 640px; }
   html[data-labb] .ph-top { display: grid; grid-template-columns: auto auto; column-gap: 12px; justify-content: center; align-items: center; } html[data-labb] .ph-top .ph-status { grid-column: 2; grid-row: 1; } html[data-labb] .ph-top .ph-name { grid-column: 2; grid-row: 2; font-size: 1.15rem; line-height: 1.1; } html[data-labb] .ph-role, html[data-labb] .ph-lvl { display: none; }

@@ -81,7 +81,7 @@ function anCoinPill(add) {
     anPill.innerHTML = `<span class="an-cp-ic">${typeof FX_SHAPES !== "undefined" ? FX_SHAPES.coin : ""}</span><b>+0</b>`;
     document.body.append(anPill);
     anPillN = 0;
-    requestAnimationFrame(() => anPill.classList.add("show"));
+    requestAnimationFrame(() => anPill?.classList.add("show"));
   }
   clearTimeout(anPillT);
   anPillT = setTimeout(() => { const p = anPill; if (!p) return; p.classList.remove("show"); setTimeout(() => p.remove(), 250); anPill = null; }, 1500);

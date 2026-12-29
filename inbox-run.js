@@ -1004,7 +1004,7 @@ async function ibRunInner(onStage, only) {
   }
   const guessName = ibGuessName(items, reads);
   const hasDecks = typeof klDecks === "function";
-  const decks = hasDecks ? klDecks().filter(d => !d.kind || d.kind === "terms") : [];
+  const decks = hasDecks ? klDecks() : [];
   let deckName = guessName;
   let dest = "mine";
   const total = fresh.length + nearRepl.length + had.length + near.filter(n => n.choice === "skip").length;
@@ -1519,7 +1519,9 @@ function ibDone(S, { res, reads, items, stats, total, left }) {
   // Delar som inte gick att läsa alls ligger kvar i korgen – de räknas inte in i procenten (de visas för sig)
   const ok = reads.filter(r => !r?.failed);
   const exp = ok.reduce((n, r) => n + (r?.expected || 0), 0), got = ok.reduce((n, r) => n + Math.min(r?.found || 0, r?.expected || 0), 0);
-  const pct = exp ? Math.max(0, Math.min(100, Math.round(100 * got / exp))) : 100;
+  // Gick något inte att läsa, eller kapades texten, får det aldrig stå 100 %
+  const bad = reads.length - ok.length, badExp = reads.reduce((n, r) => n + (r?.failed ? r.expected || 1 : 0), 0), cut = items.some(it => it.data?.lost);
+  const pct = Math.max(0, Math.min(bad || cut ? 99 : 100, exp + badExp ? Math.round(100 * got / (exp + badExp)) : 100));
   const d = el("div", "ib-done");
   if (typeof obConfetti === "function" && pct >= 80) d.append(obConfetti());
   // Ringen fylls till procenten, kort flyger ner i en hög
@@ -1532,7 +1534,7 @@ function ibDone(S, { res, reads, items, stats, total, left }) {
   d.append(ring, stack);
   const what = res.toMine && res.toDeck ? `i Mina kort och i ”${res.deck.name}”` : res.toDeck ? `i kortleken ”${res.deck.name}”` : "i Mina kort";
   d.append(el("h2", "", res.added ? `${res.added} ${res.added === 1 ? "nytt kort" : "nya kort"} ${what}` : `Inga nya kort – du hade redan allt`));
-  d.append(el("p", "ib-pct-tx", pct >= 99 ? "Allt kom med – inget ord missades." : `Ungefär ${pct} % av orden kom med.`));
+  d.append(el("p", "ib-pct-tx", bad ? `${ok.length} av ${reads.length} saker gick att läsa.` : cut ? "Texten var för lång, så slutet kom inte med." : pct >= 99 ? "Allt kom med – inget ord missades." : `Ungefär ${pct} % av orden kom med.`));
   // Missat – väldigt sammanfattat
   const miss = reads.map((r, i) => r?.miss ? `${items[i].icon} ${items[i].label}: ${r.miss}` : null).filter(Boolean);
   if (miss.length) {

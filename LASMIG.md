@@ -657,3 +657,11 @@ Ett extra tema att prova: hela appen i samma stil som Färgglads startsida (Y8).
 - **Kort instruktion** (`systemSort`): importens frågor skickar inte längre med hela chattens instruktion.
 - **Chatten**: de 8 senaste meddelandena skickas hela och upp till 12 äldre som korta utdrag (`chatOlder`). Ingen extra AI-fråga behövs.
 - **Klassrummet** är fortfarande en beta för ägaren. Nu säger även servern nej till andra konton (`teachPlan`, `teachLesson`, `teachMore`, `teachAsk` i `gate`). Ta bort den raden när klassrummet släpps, och sätt `TCH_BETA` till false.
+
+## 🐛 Glitchar rättade efter genomgången (2026-12-28)
+- **Streak**: `studyFlush` skapade dagen utan `n` och `xp`, så dagens första svar blev null. Nu skapas de, och svarsräkningen och `addBonusXP` tål gamla null-värden.
+- **Skrivuppgift**: ett utkast per uppgift (`esDrafts`, `esDraftSave`, högst 11). De äldre ligger i `more` i samma `essayDraft`.
+- **Listor**: varje rad har en röst om vilken sida som är svenska (`parseCardList`).
+- **Matte på mobil**: tangenterna har text även under 380 px, och liggande läge har knappsatsen till höger i alla teman (`labb.css`, `html:not([data-x])`).
+- **Smart import**: alla sorters kortlekar går att välja, och slutskärmen säger aldrig 100 % när något inte gick att läsa.
+- **Övrigt**: Öva-sidan går inte att rulla till tomrum (`.lb-i` är `position: relative`), högtalaren i Flerval göms tills man svarat när frågan är på svenska, Memory godkänner samma ord på två kort, `kg-optn` i stället för `kg-on` på svarssiffrorna, nytt skolämne får inte språkets namn och flagga, Hem stänger Framsteg, ← från Öva går tillbaka dit man kom ifrån.

@@ -34,7 +34,7 @@ function advMicOn() { return load("app.advMic", "on") !== "off" && isLanguage() 
 function addBonusXP(n) {
   if (typeof xpBoost === "function") n = Math.round(n * xpBoost());
   const days = getDays(), k = todayKey(), d = days[k] || { n: 0, xp: 0 };
-  d.xp += n; addDayCfg(d, { xp: n }); days[k] = d; save("app.days", days);
+  d.xp = (d.xp || 0) + n; addDayCfg(d, { xp: n }); days[k] = d; save("app.days", days);
   const lvl = addXP(n);
   if (lvl) {
     toast(`⭐ Ny nivå: ${lvl}!`);

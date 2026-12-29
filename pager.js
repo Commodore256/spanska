@@ -110,7 +110,7 @@ function pgBuild() {
     const d = el("button", "pg-dot"); d.type = "button";
     d.title = p.name; d.setAttribute("aria-label", p.name);
     d.append(el("span", "pg-dot-ic", p.icon), el("span", "pg-dot-tx", p.name));
-    d.onclick = () => pgGo(j);
+    d.onclick = () => { if (j === pgIndex && p.id === "home" && typeof fgPanel !== "undefined" && fgPanel) { fgPanel = null; return showHome(); } pgGo(j); };   // Hem stänger även Framsteg
     dots.append(d);
   });
   pgEl.append(pgTrack, dots);
