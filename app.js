@@ -4463,11 +4463,17 @@ function drawDayChart(root, range, M) {
 // ---------- Ljust / mörkt läge ----------
 function currentTheme() { return document.documentElement.dataset.theme === "dark" ? "dark" : "light"; }
 function themeCookie(v) { try { document.cookie = `spanska_theme=${v}; path=${location.pathname.replace(/[^/]*$/, "")}; max-age=31536000; samesite=lax`; } catch { /* kakor är avstängda */ } }
+// Valet i kakan som app.look-tal (0 = ingen kaka, eller en utan tid)
+function themeCookieLook() {
+  let look = 0;
+  try { for (const m of document.cookie.matchAll(/(?:^|; )spanska_theme=(light|dark)\.(\d+)/g)) look = Math.max(look, Number(m[2]) * 2 + (m[1] === "dark" ? 1 : 0)); } catch { /* kakor är avstängda */ }
+  return look;
+}
 // Valet sparas med en tid, så att det senaste alltid gäller (läses i index.html innan sidan ritas).
 // app.look följer med kontot: tiden * 2, plus 1 för mörkt. Då vinner det nyaste valet av sig självt när två enheter slås ihop (merge3 tar det högsta talet).
 function setTheme(theme) {
   document.documentElement.dataset.theme = theme;
-  const at = Math.max(Date.now(), Math.floor((Number(load("app.look", 0)) || 0) / 2) + 1);
+  const at = Math.max(Date.now(), Math.floor(Math.max(Number(load("app.look", 0)) || 0, themeCookieLook()) / 2) + 1);
   save("app.theme", theme);
   save("app.look", at * 2 + (theme === "dark" ? 1 : 0));
   themeCookie(theme + "." + at);   // även i en kaka, om lagringen är full
@@ -4479,7 +4485,9 @@ function setTheme(theme) {
 // Synken har hämtat ett nyare val från en annan enhet
 let themeSeen = Number(load("app.look", 0)) || 0;
 function themeSynced() {
-  const v = Number(load("app.look", 0)) || 0, t = v % 2 ? "dark" : "light";
+  // Fick det senaste valet bara plats i kakan (lagringen full) är det som synken hämtade äldre. Då gäller kakan, och den skickas till kontot.
+  const got = Number(load("app.look", 0)) || 0, v = Math.max(got, themeCookieLook()), t = v % 2 ? "dark" : "light";
+  if (v > got) save("app.look", v);
   if (v === themeSeen) return;
   themeSeen = v;
   if (!v || t === currentTheme()) return;
