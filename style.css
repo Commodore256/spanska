@@ -10511,3 +10511,20 @@ html[data-tema="dark"] .lm-t strong { color: #bfa4f7; } .lm-t.hot { outline: 2px
 .lm-or { text-align: center; color: var(--muted); font-size: .9rem; margin: -4px 0; }
 .lm-opt { width: 100%; padding: 13px 16px; border: 0; border-radius: 16px; background: color-mix(in srgb, var(--text) 9%, transparent); color: var(--text); font: inherit; text-align: center; cursor: pointer; } .lm-opt:hover { background: color-mix(in srgb, var(--text) 14%, transparent); } .lm-opt b { display: block; font-size: 1.05rem; } .lm-opt small { display: block; margin-top: 2px; color: var(--muted); line-height: 1.35; }
 .lm :is(.lm-go, .lm-opt):focus-visible { outline: 3px solid var(--accent-text); outline-offset: 2px; }
+
+/* ---------- Nivåskylten på startsidan: smal linje, mindre prickar och ikoner i linjer ---------- */
+.home.tst-on .tst-prog { border: 1px solid color-mix(in srgb, var(--text) 26%, transparent); padding: 17px 20px 14px; }
+.home.tst-on .tst-prog .tst-stig-h b { font-size: 1.36rem; font-weight: 700; } .home.tst-on .tst-prog .tst-stig-h small { font-size: .88rem; }
+.home.tst-on .tst-prog :is(.tst-stig-bg, .tst-stig-on) { stroke-width: 4.2; }
+.home.tst-on .tst-prog .tst-stig-n circle { r: 12.7px; } .home.tst-on .tst-prog .tst-stig-n.now circle { r: 18px; } .home.tst-on .tst-prog .tst-stig-n.now .tst-stig-glow { r: 21.8px; animation: none; }
+.home.tst-on .tst-prog .tst-stig-n text { font-size: 10px; font-weight: 700; } .home.tst-on .tst-prog .tst-stig-n.now text { font-size: 13.5px; }
+.home.tst-on .tst-prog .tst-ps { gap: 11px; } .home.tst-on .tst-prog .tst-ps b { font-size: 1.12rem; font-weight: 700; } .home.tst-on .tst-prog .tst-ps small { font-size: .82rem; font-weight: 500; }
+.home.tst-on .tst-prog .tst-ps-ic { width: 25px; height: 25px; color: var(--y-gold); } .home.tst-on .tst-prog .tps-goal.done .tst-ps-ic { color: var(--y-green); }
+.nv-ic { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .nv-ic .f { fill: currentColor; stroke: none; }
+.home.tst-on .tst-prog .tps-fire.cold .tst-ps-ic { color: color-mix(in srgb, var(--text) 50%, transparent); }
+@media (max-width: 560px) {
+  .home.tst-on .tst-prog { padding: 15px 15px 12px; } .home.tst-on .tst-prog .tst-stig-h b { font-size: 1.25rem; } .home.tst-on .tst-prog .tst-stig-h small { font-size: .82rem; }
+  .home.tst-on .tst-prog :is(.tst-stig-bg, .tst-stig-on) { stroke-width: 5; } .home.tst-on .tst-prog .tst-stig-n circle { r: 14.5px; } .home.tst-on .tst-prog .tst-stig-n.now circle { r: 19.5px; } .home.tst-on .tst-prog .tst-stig-n.now .tst-stig-glow { r: 23.5px; }
+  .home.tst-on .tst-prog .tst-stig-n text { font-size: 13px; } .home.tst-on .tst-prog .tst-stig-n.now text { font-size: 17px; }
+  .home.tst-on .tst-prog .tst-ps { gap: 8px; } .home.tst-on .tst-prog .tst-ps b { font-size: 1rem; } .home.tst-on .tst-prog .tst-ps small { font-size: .76rem; } .home.tst-on .tst-prog .tst-ps-ic { width: 22px; height: 22px; }
+}

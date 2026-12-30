@@ -139,6 +139,13 @@ const Y8_IC = {
   clock: () => `<rect x="41" y="5" width="14" height="13" rx="4" fill="var(--y2)"/><circle cx="48" cy="52" r="36" fill="var(--y3)"/><circle cx="48" cy="52" r="27" fill="var(--y1)"/><path d="M48 35v18l11 7" fill="none" stroke="var(--y4)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`
 };
 const y8Svg = n => `<svg class="y8-ic y8-${n}" viewBox="0 0 96 96" aria-hidden="true">${Y8_IC[n]()}</svg>`;
+// Nivåskyltens egna ikoner: tunna linjer i guld (.nv-ic i style.css)
+const NV_IC = {
+  target: '<circle cx="11" cy="13" r="8.5"/><circle cx="11" cy="13" r="4.3"/><path d="M11 13 18.5 5.5M18.5 5.5V2.2M18.5 5.5h3.3"/>',
+  flame: '<path class="f" d="M12.6 2c.5 3.6 6.2 6.4 6.2 12.4a6.8 6.8 0 0 1-13.6 0c0-3.2 1.7-5 2.7-7 1.3.8 2 1.9 2.2 3.3C12 8.6 13 5.5 12.6 2Z"/>',
+  clock: '<circle cx="12" cy="14" r="8.2"/><path d="M12 9.6V14M9.3 2.3h5.4M12 2.3v3.5M18.2 7.4l1.5-1.5"/>'
+};
+const nvSvg = n => `<svg class="nv-ic" viewBox="0 0 24 24" aria-hidden="true">${NV_IC[n]}</svg>`;
 function tstProgressCard() {
   const N = tstNums();
   const b = el("button", "tst-prog"); b.type = "button";
@@ -153,9 +160,9 @@ function tstProgressCard() {
     return s;
   };
   stats.append(
-    pill("tps-goal" + (N.G.done ? " done" : ""), y8Svg("target"), N.G.text.replace(" min", ""), `${N.G.word} idag`),
-    pill("tps-fire" + (N.n ? "" : " cold"), y8Svg("flame"), String(N.streak), N.streak === 1 ? "dag i rad" : "dagar i rad"),
-    pill("tps-time", y8Svg("clock"), tstDur(N.sec), "idag"));
+    pill("tps-goal" + (N.G.done ? " done" : ""), nvSvg("target"), N.G.text.replace(" min", ""), `${N.G.word} idag`),
+    pill("tps-fire" + (N.n ? "" : " cold"), nvSvg("flame"), String(N.streak), N.streak === 1 ? "dag i rad" : "dagar i rad"),
+    pill("tps-time", nvSvg("clock"), tstDur(N.sec), "idag"));
   b.append(tstLevelPath(N, true), stats);
   if (N.claim) { b.append(el("span", "fg-dot tst-prog-dot")); b.title = "Det finns en daglig belöning att hämta"; }
   b.onclick = () => { tstSfx("tap"); fgOpen("tprogress"); };
