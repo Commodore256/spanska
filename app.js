@@ -4461,7 +4461,8 @@ function drawDayChart(root, range, M) {
 //  Inställningar
 // =====================================================================
 // ---------- Ljust / mörkt läge ----------
-function currentTheme() { return document.documentElement.dataset.theme === "dark" ? "dark" : "light"; }
+// Eget namn (data-tema): Chrome-tillägg skriver över det vanliga data-theme på alla sidor, och då blev appen ljus vid varje omladdning
+function currentTheme() { return document.documentElement.dataset.tema === "dark" ? "dark" : "light"; }
 function themeCookie(v) { try { document.cookie = `spanska_theme=${v}; path=${location.pathname.replace(/[^/]*$/, "")}; max-age=31536000; samesite=lax`; } catch { /* kakor är avstängda */ } }
 // Valet i kakan som app.look-tal (0 = ingen kaka, eller en utan tid)
 function themeCookieLook() {
@@ -4472,7 +4473,7 @@ function themeCookieLook() {
 // Valet sparas med en tid, så att det senaste alltid gäller (läses i index.html innan sidan ritas).
 // app.look följer med kontot: tiden * 2, plus 1 för mörkt. Då vinner det nyaste valet av sig självt när två enheter slås ihop (merge3 tar det högsta talet).
 function setTheme(theme) {
-  document.documentElement.dataset.theme = theme;
+  document.documentElement.dataset.tema = theme;
   const at = Math.max(Date.now(), Math.floor(Math.max(Number(load("app.look", 0)) || 0, themeCookieLook()) / 2) + 1);
   save("app.theme", theme);
   save("app.look", at * 2 + (theme === "dark" ? 1 : 0));
@@ -4491,7 +4492,7 @@ function themeSynced() {
   if (v === themeSeen) return;
   themeSeen = v;
   if (!v || t === currentTheme()) return;
-  document.documentElement.dataset.theme = t;
+  document.documentElement.dataset.tema = t;
   save("app.theme", t); themeCookie(t + "." + Math.floor(v / 2));
   paintTopbar();
 }

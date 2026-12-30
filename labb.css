@@ -6,11 +6,11 @@ html[data-labb] {
   --lb-r: 22px; --lb-sel: color-mix(in srgb, var(--text) 13%, var(--card));
   --border: transparent; --input-border: transparent; --radius: 20px;
 }
-html[data-labb]:not([data-theme="dark"]) {
+html[data-labb]:not([data-tema="dark"]) {
   --lb-btn: rgba(20,20,30,.07); --y-orange: #b4500b; --y-pink: #c2255c; --y-purple: #6741d9; --y-teal: #0b7285; --y-grey: #5c5f66; --y-brown: #8a5a2b;
   --hair: rgba(20,20,30,.1); --field: #ececef; --good: #14804f; --good-text: #147a50; --bad: #c5322b; --bad-text: #b93029; --accent-text: #1b66b8; --muted: #63636b;
 }
-html[data-labb][data-theme="dark"] {
+html[data-labb][data-tema="dark"] {
   --lb-btn: var(--y-float); --y-orange: #ffb066; --y-pink: #ff9dbb; --y-purple: #b7a3ff; --y-teal: #6fd8db; --y-grey: #b5b5bf; --y-brown: #d6a06b;
   --hair: rgba(255,255,255,.09); --field: #1f1f22; --good: #4ecb95; --good-text: #5fd6a4; --bad: #ff8a82; --bad-text: #ff8a82; --accent-text: #7cc0ff; --warn-bg: #35332b;
 }
@@ -24,9 +24,9 @@ html[data-labb] .lb-i { display: inline-block; width: 1.3em; height: 1.3em; min-
 .lb-s { --i2: color-mix(in srgb, var(--i1) 38%, #fff); --i3: color-mix(in srgb, var(--i1) 55%, #101014); }
 .lb-h-green { --i1: #55cb99; } .lb-h-blue { --i1: #5aaeff; } .lb-h-gold { --i1: #ffc94d; } .lb-h-red { --i1: #f2645c; } .lb-h-orange { --i1: #ff9f45; }
 .lb-h-pink { --i1: #f783ac; } .lb-h-purple { --i1: #a78bfa; } .lb-h-teal { --i1: #3fc5c9; } .lb-h-grey { --i1: #a3a3ad; } .lb-h-brown { --i1: #c98d5a; }
-html[data-labb]:not([data-theme="dark"]) .lb-s { --i2: color-mix(in srgb, var(--i1) 30%, #fff); --i3: color-mix(in srgb, var(--i1) 62%, #14141c); }
-html:not([data-theme="dark"]) .lb-h-green { --i1: #27a06c; } html:not([data-theme="dark"]) .lb-h-blue { --i1: #2f86e0; } html:not([data-theme="dark"]) .lb-h-gold { --i1: #e5a50f; } html:not([data-theme="dark"]) .lb-h-red { --i1: #dd4a41; }
-html:not([data-theme="dark"]) .lb-h-orange { --i1: #ee7f22; } html:not([data-theme="dark"]) .lb-h-pink { --i1: #e05a89; } html:not([data-theme="dark"]) .lb-h-purple { --i1: #7d5df0; } html:not([data-theme="dark"]) .lb-h-teal { --i1: #1b9ea3; } html:not([data-theme="dark"]) .lb-h-grey { --i1: #83838e; }
+html[data-labb]:not([data-tema="dark"]) .lb-s { --i2: color-mix(in srgb, var(--i1) 30%, #fff); --i3: color-mix(in srgb, var(--i1) 62%, #14141c); }
+html:not([data-tema="dark"]) .lb-h-green { --i1: #27a06c; } html:not([data-tema="dark"]) .lb-h-blue { --i1: #2f86e0; } html:not([data-tema="dark"]) .lb-h-gold { --i1: #e5a50f; } html:not([data-tema="dark"]) .lb-h-red { --i1: #dd4a41; }
+html:not([data-tema="dark"]) .lb-h-orange { --i1: #ee7f22; } html:not([data-tema="dark"]) .lb-h-pink { --i1: #e05a89; } html:not([data-tema="dark"]) .lb-h-purple { --i1: #7d5df0; } html:not([data-tema="dark"]) .lb-h-teal { --i1: #1b9ea3; } html:not([data-tema="dark"]) .lb-h-grey { --i1: #83838e; }
 
 /* ---------- Alla färgade knappar: samma yta, färgen i texten ---------- */
 html[data-labb] [data-skb="0"] { --lc: var(--y-red); } html[data-labb] [data-skb="1"] { --lc: var(--y-orange); } html[data-labb] [data-skb="2"] { --lc: var(--y-gold); } html[data-labb] [data-skb="3"] { --lc: var(--y-green); }
@@ -197,7 +197,7 @@ html[data-labb] .tsh-w { padding-left: 15px; } html[data-labb] .tsh-say { backgr
 html[data-labb] .cal-box { padding: 16px 14px; } html[data-labb] .cal-head { background: none !important; box-shadow: none !important; color: var(--text) !important; padding: 0 0 8px; } html[data-labb] .cal-month { color: var(--y-red) !important; text-shadow: none; font-size: 1.25rem; }
 html[data-labb] .cal-nav { background: var(--y-soft) !important; color: var(--text) !important; border-radius: 50%; box-shadow: none; }
 html[data-labb] .cal-day { background: none !important; border: 0; box-shadow: none !important; border-radius: 50%; aspect-ratio: 1; } html[data-labb] .cal-day.past::after { display: none; } html[data-labb] .cal-day.past .cal-num { color: var(--muted); opacity: .55; font-weight: 500; } html[data-labb] .cal-day.out .cal-num { opacity: .3; }
-html[data-labb] .cal-day.today { background: var(--y-red) !important; } html[data-labb] .cal-day.today .cal-num { color: #fff !important; } html[data-labb][data-theme="dark"] .cal-day.today .cal-num { color: #2a0d0b !important; }
+html[data-labb] .cal-day.today { background: var(--y-red) !important; } html[data-labb] .cal-day.today .cal-num { color: #fff !important; } html[data-labb][data-tema="dark"] .cal-day.today .cal-num { color: #2a0d0b !important; }
 html[data-labb] .cal-day.sel:not(.today) { background: var(--lb-sel) !important; } html[data-labb] .cal-day.sel.today { box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--y-red) !important; }
 html[data-labb] .cal-today { background: var(--y-soft); border: 0; box-shadow: none; color: var(--text); } html[data-labb] .cal-note { background: var(--bg) !important; color: var(--text); }
 html[data-labb] .ex-card { color: var(--text) !important; padding: 15px; } html[data-labb] .ex-card::before, html[data-labb] .ex-card::after { display: none !important; }
@@ -488,7 +488,7 @@ html[data-labb] .ke-kind-icon svg, html[data-labb] .kl-new-plus svg { stroke: cu
 html[data-labb] .kl-hero-icon, html[data-labb] .kl-hero-icon .kl-ic { color: var(--lc) !important; background: none !important; box-shadow: none !important; } html[data-labb] .kl-hero-icon .kl-ic svg { width: 62%; height: 62%; }
 html[data-labb] .settings .kd-btn.bg-btn { --lc: var(--y-purple); } html[data-labb] .settings .kd-btn.skin-btn { --lc: var(--y-pink); } html[data-labb] .settings .kd-btn small { color: var(--muted) !important; opacity: 1; } html[data-labb] .kd-btn-go { color: var(--muted); }
 html[data-labb] .fx-stat-ic .fx-flame path:last-child, html[data-labb] .fx-stat.cmb .fx-stat-ic svg { opacity: 1; }
-html[data-labb]:not([data-theme="dark"]) .kl-tile b.kl-tile-name { color: color-mix(in srgb, var(--k1, var(--y-blue)) 66%, #14141c) !important; } html[data-labb]:not([data-theme="dark"]) .kl-hero { --lc: color-mix(in srgb, var(--k1, var(--y-blue)) 72%, #14141c); }
+html[data-labb]:not([data-tema="dark"]) .kl-tile b.kl-tile-name { color: color-mix(in srgb, var(--k1, var(--y-blue)) 66%, #14141c) !important; } html[data-labb]:not([data-tema="dark"]) .kl-hero { --lc: color-mix(in srgb, var(--k1, var(--y-blue)) 72%, #14141c); }
 html[data-labb] .cs-bank-tx b { color: var(--y-gold); } html[data-labb] .cs-foot { color: var(--muted); opacity: 1; }
 html[data-labb] .lg-home { color: var(--text); } html[data-labb] .lg-home:not(.tst-liga) .lg-home-tx b { color: color-mix(in srgb, var(--c1) 62%, var(--text)); } html[data-labb] .lg-home-tx small, html[data-labb] .lg-home-go { color: var(--muted); } html[data-labb] .lg-home-emb { filter: none; }
 html[data-labb] .lg-left { background: var(--y-soft); color: var(--muted); } html[data-labb] .lg-left b { color: var(--text); } html[data-labb] .lg-step { color: var(--muted); } html[data-labb] .lg-step.on { background: var(--y-soft); color: var(--text); box-shadow: none; } html[data-labb] .lg-step.locked small { opacity: .8; }
@@ -507,9 +507,9 @@ html[data-labb] .fx-stat .fl-out { fill: var(--y-orange); } html[data-labb] .fx-
 html[data-labb] .ib-step.done .ib-step-dot { color: var(--y-green) !important; } html[data-labb] .ib-step.cur .ib-step-dot { color: var(--y-blue) !important; } html[data-labb] .ib-step.fail .ib-step-dot { color: var(--y-red) !important; }
 html[data-labb] .combo .fl-out { fill: var(--y-orange); } html[data-labb] .combo .fl-in { fill: var(--card); }
 html[data-labb] :is(.ph-mhead, .ph-mhead span, .ph-sum) { color: var(--text); } html[data-labb] :is(.ph-mcount, .ph-status, .ph-gsec h4, .ph-gtx small, .ph-total small, .ph-phtx small) { color: var(--muted) !important; opacity: 1; } html[data-labb] .ph-gsec h4 { letter-spacing: 0; text-transform: none; font-size: .92rem; font-weight: 700; }
-html[data-labb]:not([data-theme="dark"]) .prp-tag { color: color-mix(in srgb, var(--pz, var(--text)) 58%, #14141c); }
+html[data-labb]:not([data-tema="dark"]) .prp-tag { color: color-mix(in srgb, var(--pz, var(--text)) 58%, #14141c); }
 html[data-labb] .kl-pm-ic { background: none !important; box-shadow: none !important; color: var(--y-blue) !important; } html[data-labb] .kl-pmbanner.kind-grammar .kl-pm-ic { color: var(--y-pink) !important; } html[data-labb] .kl-pmbanner.kind-exam .kl-pm-ic { color: var(--y-orange) !important; }
-html[data-labb] .mm-lv { box-shadow: none; } html[data-labb]:not([data-theme="dark"]) .mm-lv { filter: brightness(.8); }
+html[data-labb] .mm-lv { box-shadow: none; } html[data-labb]:not([data-tema="dark"]) .mm-lv { filter: brightness(.8); }
 html[data-labb] .ms-sim { color: var(--y-blue) !important; } html[data-labb] .ms-final { background: var(--y-soft); box-shadow: none; } html[data-labb] .ms-answer small, html[data-labb] .ms-qh small { color: var(--y-purple); letter-spacing: 0; } html[data-labb] .ms-hint { background: var(--y-soft); } html[data-labb] .ms-hint svg, html[data-labb] .ms-hintbtn svg { color: var(--y-gold); } html[data-labb] .ms-qa, html[data-labb] .ms-try { box-shadow: var(--y-sh); }
 html[data-labb] .ib-pct-tx { opacity: 1; }
 html[data-labb] .kl-hero-icon > svg { stroke: currentColor; width: 62%; height: 62%; } html[data-labb] .shop-pic, html[data-labb] .shop-cell { border: 0 !important; } html[data-labb] .shop-pic { box-shadow: none !important; }
@@ -591,7 +591,7 @@ html[data-labb] .cs-btn:not(.go):not(.bad):not(.gold):not(.chip) { background: v
 html[data-labb] .toast { background: var(--y-float) !important; color: var(--text) !important; border: 0; border-radius: 16px; box-shadow: 0 8px 30px rgba(0,0,0,.35); font-weight: 600; }
 /* Alla små meddelanderutor (också den med Ångra) har samma färg som det som svävar */
 html[data-labb] { --toast-bg: var(--y-float); --toast-text: var(--text); } html[data-labb] .undo-snack { border-radius: 16px; box-shadow: 0 8px 30px rgba(0,0,0,.35); }
-html[data-labb][data-theme="dark"] .undo-btn { background: rgba(255,255,255,.1) !important; }
+html[data-labb][data-tema="dark"] .undo-btn { background: rgba(255,255,255,.1) !important; }
 /* ---------- Mitt i knappen ---------- */
 /* Tecknen (✕ ‹ › ✓ …) är ritade. Utan radhöjd bestämmer bara ikonen var mitten är, inte typsnittet. */
 html[data-labb] .lb-gh { line-height: 0 !important; } html[data-labb] .lb-i.lb-g { width: 1.15em; height: 1.15em; vertical-align: middle; }
@@ -619,25 +619,25 @@ html[data-labb] .kl-pmbanner { margin-bottom: 12px; }
 /* Rätt svar står i mitten som resten av rutan */
 html[data-labb] .feedback:not(:has(.aifb)) .hard-facit { text-align: center; }
 /* Provplaneraren: kalenderikonen var vit på vitt i ljust läge */
-html[data-labb]:not([data-theme="dark"]) .prp-ic svg rect { fill: #fff; stroke: currentColor; stroke-width: 2; } html[data-labb]:not([data-theme="dark"]) .prp-ic svg path { stroke: currentColor; }
+html[data-labb]:not([data-tema="dark"]) .prp-ic svg rect { fill: #fff; stroke: currentColor; stroke-width: 2; } html[data-labb]:not([data-tema="dark"]) .prp-ic svg path { stroke: currentColor; }
 /* Smart import: rutorna lyser upp lugnt en i taget (inte i den korta farten ovanför, då skakade de) */
 html[data-labb] .ib-grid.ib-hinting .ib-src { animation-duration: .42s, 4.5s; animation-iteration-count: 1, infinite; }
 /* Presentation har gul ikon */
-html[data-labb] .ib-src[data-src="pres"] .lb-s { --i1: #ffc94d; } html[data-labb]:not([data-theme="dark"]) .ib-src[data-src="pres"] .lb-s { --i1: #e5a50f; }
+html[data-labb] .ib-src[data-src="pres"] .lb-s { --i1: #ffc94d; } html[data-labb]:not([data-tema="dark"]) .ib-src[data-src="pres"] .lb-s { --i1: #e5a50f; }
 /* Pratbubblorna på kartan har sin kant kvar */
-html[data-labb] .adv-path-col { --border: rgba(0,0,0,.2); } html[data-labb][data-theme="dark"] .adv-path-col { --border: rgba(255,255,255,.18); }
+html[data-labb] .adv-path-col { --border: rgba(0,0,0,.2); } html[data-labb][data-tema="dark"] .adv-path-col { --border: rgba(255,255,255,.18); }
 /* Övningarna i Äventyret har de andra temanas utseende (labb.js tar bort data-labb där). Bara ikonerna uppe till höger är kvar. */
 html[data-lbles] .lb-i { display: inline-block; width: 1.3em; height: 1.3em; vertical-align: -.29em; line-height: 0; flex: none; }
-html[data-lbles]:not([data-theme="dark"]) .lb-s { --i2: color-mix(in srgb, var(--i1) 30%, #fff); --i3: color-mix(in srgb, var(--i1) 62%, #14141c); }
+html[data-lbles]:not([data-tema="dark"]) .lb-s { --i2: color-mix(in srgb, var(--i1) 30%, #fff); --i3: color-mix(in srgb, var(--i1) 62%, #14141c); }
 html[data-lbles] .adv-toggle { background: none !important; border: 0 !important; box-shadow: none !important; }
 html[data-lbles] .fx-hud, html[data-lbles] .fx-xpfly, html[data-lbles] .an-coinpill { background: var(--y-float) !important; color: var(--y-gold) !important; border: 0 !important; box-shadow: 0 6px 20px rgba(0,0,0,.3) !important; text-shadow: none; } html[data-lbles] .fx-hud { box-shadow: none !important; } html[data-lbles] .fx-hud-ic { background: none; color: var(--y-gold); }
 /* ---------- Garderoben: scenen (bläckfisken i mitten med sina fyra platser runt sig), flikar i en rad och större rutor ---------- */
 html[data-labb] .mview .m-stage { display: block; position: relative; height: 336px; padding: 0; background: radial-gradient(circle at 50% 44%, #55506e, #2a2838 74%) !important; box-shadow: none !important; animation: none; }
-html[data-labb]:not([data-theme="dark"]) .mview .m-stage { background: radial-gradient(circle at 50% 44%, #f4f0ff, #d3cbea 78%) !important; }
+html[data-labb]:not([data-tema="dark"]) .mview .m-stage { background: radial-gradient(circle at 50% 44%, #f4f0ff, #d3cbea 78%) !important; }
 html[data-labb] .mview .stage-fig { position: absolute; left: 50%; top: 32px; width: 236px; height: 297px; margin: 0 0 0 -118px; }
 html[data-labb] .mview .m-stage-info { position: static; display: block; }
 html[data-labb] .mview .m-name { position: absolute; left: 16px; top: 14px; margin: 0; font-size: 1.25rem; min-height: 36px; } html[data-labb] .mview .m-stage .coin-chip { position: absolute; right: 14px; top: 14px; margin: 0; padding: 5px 12px; font-size: 1rem; background: rgba(0,0,0,.28) !important; } html[data-labb] .mview .m-stage .coin-chip b { font-size: 1.05rem; }
-html[data-labb]:not([data-theme="dark"]) .mview .m-stage .coin-chip { background: rgba(255,255,255,.75) !important; }
+html[data-labb]:not([data-tema="dark"]) .mview .m-stage .coin-chip { background: rgba(255,255,255,.75) !important; }
 html[data-labb] .mview .inv-slots { display: block; } html[data-labb] .mview .inv-slot { position: absolute; width: 64px; height: 64px; padding: 6px; overflow: visible; border-radius: 16px; background: none !important; border: 2px dashed color-mix(in srgb, var(--text) 38%, transparent) !important; }
 html[data-labb] .mview .inv-slot:nth-child(1) { left: 14px; top: 84px; } html[data-labb] .mview .inv-slot:nth-child(2) { left: 14px; top: 200px; } html[data-labb] .mview .inv-slot:nth-child(3) { right: 14px; top: 84px; } html[data-labb] .mview .inv-slot:nth-child(4) { right: 14px; top: 200px; }
 html[data-labb] .mview .inv-slot small { position: absolute; left: -10px; right: -10px; top: calc(100% + 6px); font-size: .76rem; color: var(--text); opacity: .85; text-shadow: none; } html[data-labb] .mview .inv-slot .slot-ghost { opacity: .5; font-size: 1.5rem; }
@@ -645,7 +645,7 @@ html[data-labb] .mview .inv-slot.filled { border: 0 !important; background: radi
 html[data-labb] .mview .mv-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 18px; background: var(--y-soft); margin: 14px 0 12px; } html[data-labb] .mview .mv-tabs .chip { min-height: 44px; padding: 6px 4px; border: 0; border-radius: 14px; background: none !important; box-shadow: none !important; transform: none; font-weight: 700; font-size: .9rem; color: var(--muted) !important; white-space: nowrap; } html[data-labb] .mview .mv-tabs .chip.active { background: var(--lb-sel) !important; color: var(--text) !important; }
 html[data-labb] .mview .inv-filter { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 8px; margin-left: -18px; margin-right: -18px; padding: 2px 18px; } html[data-labb] .mview .inv-filter::-webkit-scrollbar { display: none; } html[data-labb] .mview .inv-filter .chip { flex: none; min-height: 40px; padding: 0 13px; }
 html[data-labb] .mview .inv-grid { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 12px; background: none; box-shadow: none; padding: 6px 2px; } html[data-labb] .mview .inv-cell { border-radius: 16px; } html[data-labb] .mview .inv-cell small { font-size: .68rem; } html[data-labb] .mview .inv-cell.empty { display: none; }
-html[data-labb] .mview .chips.inv-filter { display: flex; } html[data-labb]:not([data-theme="dark"]) .mview .inv-slot .slot-ghost { opacity: 1; filter: brightness(.55); }
+html[data-labb] .mview .chips.inv-filter { display: flex; } html[data-labb]:not([data-tema="dark"]) .mview .inv-slot .slot-ghost { opacity: 1; filter: brightness(.55); }
 @media (max-width: 599px) { html[data-labb] .mview .stage-fig { width: 196px; height: 247px; margin-left: -98px; top: 66px; } }
 @media (min-width: 600px) { html[data-labb] .mview .inv-slot:nth-child(-n+2) { left: calc(50% - 220px); } html[data-labb] .mview .inv-slot:nth-child(n+3) { right: calc(50% - 220px); } }
 
@@ -656,7 +656,7 @@ html[data-labb] .lb-ring { position: relative; display: block; width: 66px; heig
 html[data-labb] .lb-ring > i { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(#20c997, #4dabf7, #9775fa, #f783ac, #ffd43b, #20c997); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); animation: ob-spin 7s linear infinite; }
 html[data-labb] .lb-ring > svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: #5f3dc4; }
 html[data-labb] .lb-ring path { fill: none; stroke: #8b8b99; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
-html[data-labb][data-theme="dark"] .lb-ring > svg { fill: #fff; } html[data-labb][data-theme="dark"] .lb-ring path { stroke: #b9b9c6; }
+html[data-labb][data-tema="dark"] .lb-ring > svg { fill: #fff; } html[data-labb][data-tema="dark"] .lb-ring path { stroke: #b9b9c6; }
 html[data-labb] .pm-smart:disabled .lb-ring > i, html[data-labb][data-anim="off"] .lb-ring > i { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { html[data-labb] .lb-ring > i { animation: none !important; } }
 html[data-labb] .sm-hero-icon > svg { display: none; }
@@ -664,9 +664,9 @@ html[data-labb] .sm-hero { margin-bottom: 12px; }
 html[data-labb] .sm-mapbtn { border: 0; background: var(--card); box-shadow: var(--y-sh); border-radius: var(--lb-r); } html[data-labb] .sm-mapbtn-ic :is(.lb-i, svg) { width: 34px; height: 34px; }
 
 /* Ljust läge: tydligare skuggor på rader i Inställningar, små knappar och val. Mörkt läge rörs inte. */
-html[data-labb]:not([data-theme="dark"]) .settings .lb-row { box-shadow: var(--y-sh) !important; }
-html[data-labb]:not([data-theme="dark"]) .settings .lb-row:not(.lb-first) { clip-path: inset(0 -28px -30px -28px); }
-html[data-labb]:not([data-theme="dark"]) :is(.btn, .btn-small, .kt-b, .chip:not(.active), .tst-mine-acts button, .tier-b):not(:disabled) { box-shadow: 0 1px 2px rgba(20,20,40,.12), 0 3px 8px rgba(20,20,40,.12) !important; }
+html[data-labb]:not([data-tema="dark"]) .settings .lb-row { box-shadow: var(--y-sh) !important; }
+html[data-labb]:not([data-tema="dark"]) .settings .lb-row:not(.lb-first) { clip-path: inset(0 -28px -30px -28px); }
+html[data-labb]:not([data-tema="dark"]) :is(.btn, .btn-small, .kt-b, .chip:not(.active), .tst-mine-acts button, .tier-b):not(:disabled) { box-shadow: 0 1px 2px rgba(20,20,40,.12), 0 3px 8px rgba(20,20,40,.12) !important; }
 
 /* Förhör mig och "När är provet?" */
 html[data-labb] .pv-home.pm-forhor { --lc: var(--y-green); } html[data-labb] .kd-btn.forhor { --lc: var(--y-green); } html[data-labb] .fh-hero { --lc: var(--y-green); }

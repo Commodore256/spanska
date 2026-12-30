@@ -12,11 +12,11 @@
     /* Laddningsskärmen när appen startar (göms av pager.js när startsidan och sidorna bredvid är färdigritade) */
     #splash { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center;
       gap: 16px; background: #fdf8f0; color: #777; font: 600 .95rem system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; transition: opacity .35s ease; }
-    html[data-theme="dark"] #splash { background: #1d1b19; color: #b9b0a5; }
+    html[data-tema="dark"] #splash { background: #1d1b19; color: #b9b0a5; }
     #splash.out { opacity: 0; pointer-events: none; }
     #splash .spl-owl { width: 104px; height: 131px; animation: spl-bob 1.3s ease-in-out infinite; }
     #splash .spl-name { font-size: 1.35rem; font-weight: 800; letter-spacing: -.01em; color: #5a35b8; margin: -4px 0 0; }
-    html[data-theme="dark"] #splash .spl-name { color: #cbb8ff; }
+    html[data-tema="dark"] #splash .spl-name { color: #cbb8ff; }
     #splash .spl-bar { width: 150px; height: 8px; border-radius: 99px; background: rgba(127,127,127,.2); overflow: hidden; }
     #splash .spl-bar i { display: block; width: 45%; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #ff6b6b, #f06595, #845ef7); animation: spl-run 1.1s ease-in-out infinite; }
     @keyframes spl-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
@@ -41,7 +41,7 @@
       try { while ((m = re.exec(document.cookie))) if (m[2] ? Number(m[2]) > best : !best) { best = Number(m[2]) || 0; t = m[1]; } } catch (e) {}
       if (t && t !== was) try { localStorage.setItem("app.theme", JSON.stringify(t)); } catch (e) {}
       if (t !== "light" && t !== "dark") t = "dark";
-      document.documentElement.dataset.theme = t;
+      document.documentElement.dataset.tema = t;
       var a = null;
       try { a = JSON.parse(localStorage.getItem("app.anim")); } catch (e) {}
       if (a !== "on" && a !== "off") a = matchMedia("(prefers-reduced-motion: reduce)").matches ? "off" : "on";
