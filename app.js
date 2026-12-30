@@ -470,6 +470,7 @@ async function fetchJson(url, options = {}, timeoutMs = 20000) {
       // Ta med serverns felmeddelande, så att det går att se vad som gick fel
       let msg = "HTTP " + resp.status, code = null;
       try { const d = await resp.json(); if (d && d.error) { msg = d.error + (d.detail ? " – " + String(d.detail).slice(0, 160) : ""); code = d.code || null; } } catch { /* inget JSON */ }
+      if (code === "limit" && typeof lmHit === "function") lmHit(msg);   // popupen (aigrans.js)
       if (code === "free") { ktNowFree(); code = "limit"; }   // kontot har ingen AI längre (konto.js)
       const err = new Error(msg); err.status = resp.status; err.code = code; throw err;   // code "limit" = veckans eller dagens tak är nått
     }
