@@ -82,6 +82,7 @@ const FILES = [
   "./labb-ikoner.js",
   "./labb.js",
   "./installn.js",
+  "./granser.js",
   "./top1000/es.txt",
   "./top1000/es-meningar.txt",
   "./top1000/en-meningar.txt",

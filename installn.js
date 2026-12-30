@@ -5,7 +5,7 @@
 //  Gruppen "Bara för admin" läggs bara till för ägaren, och bara där går det att byta plan.
 // =====================================================================
 const ST_PAGES = { ova: "Övning", look: "Utseende", ljud: "Ljud", konto: "Konto och data", help: "Hjälp", ai: "AI och kostnad" };
-const ST_CHILD = new Set(["konto", "planer", "admin", "beta", "feedback", "skin", "bg", "aicost", "aitest"]);   // tillbaka från dem: samma grupp som man kom ifrån
+const ST_CHILD = new Set(["konto", "planer", "admin", "beta", "feedback", "skin", "bg", "aicost", "aitest", "granser"]);   // tillbaka från dem: samma grupp som man kom ifrån
 let stNow = "";
 
 function stMenu(icon, name, info, run, cls = "") {
@@ -39,8 +39,8 @@ function stDraw(sec) {
       const fb = stMenu("💬", "Läs feedback", "Svara och bocka av", showFeedback, "st-ad");
       if (count) fb.querySelector("b").append(" ", count);
       const t = h("Bara för admin"); t.classList.add("st-adh");
-      add(t, stMenu("👥", "Hantera konton", "Bjud in, byt plan, ändra tak", showAdmin, "st-ad"), fb,
-        stMenu("💰", "AI och kostnad", "Prova plan, kostnad, testa modeller", go("ai"), "st-ad"),
+      add(t, stMenu("👥", "Hantera konton", "Bjud in, byt plan, stäng av", showAdmin, "st-ad"), fb,
+        stMenu("💰", "AI och kostnad", "Gränser, pris, vad den har kostat", go("ai"), "st-ad"),
         stMenu("🧪", "Beta", "Klassrummet och nya funktioner", showBeta, "st-ad"));
     }
     const help = stMenu("❓", "Hjälp", admin || !me ? "Guide, uppdatera" : "Feedback, guide, uppdatera", go("help"));
@@ -68,7 +68,10 @@ function stDraw(sec) {
     if (!admin) add(q("#fbRow"));
     add(stRow("💡 Välkomstguiden", "Visa hela guiden igen", q("#obGuide")), row("#btnSetUpdate"));
   } else if (stNow === "ai" && admin) {
-    const box = q(".own-only"); box.querySelector("h2").textContent = "Prova appen som"; add(box);
+    const box = q(".own-only"), cost = q("#btnAiCost"), test = q("#btnAiTest"); box.querySelector("h2").textContent = "Prova appen som";
+    for (const b of [cost, test]) b.closest(".setting-row").style.display = "none";   // samma sak finns som menyrader
+    add(stMenu("📊", "Gränser och pris", "Vad Basic och Premium får använda och kostar", showLimits, "st-ad"), stMenu("💰", "Kostnad", "Vad AI:n har kostat per funktion", () => cost.click(), "st-ad"),
+      stMenu("🧪", "Testa AI-modellerna", "Ställ samma fråga till alla och jämför", () => test.click(), "st-ad"), box);
   }
   const keep = new Set(out);
   for (const x of [...sec.children]) if (!keep.has(x)) x.classList.add("st-off");
